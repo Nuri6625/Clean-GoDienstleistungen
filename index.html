@@ -17,15 +17,15 @@
   <style>
     :root {
       --bg: #050609;
-      --surface: rgba(12, 14, 21, 0.82);
       --brand: #D61F1F;
       --brand-bright: #EF4444;
+      --brand-deep: #7F1D1D;
       --gold: #F59E0B;
       --gold-soft: #FDE68A;
       --text: #F8FAFC;
       --muted: #94A3B8;
-      --border: rgba(255, 255, 255, 0.09);
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     *, *::before, *::after {
@@ -56,7 +56,7 @@
     }
 
     /* =====================================================================
-       AMBIENT HINTERGRUND (Sanft atmende Rot/Gold-Aura + feines Punktmuster)
+       AMBIENT HINTERGRUND (Aurora-Orbs, feines Grid, Strahlen & Partikel)
        ===================================================================== */
     .ambient-bg {
       position: fixed;
@@ -71,62 +71,90 @@
       content: '';
       position: absolute;
       inset: 0;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
-      background-size: 26px 26px;
-      opacity: 0.45;
-      mask-image: radial-gradient(circle at 50% 45%, #000 0%, rgba(0,0,0,0.2) 60%, transparent 90%);
-      -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 0%, rgba(0,0,0,0.2) 60%, transparent 90%);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+      opacity: 0.42;
+      mask-image: radial-gradient(circle at 50% 44%, #000 0%, rgba(0,0,0,0.22) 58%, transparent 88%);
+      -webkit-mask-image: radial-gradient(circle at 50% 44%, #000 0%, rgba(0,0,0,0.22) 58%, transparent 88%);
+    }
+
+    /* Langsam rotierender Lichtkegel im Hintergrund */
+    .ambient-rays {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 150vmax;
+      height: 150vmax;
+      transform: translate(-50%, -50%);
+      background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        rgba(214, 31, 31, 0.055) 28deg,
+        transparent 62deg,
+        rgba(245, 158, 11, 0.045) 110deg,
+        transparent 155deg,
+        rgba(214, 31, 31, 0.04) 210deg,
+        transparent 260deg,
+        rgba(245, 158, 11, 0.04) 315deg,
+        transparent 360deg
+      );
+      animation: raysSpin 48s linear infinite;
+      opacity: 0.85;
+    }
+
+    @keyframes raysSpin {
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
     }
 
     .orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(78px);
+      filter: blur(80px);
       will-change: transform, opacity;
     }
 
     .orb-red {
-      width: min(72vw, 520px);
-      height: min(72vw, 520px);
-      top: -12%;
+      width: min(76vw, 560px);
+      height: min(76vw, 560px);
+      top: -14%;
       left: 50%;
       transform: translateX(-50%);
-      background: radial-gradient(circle, rgba(214, 31, 31, 0.32) 0%, rgba(214, 31, 31, 0) 70%);
-      animation: orbDriftA 11s ease-in-out infinite alternate;
+      background: radial-gradient(circle, rgba(214, 31, 31, 0.36) 0%, rgba(214, 31, 31, 0) 70%);
+      animation: orbDriftA 10s ease-in-out infinite alternate;
     }
 
     .orb-gold {
-      width: min(64vw, 440px);
-      height: min(64vw, 440px);
-      bottom: -14%;
-      right: 12%;
-      background: radial-gradient(circle, rgba(245, 158, 11, 0.2) 0%, rgba(245, 158, 11, 0) 70%);
-      animation: orbDriftB 13s ease-in-out infinite alternate;
+      width: min(68vw, 460px);
+      height: min(68vw, 460px);
+      bottom: -16%;
+      right: 10%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.24) 0%, rgba(245, 158, 11, 0) 70%);
+      animation: orbDriftB 12.5s ease-in-out infinite alternate;
     }
 
     .orb-deep {
-      width: min(56vw, 380px);
-      height: min(56vw, 380px);
-      bottom: 8%;
-      left: 8%;
-      background: radial-gradient(circle, rgba(153, 27, 27, 0.22) 0%, rgba(153, 27, 27, 0) 72%);
-      animation: orbDriftC 15s ease-in-out infinite alternate;
+      width: min(58vw, 400px);
+      height: min(58vw, 400px);
+      bottom: 6%;
+      left: 6%;
+      background: radial-gradient(circle, rgba(153, 27, 27, 0.26) 0%, rgba(153, 27, 27, 0) 72%);
+      animation: orbDriftC 14.5s ease-in-out infinite alternate;
     }
 
     @keyframes orbDriftA {
-      0%   { transform: translate(-54%, 0) scale(1); opacity: 0.82; }
-      100% { transform: translate(-44%, 10%) scale(1.12); opacity: 1; }
+      0%   { transform: translate(-55%, 0) scale(1); opacity: 0.78; }
+      100% { transform: translate(-45%, 10%) scale(1.16); opacity: 1; }
     }
     @keyframes orbDriftB {
-      0%   { transform: translate(0, 0) scale(0.95); opacity: 0.7; }
-      100% { transform: translate(-12%, -10%) scale(1.14); opacity: 0.95; }
+      0%   { transform: translate(0, 0) scale(0.92); opacity: 0.65; }
+      100% { transform: translate(-12%, -10%) scale(1.18); opacity: 0.98; }
     }
     @keyframes orbDriftC {
       0%   { transform: translate(0, 0) scale(1); opacity: 0.55; }
-      100% { transform: translate(12%, -8%) scale(1.15); opacity: 0.85; }
+      100% { transform: translate(12%, -8%) scale(1.18); opacity: 0.88; }
     }
 
-    /* Feine aufsteigende Lichtpartikel */
+    /* Aufsteigende Lichtfunken (Rot & Gold) */
     .sparks {
       position: absolute;
       inset: 0;
@@ -134,12 +162,12 @@
 
     .spark {
       position: absolute;
-      bottom: -8px;
-      width: 3px;
-      height: 3px;
+      bottom: -10px;
+      width: var(--s, 3px);
+      height: var(--s, 3px);
       border-radius: 50%;
       background: var(--gold-soft);
-      box-shadow: 0 0 8px rgba(245, 158, 11, 0.75);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.85);
       opacity: 0;
       animation: sparkRise var(--d, 9s) linear var(--delay, 0s) infinite;
       left: var(--x, 50%);
@@ -147,14 +175,20 @@
 
     .spark.is-red {
       background: #fca5a5;
-      box-shadow: 0 0 8px rgba(239, 68, 68, 0.8);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.9);
+    }
+
+    .spark.is-white {
+      background: #ffffff;
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.75);
     }
 
     @keyframes sparkRise {
-      0%   { transform: translateY(0) scale(0.7); opacity: 0; }
-      18%  { opacity: 0.55; }
-      82%  { opacity: 0.35; }
-      100% { transform: translateY(-108vh) scale(1.1); opacity: 0; }
+      0%   { transform: translate(0, 0) scale(0.6); opacity: 0; }
+      16%  { opacity: 0.72; }
+      52%  { transform: translate(14px, -54vh) scale(1.05); opacity: 0.48; }
+      84%  { opacity: 0.25; }
+      100% { transform: translate(-10px, -110vh) scale(1.15); opacity: 0; }
     }
 
     /* =====================================================================
@@ -169,13 +203,13 @@
       align-items: center;
       justify-content: center;
       padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
-      background: radial-gradient(circle at 50% 42%, rgba(28, 10, 14, 0.94) 0%, rgba(7, 8, 13, 0.97) 58%, rgba(4, 5, 7, 0.99) 100%);
-      transition: opacity 0.65s var(--ease-out), transform 0.65s var(--ease-out), visibility 0.65s ease;
+      background: radial-gradient(circle at 50% 42%, rgba(30, 10, 14, 0.94) 0%, rgba(7, 8, 13, 0.97) 58%, rgba(4, 5, 7, 0.99) 100%);
+      transition: opacity 0.68s var(--ease-out), transform 0.68s var(--ease-out), visibility 0.68s ease;
     }
 
     #splashOverlay.splash-done {
       opacity: 0;
-      transform: scale(1.03);
+      transform: scale(1.04);
       visibility: hidden;
       pointer-events: none;
     }
@@ -188,8 +222,8 @@
       padding: 6px 13px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f1f5f9;
       font-family: inherit;
       font-size: 11px;
       font-weight: 700;
@@ -200,8 +234,8 @@
     }
 
     .skip-btn:hover {
-      background: rgba(214, 31, 31, 0.28);
-      border-color: rgba(248, 113, 113, 0.45);
+      background: rgba(214, 31, 31, 0.32);
+      border-color: rgba(248, 113, 113, 0.5);
       transform: translateY(-1px);
     }
 
@@ -209,7 +243,7 @@
       position: relative;
       z-index: 10;
       width: 100%;
-      max-width: 510px;
+      max-width: 520px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -222,21 +256,21 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      transition: opacity 0.35s ease, transform 0.35s ease;
+      transition: opacity 0.36s ease, transform 0.36s ease;
     }
 
     #splashStep1.phase-exit {
       opacity: 0;
-      transform: scale(0.95) translateY(-10px);
+      transform: scale(0.94) translateY(-10px);
     }
 
     .step-eyebrow {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      font-size: 10px;
+      gap: 8px;
+      font-size: 10.5px;
       font-weight: 800;
-      letter-spacing: 0.22em;
+      letter-spacing: 0.24em;
       text-transform: uppercase;
       color: #fca5a5;
       margin-bottom: 10px;
@@ -245,9 +279,9 @@
     .step-eyebrow::before,
     .step-eyebrow::after {
       content: '';
-      width: 16px;
+      width: 18px;
       height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(248, 113, 113, 0.7));
+      background: linear-gradient(90deg, transparent, rgba(248, 113, 113, 0.78));
     }
     .step-eyebrow::after {
       transform: scaleX(-1);
@@ -255,8 +289,8 @@
 
     .six-progress {
       width: 100%;
-      max-width: 240px;
-      height: 2px;
+      max-width: 250px;
+      height: 2.5px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.1);
       overflow: hidden;
@@ -267,7 +301,8 @@
       height: 100%;
       width: 0%;
       border-radius: 999px;
-      background: linear-gradient(90deg, var(--brand), var(--gold));
+      background: linear-gradient(90deg, var(--brand), var(--gold), #fff7d6);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.65);
       transition: width 0.28s var(--ease-out);
     }
 
@@ -292,9 +327,9 @@
       -webkit-backdrop-filter: blur(12px);
       text-align: left;
       opacity: 0;
-      transform: translateY(14px) scale(0.95);
+      transform: translateY(15px) scale(0.94);
       transition: opacity 0.34s var(--ease-out),
-                  transform 0.34s var(--ease-out),
+                  transform 0.38s var(--ease-spring),
                   border-color 0.35s ease,
                   box-shadow 0.35s ease;
     }
@@ -303,20 +338,20 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.14) 50%, transparent 75%);
-      transform: translateX(-110%);
+      background: linear-gradient(110deg, transparent 22%, rgba(255, 255, 255, 0.18) 50%, transparent 78%);
+      transform: translateX(-115%);
       pointer-events: none;
     }
 
     .six-card.show {
       opacity: 1;
       transform: translateY(0) scale(1);
-      border-color: rgba(248, 113, 113, 0.32);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+      border-color: rgba(248, 113, 113, 0.36);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
 
     .six-card.show::after {
-      animation: cardSheen 0.65s ease 0.1s forwards;
+      animation: cardSheen 0.68s ease 0.08s forwards;
     }
 
     @keyframes cardSheen {
@@ -324,16 +359,16 @@
     }
 
     .six-icon {
-      width: 32px;
-      height: 32px;
+      width: 33px;
+      height: 33px;
       border-radius: 10px;
-      background: linear-gradient(135deg, #E11D1D, #881313);
+      background: linear-gradient(135deg, #E11D1D, var(--brand-deep));
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 15px;
       flex-shrink: 0;
-      box-shadow: 0 5px 14px rgba(214, 31, 31, 0.4);
+      box-shadow: 0 5px 14px rgba(214, 31, 31, 0.44);
     }
 
     .six-body {
@@ -357,8 +392,8 @@
     }
 
     .six-check {
-      width: 18px;
-      height: 18px;
+      width: 19px;
+      height: 19px;
       border-radius: 999px;
       background: linear-gradient(135deg, #22c55e, #15803d);
       color: #ffffff;
@@ -369,8 +404,8 @@
       justify-content: center;
       flex-shrink: 0;
       opacity: 0;
-      transform: scale(0.4) rotate(-25deg);
-      transition: opacity 0.25s ease 0.14s, transform 0.3s var(--ease-out) 0.14s;
+      transform: scale(0.35) rotate(-30deg);
+      transition: opacity 0.24s ease 0.14s, transform 0.34s var(--ease-spring) 0.14s;
     }
 
     .six-card.show .six-check {
@@ -378,7 +413,7 @@
       transform: scale(1) rotate(0deg);
     }
 
-    /* Phase 2: Logo + Pulse-Ring + Wordmark + Inh. */
+    /* Phase 2: Logo + Doppel-Pulse-Ring + Orbit-Punkt + Wordmark */
     #splashStep2 {
       display: flex;
       flex-direction: column;
@@ -391,8 +426,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 152px;
-      height: 152px;
+      width: 158px;
+      height: 158px;
       margin-bottom: 12px;
     }
 
@@ -400,42 +435,42 @@
       position: absolute;
       inset: 6px;
       border-radius: 50%;
-      border: 1.5px solid rgba(245, 158, 11, 0.55);
+      border: 1.5px solid rgba(245, 158, 11, 0.6);
       opacity: 0;
       animation: haloPulse 1.35s var(--ease-out) forwards;
     }
 
     .halo-ring.r2 {
-      border-color: rgba(214, 31, 31, 0.55);
+      border-color: rgba(214, 31, 31, 0.6);
       animation-delay: 0.22s;
     }
 
     @keyframes haloPulse {
-      0%   { opacity: 0.85; transform: scale(0.65); }
-      100% { opacity: 0; transform: scale(1.48); }
+      0%   { opacity: 0.9; transform: scale(0.62); }
+      100% { opacity: 0; transform: scale(1.52); }
     }
 
     .splash-logo-img {
       position: relative;
       z-index: 2;
-      width: 126px;
-      height: 126px;
+      width: 128px;
+      height: 128px;
       max-width: 36vw;
       max-height: 36vw;
       object-fit: contain;
       display: block;
-      filter: drop-shadow(0 12px 30px rgba(214, 31, 31, 0.58)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.65));
-      animation: logoPopIn 0.65s var(--ease-out) both;
+      filter: drop-shadow(0 12px 32px rgba(214, 31, 31, 0.62)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.7));
+      animation: logoPopIn 0.66s var(--ease-spring) both;
     }
 
     @keyframes logoPopIn {
-      0%   { opacity: 0; transform: scale(0.68) translateY(12px); filter: blur(6px); }
+      0%   { opacity: 0; transform: scale(0.64) translateY(14px); filter: blur(6px); }
       100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
     }
 
     .brand-wordmark {
       font-family: 'Outfit', sans-serif;
-      font-size: clamp(26px, 5.8vw, 38px);
+      font-size: clamp(26px, 5.8vw, 39px);
       font-weight: 900;
       letter-spacing: -0.025em;
       color: #ffffff;
@@ -445,7 +480,7 @@
 
     .brand-wordmark span {
       color: var(--brand-bright);
-      text-shadow: 0 0 18px rgba(214, 31, 31, 0.45);
+      text-shadow: 0 0 20px rgba(214, 31, 31, 0.5);
     }
 
     .brand-sub {
@@ -468,7 +503,7 @@
     }
 
     .splash-bar {
-      width: 190px;
+      width: 196px;
       max-width: 68vw;
       height: 3px;
       margin-top: 18px;
@@ -482,7 +517,7 @@
       height: 100%;
       border-radius: 999px;
       background: linear-gradient(90deg, var(--brand), var(--gold), #ffffff);
-      box-shadow: 0 0 10px rgba(245, 158, 11, 0.65);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
     }
 
     .splash-bar.is-playing .splash-bar-fill {
@@ -495,7 +530,7 @@
     }
 
     /* =====================================================================
-       2. KOMPAKTER ENDSCREEN ("DIE SEITE IST NOCH IM AUFBAU.")
+       2. KOMPAKTE PREMIUM-KARTE ("DIE SEITE IST NOCH IM AUFBAU.")
        ===================================================================== */
     #comingSoon {
       position: relative;
@@ -509,9 +544,9 @@
       padding: max(18px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
       text-align: center;
       opacity: 0;
-      transform: translateY(16px) scale(0.975);
-      filter: blur(4px);
-      transition: opacity 0.72s var(--ease-out), transform 0.72s var(--ease-out), filter 0.72s var(--ease-out);
+      transform: translateY(18px) scale(0.97);
+      filter: blur(5px);
+      transition: opacity 0.75s var(--ease-out), transform 0.75s var(--ease-out), filter 0.75s var(--ease-out);
     }
 
     #comingSoon.visible {
@@ -520,30 +555,50 @@
       filter: blur(0);
     }
 
-    /* Edler animierter Rot-Gold-Lichtrahmen */
+    /* Gestaffeltes Einblenden der Karten-Elemente */
+    #comingSoon .stagger {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.52s var(--ease-out), transform 0.52s var(--ease-out);
+    }
+    #comingSoon.visible .stagger {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    #comingSoon.visible .stagger.d1 { transition-delay: 0.06s; }
+    #comingSoon.visible .stagger.d2 { transition-delay: 0.14s; }
+    #comingSoon.visible .stagger.d3 { transition-delay: 0.22s; }
+    #comingSoon.visible .stagger.d4 { transition-delay: 0.30s; }
+    #comingSoon.visible .stagger.d5 { transition-delay: 0.38s; }
+    #comingSoon.visible .stagger.d6 { transition-delay: 0.46s; }
+
+    /* Animierter Rot-Gold-Lichtrahmen */
     .cs-frame {
       position: relative;
       width: 100%;
-      max-width: 530px;
-      padding: 1px;
-      border-radius: 26px;
+      max-width: 536px;
+      padding: 1.5px;
+      border-radius: 27px;
       overflow: hidden;
-      box-shadow: 0 26px 76px rgba(0, 0, 0, 0.85);
+      box-shadow:
+        0 30px 84px rgba(0, 0, 0, 0.88),
+        0 0 42px rgba(214, 31, 31, 0.14);
     }
 
     .cs-frame::before {
       content: '';
       position: absolute;
-      inset: -60%;
+      inset: -65%;
       background: conic-gradient(
         from 0deg,
         rgba(255, 255, 255, 0.05) 0deg,
-        rgba(214, 31, 31, 0.55) 70deg,
-        rgba(245, 158, 11, 0.6) 115deg,
-        rgba(255, 255, 255, 0.05) 180deg,
-        rgba(255, 255, 255, 0.05) 360deg
+        rgba(214, 31, 31, 0.72) 60deg,
+        rgba(245, 158, 11, 0.78) 110deg,
+        rgba(255, 255, 255, 0.18) 145deg,
+        rgba(255, 255, 255, 0.04) 195deg,
+        rgba(255, 255, 255, 0.04) 360deg
       );
-      animation: borderSpin 8.5s linear infinite;
+      animation: borderSpin 7.2s linear infinite;
       pointer-events: none;
     }
 
@@ -555,18 +610,38 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      padding: clamp(22px, 4.4vw, 36px) clamp(18px, 4.2vw, 32px) clamp(18px, 3.6vw, 26px);
-      border-radius: 25px;
-      background: linear-gradient(175deg, rgba(16, 18, 27, 0.96) 0%, rgba(9, 10, 16, 0.97) 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      overflow: hidden;
+      padding: clamp(22px, 4.4vw, 34px) clamp(18px, 4.2vw, 32px) clamp(18px, 3.4vw, 24px);
+      border-radius: 25.5px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(214, 31, 31, 0.12) 0%, transparent 56%),
+        linear-gradient(175deg, rgba(16, 18, 28, 0.96) 0%, rgba(8, 9, 14, 0.98) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
     }
 
+    /* Sanfter diagonaler Glasglanz über die Karte */
+    .cs-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(118deg, transparent 35%, rgba(255, 255, 255, 0.045) 50%, transparent 65%);
+      transform: translateX(-100%);
+      animation: cardGlassSweep 9.5s ease-in-out 1.4s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes cardGlassSweep {
+      0%, 62% { transform: translateX(-110%); }
+      100%    { transform: translateX(115%); }
+    }
+
+    /* Logo-Bühne mit atmender Aura + feinem Orbit-Ring */
     .cs-logo-wrap {
       position: relative;
-      width: 88px;
-      height: 88px;
+      width: 96px;
+      height: 96px;
       margin: 0 auto 10px;
       display: flex;
       align-items: center;
@@ -576,15 +651,41 @@
     .cs-logo-wrap::before {
       content: '';
       position: absolute;
-      inset: 4px;
+      inset: 2px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(214, 31, 31, 0.42), rgba(245, 158, 11, 0.08) 58%, transparent 72%);
-      animation: logoHaloBreath 3.6s ease-in-out infinite;
+      background: radial-gradient(circle, rgba(214, 31, 31, 0.44), rgba(245, 158, 11, 0.1) 58%, transparent 74%);
+      animation: logoHaloBreath 3.2s ease-in-out infinite;
+    }
+
+    .logo-orbit {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1px dashed rgba(253, 230, 138, 0.25);
+      animation: orbitSpin 18s linear infinite;
+      pointer-events: none;
+    }
+
+    .logo-orbit::before {
+      content: '';
+      position: absolute;
+      top: -2.5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gold-soft);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.95);
+    }
+
+    @keyframes orbitSpin {
+      100% { transform: rotate(360deg); }
     }
 
     @keyframes logoHaloBreath {
       0%, 100% { transform: scale(0.92); opacity: 0.65; }
-      50%      { transform: scale(1.16); opacity: 1; }
+      50%      { transform: scale(1.18); opacity: 1; }
     }
 
     .cs-logo {
@@ -594,8 +695,8 @@
       height: 82px;
       object-fit: contain;
       display: block;
-      filter: drop-shadow(0 8px 22px rgba(214, 31, 31, 0.48));
-      animation: logoFloat 4.8s ease-in-out infinite;
+      filter: drop-shadow(0 8px 24px rgba(214, 31, 31, 0.52));
+      animation: logoFloat 4.6s ease-in-out infinite;
     }
 
     @keyframes logoFloat {
@@ -607,16 +708,17 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 5px 13px;
-      margin: 14px 0 13px;
+      padding: 5px 14px;
+      margin: 13px 0 12px;
       border-radius: 999px;
-      background: rgba(214, 31, 31, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.36);
+      background: rgba(214, 31, 31, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
       color: var(--gold-soft);
       font-size: 10px;
       font-weight: 800;
       letter-spacing: 0.16em;
       text-transform: uppercase;
+      box-shadow: 0 4px 16px rgba(214, 31, 31, 0.18);
     }
 
     .status-dot {
@@ -625,12 +727,12 @@
       border-radius: 999px;
       background: var(--gold);
       box-shadow: 0 0 10px rgba(245, 158, 11, 0.95);
-      animation: pulseDot 1.7s ease-in-out infinite;
+      animation: pulseDot 1.6s ease-in-out infinite;
     }
 
     @keyframes pulseDot {
       0%, 100% { transform: scale(1); opacity: 1; }
-      50%      { transform: scale(1.38); opacity: 0.5; }
+      50%      { transform: scale(1.42); opacity: 0.48; }
     }
 
     .cs-headline {
@@ -639,34 +741,62 @@
       font-weight: 900;
       line-height: 1.09;
       letter-spacing: -0.025em;
-      background: linear-gradient(115deg, #ffffff 10%, #fde68a 42%, #f87171 70%, #ffffff 95%);
-      background-size: 220% auto;
+      background: linear-gradient(115deg, #ffffff 8%, #fde68a 38%, #f87171 68%, #ffffff 95%);
+      background-size: 240% auto;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      animation: headlineShimmer 6.5s linear infinite;
+      animation: headlineShimmer 5.8s linear infinite;
     }
 
     @keyframes headlineShimmer {
       0%   { background-position: 0% center; }
-      100% { background-position: 220% center; }
+      100% { background-position: 240% center; }
     }
 
     .cs-text {
-      margin: 11px auto 0;
+      margin: 10px auto 0;
       max-width: 420px;
-      font-size: clamp(13.5px, 2.4vw, 15.5px);
+      font-size: clamp(13.5px, 2.4vw, 15px);
       line-height: 1.56;
       color: #cbd5e1;
       font-weight: 500;
     }
 
-    /* Feine Trennlinie mit wanderndem Lichtpunkt */
+    /* Kompakte Service-Schlagworte (dezent animierte Pills) */
+    .service-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin: 13px auto 0;
+      max-width: 450px;
+    }
+
+    .chip {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #e2e8f0;
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+    }
+
+    .chip:hover {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--gold-soft);
+      transform: translateY(-1px);
+    }
+
+    /* Trennlinie mit wanderndem Lichtglanz */
     .cs-divider {
       position: relative;
-      width: 84px;
+      width: 96px;
       height: 2px;
-      margin: 18px auto 16px;
+      margin: 16px auto 14px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.12);
       overflow: hidden;
@@ -679,7 +809,7 @@
       width: 46%;
       border-radius: 999px;
       background: linear-gradient(90deg, transparent, var(--brand-bright), var(--gold), transparent);
-      animation: dividerGlide 2.6s ease-in-out infinite;
+      animation: dividerGlide 2.4s ease-in-out infinite;
     }
 
     @keyframes dividerGlide {
@@ -688,71 +818,71 @@
     }
 
     /* =====================================================================
-       KOMPAKTE MUSIK-LEISTE (Auto-Loop + Fade-In/Out + Lautstärke)
+       KOMPAKTE MUSIK-LEISTE (Auto-Start 50% + Loop + Fade-In/Out)
        ===================================================================== */
     .audio-bar {
       display: flex;
       align-items: center;
       gap: 9px;
       width: 100%;
-      max-width: 390px;
-      margin: 0 auto 14px;
+      max-width: 400px;
+      margin: 0 auto 13px;
       padding: 7px 11px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
     }
 
     .audio-bar.is-playing {
-      border-color: rgba(245, 158, 11, 0.34);
-      background: rgba(214, 31, 31, 0.08);
+      border-color: rgba(245, 158, 11, 0.38);
+      background: rgba(214, 31, 31, 0.09);
+      box-shadow: 0 6px 20px rgba(214, 31, 31, 0.16);
     }
 
     .audio-bar.needs-tap {
-      border-color: rgba(245, 158, 11, 0.65);
-      box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35);
-      animation: tapPrompt 2.1s ease-in-out infinite;
+      border-color: rgba(245, 158, 11, 0.72);
+      animation: tapPrompt 1.9s ease-in-out infinite;
     }
 
     @keyframes tapPrompt {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.32); }
-      50%      { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.36); }
+      50%      { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0); }
     }
 
     .audio-toggle {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 30px;
-      height: 30px;
+      width: 31px;
+      height: 31px;
       border: none;
       border-radius: 999px;
-      background: linear-gradient(135deg, var(--brand), #991B1B);
+      background: linear-gradient(135deg, var(--brand-bright), #991B1B);
       color: #ffffff;
       font-size: 12px;
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(214, 31, 31, 0.42);
-      transition: transform 0.18s ease, filter 0.18s ease;
+      box-shadow: 0 4px 14px rgba(214, 31, 31, 0.45);
+      transition: transform 0.18s var(--ease-spring), filter 0.18s ease;
     }
 
     .audio-toggle:hover {
-      transform: scale(1.06);
+      transform: scale(1.08);
       filter: brightness(1.08);
     }
 
     .audio-toggle:active {
-      transform: scale(0.95);
+      transform: scale(0.94);
     }
 
     .eq-bars {
       display: inline-flex;
       align-items: flex-end;
       gap: 2px;
-      height: 14px;
+      height: 15px;
       flex-shrink: 0;
-      width: 16px;
+      width: 18px;
       justify-content: center;
     }
 
@@ -760,18 +890,18 @@
       width: 2.5px;
       height: 4px;
       border-radius: 2px;
-      background: linear-gradient(to top, var(--brand-bright), var(--gold));
+      background: linear-gradient(to top, var(--brand-bright), var(--gold-soft));
       transition: height 0.2s ease;
     }
 
-    .audio-bar.is-playing .eq-bars span:nth-child(1) { animation: eqBounce 0.72s ease-in-out infinite alternate; }
-    .audio-bar.is-playing .eq-bars span:nth-child(2) { animation: eqBounce 0.56s ease-in-out 0.15s infinite alternate; }
-    .audio-bar.is-playing .eq-bars span:nth-child(3) { animation: eqBounce 0.68s ease-in-out 0.3s infinite alternate; }
-    .audio-bar.is-playing .eq-bars span:nth-child(4) { animation: eqBounce 0.52s ease-in-out 0.1s infinite alternate; }
+    .audio-bar.is-playing .eq-bars span:nth-child(1) { animation: eqBounce 0.68s ease-in-out infinite alternate; }
+    .audio-bar.is-playing .eq-bars span:nth-child(2) { animation: eqBounce 0.52s ease-in-out 0.14s infinite alternate; }
+    .audio-bar.is-playing .eq-bars span:nth-child(3) { animation: eqBounce 0.64s ease-in-out 0.28s infinite alternate; }
+    .audio-bar.is-playing .eq-bars span:nth-child(4) { animation: eqBounce 0.48s ease-in-out 0.08s infinite alternate; }
 
     @keyframes eqBounce {
       0%   { height: 3px; }
-      100% { height: 14px; }
+      100% { height: 15px; }
     }
 
     .audio-meta {
@@ -785,7 +915,7 @@
       display: block;
       font-size: 11px;
       font-weight: 700;
-      color: #f1f5f9;
+      color: #f8fafc;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -814,7 +944,7 @@
       width: 64px;
       height: 4px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.18);
+      background: linear-gradient(90deg, var(--gold) 50%, rgba(255, 255, 255, 0.18) 50%);
       outline: none;
       cursor: pointer;
     }
@@ -827,7 +957,7 @@
       border-radius: 50%;
       background: var(--gold-soft);
       border: 2px solid var(--brand);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
       cursor: pointer;
     }
 
@@ -844,12 +974,12 @@
       font-size: 10px;
       font-weight: 700;
       color: var(--gold-soft);
-      width: 28px;
+      width: 30px;
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
 
-    /* Kompakte Fußzeile */
+    /* Fußzeile & Replay */
     .cs-footer {
       font-size: 10.5px;
       font-weight: 700;
@@ -859,7 +989,7 @@
     }
 
     .replay-btn {
-      margin-top: 13px;
+      margin-top: 12px;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -876,14 +1006,14 @@
     }
 
     .replay-btn:hover {
-      background: rgba(214, 31, 31, 0.22);
-      border-color: rgba(248, 113, 113, 0.45);
+      background: rgba(214, 31, 31, 0.24);
+      border-color: rgba(248, 113, 113, 0.48);
       color: #ffffff;
       transform: translateY(-1px);
     }
 
     /* =====================================================================
-       MOBILOPTIMIERUNG (Kompakt & ohne Abschneiden auch auf kleinen Handys)
+       MOBILOPTIMIERUNG
        ===================================================================== */
     @media (max-width: 480px) {
       .six-grid {
@@ -914,13 +1044,13 @@
       }
     }
 
-    @media (max-height: 620px) {
+    @media (max-height: 640px) {
       .cs-card {
         padding: 16px 18px 14px;
       }
       .cs-logo-wrap {
-        width: 68px;
-        height: 68px;
+        width: 72px;
+        height: 72px;
         margin-bottom: 6px;
       }
       .cs-logo {
@@ -928,10 +1058,13 @@
         height: 64px;
       }
       .status-pill {
-        margin: 10px 0 9px;
+        margin: 9px 0 8px;
       }
       .cs-divider {
-        margin: 12px auto 11px;
+        margin: 12px auto 10px;
+      }
+      .service-chips {
+        margin-top: 9px;
       }
     }
 
@@ -945,19 +1078,21 @@
   </style>
 </head>
 <body class="splash-lock">
-  <!-- Ambient Glow & Partikel -->
+  <!-- Ambient Glow, Lichtkegel & Funken -->
   <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-rays"></div>
     <div class="orb orb-red"></div>
     <div class="orb orb-gold"></div>
     <div class="orb orb-deep"></div>
     <div class="sparks">
-      <span class="spark" style="--x:12%; --d:10s; --delay:0s;"></span>
-      <span class="spark is-red" style="--x:24%; --d:12s; --delay:2.2s;"></span>
-      <span class="spark" style="--x:38%; --d:9s;  --delay:4.1s;"></span>
-      <span class="spark is-red" style="--x:55%; --d:11s; --delay:1.3s;"></span>
-      <span class="spark" style="--x:69%; --d:10.5s; --delay:3.4s;"></span>
-      <span class="spark is-red" style="--x:82%; --d:13s; --delay:0.8s;"></span>
-      <span class="spark" style="--x:91%; --d:9.5s; --delay:5.2s;"></span>
+      <span class="spark" style="--x:8%;  --d:10.5s; --delay:0s;   --s:3px;"></span>
+      <span class="spark is-red" style="--x:19%; --d:12s;   --delay:2.1s; --s:3.5px;"></span>
+      <span class="spark is-white" style="--x:31%; --d:9.2s;  --delay:4.2s; --s:2px;"></span>
+      <span class="spark" style="--x:44%; --d:11.4s; --delay:1.1s; --s:3px;"></span>
+      <span class="spark is-red" style="--x:57%; --d:10.2s; --delay:3.3s; --s:3px;"></span>
+      <span class="spark is-white" style="--x:68%; --d:13.2s; --delay:0.7s; --s:2.5px;"></span>
+      <span class="spark" style="--x:80%; --d:9.8s;  --delay:2.8s; --s:3px;"></span>
+      <span class="spark is-red" style="--x:92%; --d:11.6s; --delay:5.0s; --s:3px;"></span>
     </div>
   </div>
 
@@ -1052,38 +1187,48 @@
   <main id="comingSoon">
     <div class="cs-frame">
       <div class="cs-card">
-        <div class="cs-logo-wrap">
+        <div class="cs-logo-wrap stagger d1">
+          <span class="logo-orbit" aria-hidden="true"></span>
           <div id="mainLogoSlot"></div>
         </div>
-        <div class="brand-wordmark">CLEAN<span>&amp;</span>GO</div>
-        <div class="brand-sub">
+        <div class="brand-wordmark stagger d2">CLEAN<span>&amp;</span>GO</div>
+        <div class="brand-sub stagger d2">
           DIENSTLEISTUNGEN
           <span class="brand-owner">Inh. Nuri Ispirli</span>
         </div>
 
-        <div class="status-pill">
+        <div class="status-pill stagger d3">
           <span class="status-dot" aria-hidden="true"></span>
           In Kürze verfügbar
         </div>
 
-        <h1 class="cs-headline">Die Seite ist noch im Aufbau.</h1>
+        <h1 class="cs-headline stagger d3">Die Seite ist noch im Aufbau.</h1>
 
-        <p class="cs-text">
+        <p class="cs-text stagger d4">
           Wir arbeiten gerade am Feinschliff unseres neuen Online-Auftritts.
           In Kürze sind wir hier wieder für Sie verfügbar – bis bald!
         </p>
 
-        <div class="cs-divider" aria-hidden="true"></div>
+        <div class="service-chips stagger d4" aria-label="Unsere Leistungen">
+          <span class="chip">Teppich</span>
+          <span class="chip">Garten</span>
+          <span class="chip">Gebäude</span>
+          <span class="chip">Büro</span>
+          <span class="chip">Winterdienst</span>
+          <span class="chip">Entrümpelung</span>
+        </div>
 
-        <!-- Kompakte Musik-Steuerung (Auto-Loop mit weichem Fade-In / Fade-Out) -->
-        <div id="audioBar" class="audio-bar" aria-label="Hintergrundmusik-Steuerung">
+        <div class="cs-divider stagger d5" aria-hidden="true"></div>
+
+        <!-- Kompakte Musik-Steuerung (Auto-Start 50% + Loop + Fade-In/Out) -->
+        <div id="audioBar" class="audio-bar stagger d5" aria-label="Hintergrundmusik-Steuerung">
           <button
             type="button"
             id="audioToggleBtn"
             class="audio-toggle"
-            aria-label="Musik abspielen oder pausieren"
-            title="Musik an/aus"
-          >▶</button>
+            aria-label="Musik pausieren oder abspielen"
+            title="Pause / Play"
+          >❚❚</button>
 
           <div class="eq-bars" aria-hidden="true">
             <span></span><span></span><span></span><span></span>
@@ -1091,7 +1236,7 @@
 
           <div class="audio-meta">
             <span class="audio-label">Clean&amp;Go Sound</span>
-            <span id="audioStateText" class="audio-state">Tippen für Musik</span>
+            <span id="audioStateText" class="audio-state">Startet automatisch …</span>
           </div>
 
           <div class="vol-wrap">
@@ -1102,39 +1247,37 @@
               min="0"
               max="100"
               step="1"
-              value="35"
+              value="50"
               aria-label="Lautstärke"
             />
-            <span id="volPct" class="vol-pct">35%</span>
+            <span id="volPct" class="vol-pct">50%</span>
           </div>
         </div>
 
-        <div class="cs-footer">Clean&amp;Go Dienstleistungen · Inh. Nuri Ispirli</div>
+        <div class="cs-footer stagger d6">Clean&amp;Go Dienstleistungen · Inh. Nuri Ispirli</div>
 
-        <button type="button" class="replay-btn" onclick="runSplash()">↻ Animation wiederholen</button>
+        <button type="button" class="replay-btn stagger d6" onclick="runSplash()">↻ Animation wiederholen</button>
       </div>
     </div>
   </main>
 
-  <!-- Verstecktes Audio-Element (GitHub Pages: MP3 liegt direkt neben index.html) -->
-  <audio id="bgMusic" preload="auto" playsinline></audio>
+  <!-- Audio-Element mit autoplay-Attribut für sofortigen Start -->
+  <audio id="bgMusic" preload="auto" autoplay playsinline></audio>
 
   <script>
     // =========================================================================
-    // EINSTELLUNGEN FÜR DIE HINTERGRUNDMUSIK (einfach hier anpassen)
+    // EINSTELLUNGEN FÜR DIE HINTERGRUNDMUSIK
     // =========================================================================
     const AUDIO_CONFIG = {
-      // Empfohlen für GitHub Pages: Datei direkt im selben Ordner wie index.html
-      // Alternativ z. B. "https://cdn.jsdelivr.net/gh/USER/REPO@main/Berlin_im_Takt.mp3"
       src: "./Berlin_im_Takt.mp3",
       fallbackSrcs: [
         "./assets/audio/Berlin_im_Takt.mp3",
         "./audio/Berlin_im_Takt.mp3"
       ],
-      targetVolume: 0.35,   // Standard-Lautstärke (0.00 = stumm, 0.35 = 35 %, 1.00 = max.)
-      fadeInSec: 2.2,       // Sanftes Einblenden zu Beginn jedes Durchlaufs (Sekunden)
-      fadeOutSec: 2.8,      // Sanftes Ausblenden vor Ende jedes Durchlaufs (Sekunden)
-      loopPauseMs: 350      // Kurze Pause zwischen Ausblenden und neuem Einblenden (ms)
+      targetVolume: 0.50,   // Standard-Startlautstärke: 50 %
+      fadeInSec: 2.2,       // Sanftes Einblenden zu Beginn jedes Durchlaufs
+      fadeOutSec: 2.8,      // Sanftes Ausblenden vor Ende jedes Durchlaufs
+      loopPauseMs: 350      // Kurze Pause vor dem nächsten Durchlauf (ms)
     };
 
     // =========================================================================
@@ -1178,7 +1321,7 @@
     }
 
     // =========================================================================
-    // MUSIK-ENGINE: DAUERSCHLEIFE MIT WEICHEM FADE-IN & FADE-OUT (iOS + Desktop)
+    // MUSIK-ENGINE: SOFORT-AUTOPLAY (50 %) + ENDLOS-LOOP + FADE-IN / FADE-OUT
     // =========================================================================
     const audioEl = document.getElementById('bgMusic');
     const audioBar = document.getElementById('audioBar');
@@ -1204,11 +1347,16 @@
     let fadeToken = 0;
     let splashFinished = false;
 
-    // Web Audio API (damit Fade-In/Out auch auf iPhone/iPad Safari sauber klappt!)
+    // Web Audio API (damit Fade-In/Out auch auf iPhone/iPad Safari sauber läuft)
     let audioCtx = null;
     let gainNode = null;
     let usingWebAudio = false;
     const isFileProto = location.protocol === 'file:';
+
+    function paintSliderTrack(pct) {
+      volSlider.style.background =
+        `linear-gradient(90deg, var(--gold) ${pct}%, rgba(255, 255, 255, 0.18) ${pct}%)`;
+    }
 
     function setupAudioSource() {
       if (audioSrcIdx >= audioSrcList.length) {
@@ -1297,6 +1445,7 @@
       const pct = Math.round(targetVol * 100);
       volSlider.value = String(pct);
       volPct.textContent = pct + '%';
+      paintSliderTrack(pct);
 
       audioBar.classList.toggle('is-playing', isPlaying && !userPaused && targetVol > 0);
       audioBar.classList.toggle('needs-tap', Boolean(needsTapPrompt));
@@ -1307,15 +1456,15 @@
       } else if (audioLoadFailed) {
         audioStateText.textContent = 'Audiodatei fehlt';
       } else if (userPaused) {
-        audioStateText.textContent = 'Pausiert · Tippen für Start';
+        audioStateText.textContent = 'Pausiert · Play drücken';
       } else if (isLoopWaiting) {
         audioStateText.textContent = 'Neustart mit Fade-In …';
       } else if (isPlaying) {
-        audioStateText.textContent = 'Läuft in Dauerschleife (Fade)';
+        audioStateText.textContent = 'Dauerschleife · ' + pct + ' %';
       } else if (autoplayBlocked) {
-        audioStateText.textContent = 'Tippen zum Starten';
+        audioStateText.textContent = 'Kurz tippen für Ton (50 %)';
       } else {
-        audioStateText.textContent = 'Bereit';
+        audioStateText.textContent = 'Startet automatisch …';
       }
     }
 
@@ -1340,7 +1489,7 @@
       if (usingWebAudio && audioCtx && audioCtx.state === 'suspended') {
         audioCtx.resume().catch(() => {});
       }
-      if (!isPlaying && splashFinished) {
+      if (!isPlaying) {
         startTrackWithFadeIn(true);
       }
     }
@@ -1379,7 +1528,7 @@
       } catch (err) {
         isPlaying = false;
         autoplayBlocked = true;
-        updateAudioUI('Tippen für Musik', true);
+        updateAudioUI('Kurz tippen für Ton (50 %)', true);
         addUnlockListeners();
       }
     }
@@ -1419,7 +1568,6 @@
       }
     });
 
-    // Sicherheitsnetz: falls ein Browser timeupdate drosselt (z. B. Hintergrundtab)
     audioEl.addEventListener('ended', () => {
       if (!userPaused) scheduleLoopRestart();
     });
@@ -1453,7 +1601,9 @@
 
     volSlider.addEventListener('input', () => {
       targetVol = Math.max(0, Math.min(1, Number(volSlider.value) / 100));
-      volPct.textContent = Math.round(targetVol * 100) + '%';
+      const pct = Math.round(targetVol * 100);
+      volPct.textContent = pct + '%';
+      paintSliderTrack(pct);
       if (isPlaying && !userPaused && !isFadingOutForEnd && !isFadingOutForPause) {
         if (fadeRaf) {
           cancelAnimationFrame(fadeRaf);
@@ -1465,12 +1615,14 @@
       }
     });
 
-    // Initiale Audiodatei vorbereiten & Standardwert setzen
+    // Sofort beim Laden der Seite (erste Einwahl) Quelle laden & Autoplay mit 50 % starten!
     setupAudioSource();
-    updateAudioUI('Startet nach Intro …', false);
+    updateAudioUI('Startet automatisch …', false);
+    addUnlockListeners();
+    startTrackWithFadeIn(true);
 
     // =========================================================================
-    // EINGANGSANIMATION (PHASE 1 -> PHASE 2 -> COMING SOON + MUSIK START)
+    // EINGANGSANIMATION (PHASE 1 -> PHASE 2 -> COMING SOON)
     // =========================================================================
     let timers = [];
 
@@ -1496,34 +1648,33 @@
       pFill.style.width = '0%';
       cards.forEach(c => c.classList.remove('show'));
 
-      // Phase 1: 6 Leistungen knackig nacheinander + Fortschrittsbalken
+      // Phase 1: Alle 6 Leistungen nacheinander mit Lichtglanz & Fortschritt
       cards.forEach((card, i) => {
         timers.push(setTimeout(() => {
           card.classList.add('show');
           pFill.style.width = Math.round(((i + 1) / cards.length) * 100) + '%';
-        }, 70 + i * 145));
+        }, 70 + i * 140));
       });
 
       // Kurzer eleganter Ausblend-Übergang von Phase 1
       timers.push(setTimeout(() => {
         step1.classList.add('phase-exit');
-      }, 1480));
+      }, 1450));
 
-      // Phase 2: Logo + Pulse-Ringe + Wordmark + Inh. Nuri Ispirli
+      // Phase 2: Logo + Doppel-Pulse-Ringe + Wordmark + Inh. Nuri Ispirli
       timers.push(setTimeout(() => {
         step1.classList.add('hidden');
         step2.classList.remove('hidden');
         mountLogo('splashLogoSlot', 'splash-logo-img');
         void bar.offsetWidth;
         bar.classList.add('is-playing');
-      }, 1780));
+      }, 1750));
 
-      // Übergang zur kompakten Coming-Soon-Seite + Musik-Start
-      timers.push(setTimeout(() => finishSplash(), 3280));
+      // Übergang zur kompakten Coming-Soon-Seite
+      timers.push(setTimeout(() => finishSplash(false), 3220));
     }
 
     function handleSkip() {
-      // Direkt im Klick-Event starten, damit iOS Safari & Chrome den Ton sofort freigeben!
       userPaused = false;
       if (!isPlaying && !audioLoadFailed) {
         startTrackWithFadeIn(true);
@@ -1539,7 +1690,7 @@
       document.body.classList.remove('splash-lock');
       setTimeout(() => {
         document.getElementById('comingSoon').classList.add('visible');
-        if (!fromUserClick && !isPlaying && !userPaused && !audioLoadFailed) {
+        if (!isPlaying && !userPaused && !audioLoadFailed) {
           startTrackWithFadeIn(true);
         }
       }, fromUserClick ? 40 : 120);

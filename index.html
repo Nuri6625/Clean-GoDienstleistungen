@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Clean&amp;Go Dienstleistungen – In Kürze verfügbar</title>
   <meta name="theme-color" content="#050609" />
-  <meta name="description" content="Clean&amp;Go Dienstleistungen – Inh. Nuri Ispirli. Unsere Website ist noch im Aufbau und in Kürze für Sie verfügbar." />
+  <meta name="description" content="Clean&amp;Go Dienstleistungen – Inh. Nuri Ispirli. Wir arbeiten am Feinschliff unseres neuen Online-Auftritts. In Kürze wieder für Sie verfügbar!" />
   <meta property="og:title" content="Clean&amp;Go Dienstleistungen – In Kürze verfügbar" />
-  <meta property="og:description" content="Wir arbeiten gerade am Feinschliff unseres neuen Online-Auftritts. In Kürze sind wir wieder für Sie da!" />
+  <meta property="og:description" content="Wir arbeiten am Feinschliff unseres neuen Online-Auftritts. In Kürze sind wir wieder für Sie verfügbar – bis bald!" />
+  <meta property="og:image" content="./cleanandgo-icon-512.png" />
   <link rel="icon" type="image/png" href="./cleanandgo-icon-512.png" />
   <link rel="apple-touch-icon" href="./cleanandgo-icon-512.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -58,7 +59,7 @@
     }
 
     /* =====================================================================
-       AMBIENT HINTERGRUND (Aurora-Orbs, Lichtstrahlen, Grid & Live-Canvas)
+       AMBIENT HINTERGRUND (Aurora, Lichtstrahlen, Grid & Interaktives Canvas)
        ===================================================================== */
     .ambient-bg {
       position: fixed;
@@ -66,7 +67,7 @@
       z-index: 0;
       pointer-events: none;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 35%, #12070a 0%, #06070c 52%, #030407 100%);
+      background: radial-gradient(circle at 50% 34%, #16070c 0%, #07080e 52%, #030407 100%);
     }
 
     .ambient-bg::before {
@@ -74,35 +75,35 @@
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
-      background-size: 36px 36px;
-      mask-image: radial-gradient(circle at 50% 45%, #000 0%, rgba(0,0,0,0.28) 54%, transparent 86%);
-      -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 0%, rgba(0,0,0,0.28) 54%, transparent 86%);
-      opacity: 0.7;
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: radial-gradient(circle at 50% 45%, #000 0%, rgba(0,0,0,0.34) 54%, transparent 86%);
+      -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 0%, rgba(0,0,0,0.34) 54%, transparent 86%);
+      opacity: 0.72;
     }
 
     .ambient-rays {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 155vmax;
-      height: 155vmax;
+      width: 165vmax;
+      height: 165vmax;
       transform: translate(-50%, -50%);
       background: conic-gradient(
         from 0deg,
         transparent 0deg,
-        rgba(214, 31, 31, 0.065) 26deg,
-        transparent 62deg,
-        rgba(245, 158, 11, 0.05) 108deg,
-        transparent 154deg,
-        rgba(214, 31, 31, 0.045) 212deg,
-        transparent 262deg,
-        rgba(245, 158, 11, 0.045) 316deg,
+        rgba(214, 31, 31, 0.085) 24deg,
+        transparent 58deg,
+        rgba(245, 158, 11, 0.065) 106deg,
+        transparent 150deg,
+        rgba(214, 31, 31, 0.06) 210deg,
+        transparent 258deg,
+        rgba(245, 158, 11, 0.06) 312deg,
         transparent 360deg
       );
-      animation: raysSpin 46s linear infinite;
-      opacity: 0.9;
+      animation: raysSpin 36s linear infinite;
+      opacity: 0.95;
     }
 
     @keyframes raysSpin {
@@ -112,49 +113,49 @@
     .orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(82px);
+      filter: blur(80px);
       will-change: transform, opacity;
     }
 
     .orb-red {
-      width: min(82vw, 600px);
-      height: min(82vw, 600px);
-      top: -16%;
+      width: min(86vw, 640px);
+      height: min(86vw, 640px);
+      top: -18%;
       left: 50%;
       transform: translateX(-50%);
-      background: radial-gradient(circle, rgba(214, 31, 31, 0.38) 0%, rgba(214, 31, 31, 0) 70%);
-      animation: orbDriftA 10s ease-in-out infinite alternate;
+      background: radial-gradient(circle, rgba(225, 29, 29, 0.44) 0%, rgba(214, 31, 31, 0) 70%);
+      animation: orbDriftA 9s ease-in-out infinite alternate;
     }
 
     .orb-gold {
-      width: min(70vw, 480px);
-      height: min(70vw, 480px);
+      width: min(72vw, 500px);
+      height: min(72vw, 500px);
       bottom: -18%;
-      right: 8%;
-      background: radial-gradient(circle, rgba(245, 158, 11, 0.25) 0%, rgba(245, 158, 11, 0) 70%);
-      animation: orbDriftB 12.5s ease-in-out infinite alternate;
+      right: 6%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.30) 0%, rgba(245, 158, 11, 0) 70%);
+      animation: orbDriftB 11.5s ease-in-out infinite alternate;
     }
 
     .orb-deep {
-      width: min(60vw, 420px);
-      height: min(60vw, 420px);
+      width: min(62vw, 440px);
+      height: min(62vw, 440px);
       bottom: 4%;
-      left: 4%;
-      background: radial-gradient(circle, rgba(153, 27, 27, 0.28) 0%, rgba(153, 27, 27, 0) 72%);
-      animation: orbDriftC 14.5s ease-in-out infinite alternate;
+      left: 3%;
+      background: radial-gradient(circle, rgba(185, 28, 28, 0.32) 0%, rgba(153, 27, 27, 0) 72%);
+      animation: orbDriftC 13.5s ease-in-out infinite alternate;
     }
 
     @keyframes orbDriftA {
-      0%   { transform: translate(-55%, 0) scale(1); opacity: 0.78; }
-      100% { transform: translate(-44%, 10%) scale(1.18); opacity: 1; }
+      0%   { transform: translate(-56%, 0) scale(1); opacity: 0.8; }
+      100% { transform: translate(-43%, 11%) scale(1.22); opacity: 1; }
     }
     @keyframes orbDriftB {
-      0%   { transform: translate(0, 0) scale(0.92); opacity: 0.68; }
-      100% { transform: translate(-12%, -10%) scale(1.18); opacity: 1; }
+      0%   { transform: translate(0, 0) scale(0.92); opacity: 0.7; }
+      100% { transform: translate(-13%, -11%) scale(1.2); opacity: 1; }
     }
     @keyframes orbDriftC {
-      0%   { transform: translate(0, 0) scale(1); opacity: 0.56; }
-      100% { transform: translate(12%, -8%) scale(1.2); opacity: 0.9; }
+      0%   { transform: translate(0, 0) scale(1); opacity: 0.6; }
+      100% { transform: translate(13%, -9%) scale(1.22); opacity: 0.94; }
     }
 
     #sparkCanvas {
@@ -166,7 +167,27 @@
     }
 
     /* =====================================================================
-       1. EINGANGSANIMATION: PHASE 1 (6 LEISTUNGEN) -> PHASE 2 (LOGO FINALE)
+       FREIGESTELLTES LOGO (OHNE SCHWARZEN HINTERGRUND - SPLASH & MAIN)
+       ===================================================================== */
+    .logo-slot {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      pointer-events: none;
+    }
+
+    .logo-blend-fallback {
+      mix-blend-mode: lighten !important;
+      filter: contrast(1.1) saturate(1.14) brightness(1.04) !important;
+    }
+
+    /* =====================================================================
+       1. EINGANGSANIMATION: PHASE 1 (LEISTUNGEN) -> PHASE 2 (FREIES LOGO)
        ===================================================================== */
     #splashOverlay {
       position: fixed;
@@ -177,13 +198,13 @@
       align-items: center;
       justify-content: center;
       padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom));
-      background: radial-gradient(circle at 50% 42%, rgba(32, 10, 14, 0.94) 0%, rgba(7, 8, 13, 0.97) 58%, rgba(4, 5, 7, 0.99) 100%);
-      transition: opacity 0.68s var(--ease-out), transform 0.68s var(--ease-out), visibility 0.68s ease;
+      background: radial-gradient(circle at 50% 42%, rgba(36, 10, 15, 0.93) 0%, rgba(7, 8, 13, 0.97) 58%, rgba(4, 5, 7, 0.99) 100%);
+      transition: opacity 0.72s var(--ease-out), transform 0.72s var(--ease-out), visibility 0.72s ease;
     }
 
     #splashOverlay.splash-done {
       opacity: 0;
-      transform: scale(1.045);
+      transform: scale(1.06);
       visibility: hidden;
       pointer-events: none;
     }
@@ -211,8 +232,8 @@
     }
 
     .skip-btn:hover {
-      background: rgba(214, 31, 31, 0.34);
-      border-color: rgba(248, 113, 113, 0.55);
+      background: rgba(214, 31, 31, 0.36);
+      border-color: rgba(248, 113, 113, 0.6);
       transform: translateY(-1px);
     }
 
@@ -227,18 +248,17 @@
       text-align: center;
     }
 
-    /* Phase 1: Kompakte 6-Leistungen-Übersicht */
     #splashStep1 {
       width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      transition: opacity 0.36s ease, transform 0.36s ease;
+      transition: opacity 0.38s ease, transform 0.38s var(--ease-out);
     }
 
     #splashStep1.phase-exit {
       opacity: 0;
-      transform: scale(0.94) translateY(-10px);
+      transform: scale(0.92) translateY(-12px);
     }
 
     .step-eyebrow {
@@ -256,9 +276,9 @@
     .step-eyebrow::before,
     .step-eyebrow::after {
       content: '';
-      width: 18px;
+      width: 20px;
       height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(248, 113, 113, 0.8));
+      background: linear-gradient(90deg, transparent, rgba(248, 113, 113, 0.85));
     }
     .step-eyebrow::after {
       transform: scaleX(-1);
@@ -266,8 +286,8 @@
 
     .six-progress {
       width: 100%;
-      max-width: 250px;
-      height: 2.5px;
+      max-width: 260px;
+      height: 3px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.1);
       overflow: hidden;
@@ -279,7 +299,7 @@
       width: 0%;
       border-radius: 999px;
       background: linear-gradient(90deg, var(--brand), var(--gold), #fff7d6);
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.72);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.85);
       transition: width 0.28s var(--ease-out);
     }
 
@@ -304,9 +324,9 @@
       -webkit-backdrop-filter: blur(12px);
       text-align: left;
       opacity: 0;
-      transform: translateY(15px) scale(0.94);
+      transform: translateY(18px) scale(0.92);
       transition: opacity 0.34s var(--ease-out),
-                  transform 0.38s var(--ease-spring),
+                  transform 0.42s var(--ease-spring),
                   border-color 0.35s ease,
                   box-shadow 0.35s ease;
     }
@@ -315,7 +335,7 @@
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.2) 50%, transparent 80%);
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.24) 50%, transparent 80%);
       transform: translateX(-115%);
       pointer-events: none;
     }
@@ -323,29 +343,29 @@
     .six-card.show {
       opacity: 1;
       transform: translateY(0) scale(1);
-      border-color: rgba(248, 113, 113, 0.38);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+      border-color: rgba(245, 158, 11, 0.42);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), 0 0 18px rgba(214, 31, 31, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.15);
     }
 
     .six-card.show::after {
-      animation: cardSheen 0.68s ease 0.08s forwards;
+      animation: cardSheen 0.68s ease 0.06s forwards;
     }
 
     @keyframes cardSheen {
-      100% { transform: translateX(120%); }
+      100% { transform: translateX(125%); }
     }
 
     .six-icon {
       width: 33px;
       height: 33px;
       border-radius: 10px;
-      background: linear-gradient(135deg, #E11D1D, var(--brand-deep));
+      background: linear-gradient(135deg, #EF4444, var(--brand-deep));
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 15px;
       flex-shrink: 0;
-      box-shadow: 0 5px 14px rgba(214, 31, 31, 0.46);
+      box-shadow: 0 5px 14px rgba(214, 31, 31, 0.5);
     }
 
     .six-body {
@@ -382,7 +402,7 @@
       flex-shrink: 0;
       opacity: 0;
       transform: scale(0.35) rotate(-30deg);
-      transition: opacity 0.24s ease 0.14s, transform 0.34s var(--ease-spring) 0.14s;
+      transition: opacity 0.24s ease 0.12s, transform 0.34s var(--ease-spring) 0.12s;
     }
 
     .six-card.show .six-check {
@@ -390,7 +410,7 @@
       transform: scale(1) rotate(0deg);
     }
 
-    /* Phase 2: Logo + Doppel-Pulse-Ring + Wordmark + Inh. */
+    /* Phase 2: Freistehendes Logo + Energie-Aura + 3x Shockwave-Ringe */
     #splashStep2 {
       display: flex;
       flex-direction: column;
@@ -403,56 +423,72 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      width: 162px;
-      height: 162px;
-      margin-bottom: 12px;
+      width: 176px;
+      height: 176px;
+      margin-bottom: 10px;
+    }
+
+    .splash-glow-core {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.42) 0%, rgba(245, 158, 11, 0.18) 45%, transparent 72%);
+      filter: blur(12px);
+      animation: corePulse 1.6s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes corePulse {
+      0%   { transform: scale(0.88); opacity: 0.65; }
+      100% { transform: scale(1.16); opacity: 1; }
     }
 
     .halo-ring {
       position: absolute;
       inset: 6px;
       border-radius: 50%;
-      border: 1.5px solid rgba(245, 158, 11, 0.65);
+      border: 1.5px solid rgba(245, 158, 11, 0.72);
       opacity: 0;
-      animation: haloPulse 1.35s var(--ease-out) forwards;
+      animation: haloPulse 1.45s var(--ease-out) forwards;
     }
 
     .halo-ring.r2 {
-      border-color: rgba(214, 31, 31, 0.65);
-      animation-delay: 0.22s;
+      border-color: rgba(239, 68, 68, 0.75);
+      animation-delay: 0.2s;
     }
 
     .halo-ring.r3 {
-      border-color: rgba(255, 255, 255, 0.35);
-      animation-delay: 0.42s;
+      border-color: rgba(255, 255, 255, 0.42);
+      animation-delay: 0.4s;
     }
 
     @keyframes haloPulse {
-      0%   { opacity: 0.92; transform: scale(0.6); }
-      100% { opacity: 0; transform: scale(1.58); }
+      0%   { opacity: 0.96; transform: scale(0.55); }
+      100% { opacity: 0; transform: scale(1.68); }
     }
 
     .splash-logo-img {
       position: relative;
-      z-index: 2;
-      width: 130px;
-      height: 130px;
-      max-width: 36vw;
-      max-height: 36vw;
+      z-index: 3;
+      width: 138px;
+      height: 138px;
+      max-width: 38vw;
+      max-height: 38vw;
       object-fit: contain;
       display: block;
-      filter: drop-shadow(0 12px 34px rgba(214, 31, 31, 0.66)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.72));
-      animation: logoPopIn 0.66s var(--ease-spring) both;
+      background: transparent;
+      filter: drop-shadow(0 0 26px rgba(239, 68, 68, 0.72)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.55));
+      animation: logoPopIn 0.72s var(--ease-spring) both;
     }
 
     @keyframes logoPopIn {
-      0%   { opacity: 0; transform: scale(0.62) translateY(14px); filter: blur(6px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+      0%   { opacity: 0; transform: scale(0.52) translateY(16px) rotate(-6deg); filter: blur(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0) rotate(0deg); filter: drop-shadow(0 0 26px rgba(239, 68, 68, 0.72)) drop-shadow(0 10px 22px rgba(0, 0, 0, 0.55)); }
     }
 
     .brand-wordmark {
       font-family: 'Outfit', sans-serif;
-      font-size: clamp(27px, 5.8vw, 40px);
+      font-size: clamp(25px, 5.4vw, 37px);
       font-weight: 900;
       letter-spacing: -0.025em;
       color: #ffffff;
@@ -462,12 +498,12 @@
 
     .brand-wordmark span {
       color: var(--brand-bright);
-      text-shadow: 0 0 22px rgba(214, 31, 31, 0.56);
+      text-shadow: 0 0 24px rgba(239, 68, 68, 0.65);
     }
 
     .brand-sub {
-      margin-top: 5px;
-      font-size: 10.5px;
+      margin-top: 4px;
+      font-size: 10px;
       font-weight: 800;
       letter-spacing: 0.28em;
       text-transform: uppercase;
@@ -476,8 +512,8 @@
 
     .brand-owner {
       display: block;
-      margin-top: 3px;
-      font-size: 11.5px;
+      margin-top: 2px;
+      font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.05em;
       text-transform: none;
@@ -485,10 +521,10 @@
     }
 
     .splash-bar {
-      width: 200px;
-      max-width: 68vw;
+      width: 210px;
+      max-width: 70vw;
       height: 3px;
-      margin-top: 18px;
+      margin-top: 16px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.12);
       overflow: hidden;
@@ -499,11 +535,11 @@
       height: 100%;
       border-radius: 999px;
       background: linear-gradient(90deg, var(--brand), var(--gold), #ffffff);
-      box-shadow: 0 0 14px rgba(245, 158, 11, 0.75);
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.85);
     }
 
     .splash-bar.is-playing .splash-bar-fill {
-      animation: barFill 1.2s var(--ease-out) 0.1s forwards;
+      animation: barFill 1.25s var(--ease-out) 0.08s forwards;
     }
 
     @keyframes barFill {
@@ -512,7 +548,7 @@
     }
 
     /* =====================================================================
-       2. KOMPAKTE PREMIUM-KARTE ("DIE SEITE IST NOCH IM AUFBAU.")
+       2. KOMPAKTE 100%-PREMIUM-KARTE ("DIE SEITE IST NOCH IM AUFBAU.")
        ===================================================================== */
     #comingSoon {
       position: relative;
@@ -523,12 +559,12 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: max(18px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
+      padding: max(14px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom));
       text-align: center;
       opacity: 0;
-      transform: translateY(18px) scale(0.97);
-      filter: blur(5px);
-      transition: opacity 0.75s var(--ease-out), transform 0.75s var(--ease-out), filter 0.75s var(--ease-out);
+      transform: translateY(20px) scale(0.96);
+      filter: blur(6px);
+      transition: opacity 0.78s var(--ease-out), transform 0.78s var(--ease-out), filter 0.78s var(--ease-out);
       perspective: 1100px;
     }
 
@@ -540,34 +576,35 @@
 
     #comingSoon .stagger {
       opacity: 0;
-      transform: translateY(11px);
-      transition: opacity 0.52s var(--ease-out), transform 0.52s var(--ease-out);
+      transform: translateY(12px);
+      transition: opacity 0.54s var(--ease-out), transform 0.54s var(--ease-out);
     }
     #comingSoon.visible .stagger {
       opacity: 1;
       transform: translateY(0);
     }
-    #comingSoon.visible .stagger.d1 { transition-delay: 0.05s; }
-    #comingSoon.visible .stagger.d2 { transition-delay: 0.12s; }
-    #comingSoon.visible .stagger.d3 { transition-delay: 0.20s; }
-    #comingSoon.visible .stagger.d4 { transition-delay: 0.28s; }
-    #comingSoon.visible .stagger.d5 { transition-delay: 0.36s; }
-    #comingSoon.visible .stagger.d6 { transition-delay: 0.44s; }
+    #comingSoon.visible .stagger.d1 { transition-delay: 0.04s; }
+    #comingSoon.visible .stagger.d2 { transition-delay: 0.11s; }
+    #comingSoon.visible .stagger.d3 { transition-delay: 0.18s; }
+    #comingSoon.visible .stagger.d4 { transition-delay: 0.26s; }
+    #comingSoon.visible .stagger.d5 { transition-delay: 0.34s; }
+    #comingSoon.visible .stagger.d6 { transition-delay: 0.42s; }
+    #comingSoon.visible .stagger.d7 { transition-delay: 0.50s; }
 
-    /* Animierter Rot-Gold-Lichtrahmen + 3D-Tilt-Container */
     .cs-frame {
       position: relative;
       width: 100%;
-      max-width: 536px;
+      max-width: 530px;
       padding: 1.5px;
-      border-radius: 28px;
+      border-radius: 26px;
       overflow: hidden;
       transform-style: preserve-3d;
       will-change: transform;
       transition: transform 0.22s ease-out, box-shadow 0.3s ease;
       box-shadow:
-        0 30px 90px rgba(0, 0, 0, 0.9),
-        0 0 calc(36px + var(--beat) * 32px) rgba(214, 31, 31, calc(0.15 + var(--beat) * 0.2));
+        0 30px 90px rgba(0, 0, 0, 0.92),
+        0 0 calc(40px + var(--beat) * 38px) rgba(214, 31, 31, calc(0.18 + var(--beat) * 0.24)),
+        0 0 calc(20px + var(--beat) * 20px) rgba(245, 158, 11, calc(0.08 + var(--beat) * 0.12));
     }
 
     .cs-frame::before {
@@ -576,14 +613,16 @@
       inset: -65%;
       background: conic-gradient(
         from 0deg,
-        rgba(255, 255, 255, 0.05) 0deg,
-        rgba(214, 31, 31, 0.78) 55deg,
-        rgba(245, 158, 11, 0.85) 108deg,
-        rgba(255, 255, 255, 0.28) 142deg,
-        rgba(255, 255, 255, 0.04) 195deg,
+        rgba(255, 255, 255, 0.04) 0deg,
+        rgba(214, 31, 31, 0.85) 52deg,
+        rgba(245, 158, 11, 0.92) 105deg,
+        rgba(255, 255, 255, 0.42) 138deg,
+        rgba(255, 255, 255, 0.04) 185deg,
+        rgba(214, 31, 31, 0.45) 248deg,
+        rgba(245, 158, 11, 0.45) 292deg,
         rgba(255, 255, 255, 0.04) 360deg
       );
-      animation: borderSpin 6.8s linear infinite;
+      animation: borderSpin 5.6s linear infinite;
       pointer-events: none;
     }
 
@@ -596,53 +635,50 @@
       z-index: 1;
       width: 100%;
       overflow: hidden;
-      padding: clamp(22px, 4.4vw, 34px) clamp(18px, 4.2vw, 32px) clamp(18px, 3.4vw, 24px);
-      border-radius: 26.5px;
+      padding: clamp(18px, 3.6vw, 28px) clamp(16px, 3.8vw, 30px) clamp(16px, 3vw, 22px);
+      border-radius: 24.5px;
       background:
-        radial-gradient(circle at 50% 0%, rgba(214, 31, 31, 0.14) 0%, transparent 56%),
-        radial-gradient(circle at 85% 100%, rgba(245, 158, 11, 0.08) 0%, transparent 52%),
-        linear-gradient(175deg, rgba(16, 18, 28, 0.95) 0%, rgba(7, 8, 13, 0.98) 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        radial-gradient(circle at 50% 0%, rgba(214, 31, 31, 0.16) 0%, transparent 56%),
+        radial-gradient(circle at 86% 100%, rgba(245, 158, 11, 0.1) 0%, transparent 52%),
+        linear-gradient(175deg, rgba(16, 18, 28, 0.94) 0%, rgba(7, 8, 13, 0.98) 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
     }
 
-    /* Maus-Spotlight auf Desktop */
     .card-spotlight {
       position: absolute;
       inset: 0;
       pointer-events: none;
       opacity: 0;
       transition: opacity 0.35s ease;
-      background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(253, 230, 138, 0.09), rgba(214, 31, 31, 0.06) 40%, transparent 72%);
+      background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(253, 230, 138, 0.11), rgba(214, 31, 31, 0.07) 40%, transparent 72%);
     }
 
     .cs-frame:hover .card-spotlight {
       opacity: 1;
     }
 
-    /* Sanfter diagonaler Glasglanz */
     .cs-card::after {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(118deg, transparent 34%, rgba(255, 255, 255, 0.05) 50%, transparent 66%);
-      transform: translateX(-110%);
-      animation: cardGlassSweep 9s ease-in-out 1.2s infinite;
+      background: linear-gradient(118deg, transparent 34%, rgba(255, 255, 255, 0.055) 50%, transparent 66%);
+      transform: translateX(-115%);
+      animation: cardGlassSweep 7.5s ease-in-out 1s infinite;
       pointer-events: none;
     }
 
     @keyframes cardGlassSweep {
-      0%, 60% { transform: translateX(-110%); }
-      100%    { transform: translateX(115%); }
+      0%, 55% { transform: translateX(-115%); }
+      100%    { transform: translateX(120%); }
     }
 
-    /* Logo-Bühne mit musikreaktiver Aura + doppeltem Orbit */
     .cs-logo-wrap {
       position: relative;
-      width: 100px;
-      height: 100px;
-      margin: 0 auto 10px;
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 8px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -651,42 +687,45 @@
     .cs-logo-wrap::before {
       content: '';
       position: absolute;
-      inset: 0;
+      inset: -4px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(214, 31, 31, 0.48), rgba(245, 158, 11, 0.12) 56%, transparent 74%);
-      transform: scale(calc(0.95 + var(--beat) * 0.28));
-      opacity: calc(0.72 + var(--beat) * 0.28);
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.44) 0%, rgba(245, 158, 11, 0.14) 50%, transparent 72%);
+      transform: scale(calc(0.92 + var(--beat) * 0.32));
+      opacity: calc(0.68 + var(--beat) * 0.32);
+      filter: blur(6px);
       transition: transform 0.08s linear, opacity 0.08s linear;
+      pointer-events: none;
     }
 
     .logo-orbit {
       position: absolute;
-      inset: -4px;
+      inset: -5px;
       border-radius: 50%;
-      border: 1px dashed rgba(253, 230, 138, 0.28);
-      animation: orbitSpin 16s linear infinite;
+      border: 1px dashed rgba(253, 230, 138, 0.32);
+      animation: orbitSpin 14s linear infinite;
       pointer-events: none;
     }
 
     .logo-orbit::before {
       content: '';
       position: absolute;
-      top: -3px;
+      top: -3.5px;
       left: 50%;
       transform: translateX(-50%);
-      width: 6px;
-      height: 6px;
+      width: 6.5px;
+      height: 6.5px;
       border-radius: 50%;
       background: var(--gold-soft);
-      box-shadow: 0 0 10px rgba(245, 158, 11, 0.98);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 1);
     }
 
     .logo-orbit.inner {
-      inset: 5px;
+      inset: 4px;
       border-style: solid;
       border-color: rgba(214, 31, 31, 0.22);
-      border-top-color: rgba(239, 68, 68, 0.65);
-      animation: orbitSpin 9s linear infinite reverse;
+      border-top-color: rgba(239, 68, 68, 0.78);
+      border-right-color: rgba(245, 158, 11, 0.42);
+      animation: orbitSpin 7.5s linear infinite reverse;
     }
 
     .logo-orbit.inner::before {
@@ -699,35 +738,52 @@
 
     .cs-logo {
       position: relative;
-      z-index: 2;
+      z-index: 3;
       width: 82px;
       height: 82px;
       object-fit: contain;
       display: block;
-      filter: drop-shadow(0 8px 24px rgba(214, 31, 31, 0.56));
-      animation: logoFloat 4.6s ease-in-out infinite;
+      background: transparent;
+      filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.65)) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55));
+      animation: logoFloat 4.2s ease-in-out infinite;
     }
 
     @keyframes logoFloat {
-      0%, 100% { transform: translateY(0); }
-      50%      { transform: translateY(-4px); }
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%      { transform: translateY(-4.5px) scale(1.03); }
     }
 
     .status-pill {
+      position: relative;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 5px 14px;
-      margin: 13px 0 12px;
+      padding: 4.5px 13px;
+      margin: 10px 0 9px;
       border-radius: 999px;
       background: rgba(214, 31, 31, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.44);
+      border: 1px solid rgba(245, 158, 11, 0.48);
       color: var(--gold-soft);
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      box-shadow: 0 4px 18px rgba(214, 31, 31, 0.2);
+      box-shadow: 0 4px 18px rgba(214, 31, 31, 0.24);
+    }
+
+    .status-pill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 25%, rgba(255, 255, 255, 0.28) 50%, transparent 75%);
+      transform: translateX(-120%);
+      animation: pillSheen 4.2s ease-in-out 1.4s infinite;
+    }
+
+    @keyframes pillSheen {
+      0%, 65% { transform: translateX(-120%); }
+      100%    { transform: translateX(130%); }
     }
 
     .status-dot {
@@ -736,26 +792,26 @@
       border-radius: 999px;
       background: var(--gold);
       box-shadow: 0 0 12px rgba(245, 158, 11, 1);
-      animation: pulseDot 1.5s ease-in-out infinite;
+      animation: pulseDot 1.35s ease-in-out infinite;
     }
 
     @keyframes pulseDot {
       0%, 100% { transform: scale(1); opacity: 1; }
-      50%      { transform: scale(1.45); opacity: 0.45; }
+      50%      { transform: scale(1.5); opacity: 0.4; }
     }
 
     .cs-headline {
       font-family: 'Outfit', sans-serif;
-      font-size: clamp(24px, 5.6vw, 39px);
+      font-size: clamp(22px, 5.2vw, 35px);
       font-weight: 900;
-      line-height: 1.09;
+      line-height: 1.08;
       letter-spacing: -0.025em;
-      background: linear-gradient(115deg, #ffffff 8%, #fde68a 38%, #f87171 68%, #ffffff 95%);
+      background: linear-gradient(115deg, #ffffff 8%, #fde68a 36%, #f87171 66%, #ffffff 95%);
       background-size: 240% auto;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      animation: headlineShimmer 5.6s linear infinite;
+      animation: headlineShimmer 4.8s linear infinite;
     }
 
     @keyframes headlineShimmer {
@@ -764,53 +820,164 @@
     }
 
     .cs-text {
-      margin: 10px auto 0;
-      max-width: 420px;
-      font-size: clamp(13.5px, 2.4vw, 15px);
-      line-height: 1.56;
+      margin: 8px auto 0;
+      width: 100%;
+      max-width: 460px;
+      font-size: var(--cs-text-fs, clamp(12.2px, 2.3vw, 14px));
+      line-height: 1.48;
       color: #cbd5e1;
       font-weight: 500;
     }
 
-    /* Kompakte Service-Schlagworte mit sanftem Wander-Highlight */
+    .cs-line {
+      display: block;
+      white-space: nowrap;
+    }
+
+    .launch-box {
+      width: 100%;
+      max-width: 425px;
+      margin: 12px auto 0;
+      padding: 9px 12px 9px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.042);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .launch-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .launch-lbl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+    }
+
+    .launch-spark {
+      color: var(--gold-soft);
+      font-size: 11px;
+      animation: sparkSpin 3.6s ease-in-out infinite;
+      display: inline-block;
+    }
+
+    @keyframes sparkSpin {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.85; }
+      50%      { transform: scale(1.25) rotate(18deg); opacity: 1; }
+    }
+
+    .launch-pct {
+      font-family: 'Outfit', sans-serif;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--gold-soft);
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
+    }
+
+    .launch-track {
+      position: relative;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+    }
+
+    .launch-fill {
+      position: relative;
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--brand), var(--brand-bright), var(--gold), var(--gold-soft));
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.65);
+      transition: width 1.65s var(--ease-out);
+    }
+
+    .launch-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.65) 50%, transparent 100%);
+      transform: translateX(-100%);
+      animation: barGlint 2.2s ease-in-out infinite;
+    }
+
+    @keyframes barGlint {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(180%); }
+    }
+
+    .launch-teaser-wrap {
+      margin-top: 7px;
+      min-height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .launch-teaser {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+      letter-spacing: 0.01em;
+      transition: opacity 0.32s ease, transform 0.32s ease;
+    }
+
+    .launch-teaser.is-swap {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
     .service-chips {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 5.5px;
-      margin: 14px auto 0;
-      max-width: 455px;
+      gap: 5px;
+      margin: 11px auto 0;
+      max-width: 445px;
     }
 
     .chip {
-      font-size: 10px;
+      font-size: 9.8px;
       font-weight: 700;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.025em;
       color: #e2e8f0;
-      padding: 4px 10px;
+      padding: 4px 9.5px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.045);
       border: 1px solid rgba(255, 255, 255, 0.09);
-      transition: border-color 0.35s ease, color 0.35s ease, background 0.35s ease, transform 0.25s ease, box-shadow 0.35s ease;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.28s ease, color 0.28s ease, background 0.28s ease, transform 0.22s var(--ease-spring), box-shadow 0.28s ease;
     }
 
     .chip.is-lit,
     .chip:hover {
-      border-color: rgba(245, 158, 11, 0.55);
-      background: rgba(214, 31, 31, 0.14);
+      border-color: rgba(245, 158, 11, 0.62);
+      background: rgba(214, 31, 31, 0.17);
       color: var(--gold-soft);
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(214, 31, 31, 0.2);
+      transform: translateY(-1.5px) scale(1.03);
+      box-shadow: 0 5px 14px rgba(214, 31, 31, 0.24);
     }
 
-    /* Trennlinie mit wanderndem Lichtglanz */
     .cs-divider {
       position: relative;
-      width: 104px;
+      width: 108px;
       height: 2px;
-      margin: 16px auto 14px;
+      margin: 12px auto 11px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.11);
       overflow: hidden;
     }
 
@@ -818,10 +985,10 @@
       content: '';
       position: absolute;
       inset: 0;
-      width: 48%;
+      width: 50%;
       border-radius: 999px;
       background: linear-gradient(90deg, transparent, var(--brand-bright), var(--gold), transparent);
-      animation: dividerGlide 2.3s ease-in-out infinite;
+      animation: dividerGlide 2.1s ease-in-out infinite;
     }
 
     @keyframes dividerGlide {
@@ -829,44 +996,40 @@
       100% { transform: translateX(230%); }
     }
 
-    /* =====================================================================
-       PREMIUM MUSIK-LEISTE (Auto-Start 50% + Live-Visualizer + Loop-Progress)
-       ===================================================================== */
     .audio-bar {
       position: relative;
       overflow: hidden;
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       width: 100%;
-      max-width: 410px;
-      margin: 0 auto 13px;
-      padding: 8px 12px 10px;
-      border-radius: 18px;
+      max-width: 425px;
+      margin: 0 auto 10px;
+      padding: 7px 11px 9px;
+      border-radius: 16px;
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.12);
       transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
     }
 
     .audio-bar.is-playing {
-      border-color: rgba(245, 158, 11, 0.42);
-      background: rgba(214, 31, 31, 0.1);
-      box-shadow: 0 8px 24px rgba(214, 31, 31, 0.2);
+      border-color: rgba(245, 158, 11, 0.44);
+      background: rgba(214, 31, 31, 0.11);
+      box-shadow: 0 8px 24px rgba(214, 31, 31, 0.22);
     }
 
     .audio-bar.needs-tap {
-      border-color: rgba(245, 158, 11, 0.78);
-      background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(245, 158, 11, 0.8);
+      background: rgba(245, 158, 11, 0.11);
       cursor: pointer;
-      animation: tapPrompt 1.8s ease-in-out infinite;
+      animation: tapPrompt 1.7s ease-in-out infinite;
     }
 
     @keyframes tapPrompt {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.42); }
       50%      { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
     }
 
-    /* Feiner Fortschrittsbalken unten in der Audio-Leiste */
     .audio-track-line {
       position: absolute;
       left: 0;
@@ -888,16 +1051,16 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 33px;
-      height: 33px;
+      width: 31px;
+      height: 31px;
       border: none;
       border-radius: 50%;
       background: linear-gradient(135deg, var(--brand-bright), #991B1B);
       color: #ffffff;
-      font-size: 12px;
+      font-size: 11px;
       cursor: pointer;
       flex-shrink: 0;
-      box-shadow: 0 4px 14px rgba(214, 31, 31, 0.48);
+      box-shadow: 0 4px 14px rgba(214, 31, 31, 0.5);
       transition: transform 0.18s var(--ease-spring), filter 0.18s ease;
     }
 
@@ -914,29 +1077,29 @@
       display: inline-flex;
       align-items: flex-end;
       gap: 2.5px;
-      height: 17px;
+      height: 16px;
       flex-shrink: 0;
-      width: 24px;
+      width: 23px;
       justify-content: center;
     }
 
     .eq-bars span {
-      width: 2.8px;
+      width: 2.6px;
       height: 4px;
       border-radius: 3px;
       background: linear-gradient(to top, var(--brand-bright), var(--gold-soft));
       transition: height 0.09s linear;
     }
 
-    .audio-bar.is-playing.css-eq .eq-bars span:nth-child(1) { animation: eqBounce 0.66s ease-in-out infinite alternate; }
-    .audio-bar.is-playing.css-eq .eq-bars span:nth-child(2) { animation: eqBounce 0.48s ease-in-out 0.12s infinite alternate; }
-    .audio-bar.is-playing.css-eq .eq-bars span:nth-child(3) { animation: eqBounce 0.62s ease-in-out 0.24s infinite alternate; }
-    .audio-bar.is-playing.css-eq .eq-bars span:nth-child(4) { animation: eqBounce 0.44s ease-in-out 0.08s infinite alternate; }
-    .audio-bar.is-playing.css-eq .eq-bars span:nth-child(5) { animation: eqBounce 0.58s ease-in-out 0.18s infinite alternate; }
+    .audio-bar.is-playing.css-eq .eq-bars span:nth-child(1) { animation: eqBounce 0.62s ease-in-out infinite alternate; }
+    .audio-bar.is-playing.css-eq .eq-bars span:nth-child(2) { animation: eqBounce 0.45s ease-in-out 0.12s infinite alternate; }
+    .audio-bar.is-playing.css-eq .eq-bars span:nth-child(3) { animation: eqBounce 0.58s ease-in-out 0.24s infinite alternate; }
+    .audio-bar.is-playing.css-eq .eq-bars span:nth-child(4) { animation: eqBounce 0.42s ease-in-out 0.08s infinite alternate; }
+    .audio-bar.is-playing.css-eq .eq-bars span:nth-child(5) { animation: eqBounce 0.54s ease-in-out 0.18s infinite alternate; }
 
     @keyframes eqBounce {
       0%   { height: 3px; }
-      100% { height: 16px; }
+      100% { height: 15px; }
     }
 
     .audio-meta {
@@ -948,7 +1111,7 @@
 
     .audio-label {
       display: block;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       color: #f8fafc;
       white-space: nowrap;
@@ -958,7 +1121,7 @@
 
     .audio-state {
       display: block;
-      font-size: 9.5px;
+      font-size: 9.2px;
       color: var(--muted);
       margin-top: 1px;
       white-space: nowrap;
@@ -981,7 +1144,7 @@
     .vol-slider {
       -webkit-appearance: none;
       appearance: none;
-      width: 64px;
+      width: 60px;
       height: 4px;
       border-radius: 999px;
       background: linear-gradient(90deg, var(--gold) 50%, rgba(255, 255, 255, 0.18) 50%);
@@ -992,8 +1155,8 @@
     .vol-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 13px;
-      height: 13px;
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
       background: var(--gold-soft);
       border: 2px solid var(--brand);
@@ -1002,8 +1165,8 @@
     }
 
     .vol-slider::-moz-range-thumb {
-      width: 13px;
-      height: 13px;
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
       background: var(--gold-soft);
       border: 2px solid var(--brand);
@@ -1011,17 +1174,23 @@
     }
 
     .vol-pct {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       color: var(--gold-soft);
-      width: 30px;
+      width: 28px;
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
 
-    /* Fußzeile & Replay */
+    .cs-bottom-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
     .cs-footer {
-      font-size: 10.5px;
+      font-size: 9.8px;
       font-weight: 700;
       letter-spacing: 0.11em;
       text-transform: uppercase;
@@ -1029,82 +1198,166 @@
     }
 
     .replay-btn {
-      margin-top: 12px;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 14px;
+      padding: 5.5px 13px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.12);
       color: #cbd5e1;
       font-family: inherit;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
       transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
     }
 
     .replay-btn:hover {
-      background: rgba(214, 31, 31, 0.26);
-      border-color: rgba(248, 113, 113, 0.5);
+      background: rgba(214, 31, 31, 0.28);
+      border-color: rgba(248, 113, 113, 0.55);
       color: #ffffff;
       transform: translateY(-1px);
     }
 
-    /* =====================================================================
-       MOBILOPTIMIERUNG
-       ===================================================================== */
-    @media (max-width: 480px) {
-      .six-grid {
-        grid-template-columns: 1fr;
-        gap: 6px;
+    @media (max-width: 520px) {
+      #comingSoon {
+        padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
       }
-      .six-card {
-        padding: 8px 10px;
-        border-radius: 12px;
+      .cs-frame {
+        border-radius: 22px;
       }
-      .six-icon {
-        width: 30px;
-        height: 30px;
-        font-size: 14px;
-      }
-      .six-title {
-        font-size: 12.5px;
-      }
-      .six-sub {
-        font-size: 10px;
-      }
-      .audio-bar {
-        padding: 7px 9px 9px;
-        gap: 7px;
-      }
-      .vol-slider {
-        width: 50px;
-      }
-    }
-
-    @media (max-height: 640px) {
       .cs-card {
-        padding: 16px 18px 14px;
+        border-radius: 20.5px;
+        padding: 16px 13px 14px;
       }
       .cs-logo-wrap {
-        width: 74px;
-        height: 74px;
+        width: 78px;
+        height: 78px;
         margin-bottom: 6px;
       }
       .cs-logo {
-        width: 64px;
-        height: 64px;
+        width: 68px;
+        height: 68px;
+      }
+      .brand-wordmark {
+        font-size: 24px;
+      }
+      .brand-sub {
+        font-size: 9px;
+        letter-spacing: 0.24em;
+      }
+      .brand-owner {
+        font-size: 10.2px;
       }
       .status-pill {
-        margin: 9px 0 8px;
+        margin: 8px 0 7px;
+        padding: 4px 11px;
+        font-size: 8.8px;
       }
-      .cs-divider {
-        margin: 12px auto 10px;
+      .cs-headline {
+        font-size: 22px;
+      }
+      .cs-text {
+        margin-top: 6px;
+        line-height: 1.42;
+      }
+      .launch-box {
+        margin-top: 9px;
+        padding: 7px 10px;
+        border-radius: 13px;
+      }
+      .launch-teaser {
+        font-size: 9.8px;
       }
       .service-chips {
-        margin-top: 9px;
+        margin-top: 8px;
+        gap: 4px;
+      }
+      .chip {
+        font-size: 9.2px;
+        padding: 3.5px 8px;
+      }
+      .cs-divider {
+        margin: 9px auto 8px;
+      }
+      .audio-bar {
+        padding: 6px 8px 8px;
+        gap: 6px;
+        margin-bottom: 8px;
+        border-radius: 14px;
+      }
+      .audio-toggle {
+        width: 28px;
+        height: 28px;
+        font-size: 10px;
+      }
+      .eq-bars {
+        width: 19px;
+      }
+      .vol-slider {
+        width: 44px;
+      }
+      .vol-pct {
+        width: 26px;
+        font-size: 9px;
+      }
+      .cs-footer {
+        font-size: 8.8px;
+      }
+      .replay-btn {
+        padding: 5px 11px;
+        font-size: 10px;
+      }
+      .six-grid {
+        grid-template-columns: 1fr;
+        gap: 5.5px;
+      }
+      .six-card {
+        padding: 7.5px 10px;
+        border-radius: 11px;
+      }
+      .six-icon {
+        width: 28px;
+        height: 28px;
+        font-size: 13px;
+      }
+      .six-title {
+        font-size: 12px;
+      }
+      .six-sub {
+        font-size: 9.8px;
+      }
+    }
+
+    @media (max-height: 670px) {
+      .cs-card {
+        padding: 13px 14px 11px;
+      }
+      .cs-logo-wrap {
+        width: 68px;
+        height: 68px;
+        margin-bottom: 4px;
+      }
+      .cs-logo {
+        width: 58px;
+        height: 58px;
+      }
+      .status-pill {
+        margin: 6px 0 5px;
+      }
+      .launch-box {
+        margin-top: 7px;
+        padding: 6px 9px;
+      }
+      .service-chips {
+        margin-top: 6px;
+      }
+      .cs-divider {
+        margin: 7px auto 7px;
+      }
+      .audio-bar {
+        margin-bottom: 7px;
       }
     }
 
@@ -1118,7 +1371,6 @@
   </style>
 </head>
 <body class="splash-lock">
-  <!-- Ambient Glow, Lichtkegel & Live-Partikel-Canvas -->
   <div class="ambient-bg" aria-hidden="true">
     <div class="ambient-rays"></div>
     <div class="orb orb-red"></div>
@@ -1132,7 +1384,6 @@
     <button type="button" class="skip-btn" onclick="handleSkip()">Überspringen ✕</button>
 
     <div class="splash-inner">
-      <!-- PHASE 1: DIE 6 LEISTUNGEN -->
       <div id="splashStep1">
         <div class="step-eyebrow">Clean&amp;Go Dienstleistungen</div>
         <div class="six-progress" aria-hidden="true">
@@ -1195,13 +1446,13 @@
         </div>
       </div>
 
-      <!-- PHASE 2: LOGO + CLEAN&GO + INH. NURI ISPIRLI -->
       <div id="splashStep2" class="hidden">
         <div class="logo-stage">
+          <span class="splash-glow-core" aria-hidden="true"></span>
           <span class="halo-ring" aria-hidden="true"></span>
           <span class="halo-ring r2" aria-hidden="true"></span>
           <span class="halo-ring r3" aria-hidden="true"></span>
-          <div id="splashLogoSlot"></div>
+          <div id="splashLogoSlot" class="logo-slot"></div>
         </div>
         <div class="brand-wordmark">CLEAN<span>&amp;</span>GO</div>
         <div class="brand-sub">
@@ -1215,7 +1466,7 @@
     </div>
   </div>
 
-  <!-- 2. KOMPAKTE PREMIUM-SEITE IM AUFBAU -->
+  <!-- 2. KOMPAKTE 100%-PREMIUM-SEITE IM AUFBAU -->
   <main id="comingSoon">
     <div id="csFrame" class="cs-frame">
       <div class="cs-card">
@@ -1224,7 +1475,7 @@
         <div class="cs-logo-wrap stagger d1">
           <span class="logo-orbit" aria-hidden="true"></span>
           <span class="logo-orbit inner" aria-hidden="true"></span>
-          <div id="mainLogoSlot"></div>
+          <div id="mainLogoSlot" class="logo-slot"></div>
         </div>
 
         <div class="brand-wordmark stagger d2">CLEAN<span>&amp;</span>GO</div>
@@ -1235,29 +1486,41 @@
 
         <div class="status-pill stagger d3">
           <span class="status-dot" aria-hidden="true"></span>
-          In Kürze verfügbar
+          In Kürze verfügbar · Finale Phase
         </div>
 
         <h1 class="cs-headline stagger d3">Die Seite ist noch im Aufbau.</h1>
 
-        <p class="cs-text stagger d4">
-          Wir arbeiten gerade am Feinschliff unseres neuen Online-Auftritts.
-          In Kürze sind wir hier wieder für Sie verfügbar – bis bald!
+        <p class="cs-text stagger d4" id="csText">
+          <span class="cs-line">Wir arbeiten am Feinschliff unseres neuen Online-Auftritts.</span>
+          <span class="cs-line">In Kürze sind wir wieder für Sie verfügbar – bis bald!</span>
         </p>
 
-        <div id="serviceChips" class="service-chips stagger d4" aria-label="Unsere Leistungen">
-          <span class="chip">Teppich</span>
-          <span class="chip">Garten</span>
-          <span class="chip">Gebäude</span>
-          <span class="chip">Büro</span>
-          <span class="chip">Winterdienst</span>
-          <span class="chip">Entrümpelung</span>
+        <div class="launch-box stagger d4" aria-label="Fortschritt der neuen Website">
+          <div class="launch-top">
+            <span class="launch-lbl"><span class="launch-spark" aria-hidden="true">✦</span> Neuer Auftritt · Feinschliff</span>
+            <span id="launchPct" class="launch-pct">0 %</span>
+          </div>
+          <div class="launch-track" aria-hidden="true">
+            <div id="launchFill" class="launch-fill"></div>
+          </div>
+          <div class="launch-teaser-wrap">
+            <span id="launchTeaser" class="launch-teaser">✨ Neues Premium-Design &amp; Live-Preisrechner warten auf Sie</span>
+          </div>
+        </div>
+
+        <div id="serviceChips" class="service-chips stagger d5" aria-label="Unsere Leistungen">
+          <span class="chip" data-teaser="🧼 Bio-Tiefenwäsche inkl. Abholung &amp; Lieferung (1–3 Werktage)">Teppich</span>
+          <span class="chip" data-teaser="🌿 Rasen, Hecken &amp; gepflegte Grünanlagen in Berlin">Garten</span>
+          <span class="chip" data-teaser="🏢 Zuverlässige Treppenhaus- &amp; Objektbetreuung">Gebäude</span>
+          <span class="chip" data-teaser="🖥️ Diskrete Reinigung für Büros, Praxen &amp; Kitas">Büro</span>
+          <span class="chip" data-teaser="❄️ Rechtssicheres Räumen &amp; Streuen nach Plan">Winterdienst</span>
+          <span class="chip" data-teaser="📦 Besenreine, schnelle &amp; diskrete Entrümpelung">Entrümpelung</span>
         </div>
 
         <div class="cs-divider stagger d5" aria-hidden="true"></div>
 
-        <!-- Kompakte Musik-Leiste (Sofort-Autoplay 50% + Endlos-Fade + Live-Equalizer) -->
-        <div id="audioBar" class="audio-bar css-eq stagger d5" aria-label="Hintergrundmusik-Steuerung">
+        <div id="audioBar" class="audio-bar css-eq stagger d6" aria-label="Hintergrundmusik-Steuerung">
           <button
             type="button"
             id="audioToggleBtn"
@@ -1294,75 +1557,257 @@
           </div>
         </div>
 
-        <div class="cs-footer stagger d6">Clean&amp;Go Dienstleistungen · Inh. Nuri Ispirli</div>
-
-        <button type="button" class="replay-btn stagger d6" onclick="runSplash()">↻ Animation wiederholen</button>
+        <div class="cs-bottom-row stagger d7">
+          <div class="cs-footer">Clean&amp;Go Dienstleistungen · Inh. Nuri Ispirli</div>
+          <button type="button" class="replay-btn" onclick="runSplash()">↻ Animation wiederholen</button>
+        </div>
       </div>
     </div>
   </main>
 
-  <!-- Verstecktes Audio-Element (ohne blockierenden AudioContext beim Erststart) -->
   <audio id="bgMusic" preload="auto" autoplay playsinline></audio>
 
   <script>
-    // =========================================================================
-    // EINSTELLUNGEN FÜR DIE HINTERGRUNDMUSIK
-    // =========================================================================
     const AUDIO_CONFIG = {
       src: "./Berlin_im_Takt.mp3",
       fallbackSrcs: [
         "./assets/audio/Berlin_im_Takt.mp3",
         "./audio/Berlin_im_Takt.mp3"
       ],
-      targetVolume: 0.50,   // Automatischer Start mit 50 % Lautstärke
-      fadeInSec: 2.2,       // Sanftes Einblenden zu Beginn jedes Durchlaufs (s)
-      fadeOutSec: 2.8,      // Sanftes Ausblenden vor Track-Ende (s)
-      loopPauseMs: 350      // Kurze Pause zwischen Fade-Out & neuem Fade-In (ms)
+      targetVolume: 0.50,
+      fadeInSec: 2.2,
+      fadeOutSec: 2.8,
+      loopPauseMs: 350
     };
 
-    // =========================================================================
-    // LOGO-LADELOGIK (PowerShell __CG_LOGO_SRC__ ODER GitHub-Bilddatei)
-    // =========================================================================
+    const LAUNCH_TARGET_PCT = 94;
+
     const EMBEDDED_LOGO = "__CG_LOGO_SRC__";
     const LOGO_CANDIDATES = EMBEDDED_LOGO.startsWith("data:image/")
       ? [EMBEDDED_LOGO]
-      : ["./cleanandgo-icon-512.png", "./cleanandgo-icon-192.png", "./logo.png"];
+      : [
+          "./cleanandgo-icon-512.png",
+          "./assets/cleanandgo-icon-512.png",
+          "./cleanandgo-icon-192.png",
+          "./assets/logo.png",
+          "./logo.png"
+        ];
 
     const FALLBACK_LOGO_SVG =
       '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-label="Clean&Go Logo">' +
         '<defs><linearGradient id="cgG" x1="0" y1="0" x2="1" y2="1">' +
           '<stop offset="0%" stop-color="#D61F1F"/><stop offset="60%" stop-color="#EF4444"/><stop offset="100%" stop-color="#F59E0B"/>' +
         '</linearGradient></defs>' +
-        '<circle cx="60" cy="60" r="54" fill="#0B0E14" stroke="url(#cgG)" stroke-width="5"/>' +
-        '<text x="60" y="69" text-anchor="middle" fill="#FFFFFF" font-family="Outfit, sans-serif" font-weight="900" font-size="34">C&amp;G</text>' +
+        '<text x="60" y="72" text-anchor="middle" fill="url(#cgG)" font-family="Outfit, sans-serif" font-weight="900" font-size="40">C&amp;G</text>' +
       '</svg>';
+
+    let cachedLogoResult = null;
+    let logoPromise = null;
+
+    function stripBlackBackground(imgEl) {
+      const w = imgEl.naturalWidth || 512;
+      const h = imgEl.naturalHeight || 512;
+      const off = document.createElement('canvas');
+      off.width = w;
+      off.height = h;
+      const c = off.getContext('2d', { willReadFrequently: true });
+      c.drawImage(imgEl, 0, 0, w, h);
+
+      const imgData = c.getImageData(0, 0, w, h);
+      const d = imgData.data;
+
+      let darkOpaqueCount = 0;
+      const samplePoints = [
+        [Math.floor(w * 0.14), Math.floor(h * 0.14)],
+        [Math.floor(w * 0.86), Math.floor(h * 0.14)],
+        [Math.floor(w * 0.14), Math.floor(h * 0.86)],
+        [Math.floor(w * 0.86), Math.floor(h * 0.86)]
+      ];
+      for (let s = 0; s < samplePoints.length; s++) {
+        const idx = (samplePoints[s][1] * w + samplePoints[s][0]) * 4;
+        const maxC = Math.max(d[idx], d[idx + 1], d[idx + 2]);
+        if (d[idx + 3] > 200 && maxC < 48) darkOpaqueCount++;
+      }
+
+      if (darkOpaqueCount === 0) {
+        return imgEl.src;
+      }
+
+      const lowCut = 28;
+      const highCut = 74;
+      const span = highCut - lowCut;
+
+      for (let i = 0; i < d.length; i += 4) {
+        const a = d[i + 3];
+        if (a === 0) continue;
+        const r = d[i];
+        const g = d[i + 1];
+        const b = d[i + 2];
+        const maxC = r > g ? (r > b ? r : b) : (g > b ? g : b);
+        const minC = r < g ? (r < b ? r : b) : (g < b ? g : b);
+        const sat = maxC - minC;
+        const signal = maxC + sat * 0.25;
+
+        if (signal <= lowCut) {
+          d[i + 3] = 0;
+        } else if (signal < highCut) {
+          const t = (signal - lowCut) / span;
+          const smooth = t * t * (3 - 2 * t);
+          d[i + 3] = Math.round(a * smooth);
+          const lift = 1 + (1 - smooth) * 0.22;
+          d[i]     = Math.min(255, Math.round(r * lift));
+          d[i + 1] = Math.min(255, Math.round(g * lift));
+          d[i + 2] = Math.min(255, Math.round(b * lift));
+        }
+      }
+
+      c.putImageData(imgData, 0, 0);
+      return off.toDataURL('image/png');
+    }
+
+    function resolveFreestandingLogo() {
+      if (cachedLogoResult) return Promise.resolve(cachedLogoResult);
+      if (logoPromise) return logoPromise;
+
+      logoPromise = new Promise((resolve) => {
+        let idx = 0;
+        function tryNext() {
+          if (idx >= LOGO_CANDIDATES.length) {
+            cachedLogoResult = { url: null, useBlendFallback: false };
+            resolve(cachedLogoResult);
+            return;
+          }
+          const src = LOGO_CANDIDATES[idx++];
+          const probe = new Image();
+          if (location.protocol !== 'file:') {
+            probe.crossOrigin = 'anonymous';
+          }
+          probe.onload = () => {
+            try {
+              const cleanUrl = stripBlackBackground(probe);
+              cachedLogoResult = { url: cleanUrl, useBlendFallback: false };
+            } catch (e) {
+              cachedLogoResult = { url: src, useBlendFallback: true };
+            }
+            resolve(cachedLogoResult);
+          };
+          probe.onerror = tryNext;
+          probe.src = src;
+        }
+        tryNext();
+      });
+
+      return logoPromise;
+    }
 
     function mountLogo(slotId, className) {
       const slot = document.getElementById(slotId);
       if (!slot) return;
-      let idx = 0;
-      const img = document.createElement('img');
-      img.alt = 'Clean&Go Logo';
-      img.className = className;
 
-      function tryNext() {
-        if (idx >= LOGO_CANDIDATES.length) {
+      resolveFreestandingLogo().then((res) => {
+        if (!res || !res.url) {
           slot.innerHTML = FALLBACK_LOGO_SVG;
           const svg = slot.querySelector('svg');
           if (svg) svg.setAttribute('class', className);
           return;
         }
-        img.src = LOGO_CANDIDATES[idx++];
-      }
-      img.onerror = tryNext;
-      slot.innerHTML = '';
-      slot.appendChild(img);
-      tryNext();
+        const img = document.createElement('img');
+        img.alt = 'Clean&Go Logo';
+        img.className = className + (res.useBlendFallback ? ' logo-blend-fallback' : '');
+        img.src = res.url;
+        slot.innerHTML = '';
+        slot.appendChild(img);
+      });
     }
 
-    // =========================================================================
-    // MUSIK-ENGINE v4: SOFORT-AUTOPLAY (OHNE AUDIO-CONTEXT-BLOCKADE!) + FADE
-    // =========================================================================
+    function fitTwoLineCopy() {
+      const el = document.getElementById('csText');
+      if (!el) return;
+      const lines = el.querySelectorAll('.cs-line');
+      if (!lines.length) return;
+
+      el.style.removeProperty('--cs-text-fs');
+      const avail = el.clientWidth;
+      if (avail < 120) return;
+
+      const baseFs = parseFloat(getComputedStyle(el).fontSize) || 13.5;
+      let maxW = 0;
+      for (let i = 0; i < lines.length; i++) {
+        if (lines[i].scrollWidth > maxW) maxW = lines[i].scrollWidth;
+      }
+
+      if (maxW > avail) {
+        let nextFs = Math.max(8.8, baseFs * ((avail - 2) / maxW));
+        el.style.setProperty('--cs-text-fs', nextFs.toFixed(2) + 'px');
+        for (let step = 0; step < 5; step++) {
+          let checkW = 0;
+          for (let j = 0; j < lines.length; j++) {
+            if (lines[j].scrollWidth > checkW) checkW = lines[j].scrollWidth;
+          }
+          if (checkW <= avail) break;
+          nextFs = Math.max(8.4, nextFs - 0.25);
+          el.style.setProperty('--cs-text-fs', nextFs.toFixed(2) + 'px');
+        }
+      }
+    }
+
+    window.addEventListener('resize', () => requestAnimationFrame(fitTwoLineCopy));
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => requestAnimationFrame(fitTwoLineCopy));
+    }
+
+    const DEFAULT_TEASERS = [
+      '✨ Neues Premium-Design & Live-Preisrechner warten auf Sie',
+      '🚚 Abholung & Lieferung in 1–3 Werktagen in ganz Berlin',
+      '🌿 100 % faserschonende Bio-Tiefenwäsche für jeden Teppich',
+      '💬 Direkter 24/7 WhatsApp-Service ab dem ersten Tag'
+    ];
+    let teaserIdx = 0;
+    let launchAnimated = false;
+
+    function setTeaserText(text) {
+      const el = document.getElementById('launchTeaser');
+      if (!el || el.textContent === text) return;
+      el.classList.add('is-swap');
+      setTimeout(() => {
+        el.textContent = text;
+        el.classList.remove('is-swap');
+      }, 220);
+    }
+
+    function animateLaunchBar() {
+      const fill = document.getElementById('launchFill');
+      const pctEl = document.getElementById('launchPct');
+      if (!fill || !pctEl) return;
+
+      fill.style.transition = 'none';
+      fill.style.width = '0%';
+      pctEl.textContent = '0 %';
+      void fill.offsetWidth;
+      fill.style.transition = 'width 1.65s var(--ease-out)';
+
+      setTimeout(() => {
+        fill.style.width = LAUNCH_TARGET_PCT + '%';
+        const start = performance.now();
+        const dur = 1600;
+        function countUp(now) {
+          const p = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          pctEl.textContent = Math.round(eased * LAUNCH_TARGET_PCT) + ' %';
+          if (p < 1) requestAnimationFrame(countUp);
+        }
+        requestAnimationFrame(countUp);
+      }, 180);
+
+      if (!launchAnimated) {
+        launchAnimated = true;
+        setInterval(() => {
+          teaserIdx = (teaserIdx + 1) % DEFAULT_TEASERS.length;
+          setTeaserText(DEFAULT_TEASERS[teaserIdx]);
+        }, 3600);
+      }
+    }
+
     const audioEl = document.getElementById('bgMusic');
     const audioBar = document.getElementById('audioBar');
     const audioToggleBtn = document.getElementById('audioToggleBtn');
@@ -1389,7 +1834,6 @@
     let fadeToken = 0;
     let beatEnergy = 0;
 
-    // Web Audio API (erst NACH aktivem Klick/Geste einkoppeln -> blockiert Autoplay nie!)
     let audioCtx = null;
     let gainNode = null;
     let analyser = null;
@@ -1427,7 +1871,6 @@
       }
     });
 
-    // Nur bei echter User-Geste Web Audio API aktivieren (für iOS-Volume + Echtzeit-Beat)
     function upgradeToWebAudioOnGesture() {
       if (usingWebAudio || isFileProto) return usingWebAudio;
       const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
@@ -1473,7 +1916,6 @@
       }
     }
 
-    // Weiche Kosinus-Kurve für musikalisches Fade-In / Fade-Out
     function smoothFadeTo(toVol, durationSec, onDone) {
       if (fadeRaf) cancelAnimationFrame(fadeRaf);
       const myToken = ++fadeToken;
@@ -1517,7 +1959,7 @@
       } else if (isPlaying) {
         audioStateText.textContent = 'Dauerschleife (Fade) · ' + pct + ' %';
       } else if (autoplayBlocked) {
-        audioStateText.textContent = 'Einmal kurz tippen → startet sofort (50 %)';
+        audioStateText.textContent = 'Einmal tippen → startet sofort (50 %)';
       } else {
         audioStateText.textContent = 'Startet automatisch …';
       }
@@ -1573,7 +2015,6 @@
           isPlaying = true;
           autoplayBlocked = false;
           if (!usingWebAudio) {
-            // Beim ersten späteren Klick optional auf Echtzeit-Visualizer upgraden
             window.addEventListener('pointerdown', () => {
               if (!userPaused && isPlaying) upgradeToWebAudioOnGesture();
             }, { once: true, passive: true });
@@ -1588,7 +2029,7 @@
         }).catch(() => {
           isPlaying = false;
           autoplayBlocked = true;
-          updateAudioUI('Einmal kurz tippen → startet sofort (50 %)', true);
+          updateAudioUI('Einmal tippen → startet sofort (50 %)', true);
           addUnlockListeners();
         });
       }
@@ -1643,7 +2084,6 @@
       if (!userPaused) scheduleLoopRestart();
     });
 
-    // Klick auf gesamte Audio-Leiste startet sofort, falls Autoplay blockiert war
     audioBar.addEventListener('click', (ev) => {
       if (ev.target === volSlider || ev.target === audioToggleBtn) return;
       if (autoplayBlocked && !isPlaying && !audioLoadFailed) {
@@ -1697,19 +2137,17 @@
       }
     });
 
-    // Direkt beim Laden starten (OHNE blockierenden AudioContext!)
     setupAudioSource();
     updateAudioUI('Startet automatisch …', false);
     startTrackWithFadeIn(true, false);
 
-    // =========================================================================
-    // LIVE-PARTIKEL-CANVAS + ECHTZEIT-BEAT-VISUALIZER
-    // =========================================================================
     const canvas = document.getElementById('sparkCanvas');
     const ctx = canvas ? canvas.getContext('2d') : null;
     const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let cw = 0, ch = 0, dpr = 1;
     let particles = [];
+    let bursts = [];
+    let pointerX = -999, pointerY = -999;
 
     function resizeCanvas() {
       if (!canvas || !ctx) return;
@@ -1722,40 +2160,64 @@
     }
 
     function initParticles() {
-      const count = cw < 520 ? 22 : 38;
+      const count = cw < 520 ? 28 : 48;
       particles = [];
       for (let i = 0; i < count; i++) {
         const type = i % 3;
         particles.push({
           x: Math.random() * cw,
           y: Math.random() * ch,
-          r: 1.1 + Math.random() * 2.1,
-          vy: 0.18 + Math.random() * 0.45,
-          vx: (Math.random() - 0.5) * 0.22,
+          r: 1.0 + Math.random() * 2.2,
+          vy: 0.22 + Math.random() * 0.5,
+          vx: (Math.random() - 0.5) * 0.28,
           phase: Math.random() * Math.PI * 2,
-          alpha: 0.25 + Math.random() * 0.5,
+          alpha: 0.28 + Math.random() * 0.55,
           color: type === 0 ? '253,230,138' : (type === 1 ? '239,68,68' : '255,255,255')
         });
       }
     }
 
+    function spawnBurst(x, y, count) {
+      if (reduceMotion) return;
+      const n = count || 12;
+      for (let i = 0; i < n; i++) {
+        const ang = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.4;
+        const spd = 1.2 + Math.random() * 2.8;
+        bursts.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          r: 1.3 + Math.random() * 2,
+          life: 1,
+          color: i % 2 === 0 ? '253,230,138' : '239,68,68'
+        });
+      }
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+    }, { passive: true });
+
+    window.addEventListener('pointerdown', (e) => {
+      spawnBurst(e.clientX, e.clientY, 10);
+    }, { passive: true });
+
     function renderLoop(now) {
-      // 1. Beat-Energie ermitteln (echt via AnalyserNode oder sanfte Takt-Welle)
       if (isPlaying && !userPaused && currentGain > 0.02) {
         if (usingWebAudio && analyser && freqData) {
           analyser.getByteFrequencyData(freqData);
           const bass = (freqData[1] + freqData[2] + freqData[3] + freqData[4]) / (4 * 255);
           beatEnergy = beatEnergy * 0.72 + bass * 0.28;
-          // 5 Equalizer-Balken live steuern
           const bins = [1, 3, 6, 10, 14];
           for (let i = 0; i < eqSpans.length; i++) {
             const v = (freqData[bins[i]] || 0) / 255;
-            eqSpans[i].style.height = (3 + Math.round(v * 14)) + 'px';
+            eqSpans[i].style.height = (3 + Math.round(v * 13)) + 'px';
           }
         } else {
-          // Sanftes Pulsieren (122 BPM ~ Berlin im Takt) wenn ohne Web Audio
           const wave = 0.5 + 0.5 * Math.sin(now * 0.0085);
-          beatEnergy = beatEnergy * 0.8 + (wave * 0.55) * 0.2;
+          beatEnergy = beatEnergy * 0.8 + (wave * 0.58) * 0.2;
         }
       } else {
         beatEnergy *= 0.9;
@@ -1766,28 +2228,69 @@
 
       document.documentElement.style.setProperty('--beat', beatEnergy.toFixed(3));
 
-      // 2. Partikel zeichnen
       if (ctx && !reduceMotion) {
         ctx.clearRect(0, 0, cw, ch);
-        const boost = 1 + beatEnergy * 1.4;
+        const boost = 1 + beatEnergy * 1.6;
+
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
           p.y -= p.vy * boost;
-          p.x += p.vx + Math.sin(now * 0.001 + p.phase) * 0.14;
-          if (p.y < -12) {
-            p.y = ch + 12;
+          p.x += p.vx + Math.sin(now * 0.0012 + p.phase) * 0.18;
+          if (p.y < -14) {
+            p.y = ch + 14;
             p.x = Math.random() * cw;
           }
-          if (p.x < -12) p.x = cw + 12;
-          if (p.x > cw + 12) p.x = -12;
+          if (p.x < -14) p.x = cw + 14;
+          if (p.x > cw + 14) p.x = -14;
 
-          const glowR = p.r * (1 + beatEnergy * 0.6);
-          const a = Math.min(0.9, p.alpha * (0.85 + beatEnergy * 0.5));
+          if (cw >= 520) {
+            for (let j = i + 1; j < particles.length; j++) {
+              const q = particles[j];
+              const dx = p.x - q.x;
+              const dy = p.y - q.y;
+              const dist2 = dx * dx + dy * dy;
+              if (dist2 < 9200) {
+                const lineA = (1 - dist2 / 9200) * 0.09 * (1 + beatEnergy * 0.8);
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(q.x, q.y);
+                ctx.strokeStyle = 'rgba(253,230,138,' + lineA.toFixed(3) + ')';
+                ctx.lineWidth = 0.7;
+                ctx.stroke();
+              }
+            }
+          }
+
+          const mdx = p.x - pointerX;
+          const mdy = p.y - pointerY;
+          const nearMouse = (mdx * mdx + mdy * mdy) < 18000 ? 1.35 : 1;
+
+          const glowR = p.r * (1 + beatEnergy * 0.65) * nearMouse;
+          const a = Math.min(0.95, p.alpha * (0.85 + beatEnergy * 0.55) * nearMouse);
           ctx.beginPath();
           ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2);
           ctx.fillStyle = 'rgba(' + p.color + ',' + a.toFixed(3) + ')';
-          ctx.shadowBlur = 10;
-          ctx.shadowColor = 'rgba(' + p.color + ',0.85)';
+          ctx.shadowBlur = 11;
+          ctx.shadowColor = 'rgba(' + p.color + ',0.9)';
+          ctx.fill();
+        }
+
+        for (let b = bursts.length - 1; b >= 0; b--) {
+          const sp = bursts[b];
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.vx *= 0.96;
+          sp.vy *= 0.96;
+          sp.life -= 0.028;
+          if (sp.life <= 0) {
+            bursts.splice(b, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.r * sp.life, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(' + sp.color + ',' + sp.life.toFixed(3) + ')';
+          ctx.shadowBlur = 12;
+          ctx.shadowColor = 'rgba(' + sp.color + ',0.95)';
           ctx.fill();
         }
         ctx.shadowBlur = 0;
@@ -1806,9 +2309,6 @@
       requestAnimationFrame(renderLoop);
     }
 
-    // =========================================================================
-    // SUBTILER 3D-TILT & SPOTLIGHT AUF DESKTOP + SERVICE-CHIP-WELLE
-    // =========================================================================
     const csFrame = document.getElementById('csFrame');
     const isFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
 
@@ -1817,8 +2317,8 @@
         const rect = csFrame.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
-        const rx = ((y / rect.height) - 0.5) * -5.5;
-        const ry = ((x / rect.width) - 0.5) * 6.5;
+        const rx = ((y / rect.height) - 0.5) * -6.0;
+        const ry = ((x / rect.width) - 0.5) * 7.0;
         csFrame.style.transform = 'rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
         csFrame.style.setProperty('--mx', x.toFixed(0) + 'px');
         csFrame.style.setProperty('--my', y.toFixed(0) + 'px');
@@ -1828,19 +2328,30 @@
       });
     }
 
-    // Dezente wandernde Hervorhebung über die 6 Service-Chips
     const chips = Array.from(document.querySelectorAll('#serviceChips .chip'));
     let chipIdx = 0;
+    let chipLockedUntil = 0;
+
+    chips.forEach((chip, i) => {
+      chip.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        chipIdx = i;
+        chipLockedUntil = Date.now() + 5500;
+        chips.forEach((c, idx) => c.classList.toggle('is-lit', idx === i));
+        const customTeaser = chip.getAttribute('data-teaser');
+        if (customTeaser) setTeaserText(customTeaser);
+        spawnBurst(ev.clientX, ev.clientY, 14);
+      });
+    });
+
     if (chips.length > 0 && !reduceMotion) {
       setInterval(() => {
+        if (Date.now() < chipLockedUntil) return;
         chips.forEach((c, i) => c.classList.toggle('is-lit', i === chipIdx));
         chipIdx = (chipIdx + 1) % chips.length;
-      }, 1700);
+      }, 1650);
     }
 
-    // =========================================================================
-    // EINGANGSANIMATION (PHASE 1 -> PHASE 2 -> COMING SOON)
-    // =========================================================================
     let timers = [];
     let splashFinished = false;
 
@@ -1866,29 +2377,26 @@
       pFill.style.width = '0%';
       cards.forEach(c => c.classList.remove('show'));
 
-      // Phase 1: 6 Leistungen knackig nacheinander + Fortschrittsbalken
       cards.forEach((card, i) => {
         timers.push(setTimeout(() => {
           card.classList.add('show');
           pFill.style.width = Math.round(((i + 1) / cards.length) * 100) + '%';
-        }, 70 + i * 140));
+        }, 70 + i * 135));
       });
 
-      // Eleganter Übergang aus Phase 1
       timers.push(setTimeout(() => {
         step1.classList.add('phase-exit');
-      }, 1460));
+      }, 1440));
 
-      // Phase 2: Logo + 3-fach Pulse-Ringe + Wordmark + Inh. Nuri Ispirli
       timers.push(setTimeout(() => {
         step1.classList.add('hidden');
         step2.classList.remove('hidden');
         mountLogo('splashLogoSlot', 'splash-logo-img');
+        spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.42, 18);
         void bar.offsetWidth;
         bar.classList.add('is-playing');
-      }, 1760));
+      }, 1740));
 
-      // Übergang zur kompakten Coming-Soon-Seite
       timers.push(setTimeout(() => finishSplash(false), 3220));
     }
 
@@ -1908,13 +2416,17 @@
       document.body.classList.remove('splash-lock');
       setTimeout(() => {
         document.getElementById('comingSoon').classList.add('visible');
+        requestAnimationFrame(fitTwoLineCopy);
+        animateLaunchBar();
         if (!isPlaying && !userPaused && !audioLoadFailed) {
           startTrackWithFadeIn(true, false);
         }
       }, fromUserClick ? 40 : 120);
     }
 
+    resolveFreestandingLogo();
     mountLogo('mainLogoSlot', 'cs-logo');
+    fitTwoLineCopy();
     runSplash();
   </script>
 </body>

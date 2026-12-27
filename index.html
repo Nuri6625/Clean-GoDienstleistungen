@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#07090f">
-  <meta name="description" content="Clean&amp;Go Berlin Dienstleistungen – Unsere neue Website ist zu 95 % fertig. Teppichreinigung, Garten, Geb&auml;ude, B&uuml;ro, Winterdienst &amp; Entr&uuml;mpelung. WhatsApp 24/7: 0176 64179293.">
+  <meta name="description" content="Clean&amp;Go Berlin Dienstleistungen – 95 % fertig. Bio-Teppichreinigung, Teppich flicken, Polsterreinigung, Zebra-Rollos Reinigung, Garten, Geb&auml;ude, B&uuml;ro, Winterdienst &amp; Entr&uuml;mpelung. WhatsApp 24/7: 0176 64179293.">
   <title>Clean&amp;Go Berlin &middot; Website im Aufbau (95 %)</title>
-  <link rel="icon" type="image/png" href="./assets/favicon.png?v=8">
+  <link rel="icon" type="image/png" href="./assets/favicon.png?v=9">
   <meta property="og:title" content="Clean&amp;Go Berlin &middot; Dienstleistungen">
-  <meta property="og:description" content="Unsere neue Website ist zu 95 % fertig – Abholung &amp; Lieferung in Berlin sowie WhatsApp 24/7 laufen wie gewohnt weiter.">
+  <meta property="og:description" content="95 % fertig – Teppich, Polster, Zebra-Rollos, Garten, Geb&auml;ude, B&uuml;ro, Winterdienst &amp; Entr&uuml;mpelung. WhatsApp 24/7: 0176 64179293.">
   <meta property="og:image" content="./assets/og-preview.jpg">
   <style>
     :root {
@@ -41,12 +41,12 @@
       justify-content: center;
       padding: 20px 14px 28px;
       background-image:
-        radial-gradient(860px 480px at 50% -110px, rgba(37, 99, 235, 0.19), transparent 68%),
+        radial-gradient(860px 480px at 50% -110px, rgba(37, 99, 235, 0.20), transparent 68%),
         radial-gradient(620px 400px at 14% 16%, rgba(214, 31, 44, 0.13), transparent 65%),
-        radial-gradient(620px 400px at 88% 84%, rgba(56, 189, 248, 0.10), transparent 66%);
+        radial-gradient(620px 400px at 88% 84%, rgba(56, 189, 248, 0.11), transparent 66%);
     }
 
-    /* ================= GPU-FLUESSIGES SPLASH-INTRO MIT 6 PUNKTEN & 3D-TEPPICH ================= */
+    /* ================= GPU-FLUESSIGES SPLASH-INTRO (LOGO + 3D-TEPPICH + 8 TOP-SERVICES) ================= */
     #cgAufbauSplash {
       position: fixed;
       inset: 0;
@@ -56,8 +56,8 @@
       justify-content: center;
       padding: 16px 12px;
       background:
-        radial-gradient(560px 360px at 50% 28%, rgba(214, 31, 44, 0.22), transparent 70%),
-        radial-gradient(600px 360px at 50% 82%, rgba(37, 99, 235, 0.18), transparent 70%),
+        radial-gradient(560px 360px at 50% 24%, rgba(214, 31, 44, 0.22), transparent 70%),
+        radial-gradient(620px 380px at 50% 82%, rgba(37, 99, 235, 0.20), transparent 70%),
         #07090f;
       opacity: 1;
       visibility: visible;
@@ -71,17 +71,17 @@
       pointer-events: none;
     }
     .sp-inner {
-      width: min(440px, 100%);
+      width: min(460px, 100%);
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 7px;
+      gap: 6px;
     }
     .sp-orbit-wrap {
       position: relative;
-      width: 104px;
-      height: 104px;
+      width: 98px;
+      height: 98px;
       display: grid;
       place-items: center;
     }
@@ -96,15 +96,15 @@
       animation: cgOrbitSpin 2.6s linear infinite;
     }
     .sp-orbit-wrap img {
-      width: 74px;
-      height: 74px;
+      width: 70px;
+      height: 70px;
       object-fit: contain;
       display: block;
       background: transparent;
       border: none;
     }
     .sp-brand {
-      font-size: clamp(1.75rem, 6vw, 2.45rem);
+      font-size: clamp(1.7rem, 5.8vw, 2.35rem);
       font-weight: 900;
       letter-spacing: 0.05em;
       line-height: 1;
@@ -112,23 +112,18 @@
     }
     .sp-brand span { color: #ef4444; }
     .sp-sub {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 800;
       letter-spacing: 0.28em;
       color: #e8c474;
       text-transform: uppercase;
     }
-    .sp-owner {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #cbd5e1;
-    }
+    .sp-owner { font-size: 0.78rem; font-weight: 600; color: #cbd5e1; }
 
-    /* GPU-leichter 3D-Teppich (nur scaleX + opacity -> 60 FPS auf jedem Smartphone!) */
     .sp-carpet-wrap {
       width: min(360px, 86vw);
-      height: 48px;
-      margin: 4px 0 2px;
+      height: 44px;
+      margin: 3px 0 1px;
       perspective: 520px;
       display: flex;
       align-items: center;
@@ -137,7 +132,7 @@
     .sp-carpet {
       position: relative;
       width: 100%;
-      height: 40px;
+      height: 36px;
       border-radius: 7px;
       background: linear-gradient(180deg, #b91c1c 0%, #dc2626 50%, #7f1d1d 100%);
       border: 1.5px solid #e8c474;
@@ -158,14 +153,13 @@
       position: absolute;
       left: 50%;
       top: 50%;
-      width: 16px;
-      height: 16px;
+      width: 14px;
+      height: 14px;
       transform: translate(-50%, -50%) rotate(45deg);
       border: 1.4px solid #fde68a;
       background: rgba(127, 29, 29, 0.7);
       border-radius: 2px;
     }
-
     .sp-div {
       width: 100%;
       display: flex;
@@ -180,29 +174,27 @@
       background: linear-gradient(90deg, transparent, rgba(232, 196, 116, 0.5), transparent);
     }
     .sp-div span {
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       font-weight: 800;
       letter-spacing: 0.2em;
       color: #f6dca0;
       text-transform: uppercase;
     }
-
-    /* Die 6 Dienstleistungs-Punkte im Splash-Intro */
     .sp-grid {
       width: 100%;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px 9px;
+      gap: 6px 8px;
     }
     .sp-item {
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 6px 8px;
+      gap: 5px;
+      padding: 5.5px 7.5px;
       border-radius: 10px;
       background: rgba(24, 33, 53, 0.86);
       border: 1px solid rgba(232, 196, 116, 0.32);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       color: #f8fafc;
       text-align: left;
@@ -215,35 +207,21 @@
       border-color: rgba(246, 220, 160, 0.65);
     }
     #cgAufbauSplash.is-playing .sp-item {
-      animation: cgSpItemIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0.2s) forwards;
+      animation: cgSpItemIn 0.30s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0.2s) forwards;
     }
-    @keyframes cgSpItemIn {
-      to { opacity: 1; transform: translate3d(0, 0, 0); }
-    }
+    @keyframes cgSpItemIn { to { opacity: 1; transform: translate3d(0, 0, 0); } }
     .sp-num {
-      font-size: 0.58rem;
+      font-size: 0.56rem;
       font-weight: 900;
       color: #fde68a;
-      padding: 1.5px 5px;
+      padding: 1px 4.5px;
       border-radius: 999px;
       background: rgba(232, 196, 116, 0.16);
       border: 1px solid rgba(232, 196, 116, 0.38);
       flex-shrink: 0;
     }
-    .sp-txt {
-      min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .sp-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: #22c55e;
-      margin-left: auto;
-      flex-shrink: 0;
-    }
+    .sp-txt { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sp-dot { width: 5px; height: 5px; border-radius: 50%; background: #22c55e; margin-left: auto; flex-shrink: 0; }
     .sp-skip {
       position: fixed;
       right: 14px;
@@ -258,11 +236,11 @@
       cursor: pointer;
     }
 
-    /* ================= HAUPTKARTE (ORIGINAL-DUNKELBLAU, 95 %, DE/TR/EN, MUSIK) ================= */
+    /* ================= HAUPTKARTE ================= */
     .cg-card {
       position: relative;
-      width: min(630px, 100%);
-      padding: clamp(20px, 3.6vw, 32px) clamp(14px, 3.5vw, 30px) clamp(16px, 2.8vw, 24px);
+      width: min(645px, 100%);
+      padding: clamp(20px, 3.6vw, 30px) clamp(14px, 3.5vw, 30px) clamp(16px, 2.8vw, 22px);
       border-radius: 26px;
       background: linear-gradient(160deg, #131b2e 0%, #0d1323 58%, #0a0f1d 100%);
       border: 1.5px solid var(--border-gold);
@@ -296,16 +274,13 @@
       letter-spacing: 0.05em;
       cursor: pointer;
     }
-    .cg-lbtn.is-on {
-      background: linear-gradient(135deg, #dc2626, #b91c1c);
-      color: #fde68a;
-    }
+    .cg-lbtn.is-on { background: linear-gradient(135deg, #dc2626, #b91c1c); color: #fde68a; }
 
     .cg-logo-orbit {
       position: relative;
-      width: 102px;
-      height: 102px;
-      margin: 0 auto 8px;
+      width: 98px;
+      height: 98px;
+      margin: 0 auto 7px;
       display: grid;
       place-items: center;
       background: transparent;
@@ -320,8 +295,8 @@
     }
     @keyframes cgOrbitSpin { to { transform: rotate(360deg); } }
     .cg-logo-orbit img {
-      width: 74px;
-      height: 74px;
+      width: 72px;
+      height: 72px;
       object-fit: contain;
       display: block;
       background: transparent;
@@ -330,7 +305,7 @@
     }
 
     .cg-brand {
-      font-size: clamp(1.72rem, 4.6vw, 2.45rem);
+      font-size: clamp(1.7rem, 4.5vw, 2.4rem);
       font-weight: 900;
       letter-spacing: 0.04em;
       line-height: 1;
@@ -339,22 +314,17 @@
     .cg-brand span { color: #ef4444; }
     .cg-sub {
       margin-top: 5px;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 800;
       letter-spacing: 0.26em;
       color: #cbd5e1;
       text-transform: uppercase;
     }
-    .cg-owner {
-      margin-top: 3px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--gold);
-    }
+    .cg-owner { margin-top: 3px; font-size: 0.81rem; font-weight: 700; color: var(--gold); }
 
     .cg-hero-box {
-      margin: 13px 0 11px;
-      padding: 15px 14px;
+      margin: 12px 0 10px;
+      padding: 14px 14px;
       border-radius: 17px;
       background: rgba(24, 33, 53, 0.78);
       border: 1px solid var(--border-soft);
@@ -367,21 +337,15 @@
       border-radius: 999px;
       border: 1px solid rgba(232, 196, 116, 0.44);
       background: rgba(232, 196, 116, 0.08);
-      font-size: 0.67rem;
+      font-size: 0.66rem;
       font-weight: 900;
       letter-spacing: 0.09em;
       color: var(--gold-light);
     }
-    .cg-pill i {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #f59e0b;
-      display: inline-block;
-    }
+    .cg-pill i { width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; display: inline-block; }
     h1 {
-      margin: 10px 0 7px;
-      font-size: clamp(1.36rem, 4.2vw, 2.12rem);
+      margin: 9px 0 6px;
+      font-size: clamp(1.34rem, 4.1vw, 2.08rem);
       font-weight: 900;
       line-height: 1.15;
       background: linear-gradient(90deg, #fde68a 0%, #fbbf24 55%, #fb923c 100%);
@@ -389,37 +353,26 @@
       background-clip: text;
       color: transparent;
     }
-    .cg-hero-box p {
-      margin: 0 auto;
-      max-width: 46ch;
-      color: var(--muted);
-      font-size: 0.86rem;
-      line-height: 1.44;
-    }
+    .cg-hero-box p { margin: 0 auto; max-width: 46ch; color: var(--muted); font-size: 0.85rem; line-height: 1.42; }
 
     .cg-prog-box {
-      padding: 11px 13px;
+      padding: 10px 13px;
       border-radius: 15px;
       background: rgba(24, 33, 53, 0.72);
       border: 1px solid var(--border-soft);
-      margin-bottom: 11px;
+      margin-bottom: 10px;
     }
     .cg-prog-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       font-weight: 900;
       color: var(--gold-light);
-      margin-bottom: 7px;
+      margin-bottom: 6px;
       letter-spacing: 0.04em;
     }
-    .cg-prog-track {
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.10);
-      overflow: hidden;
-    }
+    .cg-prog-track { height: 7.5px; border-radius: 999px; background: rgba(255, 255, 255, 0.10); overflow: hidden; }
     .cg-prog-fill {
       position: relative;
       width: 95%;
@@ -437,24 +390,20 @@
       animation: cgBarShim 2.8s ease-in-out infinite;
     }
     @keyframes cgBarShim { to { transform: translate3d(130%, 0, 0); } }
-    .cg-prog-note {
-      margin-top: 7px;
-      font-size: 0.76rem;
-      color: #dbe4f3;
-      font-weight: 700;
-    }
+    .cg-prog-note { margin-top: 6px; font-size: 0.75rem; color: #dbe4f3; font-weight: 700; }
 
+    /* Alle 9 Dienstleistungen als kompakte anklickbare Pills */
     .cg-tags {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 5px;
-      margin-bottom: 11px;
+      margin-bottom: 10px;
     }
     .cg-tags button {
-      padding: 5px 10px;
+      padding: 5px 9.5px;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 800;
       background: rgba(24, 33, 53, 0.85);
       border: 1px solid rgba(148, 163, 184, 0.24);
@@ -463,76 +412,60 @@
     }
     .cg-tags button:hover,
     .cg-tags button.is-active {
-      border-color: rgba(232, 196, 116, 0.82);
-      background: rgba(232, 196, 116, 0.14);
+      border-color: rgba(232, 196, 116, 0.84);
+      background: rgba(232, 196, 116, 0.15);
       color: #fde68a;
     }
 
-    /* Musik-Player (Zero-Flicker) */
+    /* Ruckelfreier Musik-Player */
     .cg-audio-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 9px;
-      padding: 8px 11px;
+      padding: 7.5px 11px;
       border-radius: 14px;
       background: rgba(24, 33, 53, 0.74);
       border: 1px solid var(--border-soft);
-      margin-bottom: 11px;
+      margin-bottom: 10px;
       text-align: left;
     }
     .cg-play-btn {
-      width: 34px;
-      height: 34px;
+      width: 33px;
+      height: 33px;
       border-radius: 50%;
       border: 1.5px solid rgba(253, 230, 138, 0.55);
       background: linear-gradient(135deg, #dc2626, #991b1b);
       color: #fff;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 900;
       display: grid;
       place-items: center;
       cursor: pointer;
       flex-shrink: 0;
     }
-    .cg-play-btn.is-playing {
-      background: linear-gradient(135deg, #16a34a, #15803d);
-      border-color: rgba(134, 239, 172, 0.7);
-    }
+    .cg-play-btn.is-playing { background: linear-gradient(135deg, #16a34a, #15803d); border-color: rgba(134, 239, 172, 0.7); }
     .cg-audio-meta { flex: 1; min-width: 0; }
-    .cg-audio-title {
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: #f8fafc;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .cg-audio-sub {
-      font-size: 0.68rem;
-      color: #94a3b8;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .cg-audio-title { font-size: 0.77rem; font-weight: 800; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cg-audio-sub { font-size: 0.67rem; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .cg-vol-wrap { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-    .cg-vol-slider { width: 66px; accent-color: #f59e0b; cursor: pointer; }
-    .cg-vol-pct { font-size: 0.68rem; font-weight: 800; color: #cbd5e1; min-width: 26px; text-align: right; }
+    .cg-vol-slider { width: 64px; accent-color: #f59e0b; cursor: pointer; }
+    .cg-vol-pct { font-size: 0.67rem; font-weight: 800; color: #cbd5e1; min-width: 26px; text-align: right; }
 
-    /* Kompakte CTA-Buttons (auch auf Handy platzsparend in 1 Zeile!) */
+    /* CTA-Buttons inkl. offiziellem WhatsApp-SVG-Logo */
     .cg-cta-row {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
     }
     .cg-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      padding: 8px 14px;
+      gap: 6px;
+      padding: 8px 15px;
       border-radius: 999px;
       text-decoration: none;
       font-size: 0.8rem;
@@ -540,77 +473,65 @@
       color: #fff;
       white-space: nowrap;
     }
-    .cg-btn-wa { background: linear-gradient(135deg, #22c55e, #15803d); }
+    .cg-btn-wa {
+      background: linear-gradient(145deg, #25d366, #128c7e);
+      box-shadow: 0 6px 18px rgba(37, 211, 102, 0.28);
+    }
     .cg-btn-tel { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.18); }
+    .cg-wa-svg { width: 17px; height: 17px; fill: #ffffff; flex-shrink: 0; display: block; }
 
-    .cg-foot-row {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 7px;
-    }
-    .cg-foot {
-      font-size: 0.68rem;
-      letter-spacing: 0.11em;
-      color: #94a3b8;
-      text-transform: uppercase;
-    }
+    .cg-foot-row { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .cg-foot { font-size: 0.67rem; letter-spacing: 0.11em; color: #94a3b8; text-transform: uppercase; }
     .cg-replay-btn {
-      padding: 4.5px 12px;
+      padding: 4px 11px;
       border-radius: 999px;
       border: 1px solid rgba(148, 163, 184, 0.28);
       background: rgba(24, 33, 53, 0.72);
       color: #cbd5e1;
-      font-size: 0.7rem;
+      font-size: 0.69rem;
       font-weight: 700;
       cursor: pointer;
     }
     .cg-replay-btn:hover { border-color: rgba(232, 196, 116, 0.7); color: #fde68a; }
 
-    /* ================= KOMPAKTE MOBILE-ANSICHT: OBEN & UNTEN EIGENER PLATZ FUER CLEANY + ZWEIZEILIGER TEXT! ================= */
+    /* ================= KOMPAKTE MOBILE-ANSICHT: OBEN & UNTEN PLATZ FUER CLEANY V9 ================= */
     @media (max-width: 640px), (pointer: coarse) {
-      body {
-        padding: 96px 10px 104px;
-      }
-      .cg-card {
-        padding: 14px 11px 12px;
-        border-radius: 20px;
-        box-shadow: 0 12px 30px rgba(2, 6, 23, 0.65);
-      }
+      body { padding: 94px 10px 102px; }
+      .cg-card { padding: 13px 10px 11px; border-radius: 20px; box-shadow: 0 12px 28px rgba(2, 6, 23, 0.65); }
       .cg-lang-bar { top: 8px; right: 8px; padding: 2px; }
       .cg-lbtn { padding: 2.5px 6px; font-size: 9.5px; }
-      .cg-logo-orbit { width: 68px; height: 68px; margin-bottom: 5px; }
-      .cg-logo-orbit img { width: 50px; height: 50px; }
+      .cg-logo-orbit { width: 64px; height: 64px; margin-bottom: 4px; }
+      .cg-logo-orbit img { width: 48px; height: 48px; }
       .cg-logo-ring { animation-duration: 30s; }
-      .cg-brand { font-size: 1.48rem; }
-      .cg-sub { font-size: 0.6rem; letter-spacing: 0.22em; margin-top: 3px; }
-      .cg-owner { font-size: 0.72rem; margin-top: 2px; }
-      .cg-hero-box { margin: 9px 0 8px; padding: 10px 9px; border-radius: 14px; }
-      .cg-pill { padding: 2.5px 9px; font-size: 0.59rem; }
-      h1 { margin: 7px 0 5px; font-size: 1.24rem; }
-      .cg-hero-box p { font-size: 0.74rem; line-height: 1.36; }
-      .cg-prog-box { padding: 8px 10px; margin-bottom: 8px; border-radius: 13px; }
-      .cg-prog-top { font-size: 0.65rem; margin-bottom: 5px; }
-      .cg-prog-track { height: 6.5px; }
-      .cg-prog-note { margin-top: 5px; font-size: 0.68rem; }
-      .cg-tags { gap: 4px; margin-bottom: 8px; }
-      .cg-tags button { padding: 3.5px 7.5px; font-size: 0.65rem; }
-      .cg-audio-bar { padding: 6px 9px; margin-bottom: 8px; border-radius: 12px; gap: 7px; }
-      .cg-play-btn { width: 28px; height: 28px; font-size: 10.5px; }
-      .cg-audio-title { font-size: 0.7rem; }
-      .cg-audio-sub { font-size: 0.61rem; }
-      .cg-vol-slider { width: 46px; }
-      .cg-vol-pct { font-size: 0.62rem; min-width: 24px; }
-      .cg-cta-row { gap: 6px; margin-bottom: 8px; }
-      .cg-cta-row .cg-btn { flex: 1 1 0; padding: 6.5px 8px; font-size: 0.69rem; }
-      .cg-foot { font-size: 0.59rem; }
-      .cg-replay-btn { padding: 3.5px 10px; font-size: 0.63rem; }
-      /* Splash auf Handy ebenfalls schlank */
-      .sp-orbit-wrap { width: 88px; height: 88px; }
-      .sp-orbit-wrap img { width: 62px; height: 62px; }
-      .sp-carpet-wrap { height: 40px; }
-      .sp-carpet { height: 34px; }
-      .sp-item { padding: 5px 6px; font-size: 0.67rem; }
+      .cg-brand { font-size: 1.44rem; }
+      .cg-sub { font-size: 0.58rem; letter-spacing: 0.21em; margin-top: 2px; }
+      .cg-owner { font-size: 0.7rem; margin-top: 2px; }
+      .cg-hero-box { margin: 8px 0 7px; padding: 9px 8px; border-radius: 14px; }
+      .cg-pill { padding: 2px 8.5px; font-size: 0.58rem; }
+      h1 { margin: 6px 0 4px; font-size: 1.2rem; }
+      .cg-hero-box p { font-size: 0.72rem; line-height: 1.34; }
+      .cg-prog-box { padding: 7.5px 9px; margin-bottom: 7px; border-radius: 13px; }
+      .cg-prog-top { font-size: 0.64rem; margin-bottom: 4.5px; }
+      .cg-prog-track { height: 6px; }
+      .cg-prog-note { margin-top: 4.5px; font-size: 0.66rem; }
+      .cg-tags { gap: 3.5px; margin-bottom: 7px; }
+      .cg-tags button { padding: 3px 7px; font-size: 0.62rem; }
+      .cg-audio-bar { padding: 5.5px 8px; margin-bottom: 7px; border-radius: 12px; gap: 6px; }
+      .cg-play-btn { width: 27px; height: 27px; font-size: 10px; }
+      .cg-audio-title { font-size: 0.68rem; }
+      .cg-audio-sub { font-size: 0.6rem; }
+      .cg-vol-slider { width: 44px; }
+      .cg-vol-pct { font-size: 0.6rem; min-width: 22px; }
+      .cg-cta-row { gap: 5px; margin-bottom: 7px; }
+      .cg-cta-row .cg-btn { flex: 1 1 0; padding: 6px 8px; font-size: 0.68rem; gap: 4.5px; }
+      .cg-wa-svg { width: 14px; height: 14px; }
+      .cg-foot { font-size: 0.58rem; }
+      .cg-replay-btn { padding: 3px 9px; font-size: 0.61rem; }
+      .sp-orbit-wrap { width: 82px; height: 82px; }
+      .sp-orbit-wrap img { width: 58px; height: 58px; }
+      .sp-carpet-wrap { height: 36px; }
+      .sp-carpet { height: 30px; }
+      .sp-item { padding: 4.5px 6px; font-size: 0.64rem; }
     }
     @media (prefers-reduced-motion: reduce) {
       .cg-logo-ring, .cg-prog-fill::after, .sp-orbit-ring { animation: none !important; }
@@ -618,12 +539,12 @@
   </style>
 </head>
 <body>
-  <!-- 1) GPU-FLUESSIGES SPLASH-INTRO MIT LOGO, 3D-TEPPICH & 6 DIENSTLEISTUNGS-PUNKTEN -->
+  <!-- 1) GPU-FLUESSIGES SPLASH-INTRO (ALLE SERVICES INKL. POLSTER & ZEBRA-ROLLOS) -->
   <div id="cgAufbauSplash" class="is-playing" role="dialog" aria-label="Clean&amp;Go Berlin Intro">
     <div class="sp-inner">
       <div class="sp-orbit-wrap">
         <div class="sp-orbit-ring" aria-hidden="true"></div>
-        <img src="./assets/logo.png?v=8" alt="Clean&amp;Go Berlin Logo">
+        <img src="./assets/logo.png?v=9" alt="Clean&amp;Go Berlin Logo">
       </div>
       <div class="sp-brand">CLEAN<span>&amp;</span>GO</div>
       <div class="sp-sub" data-cg-i18n="sub">DIENSTLEISTUNGEN</div>
@@ -633,12 +554,14 @@
       </div>
       <div class="sp-div"><span data-cg-i18n="spKicker">&#9733; ALLE SERVICES &middot; BERLIN</span></div>
       <div class="sp-grid">
-        <div class="sp-item is-core" style="--d:0.22s"><span class="sp-num">01</span><span>&#10024;</span><span class="sp-txt" data-sp-svc="s1">Teppichreinigung</span><span class="sp-dot"></span></div>
-        <div class="sp-item" style="--d:0.34s"><span class="sp-num">02</span><span>&#127807;</span><span class="sp-txt" data-sp-svc="s2">Gartenpflege</span><span class="sp-dot"></span></div>
-        <div class="sp-item" style="--d:0.46s"><span class="sp-num">03</span><span>&#127970;</span><span class="sp-txt" data-sp-svc="s3">Geb&auml;udereinigung</span><span class="sp-dot"></span></div>
-        <div class="sp-item" style="--d:0.58s"><span class="sp-num">04</span><span>&#128188;</span><span class="sp-txt" data-sp-svc="s4">B&uuml;roreinigung</span><span class="sp-dot"></span></div>
-        <div class="sp-item" style="--d:0.70s"><span class="sp-num">05</span><span>&#10052;&#65039;</span><span class="sp-txt" data-sp-svc="s5">Winterdienst</span><span class="sp-dot"></span></div>
-        <div class="sp-item" style="--d:0.82s"><span class="sp-num">06</span><span>&#128666;</span><span class="sp-txt" data-sp-svc="s6">Entr&uuml;mpelung</span><span class="sp-dot"></span></div>
+        <div class="sp-item is-core" style="--d:0.16s"><span class="sp-num">01</span><span>&#10024;</span><span class="sp-txt" data-sp-svc="s1">Teppich &amp; Flicken</span><span class="sp-dot"></span></div>
+        <div class="sp-item is-core" style="--d:0.24s"><span class="sp-num">02</span><span>&#128715;&#65039;</span><span class="sp-txt" data-sp-svc="s2">Polsterreinigung</span><span class="sp-dot"></span></div>
+        <div class="sp-item is-core" style="--d:0.32s"><span class="sp-num">03</span><span>&#129695;</span><span class="sp-txt" data-sp-svc="s3">Zebra-Rollos</span><span class="sp-dot"></span></div>
+        <div class="sp-item" style="--d:0.40s"><span class="sp-num">04</span><span>&#127807;</span><span class="sp-txt" data-sp-svc="s4">Gartenpflege</span><span class="sp-dot"></span></div>
+        <div class="sp-item" style="--d:0.48s"><span class="sp-num">05</span><span>&#127970;</span><span class="sp-txt" data-sp-svc="s5">Geb&auml;udereinigung</span><span class="sp-dot"></span></div>
+        <div class="sp-item" style="--d:0.56s"><span class="sp-num">06</span><span>&#128188;</span><span class="sp-txt" data-sp-svc="s6">B&uuml;roreinigung</span><span class="sp-dot"></span></div>
+        <div class="sp-item" style="--d:0.64s"><span class="sp-num">07</span><span>&#10052;&#65039;</span><span class="sp-txt" data-sp-svc="s7">Winterdienst</span><span class="sp-dot"></span></div>
+        <div class="sp-item" style="--d:0.72s"><span class="sp-num">08</span><span>&#128666;</span><span class="sp-txt" data-sp-svc="s8">Entr&uuml;mpelung</span><span class="sp-dot"></span></div>
       </div>
     </div>
     <button type="button" class="sp-skip" id="cgSplashSkipBtn" data-cg-i18n="spSkip">&Uuml;berspringen &#8250;</button>
@@ -646,7 +569,7 @@
 
   <!-- 2) HAUPTKARTE -->
   <main class="cg-card" id="cgAufbauMainCard">
-    <div class="cg-lang-bar" id="cgV8LangBar" role="group" aria-label="Sprache">
+    <div class="cg-lang-bar" id="cgV9LangBar" role="group" aria-label="Sprache">
       <button type="button" class="cg-lbtn is-on" data-cglang="de">DE</button>
       <button type="button" class="cg-lbtn" data-cglang="tr">TR</button>
       <button type="button" class="cg-lbtn" data-cglang="en">EN</button>
@@ -654,7 +577,7 @@
 
     <div class="cg-logo-orbit">
       <div class="cg-logo-ring" aria-hidden="true"></div>
-      <img src="./assets/logo.png?v=8" alt="Clean&amp;Go Berlin">
+      <img src="./assets/logo.png?v=9" alt="Clean&amp;Go Berlin">
     </div>
 
     <div class="cg-brand">CLEAN<span>&amp;</span>GO</div>
@@ -673,17 +596,20 @@
       <div class="cg-prog-note" data-cg-i18n="progNote">&#128666; Abholung &amp; Lieferung in 1&ndash;3 Werktagen in Berlin</div>
     </div>
 
+    <!-- Alle 9 Dienstleistungen anklickbar (ruft Cleany v9 direkt mit der jeweiligen 3D-Szene!) -->
     <div class="cg-tags" id="cgAufbauSvcPills">
       <button type="button" class="is-active" data-svc="teppich">Teppich</button>
       <button type="button" data-svc="flicken">Teppich flicken</button>
-      <button type="button" data-svc="sofa">Sofa &amp; Polster</button>
+      <button type="button" data-svc="polster">Polsterreinigung</button>
+      <button type="button" data-svc="zebra">Zebra-Rollos</button>
       <button type="button" data-svc="garten">Garten</button>
-      <button type="button" data-svc="boden">Geb&auml;ude &amp; B&uuml;ro</button>
-      <button type="button" data-svc="schnee">Winterdienst</button>
+      <button type="button" data-svc="gebaeude">Geb&auml;ude</button>
+      <button type="button" data-svc="buero">B&uuml;ro</button>
+      <button type="button" data-svc="winter">Winterdienst</button>
       <button type="button" data-svc="entruempelung">Entr&uuml;mpelung</button>
     </div>
 
-    <!-- Ruckelfreier Musik-Player fuer Berlin_im_Takt.mp3 -->
+    <!-- Ruckelfreier Musik-Player -->
     <div class="cg-audio-bar">
       <button type="button" class="cg-play-btn" id="cgAudioPlayBtn" aria-label="Musik abspielen">&#9654;</button>
       <div class="cg-audio-meta">
@@ -697,8 +623,12 @@
       <audio id="cgBgAudio" src="./Berlin_im_Takt.mp3" preload="none" loop playsinline></audio>
     </div>
 
+    <!-- Offizielles WhatsApp-Logo + Telefon -->
     <div class="cg-cta-row">
-      <a class="cg-btn cg-btn-wa" href="https://wa.me/4917664179293" target="_blank" rel="noopener" data-cg-i18n="waBtn">&#128172; WhatsApp 24/7</a>
+      <a class="cg-btn cg-btn-wa" href="https://wa.me/4917664179293" target="_blank" rel="noopener">
+        <svg class="cg-wa-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.57 14.87L2 22l5.28-1.39A9.9 9.9 0 1 0 12.04 2zm0 18a8.06 8.06 0 0 1-4.12-1.13l-.3-.18-3.13.82.84-3.05-.2-.31A8.08 8.08 0 1 1 12.04 20zm4.43-6.05c-.24-.12-1.43-.7-1.65-.79-.22-.08-.38-.12-.54.12-.16.24-.62.78-.76.95-.14.16-.28.18-.52.06a6.6 6.6 0 0 1-1.94-1.2 7.2 7.2 0 0 1-1.34-1.67c-.14-.24-.01-.37.11-.49.11-.11.24-.28.36-.42.12-.14.16-.24.24-.4.08-.16.04-.3-.02-.42-.06-.12-.54-1.3-.74-1.78-.2-.47-.4-.4-.54-.41h-.46c-.16 0-.42.06-.64.3-.22.24-.84.82-.84 2s.86 2.32.98 2.48c.12.16 1.7 2.6 4.11 3.64 2.42 1.04 2.42.69 2.86.65.44-.04 1.43-.58 1.63-1.15.2-.56.2-1.05.14-1.15-.06-.1-.22-.16-.46-.28z"/></svg>
+        <span data-cg-i18n="waBtn">WhatsApp 24/7</span>
+      </a>
       <a class="cg-btn cg-btn-tel" href="tel:+4917664179293" data-cg-i18n="telBtn">&#128222; Direkt anrufen</a>
     </div>
 
@@ -708,6 +638,6 @@
     </div>
   </main>
 
-  <script src="./cleany-aufbau.js?v=8"></script>
+  <script src="./cleany-aufbau.js?v=9"></script>
 </body>
 </html>

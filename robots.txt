@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /core/cleango-v318-offline-bundle.js
+
+Sitemap: https://www.cleanandgo-berlin.de/sitemap.xml

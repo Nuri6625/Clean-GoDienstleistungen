@@ -1,0 +1,59 @@
+{
+    "id":  "./cleanandgo-app",
+    "name":  "C\u0026Go Berlin",
+    "short_name":  "C\u0026Go Berlin",
+    "description":  "Bio-Teppichreinigung mit Abhol- \u0026 Lieferservice (1–3 Werktage), Gartenpflege, Gebäudereinigung, Büroreinigung \u0026 Winterdienst in Berlin.",
+    "start_url":  "./",
+    "scope":  "./",
+    "display":  "standalone",
+    "display_override":  [
+                             "window-controls-overlay",
+                             "standalone"
+                         ],
+    "orientation":  "portrait-primary",
+    "background_color":  "#0b1120",
+    "theme_color":  "#d61f2c",
+    "lang":  "de",
+    "categories":  [
+                       "lifestyle",
+                       "business"
+                   ],
+    "icons":  [
+                  {
+                      "src":  "./cleanandgo-icon-192.png",
+                      "sizes":  "192x192",
+                      "type":  "image/png",
+                      "purpose":  "any"
+                  },
+                  {
+                      "src":  "./cleanandgo-icon-192.png",
+                      "sizes":  "192x192",
+                      "type":  "image/png",
+                      "purpose":  "maskable"
+                  },
+                  {
+                      "src":  "./cleanandgo-icon-512.png",
+                      "sizes":  "512x512",
+                      "type":  "image/png",
+                      "purpose":  "any"
+                  },
+                  {
+                      "src":  "./cleanandgo-icon-512.png",
+                      "sizes":  "512x512",
+                      "type":  "image/png",
+                      "purpose":  "maskable"
+                  }
+              ],
+    "shortcuts":  [
+                      {
+                          "name":  "Preise \u0026 Tarifrechner",
+                          "short_name":  "Preise",
+                          "url":  "./#preise"
+                      },
+                      {
+                          "name":  "Direktanfrage \u0026 Abholung",
+                          "short_name":  "Anfrage",
+                          "url":  "./#kontakt"
+                      }
+                  ]
+}

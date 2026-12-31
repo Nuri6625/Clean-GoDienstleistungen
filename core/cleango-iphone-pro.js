@@ -1,33 +1,50 @@
-/* Clean&Go Berlin - v460 Isolierte iPhone-13-Pro-Skalierung & Polster-Schritt-Sync
-   - html.cg-iphone-13-pro gilt AUSSCHLIESSLICH fuer kompakte iPhones (iOS <= 405px).
-   - Samsung S26 Ultra (Android), groessere iPhones, iPad & Desktop bleiben 100% unberuehrt! */
+/* Clean&Go Berlin - v461 Isoliertes iPhone-13-Pro-Viewport-System (430px) & Step-Sync
+   - Gilt AUSSCHLIESSLICH fuer kompakte iPhones (iPhone/iPod mit screen <= 405px im Hochformat).
+   - Samsung S26 Ultra (Android), iPhone Pro Max, iPad & Desktop bleiben 100% unberuehrt! */
 (function(){
   "use strict";
-  if (window.__cgV460IphoneScale) return;
+  if (window.__cgV461IphonePerfect) return;
+  window.__cgV461IphonePerfect = true;
   window.__cgV460IphoneScale = true;
   window.__cgV459IphoneIsolated = true;
 
   var docEl = document.documentElement;
+  var TARGET_W = 430;
 
-  function isCompactIphoneDevice(){
+  function getCompactIphoneShortSide(){
     try {
       var ua = String(navigator.userAgent || "");
-      if (!/iPhone|iPod/i.test(ua)) return false;
-      var w = Math.min(window.innerWidth || 999, (window.screen && window.screen.width) || 999);
-      return w <= 405;
+      if (!/iPhone|iPod/i.test(ua)) return 0;
+      var sw = window.screen ? Math.min(window.screen.width || 999, window.screen.height || 999) : 999;
+      return (sw > 0 && sw <= 405) ? sw : 0;
     } catch (_) {
-      return false;
+      return 0;
     }
   }
 
-  function syncDeviceClass(){
-    var active = isCompactIphoneDevice();
+  function isPortraitNow(){
+    try {
+      if (window.matchMedia) return !window.matchMedia("(orientation: landscape)").matches;
+    } catch (_) {}
+    return (window.innerHeight || 800) >= (window.innerWidth || 390);
+  }
+
+  function syncIphoneViewport(){
+    var sw = getCompactIphoneShortSide();
+    var active = (sw > 0) && isPortraitNow();
     docEl.classList.toggle("cg-iphone-13-pro", active);
+    var vp = document.querySelector('meta[name="viewport"]');
+    if (vp && sw > 0) {
+      var desired = active
+        ? ("width=" + TARGET_W + ", initial-scale=" + (sw / TARGET_W).toFixed(4) + ", viewport-fit=cover")
+        : "width=device-width, initial-scale=1.0, viewport-fit=cover";
+      if (vp.getAttribute("content") !== desired) vp.setAttribute("content", desired);
+    }
     return active;
   }
 
   /* A) Mobil (S26 Ultra + iPhone): Polsterreinigung Schritt 1-5 & Jalousien Nr. 1-6
-        -> Einzeilige Ueberschriften -> Bilder exakt parallel synchron! */
+        -> Einzeilige Ueberschriften -> linke & rechte Bilder exakt parallel! */
   function tagParallelStepCards(){
     var rxBadge = /^(?:Schritt|Nr\.?|Step|Ad\u0131m|No\.?)\s*\d/i;
     var nodes = document.querySelectorAll("main span, main div, main strong, main b, section span, section div");
@@ -72,89 +89,58 @@
     }
   }
 
-  /* B) AUSSCHLIESSLICH auf iPhone 13 Pro / kompakten iPhones (html.cg-iphone-13-pro) */
+  /* B) EXKLUSIV fuer iPhone 13 Pro / kompakte iPhones (html.cg-iphone-13-pro):
+        Einzeilige Ueberschriften, Tabs, Pills & Footer-WhatsApp exakt markieren */
   function tagCompactIphoneElements(){
-    if (!syncDeviceClass()) return;
+    if (!syncIphoneViewport()) return;
 
-    // 1) Header-Status-Pill ("GESCHLOSSEN" / "GEOEFFNET") sicher erkennen — NIEMALS Brand-Elemente anfassen!
-    var hdr = document.getElementById("cgHeader");
-    if (hdr) {
-      var inner = hdr.querySelector(".header-inner") || hdr.firstElementChild;
-      var brand = hdr.querySelector(".brand-link");
-      var acts  = hdr.querySelector(".header-actions");
-      var rxStat = /GESCHLOSSEN|GE\u00D6FFNET|GEOFFNET|OPEN|CLOSED|A\u00C7IK|KAPALI/i;
-
-      // Vorherige Fehl-Markierung sicher loeschen
-      hdr.querySelectorAll('[data-cg-ip-status="1"]').forEach(function(old){
-        if (old.querySelector("img, .brand-name, .brand-text") || /CLEAN/i.test(old.textContent || "")) {
-          old.removeAttribute("data-cg-ip-status");
-        }
-      });
-
-      var hNodes = hdr.querySelectorAll("div, span, button, a");
-      var bestPill = null;
-      for (var i = 0; i < hNodes.length; i++) {
-        var n = hNodes[i];
-        if (!n || n === hdr || n === inner || n === brand || n === acts) continue;
-        if (brand && (n.contains(brand) || brand.contains(n))) continue;
-        if (acts && (n.contains(acts) || acts.contains(n))) continue;
-        if (n.querySelector("img, .brand-name, .brand-text, .header-actions")) continue;
-
-        var t = String(n.textContent || "").replace(/\s+/g, " ").trim();
-        if (!t || t.length > 36 || !rxStat.test(t) || /CLEAN/i.test(t)) continue;
-
-        // Genau die aeusserste Pill finden, die NUR den Status enthaelt (kein Brand, kein Acts!)
-        var cand = n;
-        while (cand.parentElement && cand.parentElement !== inner && cand.parentElement !== hdr) {
-          var p = cand.parentElement;
-          if (p === brand || p === acts || p.querySelector("img, .brand-name, .brand-text, .header-actions")) break;
-          if (/CLEAN/i.test(p.textContent || "")) break;
-          cand = p;
-        }
-        if (cand && !cand.querySelector("img, .brand-name, .brand-text") && !/CLEAN/i.test(cand.textContent || "")) {
-          bestPill = cand;
-          break;
-        }
-      }
-
-      if (bestPill) {
-        bestPill.setAttribute("data-cg-ip-status", "1");
-        if (inner && acts && acts.parentElement === inner && bestPill.parentElement !== inner) {
-          inner.insertBefore(bestPill, acts);
-        }
-      }
-    }
-
-    // 2) Video-Auswahl-Tabs in aside.hv-card
+    // 1) Video-Auswahl-Tabs in aside.hv-card -> volle Breite einzeilig untereinander
     var hv = document.querySelector("aside.hv-card");
     if (hv) {
-      var btns = hv.querySelectorAll("button");
-      for (var b = 0; b < btns.length; b++) {
-        var bt = String(btns[b].textContent || "");
-        if (/Weitere\s+Leist|Polsterreinig|Teppichreinig/i.test(bt) && btns[b].parentElement && btns[b].parentElement.querySelectorAll("button").length >= 2) {
-          btns[b].parentElement.setAttribute("data-cg-ip-vtabs", "1");
+      var vBtns = hv.querySelectorAll("button");
+      for (var b = 0; b < vBtns.length; b++) {
+        var bt = String(vBtns[b].textContent || "");
+        if (/Weitere\s+Leist|Polsterreinig|Teppichreinig|Hal\u0131|Koltuk|Carpet/i.test(bt) && vBtns[b].parentElement && vBtns[b].parentElement.querySelectorAll("button").length >= 2) {
+          vBtns[b].parentElement.setAttribute("data-cg-ip-vtabs", "1");
           break;
         }
       }
     }
 
-    // 3) Kita-Pills ("Allergikergerecht", "100% Bio", "Auch in Ferien")
-    var allEls = document.querySelectorAll("section span, section div, main span, main div");
-    for (var j = 0; j < allEls.length; j++) {
-      var ke = allEls[j];
-      if (!ke || ke.children.length > 2) continue;
-      var kt = String(ke.textContent || "").trim();
-      if (/Allergikergerecht|Alerji\s+dostu|Allergy/i.test(kt) && kt.length < 36) {
-        var kp = ke.parentElement;
-        if (kp && kp.children.length >= 2 && kp.children.length <= 5) {
-          kp.setAttribute("data-cg-ip-kitapills", "1");
-          break;
-        }
+    // 2) Section-Ueberschriften & Eyebrows, die einzeilig bleiben muessen
+    var headings = document.querySelectorAll("main h2, main h3, section h2, section h3");
+    for (var h = 0; h < headings.length; h++) {
+      var hd = headings[h];
+      if (!hd || hd.closest("#cgWorkerProModal, #cgV323ApptModal")) continue;
+      var ht = String(hd.textContent || "").replace(/\s+/g, " ").trim();
+      if (/^(Unsere\s+Dienstleistungen|Hizmetlerimiz|Our\s+Services)$/i.test(ht)) {
+        hd.setAttribute("data-cg-ip-h1line", "svc");
+      } else if (/Vorher\s*\/\s*Nachher|\u00D6ncesi\s*\/\s*Sonras|Before\s*\/\s*After/i.test(ht) && ht.length < 48) {
+        hd.setAttribute("data-cg-ip-h1line", "ba");
+      } else if (/Preisliste\s*&\s*Tarif|Fiyat\s+Listesi|Price\s+List/i.test(ht) && ht.length < 44) {
+        hd.setAttribute("data-cg-ip-h1line", "price");
       }
     }
 
-    // 4) Vorher/Nachher Tabs & Service-Buttons
-    var allBtns = document.querySelectorAll("section button, main button");
+    // Eyebrows & Badges (VOLLSERVICE, TRANSPARENT & FAIR, B2B-KOOPERATION, Kita-Pills)
+    var smallEls = document.querySelectorAll("main span, main div, main p, section span, section div, section p");
+    for (var i = 0; i < smallEls.length; i++) {
+      var el = smallEls[i];
+      if (!el || el.children.length > 2 || el.closest("#cgHeader, #cgWorkerProModal, #cgV323ApptModal")) continue;
+      var tx = String(el.textContent || "").replace(/\s+/g, " ").trim();
+      if (!tx || tx.length > 48) continue;
+
+      if (/VOLLSERVICE|TAM\s+H\u0130ZMET|FULL\s+SERVICE|TRANSPARENT\s*&\s*FAIR/i.test(tx)) {
+        el.setAttribute("data-cg-ip-eyebrow", "1");
+      } else if (/B2B-KOOPERATION|B2B\s+\u0130\u015EB\u0130RL\u0130|B2B\s+PARTNER/i.test(tx) && el.parentElement && el.parentElement.children.length >= 2) {
+        el.parentElement.setAttribute("data-cg-ip-b2bbar", "1");
+      } else if (/Allergikergerecht|Alerji\s+dostu|Allergy/i.test(tx) && el.parentElement && el.parentElement.children.length >= 2 && el.parentElement.children.length <= 5) {
+        el.parentElement.setAttribute("data-cg-ip-kitapills", "1");
+      }
+    }
+
+    // 3) Vorher/Nachher 4 Tabs & Service-Karten 3 Buttons
+    var allBtns = document.querySelectorAll("main button, section button");
     for (var u = 0; u < allBtns.length; u++) {
       var ut = String(allBtns[u].textContent || "").trim();
       if (/Cleany-Test|Firmenvideo|Firmenfotos/i.test(ut) && allBtns[u].parentElement && allBtns[u].parentElement.querySelectorAll("button").length >= 3) {
@@ -165,7 +151,7 @@
       }
     }
 
-    // 5) Footer WhatsApp-Zeile (damit Nummer + "Chat direkt oeffnen" sauber in 1 Zeile bleiben)
+    // 4) Footer WhatsApp-Zeile -> sauber 1-zeilig
     var ft = document.querySelector("footer.site-footer, footer");
     if (ft) {
       var fNodes = ft.querySelectorAll("p, div, li");
@@ -183,7 +169,7 @@
   var tmr = null;
   function runAll(){
     tmr = null;
-    try { syncDeviceClass(); } catch (_) {}
+    try { syncIphoneViewport(); } catch (_) {}
     try { tagParallelStepCards(); } catch (_) {}
     try { tagCompactIphoneElements(); } catch (_) {}
   }
@@ -192,16 +178,16 @@
     tmr = setTimeout(runAll, 90);
   }
 
-  syncDeviceClass();
+  syncIphoneViewport();
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function(){ runAll(); setTimeout(runAll, 500); setTimeout(runAll, 1500); });
+    document.addEventListener("DOMContentLoaded", function(){ runAll(); setTimeout(runAll, 450); setTimeout(runAll, 1400); });
   } else {
     runAll();
-    setTimeout(runAll, 500);
-    setTimeout(runAll, 1500);
+    setTimeout(runAll, 450);
+    setTimeout(runAll, 1400);
   }
   window.addEventListener("resize", schedule, { passive: true });
-  window.addEventListener("orientationchange", schedule, { passive: true });
+  window.addEventListener("orientationchange", function(){ setTimeout(runAll, 120); }, { passive: true });
 
   try {
     new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });

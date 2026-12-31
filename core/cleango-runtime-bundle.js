@@ -7979,6 +7979,124 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
 })();
 ;
 
+/* === CG_V452_CUST_TOOLS_START === */
+(function(){
+  if (window.__cgV452CustTools) return;
+  var SEQ_KEY = "cg_v452_cust_seq_v1";
+  var STATUS_LIST = [
+    { id: "normal",    ico: "\u25CF", cls: "st-normal",    lbl: { de: "Standard",      tr: "Standart",      en: "Standard" } },
+    { id: "stamm",     ico: "\u2B50", cls: "st-stamm",     lbl: { de: "Stammkunde",    tr: "Daimi M\u00FC\u015Fteri", en: "Regular" } },
+    { id: "vip",       ico: "\uD83D\uDC51", cls: "st-vip", lbl: { de: "VIP",           tr: "VIP",           en: "VIP" } },
+    { id: "gewerbe",   ico: "\uD83C\uDFE2", cls: "st-gewerbe", lbl: { de: "Gewerbe",   tr: "Kurumsal",      en: "Business" } },
+    { id: "kita",      ico: "\uD83E\uDDF8", cls: "st-kita", lbl: { de: "Kita / Schule",tr: "Kre\u015F / Okul", en: "Daycare" } },
+    { id: "blacklist", ico: "\u26D4", cls: "st-blacklist", lbl: { de: "Blacklist",     tr: "Kara Liste",    en: "Blacklist" } }
+  ];
+  var STATUS_MAP = {};
+  STATUS_LIST.forEach(function(it){ STATUS_MAP[it.id] = it; });
+
+  function normStatus(s){
+    var k = String(s || "normal").toLowerCase().trim();
+    return STATUS_MAP[k] ? k : "normal";
+  }
+  function getStatusMeta(s, lg){
+    var it = STATUS_MAP[normStatus(s)] || STATUS_MAP.normal;
+    return { id: it.id, ico: it.ico, cls: it.cls, label: (it.lbl[lg] || it.lbl.de) };
+  }
+  function parseSeq(cno){
+    var m = /CG-B\s*(\d{3})-(\d{3})-(\d{3})/i.exec(String(cno || ""));
+    if (!m) return 0;
+    return parseInt(m[1] + m[2] + m[3], 10) || 0;
+  }
+  function formatNo(n){
+    var s = String(Math.max(1, parseInt(n, 10) || 1)).padStart(9, "0");
+    return "CG-B " + s.slice(0, 3) + "-" + s.slice(3, 6) + "-" + s.slice(6, 9);
+  }
+  function readSavedSeq(){
+    try { return parseInt(localStorage.getItem(SEQ_KEY) || "0", 10) || 0; } catch (_) { return 0; }
+  }
+  function writeSavedSeq(n){
+    try { if (n > readSavedSeq()) localStorage.setItem(SEQ_KEY, String(n)); } catch (_) {}
+  }
+  function computeMaxSeq(list){
+    var maxN = readSavedSeq();
+    if (Array.isArray(list)) {
+      for (var i = 0; i < list.length; i++) {
+        var n = parseSeq(list[i] && list[i].customerNo);
+        if (n > maxN) maxN = n;
+      }
+    }
+    return maxN;
+  }
+  function peekNextNo(list){
+    return formatNo(computeMaxSeq(list) + 1);
+  }
+  function allocateNextNo(list){
+    var nextN = computeMaxSeq(list) + 1;
+    writeSavedSeq(nextN);
+    return formatNo(nextN);
+  }
+  function ensureAllNumbers(list){
+    if (!Array.isArray(list) || !list.length) return false;
+    var changed = false;
+    var maxN = computeMaxSeq(list);
+    // Chronologisch sortierte Kopie fuer konsistente Erst-Vergabe ab CG-B 000-000-001
+    var missing = list.filter(function(c){ return c && !String(c.customerNo || "").trim(); });
+    missing.sort(function(a, b){ return Number(a.createdAt || a.updatedAt || 0) - Number(b.createdAt || b.updatedAt || 0); });
+    for (var i = 0; i < missing.length; i++) {
+      maxN++;
+      missing[i].customerNo = formatNo(maxN);
+      changed = true;
+    }
+    if (maxN > readSavedSeq()) writeSavedSeq(maxN);
+    for (var j = 0; j < list.length; j++) {
+      if (list[j] && !list[j].customerStatus) list[j].customerStatus = "normal";
+    }
+    return changed;
+  }
+  function avatarSvg(status){
+    var st = normStatus(status);
+    var cls = "cg-v452-av is-" + st;
+    if (st === "blacklist") {
+      return '<span class="' + cls + '" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="6.3" y1="6.3" x2="17.7" y2="17.7"/></svg></span>';
+    }
+    if (st === "vip") {
+      return '<span class="' + cls + '" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18l-1.5-9-4.5 4-3-6-3 6-4.5-4z"/><line x1="4" y1="20" x2="20" y2="20"/></svg></span>';
+    }
+    if (st === "stamm") {
+      return '<span class="' + cls + '" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/></svg></span>';
+    }
+    if (st === "gewerbe") {
+      return '<span class="' + cls + '" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M10 21v-5h4v5"/></svg></span>';
+    }
+    if (st === "kita") {
+      return '<span class="' + cls + '" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 4l9 6.5"/><path d="M5 9.5V20h14V9.5"/><circle cx="12" cy="14" r="2.2"/></svg></span>';
+    }
+    return '<span class="' + cls + '" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span>';
+  }
+  function buildStatusOptions(selected, lg, includeAll){
+    var allLbl = lg === "tr" ? "T\u00FCm Durumlar" : (lg === "en" ? "All Statuses" : "Alle Status");
+    var html = includeAll ? ('<option value="all"' + (!selected || selected === "all" ? ' selected' : '') + '>' + allLbl + '</option>') : '';
+    STATUS_LIST.forEach(function(it){
+      var isSel = (selected === it.id);
+      html += '<option value="' + it.id + '"' + (isSel ? ' selected' : '') + '>' + it.ico + ' ' + (it.lbl[lg] || it.lbl.de) + '</option>';
+    });
+    return html;
+  }
+
+  window.__cgV452CustTools = {
+    STATUS_LIST: STATUS_LIST,
+    normStatus: normStatus,
+    getStatusMeta: getStatusMeta,
+    parseSeq: parseSeq,
+    formatNo: formatNo,
+    peekNextNo: peekNextNo,
+    allocateNextNo: allocateNextNo,
+    ensureAllNumbers: ensureAllNumbers,
+    avatarSvg: avatarSvg,
+    buildStatusOptions: buildStatusOptions
+  };
+})();
+/* === CG_V452_CUST_TOOLS_END === */
 /* === MODULE: cleango-v338-mega.js === */
 /* Clean&Go Berlin - v338 Mega-Update JS:
    1) EINZIGER kugelsicherer DB-Layer fuer Kundenliste & Alle Termine (RAM + localStorage + IndexedDB + Firebase-Sync)
@@ -8217,7 +8335,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
           persistLocalNow();
         } catch (_) {}
       }
-      return { customers: memCust.slice(), appointments: memAppt.slice() };
+      if (window.__cgV452CustTools && window.__cgV452CustTools.ensureAllNumbers(memCust)) { persistLocalNow(); } return { customers: memCust.slice(), appointments: memAppt.slice() };
     };
     db.listCustomers    = async function(){ return (await db.listAll()).customers; };
     db.listAppointments = async function(){ return (await db.listAll()).appointments; };
@@ -8235,7 +8353,35 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       if (hasLiveCloudAuth()) {
         try { savedCloud = await rawSaveC(src); } catch (_) {}
       }
-      var savedLocal = upsertCustomerMem(Object.assign({}, src, savedCloud && savedCloud.id ? { id: savedCloud.id } : {}));
+      if (window.__cgV452CustTools) {
+        var ncStEl = document.getElementById("cgV327NcStatus");
+        var ncNoEl = document.getElementById("cgV327NcCustNo");
+        if (!src.customerStatus && ncStEl && ncStEl.offsetParent !== null) src.customerStatus = ncStEl.value;
+        if (!String(src.customerNo || "").trim() && ncNoEl && ncNoEl.offsetParent !== null && ncNoEl.value.trim()) src.customerNo = ncNoEl.value.trim();
+        // Bestehenden Datensatz per ID oder Telefon pruefen, damit vorhandene Nummer/Status erhalten bleibt
+        var existingRec = null;
+        for (var xi = 0; xi < memCust.length; xi++) {
+          if ((src.id && memCust[xi].id === src.id) || (src.phone && normTel(memCust[xi].phone) && normTel(memCust[xi].phone) === normTel(src.phone))) {
+            existingRec = memCust[xi];
+            break;
+          }
+        }
+        if (!String(src.customerNo || "").trim()) {
+          src.customerNo = (existingRec && String(existingRec.customerNo || "").trim())
+            ? existingRec.customerNo
+            : window.__cgV452CustTools.allocateNextNo(memCust);
+        } else {
+          var parsedN = window.__cgV452CustTools.parseSeq(src.customerNo);
+          if (parsedN > 0) window.__cgV452CustTools.ensureAllNumbers([{ customerNo: src.customerNo }]);
+        }
+        src.customerStatus = window.__cgV452CustTools.normStatus(src.customerStatus || (existingRec && existingRec.customerStatus) || "normal");
+      }
+      var savedLocal = upsertCustomerMem(Object.assign({}, src, savedCloud && savedCloud.id ? { id: savedCloud.id } : {}));
+      if (savedLocal && window.__cgV452CustTools) {
+        savedLocal.customerNo = src.customerNo || savedLocal.customerNo || window.__cgV452CustTools.allocateNextNo(memCust);
+        savedLocal.customerStatus = window.__cgV452CustTools.normStatus(src.customerStatus || savedLocal.customerStatus || "normal");
+        persistLocalNow();
+      }
       return savedLocal;
     };
 
@@ -13516,6 +13662,8 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     includePrice: true,
     includePrepInfo: true,
     includeCleany: true,
+    includeCustNo: false,
+    custStatusFilter: "all",
     autoDownloadCopy: true,
     autoSaveDb: false,
     rememberDevice: true,
@@ -13652,6 +13800,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       tr.intro,
       ""
     ];
+    if (st.includeCustNo && String(st.customerNo || "").trim()) lines.push("\uD83C\uDD94 *" + (tr.custNoLbl || "Kunden-Nr.") + ":* " + String(st.customerNo).trim());
     if (ph.formatted) lines.push("\uD83D\uDCDE *" + tr.telPfx + "* " + ph.formatted + (ph.carrier ? (" _[" + ph.carrier.label + "]_") : ""));
     if (dateHuman) lines.push("\uD83D\uDCC5 *" + tr.fDate + ":* " + dateHuman);
     if (slotDisp)  lines.push("\uD83D\uDD52 *" + tr.fSlot + ":* " + slotDisp);
@@ -13768,6 +13917,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       includePrice: st.includePrice,
       includePrepInfo: st.includePrepInfo,
       includeCleany: st.includeCleany,
+      includeCustNo: !!st.includeCustNo,
       done: false
     };
   }
@@ -13796,6 +13946,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     st.includePrice    = rec.includePrice !== false;
     st.includePrepInfo = rec.includePrepInfo !== false;
     st.includeCleany   = rec.includeCleany !== false;
+    st.includeCustNo   = !!rec.includeCustNo;
     st.activeTab       = "form";
   }
 
@@ -14040,7 +14191,8 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     if (delivDisp) rows.push({ k: tr.fDeliv, v: delivDisp, soft: true });
     if (st.includePrice && st.priceStr) rows.push({ k: tr.fPrice, v: st.priceStr, accent: true });
 
-    var hasCustBlock = !!(st.customer.trim() || st.customerNo.trim() || ph.formatted || st.address.trim());
+    var dispCustNo452 = st.includeCustNo ? String(st.customerNo || "").trim() : "";
+    var hasCustBlock = !!(st.customer.trim() || dispCustNo452 || ph.formatted || st.address.trim());
     var custBoxH     = hasCustBlock ? (86 + (ph.formatted ? 32 : 0) + (st.address.trim() ? 30 : 0)) : 0;
     var detailsBoxH  = rows.length ? (28 + rows.length * 64 + 14) : 0;
 
@@ -14110,11 +14262,11 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
 
       var cy = y + 32;
       ctx.fillStyle = "#64748b"; ctx.font = "800 15px \"Segoe UI\", Arial, sans-serif";
-      ctx.fillText(tr.custLbl.toUpperCase() + (st.customerNo.trim() ? ("  \u00B7  " + tr.custNoLbl.toUpperCase() + ": " + st.customerNo.trim()) : ""), M + 28, cy);
+      ctx.fillText(tr.custLbl.toUpperCase() + (dispCustNo452 ? ("  \u00B7  " + tr.custNoLbl.toUpperCase() + ": " + dispCustNo452) : ""), M + 28, cy);
 
       cy += 34;
       ctx.fillStyle = "#0f172a"; ctx.font = "900 25px \"Segoe UI\", Arial, sans-serif";
-      var custTitle = st.customer.trim() || (st.customerNo.trim() ? (tr.custNoLbl + " " + st.customerNo.trim()) : "\u2014");
+      var custTitle = st.customer.trim() || (dispCustNo452 ? (tr.custNoLbl + " " + dispCustNo452) : "\u2014");
       if (custTitle.length > 36) custTitle = custTitle.slice(0, 35) + "\u2026";
       ctx.fillText(custTitle, M + 28, cy);
 
@@ -14294,7 +14446,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       chkEl.disabled = true;
       try {
         var fresh = await renderApptPngCard();
-        if (fresh && fresh.dataUrl) pm.querySelector("#cgV324PngPreviewImg").src = fresh.dataUrl;
+        if (fresh && fresh.dataUrl) pm.querySelector("#cgV324PngPreviewImg").src = fresh.dataUrl; syncCustNoTogglesInApptModals452();
         renderModalUi();
       } finally { chkEl.disabled = false; }
     }
@@ -14327,7 +14479,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
 
     var res = await renderApptPngCard();
     if (res && res.dataUrl) pm.querySelector("#cgV324PngPreviewImg").src = res.dataUrl;
-    pm.classList.add("is-open");
+    pm.classList.add("is-open"); setTimeout(syncCustNoTogglesInApptModals452, 20);
   }
 
   /* ================= DATENBANK-SYNCHRONISIERUNG ================= */
@@ -14422,6 +14574,73 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     container.querySelector("#cgV327DbPass").addEventListener("keydown", function(e){ if (e.key === "Enter") doLogin(); });
   }
 
+  /* === CG_V452_APPT_CUSTNO_CHK === */
+  function syncCustNoTogglesInApptModals452(){
+    var lblTxt = st.lang === "tr" ? "M\u00FC\u015Fteri No g\u00F6ster (iste\u011Fe ba\u011Fl\u0131)" : (st.lang === "en" ? "Show Customer No. (optional)" : "Kunden-Nr. anzeigen (optional)");
+
+    // 1) Im Termin-Formular (#cgV323ApptModal) direkt nach dem Cleany-Toggle
+    var formM = document.getElementById("cgV323ApptModal");
+    if (formM) {
+      var fChk = formM.querySelector("#cgV452ApptCustNoChk");
+      if (!fChk) {
+        var fCleany = formM.querySelector("#cgV323CleanyChk, input[id*='Cleany' i], input[data-chk='cleany']");
+        var hostLbl = fCleany && fCleany.closest("label");
+        if (hostLbl && hostLbl.parentElement) {
+          var wrapL = document.createElement("label");
+          wrapL.className = hostLbl.className || "cg-v323-chk";
+          wrapL.innerHTML = '<input type="checkbox" id="cgV452ApptCustNoChk"> <span id="cgV452ApptCustNoLbl">\uD83C\uDD94 ' + escHtml(lblTxt) + '</span>';
+          hostLbl.parentElement.insertBefore(wrapL, hostLbl.nextSibling);
+          fChk = wrapL.querySelector("#cgV452ApptCustNoChk");
+          fChk.addEventListener("change", function(){
+            st.includeCustNo = !!fChk.checked;
+            var ta = document.getElementById("cgV323MsgTa");
+            if (ta) ta.value = buildMessage();
+            var pChkSync = document.getElementById("cgV452PngCustNoChk");
+            if (pChkSync) pChkSync.checked = st.includeCustNo;
+          });
+        }
+      }
+      if (fChk) fChk.checked = !!st.includeCustNo;
+      var fLbl = formM.querySelector("#cgV452ApptCustNoLbl");
+      if (fLbl) fLbl.textContent = "\uD83C\uDD94 " + lblTxt;
+    }
+
+    // 2) Im Termin-PNG-Vorschau-Modal (#cgV324ApptPngModal) direkt neben den PNG-Toggles (Live-Neuzeichnen!)
+    var pngM = document.getElementById("cgV324ApptPngModal");
+    if (pngM) {
+      var pChk = pngM.querySelector("#cgV452PngCustNoChk");
+      if (!pChk) {
+        var pCleany = pngM.querySelector("input[type='checkbox']");
+        var pHost = pCleany && pCleany.closest("label");
+        if (pHost && pHost.parentElement) {
+          var wrapP = document.createElement("label");
+          wrapP.className = pHost.className || "";
+          wrapP.innerHTML = '<input type="checkbox" id="cgV452PngCustNoChk"> <span id="cgV452PngCustNoLbl">\uD83C\uDD94 ' + escHtml(lblTxt) + '</span>';
+          pHost.parentElement.appendChild(wrapP);
+          pChk = wrapP.querySelector("#cgV452PngCustNoChk");
+          pChk.addEventListener("change", async function(){
+            st.includeCustNo = !!pChk.checked;
+            var fChkSync = document.getElementById("cgV452ApptCustNoChk");
+            if (fChkSync) fChkSync.checked = st.includeCustNo;
+            var ta = document.getElementById("cgV323MsgTa");
+            if (ta) ta.value = buildMessage();
+            pChk.disabled = true;
+            try {
+              var fresh = await renderApptPngCard();
+              var imEl = pngM.querySelector("#cgV324PngPreviewImg");
+              if (imEl && fresh && fresh.dataUrl) imEl.src = fresh.dataUrl;
+            } finally {
+              pChk.disabled = false;
+            }
+          });
+        }
+      }
+      if (pChk) pChk.checked = !!st.includeCustNo;
+      var pLbl = pngM.querySelector("#cgV452PngCustNoLbl");
+      if (pLbl) pLbl.textContent = "\uD83C\uDD94 " + lblTxt;
+    }
+  }
+/* === /CG_V452_APPT_CUSTNO_CHK === */
   function renderCustomersPane(){
     var m = document.getElementById("cgV323ApptModal");
     if (!m) return;
@@ -14434,7 +14653,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     if (!auth.signedIn) { renderDbLoginBox(pane, tr); return; }
 
     var q = st.searchCust.trim().toLowerCase();
-    var filtered = st.dbCustomers.filter(function(c){
+    var stFilt452 = st.custStatusFilter || "all"; var filtered = st.dbCustomers.filter(function(c){ if (stFilt452 !== "all" && ((window.__cgV452CustTools ? window.__cgV452CustTools.normStatus(c.customerStatus) : (c.customerStatus || "normal")) !== stFilt452)) return false;
       if (!q) return true;
       var hay = [c.customer, c.firstName, c.lastName, c.customerNo, c.phone, c.whatsapp, c.address, c.zip, c.city, c.email, c.note, c.lastScope].join(" ").toLowerCase();
       return hay.indexOf(q) !== -1;
@@ -14452,7 +14671,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
           "<button type=\"button\" class=\"cg-v326-mini\" id=\"cgV327CustOut\">" + escHtml(tr.dbLogoutBtn) + "</button>" +
         "</div>" +
       "</div>" +
-      "<input type=\"search\" class=\"cg-v323-in\" id=\"cgV327CustSearch\" value=\"" + escHtml(st.searchCust) + "\" placeholder=\"" + escHtml(tr.dbSearchCustPh) + "\">";
+      "<div class=\"cg-v452-csearch-row\"><input type=\"search\" class=\"cg-v323-in\" id=\"cgV327CustSearch\" value=\"" + escHtml(st.searchCust) + "\" placeholder=\"" + escHtml(tr.dbSearchCustPh) + "\"><select class=\"cg-v323-in cg-v452-cstatus-filt\" id=\"cgV327CustStatusFilter\">" + (window.__cgV452CustTools ? window.__cgV452CustTools.buildStatusOptions(st.custStatusFilter || "all", st.lang, true) : "") + "</select></div>";
 
     if (st.showNewCustForm) {
       var ncL = st.lang === "tr"
@@ -14476,7 +14695,11 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
             "<input type=\"text\" class=\"cg-v323-in\" id=\"cgV327NcZip\" placeholder=\"" + escHtml(ncL.zp) + "\" inputmode=\"numeric\" maxlength=\"10\" autocomplete=\"postal-code\">" +
             "<input type=\"text\" class=\"cg-v323-in\" id=\"cgV327NcCity\" value=\"Berlin\" placeholder=\"" + escHtml(ncL.ct) + "\" autocomplete=\"address-level2\">" +
           "</div>" +
-          "<div class=\"cg-v323-row2\">" +
+          "<div class=\"cg-v323-row2\">" +
+            "<input type=\"text\" class=\"cg-v323-in\" id=\"cgV327NcCustNo\" value=\"" + escHtml(window.__cgV452CustTools ? window.__cgV452CustTools.peekNextNo(st.dbCustomers) : "CG-B 000-000-001") + "\" placeholder=\"CG-B 000-000-001\" title=\"Kunden-Nr. (automatisch laufend)\">" +
+            "<select class=\"cg-v323-in\" id=\"cgV327NcStatus\">" + (window.__cgV452CustTools ? window.__cgV452CustTools.buildStatusOptions("normal", st.lang, false) : "") + "</select>" +
+          "</div>" +
+          "<div class=\"cg-v323-row2\">" +
             "<input type=\"email\" class=\"cg-v323-in\" id=\"cgV327NcEmail\" placeholder=\"" + escHtml(ncL.em) + "\" autocomplete=\"email\">" +
             "<input type=\"text\" class=\"cg-v323-in\" id=\"cgV327NcNote\" placeholder=\"" + escHtml(ncL.nt) + "\">" +
           "</div>" +
@@ -14546,13 +14769,12 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       if (!detRows) {
         detRows = "<div class=\"cg-v360-dempty\">" + escHtml(v360Lbl.emptyDet) + "</div>";
       }
-      html +=
-        "<div class=\"cg-v326-fb-item cg-v339-citem cg-v360-citem" + (isExp ? " is-exp" : "") + "\" data-cid=\"" + escHtml(c.id) + "\">" +
+      var cSt452 = window.__cgV452CustTools ? window.__cgV452CustTools.getStatusMeta(c.customerStatus, st.lang) : { id: "normal", ico: "", cls: "st-normal", label: "" }; var cAv452 = window.__cgV452CustTools ? window.__cgV452CustTools.avatarSvg(c.customerStatus) : ""; var cBdg452 = (cSt452.id !== "normal") ? (" <span class=\"cg-v452-stbdg " + cSt452.cls + "\">" + cSt452.ico + " " + escHtml(cSt452.label) + "</span>") : ""; var stEditLbl452 = st.lang === "tr" ? "M\u00FC\u015Fteri Durumu" : (st.lang === "en" ? "Customer Status" : "Kunden-Status"); detRows += "<div class=\"cg-v360-drow is-full\"><span class=\"cg-v360-dlbl\">\uD83C\uDFF7\uFE0F " + escHtml(stEditLbl452) + "</span><span class=\"cg-v360-dval\"><select class=\"cg-v452-cstatus-sel\" data-cstatus-id=\"" + escHtml(c.id) + "\">" + (window.__cgV452CustTools ? window.__cgV452CustTools.buildStatusOptions(cSt452.id, st.lang, false) : "") + "</select></span></div>"; html += "<div class=\"cg-v326-fb-item cg-v339-citem cg-v360-citem" + (isExp ? " is-exp" : "") + (cSt452.id === "blacklist" ? " is-blacklist-452" : "") + "\" data-cid=\"" + escHtml(c.id) + "\">" +
           "<div class=\"cg-v339-cmain cg-v360-chead\" role=\"button\" tabindex=\"0\" aria-expanded=\"" + (isExp ? "true" : "false") + "\">" +
             "<div class=\"cg-v339-cinfo cg-v360-cinfo\">" +
               "<span class=\"cg-v360-chev\" aria-hidden=\"true\">\u25B8</span>" +
               "<div class=\"cg-v360-ctext\">" +
-                "<div class=\"cg-v339-cname\">\uD83D\uDC64 " + escHtml(c.customer || "\u2014") + (c.customerNo ? (" <span class=\"cg-v339-cno\">(" + escHtml(c.customerNo) + ")</span>") : "") + "</div>" +
+                "<div class=\"cg-v339-cname cg-v452-cname\">" + cAv452 + "<span class=\"cg-v452-cnm-txt\">" + escHtml(c.customer || "\u2014") + "</span>" + cBdg452 + (c.customerNo ? (" <span class=\"cg-v339-cno\">" + escHtml(c.customerNo) + "</span>") : "") + "</div>" +
                 (c.lastScope ? ("<div class=\"cg-v360-cscope\">\uD83E\uDDF6 " + escHtml(c.lastScope) + "</div>") : "") +
               "</div>" +
             "</div>" +
@@ -14683,6 +14905,39 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
         catch (err) { st.dbError = String((err && err.message) || err); renderCustomersPane(); }
       });
     });
+  
+    var sf452 = pane.querySelector("#cgV327CustStatusFilter");
+    if (sf452) {
+      sf452.addEventListener("change", function(){
+        st.custStatusFilter = sf452.value || "all";
+        renderCustomersPane();
+      });
+    }
+    pane.querySelectorAll(".cg-v452-cstatus-sel").forEach(function(sel){
+      sel.addEventListener("click", function(e){ e.stopPropagation(); });
+      sel.addEventListener("change", async function(e){
+        e.stopPropagation();
+        var cid = sel.getAttribute("data-cstatus-id") || "";
+        var nextSt = sel.value || "normal";
+        var targetRec = null;
+        for (var ci = 0; ci < st.dbCustomers.length; ci++) {
+          if (String(st.dbCustomers[ci].id) === String(cid)) { targetRec = st.dbCustomers[ci]; break; }
+        }
+        if (!targetRec) return;
+        targetRec.customerStatus = nextSt;
+        sel.disabled = true;
+        try {
+          if (db && typeof db.saveCustomer === "function") {
+            await db.saveCustomer(Object.assign({}, targetRec, { customerStatus: nextSt }));
+          }
+          var metaMsg = window.__cgV452CustTools ? window.__cgV452CustTools.getStatusMeta(nextSt, st.lang) : { ico: "", label: nextSt };
+          toast("\u2705 " + (targetRec.customer || "Kunde") + " \u2192 " + metaMsg.ico + " " + metaMsg.label);
+        } finally {
+          sel.disabled = false;
+          renderCustomersPane();
+        }
+      });
+    });
   }
 
   function renderSavedAppointmentsPane(){

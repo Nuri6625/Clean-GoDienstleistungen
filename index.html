@@ -3332,5 +3332,71 @@ overflow:auto !important;
   } catch(e) {}
 })();
 </script>
+
+
+<style id="cgRubinRing432">
+  .cg-rubin-dark{color:#FB7185 !important;-webkit-text-fill-color:#FB7185 !important;background-image:none !important;font-weight:700 !important;}
+  .cg-rubin-light{color:#9F1239 !important;-webkit-text-fill-color:#9F1239 !important;background-image:none !important;font-weight:700 !important;}
+  .cg-ring-petrol,
+  .cg-ring-petrol::before,
+  .cg-ring-petrol::after{
+    background:conic-gradient(from 0deg, #0A425E 0deg, #157A96 110deg, #5CC8DF 220deg, #2CA4BE 300deg, #0A425E 360deg) !important;
+    border-color:#2CA4BE !important;
+  }
+</style>
+<script id="cgRubinRingJs432">
+(function(){
+  function isLightBg(el){
+    var cur = el;
+    while (cur && cur !== document.documentElement) {
+      var bg = window.getComputedStyle(cur).backgroundColor;
+      if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') {
+        var m = bg.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+        if (m) return (0.299*(+m[1]) + 0.587*(+m[2]) + 0.114*(+m[3])) > 155;
+      }
+      cur = cur.parentElement;
+    }
+    return false;
+  }
+
+  function apply432(){
+    // 1) Inh. Nuri Ispirli ueberall auf der Seite sicher in Rubinrot faerben
+    var all = document.querySelectorAll('span, div, p, small, strong, b, em, a');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.children.length > 0) continue;
+      if (el.closest && el.closest('#cgLaunchGate')) continue;
+      var txt = (el.textContent || '').replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim();
+      if (txt.length >= 12 && txt.length <= 36 && /nuri\s+ispirli/i.test(txt)) {
+        var light = isLightBg(el);
+        el.classList.remove(light ? 'cg-rubin-dark' : 'cg-rubin-light');
+        el.classList.add(light ? 'cg-rubin-light' : 'cg-rubin-dark');
+      }
+    }
+
+    // 2) Roten/Goldenen Ring direkt um das Header-Logo (inkl. ::before/::after) auf Petrol umstellen
+    var imgs = document.querySelectorAll('header img[src*="logo"], nav img[src*="logo"]');
+    for (var j = 0; j < imgs.length; j++) {
+      var p = imgs[j].parentElement;
+      for (var d = 0; d < 2 && p; d++) {
+        var tag = (p.tagName || '').toLowerCase();
+        if (tag !== 'header' && tag !== 'nav' && tag !== 'a') {
+          var r = p.getBoundingClientRect ? p.getBoundingClientRect() : null;
+          if (r && r.width > 30 && r.width <= 120 && Math.abs(r.width - r.height) < 16) {
+            p.classList.add('cg-ring-petrol');
+          }
+        }
+        p = p.parentElement;
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply432);
+  else apply432();
+  setTimeout(apply432, 400);
+  setTimeout(apply432, 1200);
+  try { new MutationObserver(function(){ setTimeout(apply432, 150); }).observe(document.documentElement, { childList: true, subtree: true }); } catch(e) {}
+})();
+</script>
 </body>
 </html>

@@ -51,9 +51,9 @@
       titleHtml: 'Etwas Besonderes startet gleich in\u00A0<span class="cgl-berlin">Berlin</span>',
       sub: "Die neue digitale Welt von Clean&Go\u00A0Berlin \u00F6ffnet p\u00FCnktlich um\u00A012:00\u00A0Uhr \u2013 moderner, schneller und pers\u00F6nlicher.",
       hrs: "STUNDEN", min: "MINUTEN", sec: "SEKUNDEN",
-      tzDe: "\uD83C\uDDE9\uD83C\uDDEA Berlin 12:00",
-      tzEn: "\uD83C\uDDEC\uD83C\uDDE7 London 11:00",
-      tzTr: "\uD83C\uDDF9\uD83C\uDDF7 \u0130stanbul 14:00",
+      tzDe: "Berlin 12:00",
+      tzEn: "London 11:00",
+      tzTr: "\u0130stanbul 14:00",
       musicOff: "\uD83C\uDFB5 Clean&Go Berlin",
       musicOn:  "Clean&Go Berlin",
       wa: "Schon jetzt per WhatsApp anfragen",
@@ -84,9 +84,9 @@
       titleHtml: '<span class="cgl-berlin">Berlin\u2019de</span> \u00E7ok \u00F6zel bir yenilik birazdan\u00A0ba\u015Fl\u0131yor',
       sub: "Clean&Go\u00A0Berlin\u2019in yepyeni dijital d\u00FCnyas\u0131 tam saatinde a\u00E7\u0131l\u0131yor \u2013 daha modern ve daha\u00A0h\u0131zl\u0131.",
       hrs: "SAAT", min: "DAK\u0130KA", sec: "SAN\u0130YE",
-      tzDe: "\uD83C\uDDE9\uD83C\uDDEA Berlin 12:00",
-      tzEn: "\uD83C\uDDEC\uD83C\uDDE7 Londra 11:00",
-      tzTr: "\uD83C\uDDF9\uD83C\uDDF7 \u0130stanbul 14:00",
+      tzDe: "Berlin 12:00",
+      tzEn: "Londra 11:00",
+      tzTr: "\u0130stanbul 14:00",
       musicOff: "\uD83C\uDFB5 Clean&Go Berlin",
       musicOn:  "Clean&Go Berlin",
       wa: "\u015Eimdiden WhatsApp ile ula\u015F\u0131n",
@@ -117,9 +117,9 @@
       titleHtml: 'Something special is launching in\u00A0<span class="cgl-berlin">Berlin</span>',
       sub: "The brand-new Clean&Go\u00A0Berlin experience opens right on time \u2013 sleeker, faster and built around\u00A0you.",
       hrs: "HOURS", min: "MINUTES", sec: "SECONDS",
-      tzDe: "\uD83C\uDDE9\uD83C\uDDEA Berlin 12:00 CET",
-      tzEn: "\uD83C\uDDEC\uD83C\uDDE7 London 11:00 GMT",
-      tzTr: "\uD83C\uDDF9\uD83C\uDDF7 Istanbul 14:00 TRT",
+      tzDe: "Berlin 12:00 CET",
+      tzEn: "London 11:00 GMT",
+      tzTr: "Istanbul 14:00 TRT",
       musicOff: "\uD83C\uDFB5 Clean&Go Berlin",
       musicOn:  "Clean&Go Berlin",
       wa: "Message us on WhatsApp now",
@@ -157,6 +157,9 @@
     return "de";
   }
 
+    var CGL_FLAG_DE = '<svg class="cgl-flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="5.4" fill="#111"/><rect y="5.3" width="24" height="5.4" fill="#dd0000"/><rect y="10.6" width="24" height="5.4" fill="#ffce00"/></svg>';
+  var CGL_FLAG_GB = '<svg class="cgl-flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#012169"/><path d="M0 0L24 16M24 0L0 16" stroke="#fff" stroke-width="3.2"/><path d="M0 0L24 16M24 0L0 16" stroke="#C8102E" stroke-width="1.6"/><path d="M12 0V16M0 8H24" stroke="#fff" stroke-width="5"/><path d="M12 0V16M0 8H24" stroke="#C8102E" stroke-width="3"/></svg>';
+  var CGL_FLAG_TR = '<svg class="cgl-flag" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#E30A17"/><circle cx="9.5" cy="8" r="4.1" fill="#fff"/><circle cx="10.8" cy="8" r="3.3" fill="#E30A17"/><polygon points="13.4,8 14.63,7.59 14.64,6.29 15.42,7.33 16.66,6.94 15.9,8 16.66,9.06 15.42,8.67 14.64,9.71 14.63,8.41" fill="#fff"/></svg>';
   var curLang = detectLang();
 
   /* ===== MUSIK: ECHTE BERLIN_IM_TAKT.MP3 (ANZEIGENAME: Clean&Go Berlin) ===== */
@@ -309,7 +312,7 @@
       "@keyframes cglTickPop{0%{transform:scale(1.05);}100%{transform:scale(1);}}",
       "html body #cgLaunchGate .cgl-lbl{margin-top:5px;font-size:10px;font-weight:700;letter-spacing:0.13em;color:#e8c474;}",
       "html body #cgLaunchGate .cgl-tzs{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-bottom:6px;}",
-      "html body #cgLaunchGate .cgl-tz{padding:4px 10px;white-space:nowrap;border-radius:999px;font-size:11px;font-weight:600;color:#e2e8f0;background:rgba(15,23,42,0.84);border:1px solid rgba(232,196,116,0.20);}",
+      "html body #cgLaunchGate .cgl-tz{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;white-space:nowrap;border-radius:999px;font-size:11px;font-weight:600;color:#e2e8f0;background:rgba(15,23,42,0.84);border:1px solid rgba(232,196,116,0.20);}","html body #cgLaunchGate .cgl-flag{width:16px;height:11px;border-radius:2px;flex-shrink:0;display:inline-block;box-shadow:0 0 0 1px rgba(255,255,255,0.22);}",
       "html body #cgLaunchGate .cgl-bot{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:8px;}",
       "html body #cgLaunchGate .cgl-wa{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 21px;border-radius:999px;background:linear-gradient(135deg,#22c55e,#15803d);color:#ffffff;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 8px 22px rgba(22,163,74,0.34);}",
       "html body #cgLaunchGate .cgl-foot{display:flex;align-items:center;gap:14px;font-size:12px;color:#94a3b8;}",
@@ -619,9 +622,9 @@
       document.getElementById("cglHLbl").textContent       = t.hrs;
       document.getElementById("cglMLbl").textContent       = t.min;
       document.getElementById("cglSLbl").textContent       = t.sec;
-      document.getElementById("cglTzDe").textContent       = t.tzDe;
-      document.getElementById("cglTzEn").textContent       = t.tzEn;
-      document.getElementById("cglTzTr").textContent       = t.tzTr;
+      document.getElementById("cglTzDe").innerHTML = CGL_FLAG_DE + "<span>" + t.tzDe + "</span>";
+      document.getElementById("cglTzEn").innerHTML = CGL_FLAG_GB + "<span>" + t.tzEn + "</span>";
+      document.getElementById("cglTzTr").innerHTML = CGL_FLAG_TR + "<span>" + t.tzTr + "</span>";
       document.getElementById("cglWa").textContent         = "\uD83D\uDCAC " + t.wa;
       document.getElementById("cglImpBtn").textContent     = t.imp;
       legHead.textContent  = t.impHead;

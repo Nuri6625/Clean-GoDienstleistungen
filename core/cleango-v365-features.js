@@ -452,7 +452,7 @@
       "table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 8px;border-bottom:1px solid #cbd5e1;text-align:left}" +
       "th{background:#f8fafc;font-size:11px;text-transform:uppercase;color:#475569}.tot{margin-top:16px;padding:12px 14px;border-radius:10px;background:#fef9e7;border:1.5px solid #d4a03a;display:flex;justify-content:space-between;font-weight:900;font-size:16px}" +
       "@media print{body{padding:10mm}}</style></head><body>" +
-      "<h1>" + esc(t.pdfTitle) + "</h1><p class='sub'>Clean&amp;Go Dienstleistungen Berlin \u00B7 Tel/WhatsApp: 0176 6417 9293</p>" +
+      "<h1>" + esc(t.pdfTitle) + "</h1><p class='sub'>Clean&amp;Go Dienstleistungen Berlin \u00B7 Tel/WhatsApp: 0176 87450322</p>" +
       "<table><thead><tr><th>#</th><th>Teppichart</th><th>Ma\u00DFe</th><th>Anz.</th><th>Fl\u00E4che</th><th style='text-align:right'>Preis</th></tr></thead><tbody>" + rows + "</tbody></table>" +
       "<div class='tot'><span>" + esc(t.clTotal) + " (" + sumQty + " " + esc(sumQty === 1 ? t.clRugOne : t.clRugs) + " \u00B7 " + sumArea.toFixed(2).replace(".", ",") + " m\u00B2)</span><span>" + esc(fmtEur375(sumEur)) + "</span></div>" +
       "<script>setTimeout(function(){window.print();},260);<\/script></body></html>");

@@ -433,7 +433,7 @@
       '<div class="wrap" id="legWrap">' +
         '<div class="box">' +
           '<h3 id="legHead"></h3>' +
-          '<div class="txt"><strong>Clean&amp;Go Berlin Dienstleistungen</strong><br>Inhaber: Nuri Ispirli<br>Potsdamer Stra\u00DFe 37, 14943 Luckenwalde<br>Telefon / WhatsApp: <a href="tel:+4917687450322">+49 176 64179293</a><br>E-Mail: <a href="mailto:info@cleanandgo-berlin.de">info@cleanandgo-berlin.de</a></div>' +
+          '<div class="txt"><strong>Clean&amp;Go Berlin Dienstleistungen</strong><br>Inhaber: Nuri Ispirli<br>Potsdamer Stra\u00DFe 37, 14943 Luckenwalde<br>Tel.: <a href="tel:+4917664179293">+49 176 64179293</a> &middot; WhatsApp: <a href="https://wa.me/4917687450322" target="_blank" rel="noopener">+49 176 87450322</a><br>E-Mail: <a href="mailto:info@cleanandgo-berlin.de">info@cleanandgo-berlin.de</a></div>' +
           '<button type="button" class="cls" id="legClose"></button>' +
         '</div>' +
       '</div>';

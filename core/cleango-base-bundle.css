@@ -19681,3 +19681,78 @@ max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:el
 }
 .cg-s58-toast.is-open{opacity:1;transform:translateY(0)}
 
+/* === CG_V440_MOBILE_GALLERY_FIX === */
+/* 1) Verhindert Abschneiden der rechten Kante bei "Unsere Dienstleistungen" & One-Liner auf iPhone/schmalen Handys */
+#leistungen .sec-head,
+#leistungen .sec-head > div,
+.sec-head > div,
+.sec-head-brand,
+.sec-head-brand > div {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+#leistungen .sec-title,
+#leistungen .sec-desc,
+.cg-v212-one-liner {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+@media (max-width: 440px) {
+  .cg-v212-one-liner {
+    padding: 4px 8px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+  }
+  .cg-v283-hvb-brand {
+    font-size: 9.5px !important;
+  }
+  button:has(> .cg-v283-hvb-name) {
+    padding-left: 5px !important;
+    padding-right: 5px !important;
+  }
+}
+
+/* 2) Galerie-Karten (Maschinen / Firmenfotos / Flyer / Videos):
+      Keine angeschnittene 3. Zeile ueber den Buttons Speichern/WhatsApp! */
+#cgCompanyPhotosView .cg-fp-card-cap,
+#cgCompanyPhotosView .cg-fp-cap,
+#cgCompanyPhotosView .cg-fp-desc,
+#cgCompanyPhotosView .cg-fp-card-desc,
+#cgCompanyPhotosView .cg-fp-caption,
+#cgCompanyPhotosView .cg-fp-card > p,
+#cgCompanyPhotosView .cg-fp-body > p {
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  display: block !important;
+  -webkit-line-clamp: unset !important;
+  overflow: visible !important;
+  line-height: 1.38 !important;
+}
+
+/* Auf schmalen Handy-Displays (2-Spalten-Raster): Kompakte Karte ohne abgeschnittenen Langtext;
+   volle Beschreibung erscheint sauber beim Antippen im Vollbild! */
+@media (max-width: 680px) {
+  #cgCompanyPhotosView .cg-fp-card-cap,
+  #cgCompanyPhotosView .cg-fp-cap,
+  #cgCompanyPhotosView .cg-fp-desc,
+  #cgCompanyPhotosView .cg-fp-card-desc,
+  #cgCompanyPhotosView .cg-fp-caption,
+  #cgCompanyPhotosView .cg-fp-card > p,
+  #cgCompanyPhotosView .cg-fp-body > p {
+    display: none !important;
+  }
+  #cgCompanyPhotosView .cg-fp-card-top {
+    padding: 6px 8px !important;
+    gap: 5px !important;
+  }
+  #cgCompanyPhotosView .cg-fp-num {
+    padding: 2px 6px !important;
+    font-size: 9.5px !important;
+  }
+  #cgCompanyPhotosView .cg-fp-card-title {
+    font-size: 11px !important;
+  }
+}
+/* === /CG_V440_MOBILE_GALLERY_FIX === */

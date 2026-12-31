@@ -11884,7 +11884,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     if (rec.priceStr) lines.push("\uD83D\uDCB6 *" + tr.f.price + ":* " + rec.priceStr);
     if (rec.note) lines.push("\uD83D\uDCDD *" + tr.f.note + ":* " + rec.note);
     lines.push("\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501");
-    lines.push("\u260E\uFE0F 0176 64179293 \u00B7 www.cleanandgo-berlin.de");
+    lines.push("\u260E\uFE0F Tel. 0176 64179293 \u00B7 WA 0176 87450322 \u00B7 www.cleanandgo-berlin.de");
     return lines.join("\n");
   };
 
@@ -13846,10 +13846,10 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     var hg = ctx.createLinearGradient(PAD, PAD, W - PAD, 212);
     hg.addColorStop(0, "#0b1122"); hg.addColorStop(0.58, "#13203d"); hg.addColorStop(1, "#0f766e");
     ctx.fillStyle = hg; ctx.fillRect(PAD, PAD, W - PAD * 2, 188);
-    ctx.fillStyle = "#d4a84e"; ctx.fillRect(PAD, 206, W - PAD * 2, 6);
+    ctx.fillStyle = "#2CA4BE"; ctx.fillRect(PAD, 206, W - PAD * 2, 6);
 
     roundRect(ctx, M, 50, 122, 122, 32);
-    ctx.fillStyle = "rgba(255,255,255,0.97)"; ctx.fill(); ctx.strokeStyle = "#e8c474"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,0.97)"; ctx.fill(); ctx.strokeStyle = "#2CA4BE"; ctx.lineWidth = 3; ctx.stroke();
     if (logoIm) {
       var r = Math.min(104 / logoIm.width, 104 / logoIm.height);
       var dw = logoIm.width * r, dh = logoIm.height * r;
@@ -13944,7 +13944,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       ctx.fillStyle = "#fffdf5"; ctx.fill();
       ctx.strokeStyle = "rgba(212,168,78,0.62)"; ctx.lineWidth = 1.8; ctx.stroke();
       ctx.clip();
-      ctx.fillStyle = "#d4a84e"; ctx.fillRect(M, y, 9, infoBoxH);
+      ctx.fillStyle = "#2CA4BE"; ctx.fillRect(M, y, 9, infoBoxH);
       ctx.restore();
 
       ctx.fillStyle = "#92400e";

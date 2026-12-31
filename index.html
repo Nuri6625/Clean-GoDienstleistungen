@@ -3571,5 +3571,114 @@ overflow:auto !important;
   } catch(e) {}
 })();
 </script>
+
+<style id="cgImgRescueCss442">
+  /* Verhindert, dass geladene Bilder oder aktive Karussell-Slides auf opacity:0 haengen bleiben */
+  img.cg-v284-smooth-img.is-loaded,
+  .cg-kita-slide.is-active img,
+  .cg-pt-slide.is-active img {
+    opacity: 1 !important;
+  }
+</style>
+<script id="cgImgRescue442">
+(function(){
+  var MAX_RETRIES = 3;
+  var RETRY_DELAYS = [600, 1600, 3200];
+
+  function buildRetrySrc(src, attempt){
+    try {
+      var u = new URL(src, window.location.href);
+      if (u.origin !== window.location.origin) return null;
+      u.searchParams.set('_r', String(attempt) + '_' + String(Date.now()).slice(-4));
+      return u.pathname + u.search;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function retryImage(img){
+    if (!img || img.tagName !== 'IMG') return;
+    var rawSrc = img.getAttribute('src') || '';
+    if (!rawSrc || rawSrc.indexOf('data:') === 0 || rawSrc.indexOf('blob:') === 0) return;
+
+    if (!img.getAttribute('data-cg-orig-src')) {
+      img.setAttribute('data-cg-orig-src', rawSrc);
+    }
+    var origSrc = img.getAttribute('data-cg-orig-src');
+    var tries = parseInt(img.getAttribute('data-cg-retry') || '0', 10);
+    if (tries >= MAX_RETRIES) return;
+    if (img.getAttribute('data-cg-retrying') === '1') return;
+
+    img.setAttribute('data-cg-retrying', '1');
+    img.setAttribute('data-cg-retry', String(tries + 1));
+    var wait = RETRY_DELAYS[tries] || 2500;
+
+    setTimeout(function(){
+      img.removeAttribute('data-cg-retrying');
+      if (img.complete && img.naturalWidth > 0) {
+        if (img.classList.contains('cg-v284-smooth-img')) img.classList.add('is-loaded');
+        return;
+      }
+      var nextSrc = buildRetrySrc(origSrc, tries + 1);
+      if (nextSrc) {
+        img.setAttribute('src', nextSrc);
+      }
+    }, wait);
+  }
+
+  function rescueAllImages(resetRetryCounter){
+    var imgs = document.querySelectorAll('img');
+    for (var i = 0; i < imgs.length; i++) {
+      var im = imgs[i];
+      var src = im.getAttribute('src') || '';
+      if (!src || src.indexOf('data:') === 0 || src.indexOf('blob:') === 0) continue;
+
+      if (im.complete && im.naturalWidth > 0) {
+        if (im.classList.contains('cg-v284-smooth-img') && !im.classList.contains('is-loaded')) {
+          im.classList.add('is-loaded');
+        }
+        continue;
+      }
+
+      if (im.complete && im.naturalWidth === 0) {
+        if (resetRetryCounter) im.setAttribute('data-cg-retry', '0');
+        retryImage(im);
+      }
+    }
+  }
+
+  // Globaler Capture-Listener fuer jedes fehlgeschlagene <img> (auch dynamisch nachgeladene Karussells/Galerien)
+  document.addEventListener('error', function(e){
+    var t = e && e.target;
+    if (t && t.tagName === 'IMG') retryImage(t);
+  }, true);
+
+  document.addEventListener('load', function(e){
+    var t = e && e.target;
+    if (t && t.tagName === 'IMG') {
+      if (t.classList.contains('cg-v284-smooth-img')) t.classList.add('is-loaded');
+      t.removeAttribute('data-cg-retrying');
+    }
+  }, true);
+
+  // Wenn App aus dem Hintergrund zurueckkommt oder Netz wieder da ist -> hängengebliebene Fotos sofort retten!
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible') {
+      setTimeout(function(){ rescueAllImages(true); }, 220);
+    }
+  });
+  window.addEventListener('online', function(){ setTimeout(function(){ rescueAllImages(true); }, 250); });
+  window.addEventListener('pageshow', function(){ setTimeout(function(){ rescueAllImages(true); }, 250); });
+
+  // Sicherheits-Checks nach Seitenstart
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function(){ setTimeout(function(){ rescueAllImages(false); }, 900); });
+  } else {
+    setTimeout(function(){ rescueAllImages(false); }, 900);
+  }
+  window.addEventListener('load', function(){ setTimeout(function(){ rescueAllImages(false); }, 1200); });
+  setTimeout(function(){ rescueAllImages(false); }, 3000);
+})();
+</script>
 </body>
 </html>

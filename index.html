@@ -3031,13 +3031,8 @@ overflow:auto !important;
 
 
 
+
 <style id="cgServiceFooterCss">
-  .cg-svc-footer-wrap{display:flex;justify-content:center;align-items:center;margin:14px auto 8px;width:100%;}
-  .cg-svc-footer-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;line-height:1.2;text-decoration:none;color:inherit;background:rgba(148,163,184,0.14);border:1px solid rgba(44,164,190,0.42);transition:transform .16s ease,opacity .16s ease;}
-  .cg-svc-footer-pill:hover{transform:translateY(-1px);opacity:0.92;}
-  .cg-svc-footer-ico{width:15px;height:15px;flex-shrink:0;color:#2CA4BE;}
-  .cg-svc-footer-lbl{opacity:0.84;font-weight:500;}
-  .cg-svc-footer-num{font-weight:700;letter-spacing:0.01em;}
   .cg-petrol-amp{color:#2CA4BE !important;-webkit-text-fill-color:#2CA4BE !important;}
   .cg-wa-num-inline{font-weight:700;color:#4ade80;margin-right:6px;white-space:nowrap;}
 </style>
@@ -3072,7 +3067,6 @@ overflow:auto !important;
   }
 
   function patchBrandColors(){
-    // 1) Rotes '&' in CLEAN&GO / Clean&Go (Header, Footer, Modals) auf Petrol-Blau
     var spans = document.querySelectorAll('span, em, b, strong, i');
     for (var i = 0; i < spans.length; i++) {
       var el = spans[i];
@@ -3087,7 +3081,6 @@ overflow:auto !important;
       }
     }
 
-    // 2) Rotes Segment im Ring um das Header-Logo auf Petrol-Blau umfaerben
     var logoImgs = document.querySelectorAll('img[src*="logo"]');
     for (var j = 0; j < logoImgs.length; j++) {
       var node = logoImgs[j];
@@ -3107,7 +3100,6 @@ overflow:auto !important;
               node.setAttribute('data-cg-ring', '1');
             }
           }
-          // Falls ein SVG-Ring direkt daneben/darum liegt
           var svgs = node.querySelectorAll ? node.querySelectorAll('svg *') : [];
           for (var s = 0; s < svgs.length; s++) {
             ['stroke','fill','stop-color'].forEach(function(attr){
@@ -3122,7 +3114,6 @@ overflow:auto !important;
   }
 
   function patchFooterAndLinks(){
-    // 1) Alle wa.me / whatsapp.com Links sicher auf neue WhatsApp-Nummer 4917687450322
     var waLinks = document.querySelectorAll('a[href*="wa.me"], a[href*="whatsapp.com"]');
     for (var i = 0; i < waLinks.length; i++) {
       var a = waLinks[i];
@@ -3130,14 +3121,12 @@ overflow:auto !important;
       var nh = fixWaUrl(h);
       if (nh !== h) a.setAttribute('href', nh);
 
-      // Verwirrendes kleines WA-Icon direkt hinter "Telefon: 0176 64179293" ausblenden!
       var parentBlock = a.closest('p, li, div');
       if (parentBlock && /64179293/.test(parentBlock.textContent || '') && (a.textContent || '').trim().length <= 2) {
         a.style.display = 'none';
       }
     }
 
-    // 2) Im Footer-Kontaktbereich: WhatsApp-Zeile klar mit Nummer 0176 87450322 anzeigen
     var footers = document.querySelectorAll('footer, #footer, .site-footer');
     var targetFooter = null;
     for (var f = 0; f < footers.length; f++) {
@@ -3156,22 +3145,6 @@ overflow:auto !important;
           fl.insertBefore(numSpan, fl.firstChild);
           fl.setAttribute('data-cg-wa-num', '1');
         }
-      }
-
-      // Service-Nr. Pill unten im Footer (mit Petrol-Telefon-Symbol)
-      if (!document.getElementById('cgServiceFooterRow')) {
-        var wrap = document.createElement('div');
-        wrap.id = 'cgServiceFooterRow';
-        wrap.className = 'cg-svc-footer-wrap';
-        wrap.innerHTML =
-          '<a class="cg-svc-footer-pill" href="tel:+4917664179293" aria-label="Service-Nummer anrufen: +49 176 64179293">' +
-            '<svg class="cg-svc-footer-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-              '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>' +
-            '</svg>' +
-            '<span class="cg-svc-footer-lbl">Service-Nr.:</span>' +
-            '<span class="cg-svc-footer-num">+49 176 64179293</span>' +
-          '</a>';
-        targetFooter.appendChild(wrap);
       }
     }
   }

@@ -1,17 +1,18 @@
-/* Clean&Go Berlin - v463 Kompakt-Smartphone-System (iPhone 13 Pro & kleine Displays) + Step-Sync
+/* Clean&Go Berlin - v464 Stabiles Kompakt-Smartphone-Modul (iPhone 13 Pro & kleine Displays)
+   - Kein resize-Trigger beim iOS-Scrollen, kein Animations-Observer-Spam -> 100% ruhiges Layout!
    - Greift fuer kompakte iPhones (iOS <= 405px) & kompakte Android-Displays (<= 380px).
-   - Samsung S26 Ultra (~412px), iPhone Pro Max (430px+), Tablets & Desktop bleiben 100% unberuehrt! */
+   - Samsung S26 Ultra (~412px), iPhone Pro Max, Tablets & Desktop bleiben 100% unberuehrt! */
 (function(){
   "use strict";
-  if (window.__cgV463IphoneComplete) return;
+  if (window.__cgV464IphoneStable) return;
+  window.__cgV464IphoneStable = true;
   window.__cgV463IphoneComplete = true;
   window.__cgV462IphoneFinal = true;
   window.__cgV461IphonePerfect = true;
-  window.__cgV460IphoneScale = true;
-  window.__cgV459IphoneIsolated = true;
 
   var docEl = document.documentElement;
   var TARGET_W = 430;
+  var lastOrientation = null;
 
   function getCompactPhoneShortSide(){
     try {
@@ -36,28 +37,34 @@
     return (window.innerHeight || 800) >= (window.innerWidth || 390);
   }
 
-  function syncCompactViewport(){
+  function syncCompactViewport(force){
     var sw = getCompactPhoneShortSide();
-    var active = (sw > 0) && isPortraitNow();
-    docEl.classList.toggle("cg-iphone-13-pro", active);
+    if (sw <= 0) {
+      docEl.classList.remove("cg-iphone-13-pro");
+      return false;
+    }
+    var port = isPortraitNow();
+    if (!force && lastOrientation === port) return port;
+    lastOrientation = port;
+
+    docEl.classList.toggle("cg-iphone-13-pro", port);
     var vp = document.querySelector('meta[name="viewport"]');
-    if (vp && sw > 0) {
-      var desired = active
+    if (vp) {
+      var desired = port
         ? ("width=" + TARGET_W + ", initial-scale=" + (sw / TARGET_W).toFixed(4) + ", viewport-fit=cover")
         : "width=device-width, initial-scale=1.0, viewport-fit=cover";
       if (vp.getAttribute("content") !== desired) vp.setAttribute("content", desired);
     }
-    return active;
+    return port;
   }
 
-  /* A) Mobil (S26 Ultra + iPhone): Polsterreinigung Schritt 1-5 & Jalousien Nr. 1-6
-        -> Einzeilige Ueberschriften -> linke & rechte Bilder exakt parallel! */
+  /* A) Mobil (S26 Ultra + iPhone): Polsterreinigung Schritt 1-5 & Jalousien Nr. 1-6 */
   function tagParallelStepCards(){
     var rxBadge = /^(?:Schritt|Nr\.?|Step|Ad\u0131m|No\.?)\s*\d/i;
     var nodes = document.querySelectorAll("main span, main div, main strong, main b, section span, section div");
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
-      if (!el || el.children.length > 0) continue;
+      if (!el || el.children.length > 0 || el.getAttribute("data-cg-step-badge")) continue;
       if (el.closest("#cgHeader, #cgWorkerProModal, #cgV323ApptModal, #cgAufbauSplash, #cgMobileDock, aside.hv-card")) continue;
       var txt = String(el.textContent || "").replace(/\s+/g, " ").trim();
       if (!txt || txt.length > 16 || !rxBadge.test(txt)) continue;
@@ -80,16 +87,13 @@
       head.setAttribute("data-cg-step-head", "1");
       el.setAttribute("data-cg-step-badge", "1");
 
-      var hKids = head.children;
-      for (var k = 0; k < hKids.length; k++) {
-        var hk = hKids[k];
+      for (var k = 0; k < head.children.length; k++) {
+        var hk = head.children[k];
         if (hk === el || hk.contains(el)) continue;
         if (String(hk.textContent || "").trim()) hk.setAttribute("data-cg-step-title", "1");
       }
-
-      var cKids = foundCard.children;
-      for (var c = 0; c < cKids.length; c++) {
-        var ck = cKids[c];
+      for (var c = 0; c < foundCard.children.length; c++) {
+        var ck = foundCard.children[c];
         if (ck === head || ck.querySelector("img") || ck.tagName === "IMG") continue;
         if (String(ck.textContent || "").trim().length >= 10) ck.setAttribute("data-cg-step-desc", "1");
       }
@@ -98,11 +102,11 @@
 
   /* B) EXKLUSIV fuer kompakte Smartphones (html.cg-iphone-13-pro @ 430px Viewport) */
   function tagCompactElements(){
-    if (!syncCompactViewport()) return;
+    if (!docEl.classList.contains("cg-iphone-13-pro")) return;
 
-    // 1) Header-Status-Pill ("GESCHLOSSEN") kompakt halten (ohne Position zu aendern!)
+    // 1) Header-Status-Pill ("GESCHLOSSEN") markieren
     var hdr = document.getElementById("cgHeader");
-    if (hdr) {
+    if (hdr && !hdr.querySelector('[data-cg-ip-hdrstat="1"]')) {
       var brand = hdr.querySelector(".brand-link");
       var acts  = hdr.querySelector(".header-actions");
       var rxSt  = /GESCHLOSSEN|GE\u00D6FFNET|GEOFFNET|OPEN|CLOSED|A\u00C7IK|KAPALI/i;
@@ -123,9 +127,9 @@
       }
     }
 
-    // 2) Video-Auswahl-Tabs in aside.hv-card: CLEAN&GO Zeile 1 + Thema sauber in Zeile 2
+    // 2) Video-Auswahl-Tabs: 3 Spalten, CLEAN&GO Zeile 1 + Thema Zeile 2
     var hv = document.querySelector("aside.hv-card");
-    if (hv) {
+    if (hv && !hv.querySelector('[data-cg-ip-vtabs="1"]')) {
       var vBtns = hv.querySelectorAll("button");
       for (var b = 0; b < vBtns.length; b++) {
         var bt = String(vBtns[b].textContent || "");
@@ -154,16 +158,19 @@
       }
     }
 
-    // 3) Ueberschriften: Einzeilige Sections + B2B-Kopf
-    var headings = document.querySelectorAll("main h2, main h3, main h4, main p, section h2, section h3, section h4, section p");
+    // 3) Ueberschriften + Untertitel unter "Unsere Dienstleistungen" + B2B-Kopf
+    var headings = document.querySelectorAll("main h2, main h3, main h4, main p, main div, section h2, section h3, section h4, section p, section div");
     for (var h = 0; h < headings.length; h++) {
       var hd = headings[h];
-      if (!hd || hd.closest("#cgWorkerProModal, #cgV323ApptModal, footer")) continue;
+      if (!hd || hd.closest("#cgHeader, #cgWorkerProModal, #cgV323ApptModal, footer")) continue;
+      if (hd.tagName === "DIV" && hd.children.length > 2) continue;
       var ht = String(hd.textContent || "").replace(/\s+/g, " ").trim();
       if (!ht || ht.length > 140) continue;
 
       if (/^(Unsere\s+Dienstleistungen|Hizmetlerimiz|Our\s+Services)$/i.test(ht)) {
         hd.setAttribute("data-cg-ip-h1line", "svc");
+      } else if (/Teppichreinigung\s*&\s*Services|aus\s+einer\s+Hand\s+in\s+Berlin/i.test(ht) && ht.length < 75) {
+        hd.setAttribute("data-cg-ip-svcsub", "1");
       } else if (/Vorher\s*\/\s*Nachher|\u00D6ncesi\s*\/\s*Sonras|Before\s*\/\s*After/i.test(ht) && ht.length < 48) {
         hd.setAttribute("data-cg-ip-h1line", "ba");
       } else if (/Preisliste\s*&\s*Tarif|Fiyat\s+Listesi|Price\s+List/i.test(ht) && ht.length < 44) {
@@ -177,12 +184,7 @@
       }
     }
 
-    // 4) Eyebrows, B2B-Leiste, Kita-Kopfzeile, Kita-3er-Pills (EXAKT aeussere Reihe!) & B2B-3er-Kacheln
-    // Eventuelle Fehl-Markierungen zuerst sicher loeschen
-    document.querySelectorAll('[data-cg-ip-kitapills="1"]').forEach(function(n){
-      if (n.children.length !== 3) n.removeAttribute("data-cg-ip-kitapills");
-    });
-
+    // 4) Eyebrows, B2B-Leiste, Kita-Leiste, Kita-3er-Pills & B2B-3er-Kacheln
     var smallEls = document.querySelectorAll("main span, main div, main p, section span, section div, section p");
     for (var i = 0; i < smallEls.length; i++) {
       var el = smallEls[i];
@@ -198,7 +200,6 @@
         el.parentElement.setAttribute("data-cg-ip-kitabar", "1");
       }
 
-      // FIX 1: Kita 3er-Pills — exakt den Container mit 3 direkten Pill-Kindern finden!
       if (/Allergikergerecht|Alerji\s+dostu|Allergy/i.test(tx) && tx.length < 36) {
         var kp = el.parentElement;
         for (var up = 0; up < 4 && kp && kp !== document.body; up++) {
@@ -211,7 +212,6 @@
         }
       }
 
-      // FIX 2: B2B 3er-Kacheln (Direkt-Start 20% | Flex-Staffel 5-20% | Antik & Perser 20%+)
       if (/Antik\s*&\s*Perser|Antika|Antique/i.test(tx) && tx.length < 40) {
         var bc = el.parentElement;
         for (var bu = 0; bu < 5 && bc && bc !== document.body; bu++) {
@@ -245,7 +245,7 @@
       }
     }
 
-    // FIX 4: Polster-Art Select + Stk. Reihe (auch wenn Select in .cg-sel-wrap eingewickelt ist!)
+    // 6) Polster-Art Select + Stk. Reihe
     var sels = document.querySelectorAll("main select, section select");
     for (var si = 0; si < sels.length; si++) {
       var sl = sels[si];
@@ -253,9 +253,7 @@
       var cur = sl.parentElement;
       for (var su = 0; su < 4 && cur && cur !== document.body; su++) {
         if (cur.children.length === 2) {
-          var c0 = cur.children[0], c1 = cur.children[1];
-          var hasSelIn0 = c0.contains(sl);
-          var other = hasSelIn0 ? c1 : c0;
+          var other = cur.children[0].contains(sl) ? cur.children[1] : cur.children[0];
           if (other && other.querySelector("input:not([type='hidden']):not([type='checkbox']):not([type='radio'])") && !other.querySelector("select")) {
             cur.setAttribute("data-cg-ip-selrow", "1");
             break;
@@ -265,7 +263,7 @@
       }
     }
 
-    // 6) Footer WhatsApp-Zeile -> sauber 1-zeilig
+    // 7) Footer WhatsApp-Zeile
     var ft = document.querySelector("footer.site-footer, footer");
     if (ft) {
       var fNodes = ft.querySelectorAll("p, div, li");
@@ -273,13 +271,16 @@
         var fn = fNodes[f];
         if (!fn || fn.children.length > 4) continue;
         var ftTxt = String(fn.textContent || "").replace(/\s+/g, " ").trim();
-        if (/^WhatsApp\s*:/i.test(ftTxt) && ftTxt.length < 90) {
-          fn.setAttribute("data-cg-ip-ftwa", "1");
-        }
+        if (/^WhatsApp\s*:/i.test(ftTxt) && ftTxt.length < 90) fn.setAttribute("data-cg-ip-ftwa", "1");
       }
     }
 
-    // FIX 3: Berlin Uhr, Kalender & Wetter Modal ("01.01.2027 · Geschlossen" + "18 km/h" + Uhr/Kalender Balance)
+    // 8) Kalender-, Uhr- & Wetter-Modal ("01.01.2027 · Geschlossen" + "Heute" + "18 km/h")
+    tagCalendarModal();
+  }
+
+  function tagCalendarModal(){
+    if (!docEl.classList.contains("cg-iphone-13-pro")) return;
     var modalRoots = document.querySelectorAll("body > div, body > dialog, body > aside, body > section");
     for (var mi = 0; mi < modalRoots.length; mi++) {
       var mr = modalRoots[mi];
@@ -289,7 +290,6 @@
 
       mr.setAttribute("data-cg-ip-calmodal", "1");
 
-      // a) "Heute" Button & Status-Zeile ("01.01.2027 · Geschlossen")
       var mBtns = mr.querySelectorAll("button");
       for (var mb = 0; mb < mBtns.length; mb++) {
         var bTxt = String(mBtns[mb].textContent || "").replace(/\s+/g, " ").trim();
@@ -299,16 +299,13 @@
           if (sRow && sRow.children.length >= 2) {
             sRow.setAttribute("data-cg-ip-calstatrow", "1");
             for (var sc = 0; sc < sRow.children.length; sc++) {
-              if (sRow.children[sc] !== mBtns[mb]) {
-                sRow.children[sc].setAttribute("data-cg-ip-calstatbox", "1");
-              }
+              if (sRow.children[sc] !== mBtns[mb]) sRow.children[sc].setAttribute("data-cg-ip-calstatbox", "1");
             }
           }
           break;
         }
       }
 
-      // b) 2-Spalten Uhr + Kalender Raster fuer mehr Platz im Kalender
       var mDivs = mr.querySelectorAll("div");
       for (var md = 0; md < mDivs.length; md++) {
         var dEl = mDivs[md];
@@ -322,7 +319,6 @@
         }
       }
 
-      // c) Unterer Wetter-Hinweis-Streifen ("01.01. · Regen · 98% · 18 km/h | Trockener Abholservice")
       for (var mf = 0; mf < mDivs.length; mf++) {
         var fEl = mDivs[mf];
         if (fEl.children.length >= 2 && fEl.children.length <= 4) {
@@ -336,31 +332,32 @@
     }
   }
 
-  var tmr = null;
-  function runAll(){
-    tmr = null;
-    try { syncCompactViewport(); } catch (_) {}
+  function runInit(){
+    try { syncCompactViewport(true); } catch (_) {}
     try { tagParallelStepCards(); } catch (_) {}
     try { tagCompactElements(); } catch (_) {}
   }
-  function schedule(){
-    if (tmr) clearTimeout(tmr);
-    tmr = setTimeout(runAll, 90);
-  }
 
-  syncCompactViewport();
+  syncCompactViewport(true);
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function(){ runAll(); setTimeout(runAll, 450); setTimeout(runAll, 1400); });
+    document.addEventListener("DOMContentLoaded", function(){
+      runInit();
+      setTimeout(runInit, 600);
+      setTimeout(runInit, 1600);
+    });
   } else {
-    runAll();
-    setTimeout(runAll, 450);
-    setTimeout(runAll, 1400);
+    runInit();
+    setTimeout(runInit, 600);
+    setTimeout(runInit, 1600);
   }
-  window.addEventListener("resize", schedule, { passive: true });
-  window.addEventListener("orientationchange", function(){ setTimeout(runAll, 120); }, { passive: true });
-  document.addEventListener("click", function(){ setTimeout(runAll, 120); }, { passive: true, capture: true });
 
-  try {
-    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
-  } catch (_) {}
+  // NUR bei echtem Drehen (Hoch- <-> Querformat), NICHT bei iOS-Scroll-Resize!
+  window.addEventListener("orientationchange", function(){
+    setTimeout(function(){ syncCompactViewport(true); }, 150);
+  }, { passive: true });
+
+  // Beim Oeffnen von Wetter/Kalender/Tabs nur gezielt das Modal nachmarkieren
+  document.addEventListener("click", function(){
+    setTimeout(tagCalendarModal, 120);
+  }, { passive: true, capture: true });
 })();

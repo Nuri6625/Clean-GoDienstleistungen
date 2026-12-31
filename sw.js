@@ -1,6 +1,6 @@
-/* Clean&Go Berlin - Pro Offline-First PWA Service Worker (v423 - Etappe 2) */
-const SHELL_CACHE   = "cleanandgo-shell-v423";
-const RUNTIME_CACHE = "cleanandgo-runtime-v423";
+/* Clean&Go Berlin - Pro Offline-First PWA Service Worker (v424 - Etappe 2) */
+const SHELL_CACHE   = "cleanandgo-shell-v424";
+const RUNTIME_CACHE = "cleanandgo-runtime-v424";
 const SHELL_ASSETS  = [
   "./",
   "./index.html",
@@ -8,7 +8,7 @@ const SHELL_ASSETS  = [
   "./firebase-config.js",
   "./cleanandgo-icon-192.png",
   "./cleanandgo-icon-512.png",
-  "./assets/logo.png",
+  "./assets/logo.png?v=424",
   "./assets/posters/teppichreinigung_poster.webp?v=405",
   "./core/cleango-perf.js?v=405",
   "./core/cleango-base-bundle.css?v=405",

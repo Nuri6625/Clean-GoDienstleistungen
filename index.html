@@ -3163,7 +3163,7 @@ overflow:auto !important;
     }
 
     // 3) '&' in Clean&Go + gelbes "DIENSTLEISTUNGEN" & "Inh. Nuri Ispirli" im Header/Footer anpassen
-    var nodes = document.querySelectorAll('header *, footer *, nav *');
+    var nodes = document.querySelectorAll('header *, footer *, nav *, [role="dialog"] *, .modal *, [class*="modal"] *, [class*="offer"] *, [class*="quote"] *, [class*="termin"] *, [id*="modal"] *, [id*="offer"] *, [id*="quote"] *, [id*="termin"] *, [id*="kv"] *, [id*="Kv"] *');
     for (var j = 0; j < nodes.length; j++) {
       var el = nodes[j];
       if (el.closest && el.closest('#cgLaunchGate')) continue;
@@ -3176,14 +3176,14 @@ overflow:auto !important;
         if (/clean\s*&\s*go/i.test(pt)) {
           el.classList.add('cg-petrol-amp');
         }
-      } else if (/^DIENSTLEISTUNGEN$/i.test(txt)) {
+      } else if (/^DIENSTLEISTUNGEN(?:\s*[·•\-]\s*BERLIN)?$/i.test(txt)) {
         var onLight = isOnLightSurface(el);
         el.style.setProperty('color', onLight ? SUB_LIGHT : SUB_DARK, 'important');
         el.style.setProperty('-webkit-text-fill-color', onLight ? SUB_LIGHT : SUB_DARK, 'important');
-      } else if (/^Inh\.\s*Nuri\s*Ispirli$/i.test(txt)) {
+      } else if (/^(?:Inh\.|Inhaber:?)\s*Nuri\s*Ispirli$/i.test(txt)) {
         var onLight2 = isOnLightSurface(el);
-        el.style.setProperty('color', onLight2 ? '#334155' : '#CBD5E1', 'important');
-        el.style.setProperty('-webkit-text-fill-color', onLight2 ? '#334155' : '#CBD5E1', 'important');
+        el.style.setProperty('color', onLight2 ? '#9F1239' : '#FB7185', 'important');
+        el.style.setProperty('-webkit-text-fill-color', onLight2 ? '#9F1239' : '#FB7185', 'important');
       }
     }
   }

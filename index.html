@@ -3034,11 +3034,12 @@ overflow:auto !important;
 
 
 
+
 <style id="cgServiceFooterCss">
-  .cg-petrol-amp{color:#2CA4BE !important;-webkit-text-fill-color:#2CA4BE !important;}
+  .cg-petrol-amp{color:#2CA4BE !important;-webkit-text-fill-color:#2CA4BE !important;background-image:none !important;}
   .cg-wa-num-inline{font-weight:700;color:#4ade80;margin-right:6px;white-space:nowrap;}
 
-  /* Neuer einzelner Angebots-Button direkt unter der schwarzen Preisbox */
+  /* Einzelner Angebots-Button direkt unter der schwarzen Preisbox */
   .cg-calc-offer-wrap{margin:10px 0 12px;width:100%;}
   .cg-calc-offer-btn{
     width:100%;display:flex;align-items:center;justify-content:center;gap:9px;
@@ -3066,27 +3067,19 @@ overflow:auto !important;
     gap:6px !important;white-space:nowrap !important;overflow:hidden !important;
     text-overflow:ellipsis !important;box-sizing:border-box !important;
   }
-  .cg-kv-action-row > .cg-kv-wa-btn{
-    flex:1.35 1 175px !important;
-  }
+  .cg-kv-action-row > .cg-kv-wa-btn{flex:1.35 1 175px !important;}
 </style>
 <script id="cgServiceFooterFix">
 (function(){
   var OLD_WA = /4917664179293/g;
   var NEW_WA = '4917687450322';
   var DETECTED_IDS = [];
-  var DETECTED_FNS = ["fixQuoteModalButtons","findOfferCardTrigger","ensureOfferCtaButton","buildPartnerCard","loadOfferAssets398","drawCleanyStandingOffer","renderQuotePngCard","renderApptPngCard","findOfferPngButton","enhanceQuotePngModalDirectOpen"];
-  var SUB_DARK   = '#5CC8DF';
-  var SUB_LIGHT  = '#0F6D87';
-  var RING_LIGHT = '#7DD3FC';
-  var RING_MAIN  = '#2CA4BE';
-  var scheduled  = false;
+  var DETECTED_FNS = ["buildPartnerCard","loadOfferAssets398","drawCleanyStandingOffer","renderQuotePngCard","renderApptPngCard","findOfferPngButton","enhanceQuotePngModalDirectOpen"];
+  var scheduled = false;
 
   function fixWaUrl(u){
     if (typeof u !== 'string') return u;
-    if (/wa\.me|whatsapp\.com/i.test(u) && OLD_WA.test(u)) {
-      return u.replace(OLD_WA, NEW_WA);
-    }
+    if (/wa\.me|whatsapp\.com/i.test(u) && OLD_WA.test(u)) return u.replace(OLD_WA, NEW_WA);
     return u;
   }
 
@@ -3105,40 +3098,43 @@ overflow:auto !important;
       var bg = window.getComputedStyle(cur).backgroundColor;
       if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') {
         var m = bg.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
-        if (m) {
-          var lum = (0.299 * (+m[1]) + 0.587 * (+m[2]) + 0.114 * (+m[3]));
-          return lum > 155;
-        }
+        if (m) return (0.299 * (+m[1]) + 0.587 * (+m[2]) + 0.114 * (+m[3])) > 155;
       }
       cur = cur.parentElement;
     }
     return false;
   }
 
+  function applyCleanTextColor(el, colorHex){
+    el.style.setProperty('color', colorHex, 'important');
+    el.style.setProperty('-webkit-text-fill-color', colorHex, 'important');
+    el.style.setProperty('background-image', 'none', 'important');
+    el.style.setProperty('-webkit-background-clip', 'border-box', 'important');
+    el.style.setProperty('background-clip', 'border-box', 'important');
+  }
+
   function recolorRingCss(str){
     if (!str) return str;
     return str
       .replace(/#(?:dc2626|ef4444|e11d48|c81e1e|b91c1c|ff2d2d|ff3b30|d92626|cc0000|e53935|f43f5e)/gi, '#157A96')
-      .replace(/#(?:f5d78e|e8c474|f3d285|fde68a|d4af37|c9a227|b88620|eab308|facc15|fbbf24)/gi, RING_LIGHT)
+      .replace(/#(?:f5d78e|e8c474|f3d285|fde68a|d4af37|c9a227|b88620|eab308|facc15|fbbf24)/gi, '#7DD3FC')
       .replace(/rgba?\(\s*(?:220|239|225|200|185|255|217|229|244)\s*,\s*(?:38|68|29|30|28|45|59|57|63)\s*,\s*(?:38|68|72|30|28|45|48|53|94)(?:\s*,\s*[\d.]+)?\s*\)/gi, '#157A96')
-      .replace(/rgba?\(\s*(?:232|245|212|250|251|234)\s*,\s*(?:196|215|175|204|191|179)\s*,\s*(?:116|142|55|21|36|8)(?:\s*,\s*[\d.]+)?\s*\)/gi, RING_MAIN);
+      .replace(/rgba?\(\s*(?:232|245|212|250|251|234)\s*,\s*(?:196|215|175|204|191|179)\s*,\s*(?:116|142|55|21|36|8)(?:\s*,\s*[\d.]+)?\s*\)/gi, '#2CA4BE');
   }
 
-  function forceBlueLogosAndBrand(){
-    // 1) Mobil-Cache brechen: Alle Logo-Bilder auf ?v=428
+  function forceBrandColorsEverywhere(){
+    // 1) Logos + direkter Logo-Ring (OHNE Fahnen/Header-SVGs anzufassen!)
     var logoImgs = document.querySelectorAll('img[src*="logo"]');
     for (var i = 0; i < logoImgs.length; i++) {
       var img = logoImgs[i];
       var src = img.getAttribute('src') || '';
       if (!src || /share-card/i.test(src)) continue;
-      if (/logo(?:-premium)?\.(?:png|webp)/i.test(src) && src.indexOf('v=428') === -1) {
+      if (/logo(?:-premium)?\.(?:png|webp)/i.test(src) && src.indexOf('v=431') === -1) {
         var base = src.replace(/logo(?:-premium)?\.webp/i, 'logo.png').split('?')[0];
-        img.setAttribute('src', base + '?v=428');
+        img.setAttribute('src', base + '?v=431');
       }
-
-      // 2) Logo-Ring direkt um das Logo auf Petrol/Eis-Tuerkis (OHNE Header/Nav/Fahnen anzufassen!)
       var ring = img.parentElement;
-      if (ring && ring.getAttribute('data-cg-ring') !== '428') {
+      if (ring && ring.getAttribute('data-cg-ring') !== '431') {
         var tag = (ring.tagName || '').toLowerCase();
         if (tag !== 'header' && tag !== 'nav' && tag !== 'body' && tag !== 'main' && tag !== 'a') {
           var rect = ring.getBoundingClientRect ? ring.getBoundingClientRect() : null;
@@ -3149,12 +3145,12 @@ overflow:auto !important;
               var newBg = recolorRingCss(bgImg);
               if (newBg !== bgImg && /gradient/i.test(bgImg)) {
                 ring.style.setProperty('background-image', newBg, 'important');
-                ring.setAttribute('data-cg-ring', '428');
+                ring.setAttribute('data-cg-ring', '431');
               }
               var bc = cs.borderColor || '';
               if (recolorRingCss(bc) !== bc) {
-                ring.style.setProperty('border-color', RING_MAIN, 'important');
-                ring.setAttribute('data-cg-ring', '428');
+                ring.style.setProperty('border-color', '#2CA4BE', 'important');
+                ring.setAttribute('data-cg-ring', '431');
               }
             }
           }
@@ -3162,14 +3158,17 @@ overflow:auto !important;
       }
     }
 
-    // 3) '&' in Clean&Go + gelbes "DIENSTLEISTUNGEN" & "Inh. Nuri Ispirli" im Header/Footer anpassen
-    var nodes = document.querySelectorAll('header *, footer *, nav *, [role="dialog"] *, .modal *, [class*="modal"] *, [class*="offer"] *, [class*="quote"] *, [class*="termin"] *, [id*="modal"] *, [id*="offer"] *, [id*="quote"] *, [id*="termin"] *, [id*="kv"] *, [id*="Kv"] *');
-    for (var j = 0; j < nodes.length; j++) {
-      var el = nodes[j];
-      if (el.closest && el.closest('#cgLaunchGate')) continue;
+    // 2) UEBERALL auf der Originalseite & in Angebot/Termin-Modals:
+    //    - '&' in Clean&Go -> Petrol #2CA4BE
+    //    - DIENSTLEISTUNGEN -> Petrol (#5CC8DF dunkel / #0F6D87 hell)
+    //    - Inh. Nuri Ispirli -> Rubinrot (#FB7185 dunkel / #9F1239 hell)
+    var els = document.querySelectorAll('span, div, p, small, strong, b, em, a, h1, h2, h3, h4');
+    for (var j = 0; j < els.length; j++) {
+      var el = els[j];
       if (el.children.length > 0) continue;
-      var txt = (el.textContent || '').trim();
-      if (!txt) continue;
+      if (el.closest && el.closest('#cgLaunchGate')) continue;
+      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!txt || txt.length > 48) continue;
 
       if (txt === '&') {
         var pt = el.parentElement ? (el.parentElement.textContent || '') : '';
@@ -3177,13 +3176,10 @@ overflow:auto !important;
           el.classList.add('cg-petrol-amp');
         }
       } else if (/^DIENSTLEISTUNGEN(?:\s*[·•\-]\s*BERLIN)?$/i.test(txt)) {
-        var onLight = isOnLightSurface(el);
-        el.style.setProperty('color', onLight ? SUB_LIGHT : SUB_DARK, 'important');
-        el.style.setProperty('-webkit-text-fill-color', onLight ? SUB_LIGHT : SUB_DARK, 'important');
+        applyCleanTextColor(el, isOnLightSurface(el) ? '#0F6D87' : '#5CC8DF');
       } else if (/^(?:Inh\.|Inhaber:?)\s*Nuri\s*Ispirli$/i.test(txt)) {
-        var onLight2 = isOnLightSurface(el);
-        el.style.setProperty('color', onLight2 ? '#9F1239' : '#FB7185', 'important');
-        el.style.setProperty('-webkit-text-fill-color', onLight2 ? '#9F1239' : '#FB7185', 'important');
+        applyCleanTextColor(el, isOnLightSurface(el) ? '#9F1239' : '#FB7185');
+        el.style.setProperty('font-weight', '700', 'important');
       }
     }
   }
@@ -3242,15 +3238,10 @@ overflow:auto !important;
   }
 
   function triggerOfferCard(scopeEl){
-    // 1) Zuerst echte ausgelesene Button-IDs pruefen
     for (var i = 0; i < DETECTED_IDS.length; i++) {
       var byId = document.getElementById(DETECTED_IDS[i]);
-      if (byId && byId.id !== 'cgCalcSendOfferBtn') {
-        byId.click();
-        return true;
-      }
+      if (byId && byId.id !== 'cgCalcSendOfferBtn') { byId.click(); return true; }
     }
-    // 2) Innerhalb des Preisrechners nach dem echten Angebots-/PNG-/KV-Button suchen (NIEMALS Google Maps "Karte laden"!)
     var root = scopeEl || document;
     var btns = root.querySelectorAll('button');
     for (var j = 0; j < btns.length; j++) {
@@ -3259,18 +3250,11 @@ overflow:auto !important;
       var txt  = (b.textContent || '').trim();
       var meta = (b.id || '') + ' ' + (b.className || '') + ' ' + (b.getAttribute('onclick') || '') + ' ' + (b.getAttribute('title') || '');
       if (/maps|route|karte laden|speichern|archiv|termin|kopieren|kunde|reset|basic|plus|express|24h/i.test(txt + ' ' + meta)) continue;
-      if (/kostenvoranschlag|angebot|kv|png|vorschau|offer|quote/i.test(txt + ' ' + meta)) {
-        b.click();
-        return true;
-      }
+      if (/kostenvoranschlag|angebot|kv|png|vorschau|offer|quote/i.test(txt + ' ' + meta)) { b.click(); return true; }
     }
-    // 3) Globale Funktion aufrufen, falls direkt definiert
     for (var k = 0; k < DETECTED_FNS.length; k++) {
       var fn = window[DETECTED_FNS[k]];
-      if (typeof fn === 'function') {
-        fn();
-        return true;
-      }
+      if (typeof fn === 'function') { fn(); return true; }
     }
     return false;
   }
@@ -3282,27 +3266,20 @@ overflow:auto !important;
     for (var i = 0; i < nodes.length; i++) {
       var d = nodes[i];
       if (d.closest('#cgLaunchGate')) continue;
-      // Modals/Overlays (wie die offene PNG-Vorschau selbst!) strikt ausschliessen
       var cs = window.getComputedStyle(d);
       if (cs && (cs.position === 'fixed' || cs.display === 'none')) continue;
-      var fixedParent = d.parentElement;
-      var inModal = false;
+      var fixedParent = d.parentElement, inModal = false;
       while (fixedParent && fixedParent !== document.body) {
         var pcs = window.getComputedStyle(fixedParent);
-        if (pcs && pcs.position === 'fixed' && (fixedParent.textContent || '').indexOf('Kostenvoranschlag-Karte') !== -1) {
-          inModal = true; break;
-        }
+        if (pcs && pcs.position === 'fixed' && (fixedParent.textContent || '').indexOf('Kostenvoranschlag-Karte') !== -1) { inModal = true; break; }
         fixedParent = fixedParent.parentElement;
       }
       if (inModal) continue;
-
       var txt = d.textContent || '';
       if (txt.indexOf('GESAMTPREIS') !== -1 && (txt.indexOf('Zwischensumme') !== -1 || txt.indexOf('Positionen') !== -1) && txt.length < 480) {
         var r = d.getBoundingClientRect ? d.getBoundingClientRect() : null;
         if (r && r.width > 180 && r.height > 80 && r.height < 420) {
-          if (!best || txt.length < (best.textContent || '').length) {
-            best = d;
-          }
+          if (!best || txt.length < (best.textContent || '').length) best = d;
         }
       }
     }
@@ -3325,15 +3302,13 @@ overflow:auto !important;
     best.parentNode.insertBefore(wrap, best.nextSibling);
     wrap.querySelector('#cgCalcSendOfferBtn').addEventListener('click', function(){
       var calcScope = best.closest('section, main, form') || best.parentElement.parentElement || document;
-      if (!triggerOfferCard(calcScope)) {
-        triggerOfferCard(document);
-      }
+      if (!triggerOfferCard(calcScope)) triggerOfferCard(document);
     });
   }
 
   function runAll(){
     scheduled = false;
-    try { forceBlueLogosAndBrand(); } catch(e) {}
+    try { forceBrandColorsEverywhere(); } catch(e) {}
     try { patchFooterAndLinks(); } catch(e) {}
     try { fixQuoteModalButtons(); } catch(e) {}
     try { ensureOfferCtaButton(); } catch(e) {}

@@ -5584,7 +5584,7 @@ docAntikBullets: [
 (function(){
   "use strict";
   var CG_EMBEDDED_LOGO_URL = "./assets/logo.png?v=427";
-  var MAX_WORKER_SLOTS = 25, MAX_CUSTOMERS = 100, DOCK_PAGE_SIZE = 10;
+  var MAX_WORKER_SLOTS = 25, MAX_CUSTOMERS = 150, DOCK_PAGE_SIZE = 15;
   var WORKER_MULTI_KEY = "cg_v208_worker_multi_v1", WORKER_SESSION_KEY = "cg_v208_worker_unlocked";
   var DEFAULT_YAW = -28, DEFAULT_PITCH = 52;
   var SHAPE_KEYS = ["rect", "round", "oval", "octagon", "semi", "hexagon"];
@@ -5948,14 +5948,28 @@ docAntikBullets: [
     return d;
   }
   /* === CG_V446_PRO_HELPERS_START === */
+  var DAILY_SLOT_TARGET_449 = 15;
   function getDayKey446(offsetDays){
     var d = new Date();
     if (offsetDays) d.setDate(d.getDate() + offsetDays);
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
+  function shiftDayKey449(isoDay, deltaDays){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDay || ""));
+    var d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date();
+    d.setDate(d.getDate() + (Number(deltaDays) || 0));
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function formatDayShort449(isoDay, lg){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDay || ""));
+    if (!m) return String(isoDay || "");
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    var wds = lg === "tr" ? ["Paz","Pzt","Sal","\u00C7ar","Per","Cum","Cmt"] : (lg === "en" ? ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"] : ["So","Mo","Di","Mi","Do","Fr","Sa"]);
+    return wds[d.getDay()] + ", " + m[3] + "." + m[2] + ".";
+  }
   function normalizeSession446(s){
     if (!s || typeof s !== "object") return s;
-    if (!s.dayKey) s.dayKey = getDayKey446(0);
+    if (!s.dayKey || !/^\d{4}-\d{2}-\d{2}$/.test(s.dayKey)) s.dayKey = getDayKey446(0);
     if (typeof s.archived !== "boolean") s.archived = false;
     if (typeof s.pinnedFav !== "boolean") s.pinnedFav = false;
     if (!s.status || (s.status !== "open" && s.status !== "sent" && s.status !== "done")) s.status = "open";
@@ -5965,40 +5979,59 @@ docAntikBullets: [
     if (!s.createdAt) s.createdAt = Date.now();
     return s;
   }
-  var dockUi446 = { day: "today", dept: "all", query: "", page: 0, modalQuery: "", modalPage: 0 };
+  var dockUi446 = {
+    viewMode: "day",
+    selectedDate: getDayKey446(0),
+    day: "today",
+    dept: "all",
+    query: "",
+    page: 0,
+    modalQuery: "",
+    modalPage: 0,
+    _manualModalBlock: false
+  };
   var DOCK_PRO_I18N_446 = {
     de: {
-      today: "Heute", yesterday: "Gestern", all: "Alle", archive: "Archiv",
+      today: "Heute", tomorrow: "Morgen", yesterday: "Gestern", all: "Alle Tage", allShort: "Alle", archive: "Archiv",
       deptAll: "Alle", deptTeppich: "Teppich", deptPolster: "Polster", deptOther: "Sonst.", deptPin: "Pins",
       searchPh: "Suchen: Name, Tel., PLZ...",
-      blockLbl: "Block", emptyToday: "Heute noch keine Kunden – tippe + Neu",
+      blockLbl: "Block", emptyDay: "F\u00FCr diesen Tag noch keine Termine \u2013 tippe + Kunde",
       emptyFilter: "Kein Kunde in dieser Auswahl",
       archDoneBtn: "Erledigte archivieren", unarchTip: "Aus Archiv holen",
       stOpen: "Offen / R\u00FCckruf", stSent: "Angebot raus", stDone: "Best\u00E4tigt / Fix",
       pinFavTip: "Block\u00FCbergreifend anpinnen & nach vorn holen",
-      sumOffers: "Angebote", sumFix: "fix", sumDoneArch: "archiviert"
+      sumOffers: "Angebote", sumFix: "fix", sumDoneArch: "archiviert",
+      dayPickTip: "Termin-Tag ausw\u00E4hlen (mind. 15 Termine/Tag)",
+      moveCustDayTip: "Aktiven Kunden auf anderes Datum verschieben",
+      slotsDayLbl: "Termine", dayFullTag: "15+ aktiv"
     },
     tr: {
-      today: "Bug\u00FCn", yesterday: "D\u00FCn", all: "T\u00FCm\u00FC", archive: "Ar\u015Fiv",
+      today: "Bug\u00FCn", tomorrow: "Yar\u0131n", yesterday: "D\u00FCn", all: "T\u00FCm G\u00FCnler", allShort: "T\u00FCm\u00FC", archive: "Ar\u015Fiv",
       deptAll: "T\u00FCm\u00FC", deptTeppich: "Hal\u0131", deptPolster: "Koltuk", deptOther: "Di\u011Fer", deptPin: "Pin",
       searchPh: "Ara: \u0130sim, Tel, PLZ...",
-      blockLbl: "Etap", emptyToday: "Bug\u00FCn hen\u00FCz m\u00FC\u015Fteri yok – + Yeni'ye bas",
+      blockLbl: "Etap", emptyDay: "Bu g\u00FCn i\u00E7in hen\u00FCz randevu yok \u2013 + M\u00FC\u015Fteri",
       emptyFilter: "Bu filtrede m\u00FC\u015Fteri yok",
       archDoneBtn: "Bitenleri ar\u015Fivle", unarchTip: "Ar\u015Fivden \u00E7\u0131kar",
       stOpen: "A\u00E7\u0131k / Geri ara", stSent: "Teklif gitti", stDone: "Onayland\u0131 / Randevu",
       pinFavTip: "T\u00FCm etaplarda sabitle ve \u00F6ne al",
-      sumOffers: "Teklif", sumFix: "onayl\u0131", sumDoneArch: "ar\u015Fivlendi"
+      sumOffers: "Teklif", sumFix: "onayl\u0131", sumDoneArch: "ar\u015Fivlendi",
+      dayPickTip: "Randevu g\u00FCn\u00FCn\u00FC se\u00E7 (g\u00FCnde en az 15 randevu)",
+      moveCustDayTip: "Aktif m\u00FC\u015Fteriyi ba\u015Fka g\u00FCne ta\u015F\u0131",
+      slotsDayLbl: "Randevu", dayFullTag: "15+ aktif"
     },
     en: {
-      today: "Today", yesterday: "Yesterday", all: "All", archive: "Archive",
+      today: "Today", tomorrow: "Tomorrow", yesterday: "Yesterday", all: "All Days", allShort: "All", archive: "Archive",
       deptAll: "All", deptTeppich: "Carpet", deptPolster: "Upholstery", deptOther: "Other", deptPin: "Pins",
       searchPh: "Search: name, phone, ZIP...",
-      blockLbl: "Block", emptyToday: "No customers today yet – tap + New",
+      blockLbl: "Block", emptyDay: "No appointments on this day yet \u2013 tap + Customer",
       emptyFilter: "No matching customer",
       archDoneBtn: "Archive done", unarchTip: "Restore from archive",
       stOpen: "Open / Callback", stSent: "Quote sent", stDone: "Confirmed / Fixed",
       pinFavTip: "Pin across all blocks & bring forward",
-      sumOffers: "Quotes", sumFix: "fixed", sumDoneArch: "archived"
+      sumOffers: "Quotes", sumFix: "fixed", sumDoneArch: "archived",
+      dayPickTip: "Pick appointment date (15+ slots/day)",
+      moveCustDayTip: "Move active customer to another date",
+      slotsDayLbl: "Slots", dayFullTag: "15+ active"
     }
   };
   function d446T(lg){ return DOCK_PRO_I18N_446[lg] || DOCK_PRO_I18N_446.de; }
@@ -6009,14 +6042,59 @@ docAntikBullets: [
     if (/polster|sofa|uphol|koltuk/.test(id)) return "polster";
     return "other";
   }
+  function getDeptMeta449(s, lg){
+    var b = getDeptBucket446(s, lg);
+    var info = getSessionServiceInfo(s, lg);
+    if (b === "teppich") return { bucket: "teppich", ico: "\uD83E\uDDF6", cls: "is-dep-teppich", label: (info && info.text) || d446T(lg).deptTeppich };
+    if (b === "polster") return { bucket: "polster", ico: "\uD83D\uDECB\uFE0F", cls: "is-dep-polster", label: (info && info.text) || d446T(lg).deptPolster };
+    return { bucket: "other", ico: (info && info.svcIcon) || "\u2728", cls: "is-dep-other", label: (info && info.text) || d446T(lg).deptOther };
+  }
+  function resolveDeptSvcId449(dept){
+    var list = (typeof getAllServicesList === "function") ? getAllServicesList() : [];
+    if (dept === "polster") {
+      for (var i = 0; i < list.length; i++) {
+        if (/polster|sofa|koltuk|uphol/i.test(String(list[i].id || "") + " " + String(list[i].name || ""))) return String(list[i].id);
+      }
+      return "polster";
+    }
+    if (dept === "other") {
+      for (var j = 0; j < list.length; j++) {
+        var sid = String(list[j].id || "").toLowerCase();
+        if (!/teppich|carpet|hali|polster|sofa|koltuk|uphol/.test(sid)) return String(list[j].id);
+      }
+      return "garten";
+    }
+    return "teppich";
+  }
   function sessionMatchesQuery446(s, q){
     if (!q) return true;
-    var hay = [s.customerName, s.customerPhone, s.customerNo, s.addrStreet, s.addrZip, s.addrCity].join(" ").toLowerCase();
+    var hay = [s.customerName, s.customerPhone, s.customerNo, s.addrStreet, s.addrZip, s.addrCity, s.dayKey].join(" ").toLowerCase();
     return hay.indexOf(q) !== -1;
   }
+  function getDayStats449(isoDay, lg){
+    var st = { total: 0, teppich: 0, polster: 0, other: 0, pin: 0, offers: 0, fix: 0, allActive: 0, archived: 0, doneActive: 0 };
+    for (var i = 0; i < multi.sessions.length; i++) {
+      var s = normalizeSession446(multi.sessions[i]);
+      if (s.archived) { st.archived++; continue; }
+      st.allActive++;
+      if (s.status === "done") st.doneActive++;
+      if (s.pinnedFav) st.pin++;
+      var inScope = (dockUi446.viewMode === "all") ? true : (s.dayKey === isoDay);
+      if (inScope) {
+        st.total++;
+        var b = getDeptBucket446(s, lg);
+        if (b === "teppich") st.teppich++;
+        else if (b === "polster") st.polster++;
+        else st.other++;
+        if (s.sentWa || s.sentPng || s.status === "sent" || s.status === "done") st.offers++;
+        if (s.status === "done" || s.hasAppt) st.fix++;
+      }
+    }
+    return st;
+  }
   function getFilteredSessionIndices446(opts){
-    var todayKey = getDayKey446(0), yestKey = getDayKey446(-1);
-    var dayMode = (opts && opts.day) || "today";
+    var viewMode = (opts && opts.viewMode) || dockUi446.viewMode || "day";
+    var selDate = (opts && opts.selectedDate) || dockUi446.selectedDate || getDayKey446(0);
     var deptMode = (opts && opts.dept) || "all";
     var q = String((opts && opts.query) || "").trim().toLowerCase();
     var lg = (opts && opts.lg) || getWpLang();
@@ -6024,20 +6102,17 @@ docAntikBullets: [
     for (var i = 0; i < multi.sessions.length; i++) {
       var s = normalizeSession446(multi.sessions[i]);
       if (q) {
-        // Suche arbeitet block- und tagesuebergreifend (nur Archiv respektieren)
-        if (dayMode === "archive" ? !s.archived : s.archived) continue;
+        if (viewMode === "archive" ? !s.archived : s.archived) continue;
         if (!sessionMatchesQuery446(s, q)) continue;
       } else {
-        if (dayMode === "archive") {
+        if (viewMode === "archive") {
           if (!s.archived) continue;
         } else {
           if (s.archived) continue;
           if (deptMode === "pin") {
             if (!s.pinnedFav) continue;
-          } else if (dayMode === "today") {
-            if (s.dayKey !== todayKey && !s.pinnedFav) continue;
-          } else if (dayMode === "yesterday") {
-            if (s.dayKey !== yestKey) continue;
+          } else if (viewMode === "day") {
+            if (s.dayKey !== selDate) continue;
           }
         }
       }
@@ -6046,13 +6121,32 @@ docAntikBullets: [
       }
       out.push(i);
     }
-    // Gepinnte Favoriten immer blockuebergreifend an die Spitze sortieren
     out.sort(function(a, b){
       var sa = multi.sessions[a], sb = multi.sessions[b];
       if (!!sa.pinnedFav !== !!sb.pinnedFav) return sa.pinnedFav ? -1 : 1;
       return a - b;
     });
     return out;
+  }
+  function setActiveViewDay449(mode, isoDate){
+    dockUi446.viewMode = mode || "day";
+    if (isoDate && /^\d{4}-\d{2}-\d{2}$/.test(isoDate)) dockUi446.selectedDate = isoDate;
+    dockUi446.page = 0;
+    dockUi446.modalPage = 0;
+    dockUi446._manualModalBlock = false;
+    if (document.getElementById("cgWorkerProModal")?.classList.contains("is-open")) renderCustTabs();
+    renderMultiDock();
+  }
+  function moveCustomerToDay449(idx, newIsoDate){
+    if (idx < 0 || idx >= multi.sessions.length || !/^\d{4}-\d{2}-\d{2}$/.test(String(newIsoDate || ""))) return;
+    var s = normalizeSession446(multi.sessions[idx]);
+    s.dayKey = newIsoDate;
+    s.archived = false;
+    dockUi446.viewMode = "day";
+    dockUi446.selectedDate = newIsoDate;
+    syncDockPageToIdx446(idx);
+    persistMulti();
+    if (document.getElementById("cgWorkerProModal")?.classList.contains("is-open")) renderCustTabs();
   }
   function cycleSessionStatus446(idx){
     if (idx < 0 || idx >= multi.sessions.length) return;
@@ -6110,19 +6204,21 @@ docAntikBullets: [
     s.archived = false;
     s.dayKey = getDayKey446(0);
     if (s.status === "done") s.status = "open";
-    dockUi446.day = "today";
+    dockUi446.viewMode = "day";
+    dockUi446.selectedDate = s.dayKey;
     switchToCustomerSession(idx);
   }
   function syncDockPageToIdx446(idx){
     var s = normalizeSession446(multi.sessions[idx]);
-    if (s && !s.archived) {
-      var todayKey = getDayKey446(0);
-      if (s.dayKey === todayKey) dockUi446.day = "today";
-      else if (dockUi446.day === "today" && !s.pinnedFav) dockUi446.day = "all";
+    if (s && !s.archived && dockUi446.viewMode === "day") {
+      dockUi446.selectedDate = s.dayKey;
     }
-    var list = getFilteredSessionIndices446({ day: dockUi446.day, dept: dockUi446.dept, query: dockUi446.query });
+    var list = getFilteredSessionIndices446({ viewMode: dockUi446.viewMode, selectedDate: dockUi446.selectedDate, dept: dockUi446.dept, query: dockUi446.query });
     var pos = list.indexOf(idx);
-    if (pos >= 0) dockUi446.page = Math.floor(pos / DOCK_PAGE_SIZE);
+    if (pos >= 0) {
+      dockUi446.page = Math.floor(pos / DOCK_PAGE_SIZE);
+      dockUi446.modalPage = Math.floor(pos / DOCK_PAGE_SIZE);
+    }
   }
   function bindAutoActivityBadges446(){
     if (window.__cgV446ActivityBound) return;
@@ -6208,7 +6304,7 @@ docAntikBullets: [
       sumDraft: "Aktuelle Eingabe", sumPos: "Positionen", sumSub: "Zwischensumme", sumExtras: "Zusatzleistungen", sumFee: "Anfahrt", sumGrand: "GESAMTPREIS", sumPlusDraft: "+ aktuelle Eingabe",
       confirmClear: "Alle gespeicherten Positionen dieses Kunden entfernen?",
       confirmDelCust: "Kunden-Auftrag \u201E{name}\u201C wirklich l\u00F6schen?",
-      maxCustAlert: "Maximal 100 Kunden m\u00F6glich.", maxPosAlert: "Maximal 25 Positionen pro Kunde.",
+      maxCustAlert: "Maximal 150 Kunden m\u00F6glich.", maxPosAlert: "Maximal 25 Positionen pro Kunde.",
       toastLocked: "\uD83D\uDD12 Gesperrt \u2013 zum \u00D6ffnen wieder 3\u00D7 L\u00F6we + PIN", toastPng: "\u2705 PNG gespeichert: ",
       filePfx: "CleanGo_Angebot_", telPfx: "Tel./WA:", extraTag: "Extra",
       qFoot: "Clean&Go Berlin \u00B7 Inh. Nuri Ispirli \u00B7 Tel. 0176 64179293 · WA 0176 87450322 \u00B7 www.cleanandgo-berlin.de"
@@ -6242,7 +6338,7 @@ docAntikBullets: [
       sumDraft: "Mevcut Giri\u015F", sumPos: "Kalemler", sumSub: "Ara Toplam", sumExtras: "Ek Hizmetler", sumFee: "Servis / Yol", sumGrand: "TOPLAM F\u0130YAT", sumPlusDraft: "+ mevcut giri\u015F",
       confirmClear: "Bu m\u00FC\u015Fterinin t\u00FCm kay\u0131tl\u0131 kalemleri silinsin mi?",
       confirmDelCust: "\u201E{name}\u201C m\u00FC\u015Fteri teklifi ger\u00E7ekten silinsin mi?",
-      maxCustAlert: "En fazla 100 m\u00FC\u015Fteri a\u00E7\u0131labilir.", maxPosAlert: "M\u00FC\u015Fteri ba\u015F\u0131na en fazla 25 kalem eklenebilir.",
+      maxCustAlert: "En fazla 150 m\u00FC\u015Fteri a\u00E7\u0131labilir.", maxPosAlert: "M\u00FC\u015Fteri ba\u015F\u0131na en fazla 25 kalem eklenebilir.",
       toastLocked: "\uD83D\uDD12 Kilitlendi \u2013 a\u00E7mak i\u00E7in 3\u00D7 Aslan + PIN", toastPng: "\u2705 PNG kaydedildi: ",
       filePfx: "CleanGo_Teklif_", telPfx: "Tel./WA:", extraTag: "Ekstra",
       qFoot: "Clean&Go Berlin \u00B7 Sahibi Nuri Ispirli \u00B7 Tel. 0176 64179293 · WA 0176 87450322 \u00B7 www.cleanandgo-berlin.de"
@@ -6276,7 +6372,7 @@ docAntikBullets: [
       sumDraft: "Current Input", sumPos: "Items", sumSub: "Subtotal", sumExtras: "Extras", sumFee: "Pickup / Fee", sumGrand: "TOTAL PRICE", sumPlusDraft: "+ current input",
       confirmClear: "Remove all saved items for this customer?",
       confirmDelCust: "Delete customer quote \u201C{name}\u201D?",
-      maxCustAlert: "Maximum 100 customers allowed.", maxPosAlert: "Maximum 25 items per customer.",
+      maxCustAlert: "Maximum 150 customers allowed.", maxPosAlert: "Maximum 25 items per customer.",
       toastLocked: "\uD83D\uDD12 Locked \u2013 tap Lion 3\u00D7 + PIN to unlock", toastPng: "\u2705 PNG saved: ",
       filePfx: "CleanGo_Quote_", telPfx: "Tel./WA:", extraTag: "Extra",
       qFoot: "Clean&Go Berlin \u00B7 Owner Nuri Ispirli \u00B7 Tel. 0176 64179293 · WA 0176 87450322 \u00B7 www.cleanandgo-berlin.de"
@@ -6417,7 +6513,8 @@ docAntikBullets: [
     multi.sessions.forEach(normalizeSession446);
     var cur = curSess(), lg = getWpLang(cur), wt = wpT(lg), t446 = d446T(lg), logoSrc = getLogoImgUrl(), curCol = CUSTOMER_COLORS[cur.colorIdx % CUSTOMER_COLORS.length];
     var curSvc = getSessionServiceInfo(cur, lg), curSym = getSessionSymbolMeta(cur, lg), svcsList = getAllServicesList();
-    var todayKey = getDayKey446(0), yestKey = getDayKey446(-1);
+    var todayKey = getDayKey446(0), tomKey = getDayKey446(1);
+    if (!dockUi446.selectedDate) dockUi446.selectedDate = todayKey;
 
     function stripLegacyAndFitStack(){
       var sm = document.getElementById("cgFlowStackMenu");
@@ -6427,39 +6524,21 @@ docAntikBullets: [
         n.classList.remove("cg-v341-dock-row", "cg-v341-row-l", "cg-v341-row-r");
       });
       if (!dockStackOpen) return;
-      // Sicherstellen, dass das breitere Popup nie rechts oder links aus dem Handy-Bildschirm ragt
       sm.style.removeProperty("margin-left");
       var vw = window.innerWidth || document.documentElement.clientWidth || 390;
       var rect = sm.getBoundingClientRect();
       if (rect && rect.width > 0) {
         if (rect.right > vw - 8) {
-          var shift = Math.ceil(rect.right - (vw - 8));
-          sm.style.setProperty("margin-left", (-shift) + "px", "important");
+          sm.style.setProperty("margin-left", (-Math.ceil(rect.right - (vw - 8))) + "px", "important");
         } else if (rect.left < 8) {
-          var shiftR = Math.ceil(8 - rect.left);
-          sm.style.setProperty("margin-left", shiftR + "px", "important");
+          sm.style.setProperty("margin-left", Math.ceil(8 - rect.left) + "px", "important");
         }
       }
     }
 
     function buildStackParts446(){
-      var cntToday = 0, cntYest = 0, cntAll = 0, cntArch = 0, cntPin = 0, todayOffers = 0, todayFix = 0, doneActive = 0;
-      for (var k = 0; k < multi.sessions.length; k++) {
-        var x = multi.sessions[k];
-        if (x.archived) { cntArch++; continue; }
-        cntAll++;
-        if (x.pinnedFav) cntPin++;
-        if (x.status === "done") doneActive++;
-        if (x.dayKey === todayKey) {
-          cntToday++;
-          if (x.sentWa || x.sentPng || x.status === "sent" || x.status === "done") todayOffers++;
-          if (x.status === "done" || x.hasAppt) todayFix++;
-        } else if (x.dayKey === yestKey) {
-          cntYest++;
-        }
-      }
-
-      var filtered = getFilteredSessionIndices446({ day: dockUi446.day, dept: dockUi446.dept, query: dockUi446.query, lg: lg });
+      var st = getDayStats449(dockUi446.selectedDate, lg);
+      var filtered = getFilteredSessionIndices446({ viewMode: dockUi446.viewMode, selectedDate: dockUi446.selectedDate, dept: dockUi446.dept, query: dockUi446.query, lg: lg });
       var totalFiltered = filtered.length;
       var totalPages = Math.max(1, Math.ceil(totalFiltered / DOCK_PAGE_SIZE));
       if (dockUi446.page >= totalPages) dockUi446.page = totalPages - 1;
@@ -6467,25 +6546,30 @@ docAntikBullets: [
       var startIdx = dockUi446.page * DOCK_PAGE_SIZE;
       var pageIndices = filtered.slice(startIdx, startIdx + DOCK_PAGE_SIZE);
 
+      var dayLbl = dockUi446.viewMode === "all" ? t446.allShort : (dockUi446.viewMode === "archive" ? t446.archive : (dockUi446.selectedDate === todayKey ? t446.today : (dockUi446.selectedDate === tomKey ? t446.tomorrow : formatDayShort449(dockUi446.selectedDate, lg))));
       var titleTxt;
       if (totalPages <= 1) {
-        titleTxt = wt.custPlural + " (" + totalFiltered + "/" + DOCK_PAGE_SIZE + ")";
+        titleTxt = dayLbl + " (" + totalFiltered + "/" + DAILY_SLOT_TARGET_449 + ")";
       } else {
-        titleTxt = wt.custPlural + " " + totalFiltered + " \u00B7 " + t446.blockLbl + " " + (dockUi446.page + 1) + " (" + pageIndices.length + "/" + DOCK_PAGE_SIZE + ")";
+        titleTxt = dayLbl + " " + totalFiltered + " \u00B7 B" + (dockUi446.page + 1) + " (" + pageIndices.length + "/" + DAILY_SLOT_TARGET_449 + ")";
       }
 
+      var isDay = (dockUi446.viewMode === "day");
       var dayBarHtml =
-        "<button type=\"button\" class=\"cg-fs447-tab " + (dockUi446.day === "today" ? "is-on" : "") + "\" data-fs-day=\"today\">" + t446.today + " (" + cntToday + ")</button>" +
-        (cntYest > 0 ? "<button type=\"button\" class=\"cg-fs447-tab " + (dockUi446.day === "yesterday" ? "is-on" : "") + "\" data-fs-day=\"yesterday\">" + t446.yesterday + " (" + cntYest + ")</button>" : "") +
-        (cntAll > cntToday ? "<button type=\"button\" class=\"cg-fs447-tab " + (dockUi446.day === "all" ? "is-on" : "") + "\" data-fs-day=\"all\">" + t446.all + " (" + cntAll + ")</button>" : "") +
-        (cntArch > 0 ? "<button type=\"button\" class=\"cg-fs447-tab " + (dockUi446.day === "archive" ? "is-on" : "") + "\" data-fs-day=\"archive\">\uD83D\uDCE6 " + cntArch + "</button>" : "");
+        "<button type=\"button\" class=\"cg-fs447-tab is-nav\" data-fs-shift=\"-1\" title=\"-1\">\u25C0</button>" +
+        "<button type=\"button\" class=\"cg-fs447-tab " + (isDay && dockUi446.selectedDate === todayKey ? "is-on" : "") + "\" data-fs-daymode=\"today\">" + t446.today + "</button>" +
+        "<button type=\"button\" class=\"cg-fs447-tab " + (isDay && dockUi446.selectedDate === tomKey ? "is-on" : "") + "\" data-fs-daymode=\"tomorrow\">" + t446.tomorrow + "</button>" +
+        "<label class=\"cg-fs447-tab cg-fs449-datepill " + (isDay && dockUi446.selectedDate !== todayKey && dockUi446.selectedDate !== tomKey ? "is-on" : "") + "\" title=\"" + t446.dayPickTip + "\">\uD83D\uDCC5 " + formatDayShort449(dockUi446.selectedDate, lg) + "<input type=\"date\" class=\"cg-fs449-dateinp\" id=\"cgFsDatePick\" value=\"" + dockUi446.selectedDate + "\"></label>" +
+        "<button type=\"button\" class=\"cg-fs447-tab is-nav\" data-fs-shift=\"1\" title=\"+1\">\u25B6</button>" +
+        "<button type=\"button\" class=\"cg-fs447-tab " + (dockUi446.viewMode === "all" ? "is-on" : "") + "\" data-fs-daymode=\"all\">" + t446.allShort + " (" + st.allActive + ")</button>" +
+        (st.archived > 0 ? "<button type=\"button\" class=\"cg-fs447-tab " + (dockUi446.viewMode === "archive" ? "is-on" : "") + "\" data-fs-daymode=\"archive\">\uD83D\uDCE6 " + st.archived + "</button>" : "");
 
       var deptBarHtml =
-        "<button type=\"button\" class=\"cg-fs447-chip " + (dockUi446.dept === "all" ? "is-on" : "") + "\" data-fs-dept=\"all\">" + t446.deptAll + "</button>" +
-        "<button type=\"button\" class=\"cg-fs447-chip " + (dockUi446.dept === "teppich" ? "is-on" : "") + "\" data-fs-dept=\"teppich\">" + t446.deptTeppich + "</button>" +
-        "<button type=\"button\" class=\"cg-fs447-chip " + (dockUi446.dept === "polster" ? "is-on" : "") + "\" data-fs-dept=\"polster\">" + t446.deptPolster + "</button>" +
-        "<button type=\"button\" class=\"cg-fs447-chip " + (dockUi446.dept === "other" ? "is-on" : "") + "\" data-fs-dept=\"other\">" + t446.deptOther + "</button>" +
-        "<button type=\"button\" class=\"cg-fs447-chip is-pinchip " + (dockUi446.dept === "pin" ? "is-on" : "") + "\" data-fs-dept=\"pin\">\uD83D\uDCCC" + (cntPin > 0 ? (" " + cntPin) : "") + "</button>";
+        "<button type=\"button\" class=\"cg-fs447-chip " + (dockUi446.dept === "all" ? "is-on" : "") + "\" data-fs-dept=\"all\">" + t446.deptAll + " (" + st.total + ")</button>" +
+        "<button type=\"button\" class=\"cg-fs447-chip " + (dockUi446.dept === "teppich" ? "is-on" : "") + "\" data-fs-dept=\"teppich\">\uD83E\uDDF6 " + t446.deptTeppich + (st.teppich ? (" " + st.teppich) : "") + "</button>" +
+        "<button type=\"button\" class=\"cg-fs447-chip " + (dockUi446.dept === "polster" ? "is-on" : "") + "\" data-fs-dept=\"polster\">\uD83D\uDECB\uFE0F " + t446.deptPolster + (st.polster ? (" " + st.polster) : "") + "</button>" +
+        "<button type=\"button\" class=\"cg-fs447-chip " + (dockUi446.dept === "other" ? "is-on" : "") + "\" data-fs-dept=\"other\">\u2728 " + t446.deptOther + (st.other ? (" " + st.other) : "") + "</button>" +
+        "<button type=\"button\" class=\"cg-fs447-chip is-pinchip " + (dockUi446.dept === "pin" ? "is-on" : "") + "\" data-fs-dept=\"pin\">\uD83D\uDCCC" + (st.pin > 0 ? (" " + st.pin) : "") + "</button>";
 
       var pagerHtml = "";
       if (totalPages > 1) {
@@ -6498,14 +6582,15 @@ docAntikBullets: [
 
       var rowsHtml = "";
       if (!pageIndices.length) {
-        rowsHtml = "<div class=\"cg-fs447-empty\">" + (dockUi446.day === "today" && !dockUi446.query && dockUi446.dept === "all" ? t446.emptyToday : t446.emptyFilter) + "</div>";
+        rowsHtml = "<div class=\"cg-fs447-empty\">" + (dockUi446.viewMode === "day" && !dockUi446.query && dockUi446.dept === "all" ? t446.emptyDay : t446.emptyFilter) + "</div>";
       } else {
         rowsHtml = pageIndices.map(function(idx){
           var s = multi.sessions[idx];
           var col = CUSTOMER_COLORS[s.colorIdx % CUSTOMER_COLORS.length], sum = computeSessionSummary(s, lg, s.items.length ? null : s.savedDraft);
-          var sSvc = getSessionServiceInfo(s, lg), sSym = getSessionSymbolMeta(s, lg), isCur = (idx === multi.activeSessionIdx);
+          var dep = getDeptMeta449(s, lg), sSym = getSessionSymbolMeta(s, lg), isCur = (idx === multi.activeSessionIdx);
           var name = (s.customerName || "").trim() || (wt.custPrefix + " #" + (idx + 1)), ph = analyzeGermanPhone(s.customerPhone);
-          var meta = (s.items.length ? (s.items.length + " " + wt.posShort) : wt.draftLbl) + (sum.totArea > 0 ? (" \u00B7 " + fmtNum(sum.totArea, lg) + " m\u00B2") : "") + (ph.carrier ? (" \u00B7 " + ph.carrier.label) : "");
+          var dayTag = (dockUi446.viewMode !== "day" || s.dayKey !== dockUi446.selectedDate) ? (formatDayShort449(s.dayKey, lg) + " \u00B7 ") : "";
+          var meta = dayTag + (s.items.length ? (s.items.length + " " + wt.posShort) : wt.draftLbl) + (sum.totArea > 0 ? (" \u00B7 " + fmtNum(sum.totArea, lg) + " m\u00B2") : "") + (ph.carrier ? (" \u00B7 " + ph.carrier.label) : "");
           var priceTxt = s.items.length ? fmtMoney(sum.grand, lg) : wt.openLbl;
           var stCls = s.status === "done" ? "is-done" : (s.status === "sent" ? "is-sent" : "is-open");
           var stTip = s.status === "done" ? t446.stDone : (s.status === "sent" ? t446.stSent : t446.stOpen);
@@ -6520,7 +6605,6 @@ docAntikBullets: [
                "<button type=\"button\" class=\"cg-fs-ipin " + (s.pinnedFav ? "is-pinned" : "") + "\" data-fs-pin=\"" + idx + "\" title=\"" + t446.pinFavTip + "\" aria-label=\"" + t446.pinFavTip + "\">\uD83D\uDCCC</button>" +
                "<button type=\"button\" class=\"cg-fs-idel\" data-fs-del=\"" + idx + "\">\u2715</button>");
 
-          // 2-zeilige kompakte Karte: Zeile 1 = voller Kundenname + Preis, Zeile 2 = Abteilung/Meta + Aktionen
           return "<div class=\"cg-fs-item cg-fs448-card " + (isCur ? "is-cur" : "") + (s.pinnedFav ? " is-fav447" : "") + "\" style=\"--c-col:" + col + "\" data-fs-open=\"" + idx + "\">" +
             "<div class=\"cg-fs448-r1\">" +
               "<div class=\"cg-fs448-r1l\">" +
@@ -6532,7 +6616,7 @@ docAntikBullets: [
             "</div>" +
             "<div class=\"cg-fs448-r2\">" +
               "<div class=\"cg-fs448-r2l\">" +
-                "<span class=\"cg-fs-isvc\">" + sSvc.text.replace(/</g,"&lt;") + "</span>" +
+                "<span class=\"cg-fs-isvc " + dep.cls + "\">" + dep.ico + " " + dep.label.replace(/</g,"&lt;") + "</span>" +
                 "<span class=\"cg-fs448-mtxt\">" + meta.replace(/</g,"&lt;") + "</span>" +
                 badges +
               "</div>" +
@@ -6542,11 +6626,14 @@ docAntikBullets: [
         }).join("");
       }
 
+      var capPct = Math.min(100, Math.round((st.total / DAILY_SLOT_TARGET_449) * 100));
+      var capCls = st.total >= DAILY_SLOT_TARGET_449 ? "is-full" : (st.total >= 11 ? "is-warn" : "");
       var footHtml =
-        "<span class=\"cg-fs447-stat\">" + t446.today + ": <b>" + cntToday + "</b> \u00B7 " + todayOffers + " " + t446.sumOffers + " \u00B7 " + todayFix + " " + t446.sumFix + "</span>" +
-        (doneActive > 0 && dockUi446.day !== "archive" ? "<button type=\"button\" class=\"cg-fs447-archbtn\" id=\"cgFsArchDoneBtn\">\uD83D\uDCE6 " + t446.archDoneBtn + " (" + doneActive + ")</button>" : "");
+        "<span class=\"cg-fs447-stat\">" + dayLbl + ": <b>" + st.total + "/" + DAILY_SLOT_TARGET_449 + "</b> \u00B7 " + st.offers + " " + t446.sumOffers + " \u00B7 " + st.fix + " " + t446.sumFix + "</span>" +
+        "<span class=\"cg-fs449-capbar " + capCls + "\"><i style=\"width:" + capPct + "%\"></i></span>" +
+        (st.doneActive > 0 && dockUi446.viewMode !== "archive" ? "<button type=\"button\" class=\"cg-fs447-archbtn\" id=\"cgFsArchDoneBtn\">\uD83D\uDCE6 " + st.doneActive + "</button>" : "");
 
-      return { titleTxt: titleTxt, dayBarHtml: dayBarHtml, deptBarHtml: deptBarHtml, pagerHtml: pagerHtml, rowsHtml: rowsHtml, footHtml: footHtml, cntAll: cntAll };
+      return { titleTxt: titleTxt, dayBarHtml: dayBarHtml, deptBarHtml: deptBarHtml, pagerHtml: pagerHtml, rowsHtml: rowsHtml, footHtml: footHtml, cntAll: st.allActive };
     }
 
     var parts = buildStackParts446();
@@ -6599,7 +6686,13 @@ docAntikBullets: [
     dock.classList.toggle("is-svc-open", dockSvcOpen);
 
     function wireDynamicRows446(){
-      dock.querySelectorAll("[data-fs-day]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); dockUi446.day = b.getAttribute("data-fs-day") || "today"; dockUi446.page = 0; refreshStackOnly446(); }); });
+      dock.querySelectorAll("[data-fs-shift]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); dockUi446.viewMode = "day"; dockUi446.selectedDate = shiftDayKey449(dockUi446.selectedDate, Number(b.getAttribute("data-fs-shift") || 0)); dockUi446.page = 0; refreshStackOnly446(); }); });
+      dock.querySelectorAll("[data-fs-daymode]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); var dm = b.getAttribute("data-fs-daymode"); if (dm === "today") { dockUi446.viewMode = "day"; dockUi446.selectedDate = getDayKey446(0); } else if (dm === "tomorrow") { dockUi446.viewMode = "day"; dockUi446.selectedDate = getDayKey446(1); } else { dockUi446.viewMode = dm; } dockUi446.page = 0; refreshStackOnly446(); }); });
+      var dp = document.getElementById("cgFsDatePick");
+      if (dp) {
+        dp.addEventListener("click", function(e){ e.stopPropagation(); });
+        dp.addEventListener("change", function(e){ e.stopPropagation(); if (e.target.value) { dockUi446.viewMode = "day"; dockUi446.selectedDate = e.target.value; dockUi446.page = 0; refreshStackOnly446(); } });
+      }
       dock.querySelectorAll("[data-fs-dept]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); dockUi446.dept = b.getAttribute("data-fs-dept") || "all"; dockUi446.page = 0; refreshStackOnly446(); }); });
       dock.querySelectorAll("[data-fs-page]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); dockUi446.page = Number(b.getAttribute("data-fs-page") || 0); refreshStackOnly446(); }); });
       dock.querySelectorAll("[data-fs-status]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); cycleSessionStatus446(Number(b.getAttribute("data-fs-status") || 0)); }); });
@@ -6650,7 +6743,32 @@ docAntikBullets: [
     requestAnimationFrame(stripLegacyAndFitStack);
   }
   function switchToCustomerSession(idx){ if (idx < 0 || idx >= multi.sessions.length) return; saveCurrentDraftIntoSession(); multi.activeSessionIdx = idx; multi.sessions[idx].minimized = false; uiState.editIdx = -1; uiState.previewIdx = -1; uiState.draft = restoreSessionDraft(multi.sessions[idx]); persistMulti(); if (document.getElementById("cgWorkerProModal")?.classList.contains("is-open")) renderWorkerModal(); }
-  function createAndSwitchCustomerSession(){ var wt = wpT(); if (multi.sessions.length >= MAX_CUSTOMERS) { alert(wt.maxCustAlert); return; } saveCurrentDraftIntoSession(); var curLg = getWpLang(), used = multi.sessions.map(function(s){ return s.colorIdx; }), nextCol = multi.sessions.length % CUSTOMER_COLORS.length; for (var c = 0; c < CUSTOMER_COLORS.length; c++) { if (used.indexOf(c) === -1) { nextCol = c; break; } } var ns = makeNewCustomerSession(nextCol); ns.quoteLang = curLg; ns.pinSymbol = "auto"; multi.sessions.push(ns); dockUi446.day = "today"; dockUi446.dept = "all"; dockUi446.query = ""; syncDockPageToIdx446(multi.sessions.length - 1); switchToCustomerSession(multi.sessions.length - 1); }
+  function createAndSwitchCustomerSession(){
+    var wt = wpT();
+    if (multi.sessions.length >= MAX_CUSTOMERS) { alert(wt.maxCustAlert); return; }
+    saveCurrentDraftIntoSession();
+    var curLg = getWpLang(), used = multi.sessions.map(function(s){ return s.colorIdx; }), nextCol = multi.sessions.length % CUSTOMER_COLORS.length;
+    for (var c = 0; c < CUSTOMER_COLORS.length; c++) { if (used.indexOf(c) === -1) { nextCol = c; break; } }
+    var ns = makeNewCustomerSession(nextCol);
+    ns.quoteLang = curLg;
+    ns.pinSymbol = "auto";
+    if (dockUi446.viewMode === "archive") {
+      dockUi446.viewMode = "day";
+      dockUi446.selectedDate = getDayKey446(0);
+    }
+    ns.dayKey = (dockUi446.viewMode === "day" && dockUi446.selectedDate) ? dockUi446.selectedDate : getDayKey446(0);
+    if (dockUi446.dept === "teppich" || dockUi446.dept === "polster" || dockUi446.dept === "other") {
+      ns.activeSvcId = resolveDeptSvcId449(dockUi446.dept);
+      ns.savedDraft = makeBlankDraft(ns.activeSvcId);
+    } else if (dockUi446.dept === "pin") {
+      ns.pinnedFav = true;
+    }
+    multi.sessions.push(ns);
+    dockUi446.query = "";
+    dockUi446.modalQuery = "";
+    syncDockPageToIdx446(multi.sessions.length - 1);
+    switchToCustomerSession(multi.sessions.length - 1);
+  }
   async function deleteCustomerSession(idx){ if (idx < 0 || idx >= multi.sessions.length) return; var wt = wpT(), target = multi.sessions[idx], nm = (target.customerName || "").trim() || (wt.custPrefix + " #" + (idx + 1)); if ((target.items.length || (target.customerName || "").trim()) && !(await window.cgConfirmDialog(wt.confirmDelCust.replace("{name}", nm)))) return; if (multi.sessions.length === 1) { var lg = getWpLang(); multi.sessions[0] = makeNewCustomerSession(0); multi.sessions[0].quoteLang = lg; multi.sessions[0].pinSymbol = "auto"; multi.activeSessionIdx = 0; } else { multi.sessions.splice(idx, 1); if (multi.activeSessionIdx >= multi.sessions.length) multi.activeSessionIdx = multi.sessions.length - 1; } uiState.editIdx = -1; uiState.previewIdx = -1; uiState.draft = restoreSessionDraft(curSess()); persistMulti(); if (document.getElementById("cgWorkerProModal")?.classList.contains("is-open")) renderWorkerModal(); }
   function minimizeCurrentSession(){ setWorkerPersistedUnlocked(true); saveCurrentDraftIntoSession(); curSess().minimized = true; var ov = document.getElementById("cgWorkerProModal"); if (ov) ov.classList.remove("is-open"); dockStackOpen = false; dockSymOpen = false; dockSvcOpen = false; persistMulti(); renderMultiDock(); unlockPageScroll(); }
 
@@ -6941,91 +7059,143 @@ docAntikBullets: [
   function renderCustTabs(){
     var el = document.getElementById("cgWpCustTabs"); if (!el) return;
     multi.sessions.forEach(normalizeSession446);
-    var lg = getWpLang(), wt = wpT(lg), t446 = d446T(lg);
+    var cur = curSess(), lg = getWpLang(cur), wt = wpT(lg), t446 = d446T(lg);
+    var todayKey = getDayKey446(0), tomKey = getDayKey446(1);
+    if (!dockUi446.selectedDate) dockUi446.selectedDate = todayKey;
 
-    // Aktive (nicht archivierte) Kunden sammeln; Pins nach vorn
-    var activeIdx = [];
-    var archCount = 0;
-    for (var i0 = 0; i0 < multi.sessions.length; i0++) {
-      if (multi.sessions[i0].archived) archCount++;
-      else activeIdx.push(i0);
-    }
-    activeIdx.sort(function(a, b){
-      var sa = multi.sessions[a], sb = multi.sessions[b];
-      if (!!sa.pinnedFav !== !!sb.pinnedFav) return sa.pinnedFav ? -1 : 1;
-      return a - b;
-    });
-
-    // Aktuellen 10er-Block fuer die Tab-Leiste bestimmen
-    var curPos = activeIdx.indexOf(multi.activeSessionIdx);
-    var totalBlocks = Math.max(1, Math.ceil(activeIdx.length / DOCK_PAGE_SIZE));
+    var st = getDayStats449(dockUi446.selectedDate, lg);
+    var filteredIdx = getFilteredSessionIndices446({ viewMode: dockUi446.viewMode, selectedDate: dockUi446.selectedDate, dept: dockUi446.dept, query: "", lg: lg });
+    var totalBlocks = Math.max(1, Math.ceil(filteredIdx.length / DOCK_PAGE_SIZE));
+    var curPos = filteredIdx.indexOf(multi.activeSessionIdx);
     if (curPos >= 0 && !dockUi446._manualModalBlock) {
       dockUi446.modalPage = Math.floor(curPos / DOCK_PAGE_SIZE);
     }
     dockUi446._manualModalBlock = false;
     if (dockUi446.modalPage >= totalBlocks) dockUi446.modalPage = totalBlocks - 1;
     if (dockUi446.modalPage < 0) dockUi446.modalPage = 0;
-    var blockSlice = activeIdx.slice(dockUi446.modalPage * DOCK_PAGE_SIZE, (dockUi446.modalPage + 1) * DOCK_PAGE_SIZE);
+    var blockSlice = filteredIdx.slice(dockUi446.modalPage * DOCK_PAGE_SIZE, (dockUi446.modalPage + 1) * DOCK_PAGE_SIZE);
 
     function buildModalMenuRows(qStr){
       var q = String(qStr || "").trim().toLowerCase();
-      var list = activeIdx.filter(function(i){ return !q || sessionMatchesQuery446(multi.sessions[i], q); });
-      if (!list.length) return "<div class=\"cg-fs447-empty\">" + t446.emptyFilter + "</div>";
-      return list.map(function(i){
+      var baseList = q
+        ? getFilteredSessionIndices446({ viewMode: dockUi446.viewMode, selectedDate: dockUi446.selectedDate, dept: dockUi446.dept, query: q, lg: lg })
+        : filteredIdx;
+      if (!baseList.length) return "<div class=\"cg-fs447-empty\">" + t446.emptyFilter + "</div>";
+      return baseList.map(function(i){
         var s = multi.sessions[i];
         var col = CUSTOMER_COLORS[s.colorIdx % CUSTOMER_COLORS.length], sum = computeSessionSummary(s, lg, null);
+        var dep = getDeptMeta449(s, lg);
         var name = (s.customerName || "").trim() || (wt.custPrefix + " #" + (i + 1));
-        var meta = s.items.length ? (s.items.length + " " + wt.posShort + " \u00B7 " + fmtMoney(sum.grand, lg)) : wt.openLbl;
+        var dTxt = formatDayShort449(s.dayKey, lg);
+        var meta = dTxt + " \u00B7 " + (s.items.length ? (s.items.length + " " + wt.posShort + " \u00B7 " + fmtMoney(sum.grand, lg)) : wt.openLbl);
         var stCls = s.status === "done" ? "is-done" : (s.status === "sent" ? "is-sent" : "is-open");
         var bdgs = (s.sentPng ? " <span class=\"cg-fs447-bdg is-png\">\u2713PNG</span>" : "") + (s.sentWa ? " <span class=\"cg-fs447-bdg is-wa\">\u2713WA</span>" : "") + (s.hasAppt ? " <span class=\"cg-fs447-bdg is-appt\">\uD83D\uDCC5</span>" : "");
         return "<div class=\"cg-fs-item " + (i === multi.activeSessionIdx ? "is-cur" : "") + (s.pinnedFav ? " is-fav447" : "") + "\" style=\"--c-col:" + col + "\" data-csel-pick=\"" + i + "\">" +
-          "<div class=\"cg-fs-imain\"><span class=\"cg-fs-idot\"></span><div class=\"cg-fs-itxt\"><span class=\"cg-fs-iname\">" + (s.pinnedFav ? "\uD83D\uDCCC " : "") + name.replace(/</g,"&lt;") + "</span><span class=\"cg-fs-imeta\">" + meta + bdgs + "</span></div></div>" +
-          "<div class=\"cg-fs-iright\"><button type=\"button\" class=\"cg-fs447-st " + stCls + "\" data-csel-st=\"" + i + "\"></button><button type=\"button\" class=\"cg-fs-ipin " + (s.pinnedFav ? "is-pinned" : "") + "\" data-csel-pin=\"" + i + "\">\uD83D\uDCCC</button><button type=\"button\" class=\"cg-fs-idel\" data-csel-del=\"" + i + "\">\u2715</button></div>" +
+          "<div class=\"cg-fs-imain\"><span class=\"cg-fs-idot\"></span><div class=\"cg-fs-itxt\"><span class=\"cg-fs-iname\">" + (s.pinnedFav ? "\uD83D\uDCCC " : "") + dep.ico + " " + name.replace(/</g,"&lt;") + "</span><span class=\"cg-fs-imeta\">" + meta + bdgs + "</span></div></div>" +
+          "<div class=\"cg-fs-iright\">" + (s.archived ? ("<button type=\"button\" class=\"cg-fs447-unarch\" data-csel-unarch=\"" + i + "\">\u21A9</button>") : ("<button type=\"button\" class=\"cg-fs447-st " + stCls + "\" data-csel-st=\"" + i + "\"></button><button type=\"button\" class=\"cg-fs-ipin " + (s.pinnedFav ? "is-pinned" : "") + "\" data-csel-pin=\"" + i + "\">\uD83D\uDCCC</button>")) + "<button type=\"button\" class=\"cg-fs-idel\" data-csel-del=\"" + i + "\">\u2715</button></div>" +
         "</div>";
       }).join("");
     }
+
+    var isDay = (dockUi446.viewMode === "day");
+    var capPct = Math.min(100, Math.round((st.total / DAILY_SLOT_TARGET_449) * 100));
+    var capCls = st.total >= DAILY_SLOT_TARGET_449 ? "is-full" : (st.total >= 11 ? "is-warn" : "");
+    var capText = st.total >= DAILY_SLOT_TARGET_449 ? (st.total + "/" + DAILY_SLOT_TARGET_449 + "+") : (st.total + "/" + DAILY_SLOT_TARGET_449);
+
+    // ZEILE 1: Tages-Planer (links) + 15/Tag-Auslastung & Aktiver-Kunde-Datum (rechts)
+    var row1Html =
+      "<div class=\"cg-wp449-cmdrow\">" +
+        "<div class=\"cg-wp449-daygrp\">" +
+          "<button type=\"button\" class=\"cg-wp449-btn is-nav\" data-mday-shift=\"-1\" title=\"-1\">\u25C0</button>" +
+          "<button type=\"button\" class=\"cg-wp449-btn " + (isDay && dockUi446.selectedDate === todayKey ? "is-on" : "") + "\" data-mday=\"today\">" + t446.today + "</button>" +
+          "<button type=\"button\" class=\"cg-wp449-btn " + (isDay && dockUi446.selectedDate === tomKey ? "is-on" : "") + "\" data-mday=\"tomorrow\">" + t446.tomorrow + "</button>" +
+          "<label class=\"cg-wp449-btn cg-wp449-datepill " + (isDay && dockUi446.selectedDate !== todayKey && dockUi446.selectedDate !== tomKey ? "is-on" : "") + "\" title=\"" + t446.dayPickTip + "\">\uD83D\uDCC5 " + formatDayShort449(dockUi446.selectedDate, lg) + "<input type=\"date\" class=\"cg-fs449-dateinp\" id=\"cgWpViewDatePick\" value=\"" + dockUi446.selectedDate + "\"></label>" +
+          "<button type=\"button\" class=\"cg-wp449-btn is-nav\" data-mday-shift=\"1\" title=\"+1\">\u25B6</button>" +
+          "<button type=\"button\" class=\"cg-wp449-btn " + (dockUi446.viewMode === "all" ? "is-on" : "") + "\" data-mday=\"all\">" + t446.allShort + " (" + st.allActive + ")</button>" +
+          (st.archived > 0 ? "<button type=\"button\" class=\"cg-wp449-btn " + (dockUi446.viewMode === "archive" ? "is-on" : "") + "\" data-mday=\"archive\">\uD83D\uDCE6 " + st.archived + "</button>" : "") +
+        "</div>" +
+        "<div class=\"cg-wp449-capgrp\">" +
+          "<span class=\"cg-wp449-capbadge " + capCls + "\" title=\"" + t446.dayPickTip + "\"><span>\uD83D\uDDD3\uFE0F " + capText + "</span><span class=\"cg-fs449-capbar " + capCls + "\"><i style=\"width:" + capPct + "%\"></i></span></span>" +
+          "<label class=\"cg-wp449-custdate\" title=\"" + t446.moveCustDayTip + "\">\u21C4 " + formatDayShort449(cur.dayKey, lg) + "<input type=\"date\" class=\"cg-fs449-dateinp\" id=\"cgWpCustDateMove\" value=\"" + cur.dayKey + "\"></label>" +
+        "</div>" +
+      "</div>";
+
+    // ZEILE 2: Eindeutige Abteilungs-Kategorien mit Symbol + Zaehler
+    var row2Html =
+      "<div class=\"cg-wp449-deptrow\">" +
+        "<button type=\"button\" class=\"cg-wp449-dchip " + (dockUi446.dept === "all" ? "is-on" : "") + "\" data-mdept=\"all\">" + t446.deptAll + " <b>" + st.total + "</b></button>" +
+        "<button type=\"button\" class=\"cg-wp449-dchip is-dep-teppich " + (dockUi446.dept === "teppich" ? "is-on" : "") + "\" data-mdept=\"teppich\">\uD83E\uDDF6 " + t446.deptTeppich + " <b>" + st.teppich + "</b></button>" +
+        "<button type=\"button\" class=\"cg-wp449-dchip is-dep-polster " + (dockUi446.dept === "polster" ? "is-on" : "") + "\" data-mdept=\"polster\">\uD83D\uDECB\uFE0F " + t446.deptPolster + " <b>" + st.polster + "</b></button>" +
+        "<button type=\"button\" class=\"cg-wp449-dchip is-dep-other " + (dockUi446.dept === "other" ? "is-on" : "") + "\" data-mdept=\"other\">\u2728 " + t446.deptOther + " <b>" + st.other + "</b></button>" +
+        "<button type=\"button\" class=\"cg-wp449-dchip is-dep-pin " + (dockUi446.dept === "pin" ? "is-on" : "") + "\" data-mdept=\"pin\">\uD83D\uDCCC " + t446.deptPin + " <b>" + st.pin + "</b></button>" +
+      "</div>";
 
     var blockNavHtml = "";
     if (totalBlocks > 1) {
       blockNavHtml = "<div class=\"cg-wp446-blknav\">";
       for (var bp = 0; bp < totalBlocks; bp++) {
-        var bFrom = bp * DOCK_PAGE_SIZE + 1, bTo = Math.min((bp + 1) * DOCK_PAGE_SIZE, activeIdx.length);
+        var bFrom = bp * DOCK_PAGE_SIZE + 1, bTo = Math.min((bp + 1) * DOCK_PAGE_SIZE, filteredIdx.length);
         blockNavHtml += "<button type=\"button\" class=\"cg-wp446-blkbtn " + (bp === dockUi446.modalPage ? "is-on" : "") + "\" data-mblk=\"" + bp + "\">" + bFrom + "\u2013" + bTo + "</button>";
       }
       blockNavHtml += "</div>";
     }
 
-    var tabsHtml = blockSlice.map(function(i){
-      var s = multi.sessions[i];
-      var col = CUSTOMER_COLORS[s.colorIdx % CUSTOMER_COLORS.length], act = (i === multi.activeSessionIdx), name = (s.customerName || "").trim() || (wt.custPrefix + " #" + (i + 1)), cnt = s.items.length ? (" (" + s.items.length + ")") : "";
-      var stDot = s.status === "done" ? "#22c55e" : (s.status === "sent" ? "#f59e0b" : col);
-      return "<button type=\"button\" class=\"cg-wp-ctab " + (act ? "is-active" : "") + "\" style=\"border-color:" + (act ? col : "") + "\" data-ctab=\"" + i + "\"><span class=\"cg-wp-cdot\" style=\"background:" + stDot + "\"></span><span>" + (s.pinnedFav ? "\uD83D\uDCCC" : "") + name.slice(0, 12).replace(/</g,"&lt;") + cnt + "</span>" + (multi.sessions.length > 1 ? "<span class=\"cg-wp-ctab-x\" data-cdel=\"" + i + "\">\u2715</span>" : "") + "</button>";
-    }).join("");
+    var tabsHtml = "";
+    if (!blockSlice.length) {
+      tabsHtml = "<span class=\"cg-wp449-notabs\">" + (dockUi446.viewMode === "day" ? t446.emptyDay : t446.emptyFilter) + "</span>";
+    } else {
+      tabsHtml = blockSlice.map(function(i){
+        var s = multi.sessions[i];
+        var col = CUSTOMER_COLORS[s.colorIdx % CUSTOMER_COLORS.length], act = (i === multi.activeSessionIdx);
+        var dep = getDeptMeta449(s, lg);
+        var name = (s.customerName || "").trim() || (wt.custPrefix + " #" + (i + 1)), cnt = s.items.length ? (" (" + s.items.length + ")") : "";
+        var stDot = s.status === "done" ? "#22c55e" : (s.status === "sent" ? "#f59e0b" : col);
+        return "<button type=\"button\" class=\"cg-wp-ctab " + (act ? "is-active" : "") + " " + dep.cls + "\" style=\"border-color:" + (act ? col : "") + "\" data-ctab=\"" + i + "\" title=\"" + dep.label.replace(/"/g,"") + " \u00B7 " + formatDayShort449(s.dayKey, lg) + "\">" +
+          "<span class=\"cg-wp-cdot\" style=\"background:" + stDot + "\"></span>" +
+          "<span class=\"cg-wp449-tico\">" + (s.pinnedFav ? "\uD83D\uDCCC" : dep.ico) + "</span>" +
+          "<span>" + name.slice(0, 12).replace(/</g,"&lt;") + cnt + "</span>" +
+          (multi.sessions.length > 1 ? "<span class=\"cg-wp-ctab-x\" data-cdel=\"" + i + "\">\u2715</span>" : "") +
+        "</button>";
+      }).join("");
+    }
 
     var btnLbl = totalBlocks > 1
-      ? ("\uD83D\uDC65 " + activeIdx.length + " \u00B7 B" + (dockUi446.modalPage + 1) + " \u25BE")
-      : ("\uD83D\uDC65 " + activeIdx.length + "/" + DOCK_PAGE_SIZE + " \u25BE");
+      ? ("\uD83D\uDC65 " + filteredIdx.length + " \u00B7 B" + (dockUi446.modalPage + 1) + " \u25BE")
+      : ("\uD83D\uDC65 " + filteredIdx.length + "/" + DAILY_SLOT_TARGET_449 + " \u25BE");
 
-    el.innerHTML =
-      "<div class=\"cg-wp-csel-wrap\">" +
-        "<button type=\"button\" class=\"cg-wp-csel-btn\" id=\"cgWpCselBtn\">" + btnLbl + "</button>" +
-        "<div class=\"cg-wp-csel-menu " + (modalCustMenuOpen ? "is-open" : "") + "\" id=\"cgWpCselMenu\">" +
-          (activeIdx.length >= 4 ? "<div class=\"cg-fs447-searchwrap is-modal\"><span class=\"cg-fs447-sico\">\uD83D\uDD0D</span><input type=\"search\" class=\"cg-fs447-search\" id=\"cgWpCselSearch\" placeholder=\"" + t446.searchPh + "\" value=\"" + dockUi446.modalQuery.replace(/"/g, "&quot;") + "\" autocomplete=\"off\"></div>" : "") +
-          "<div id=\"cgWpCselRows\">" + buildModalMenuRows(dockUi446.modalQuery) + "</div>" +
-          (archCount > 0 ? "<div class=\"cg-fs447-archinfo\">\uD83D\uDCE6 " + archCount + " " + t446.archive + "</div>" : "") +
+    // ZEILE 3: Kunden-Dropdown (X/15) + 15er-Bloecke + Kunden-Tabs + (+ Kunde)
+    var row3Html =
+      "<div class=\"cg-wp449-tabsrow\">" +
+        "<div class=\"cg-wp-csel-wrap\">" +
+          "<button type=\"button\" class=\"cg-wp-csel-btn\" id=\"cgWpCselBtn\">" + btnLbl + "</button>" +
+          "<div class=\"cg-wp-csel-menu " + (modalCustMenuOpen ? "is-open" : "") + "\" id=\"cgWpCselMenu\">" +
+            (filteredIdx.length >= 4 || dockUi446.modalQuery ? "<div class=\"cg-fs447-searchwrap is-modal\"><span class=\"cg-fs447-sico\">\uD83D\uDD0D</span><input type=\"search\" class=\"cg-fs447-search\" id=\"cgWpCselSearch\" placeholder=\"" + t446.searchPh + "\" value=\"" + dockUi446.modalQuery.replace(/"/g, "&quot;") + "\" autocomplete=\"off\"></div>" : "") +
+            "<div id=\"cgWpCselRows\">" + buildModalMenuRows(dockUi446.modalQuery) + "</div>" +
+          "</div>" +
         "</div>" +
-      "</div>" +
-      blockNavHtml +
-      "<div class=\"cg-wp-tabs-scroll\">" + tabsHtml + "</div>" +
-      (multi.sessions.length < MAX_CUSTOMERS ? "<button type=\"button\" class=\"cg-wp-ctab-add\" id=\"cgWpAddCustTab\">" + wt.addCust + "</button>" : "");
+        blockNavHtml +
+        "<div class=\"cg-wp-tabs-scroll\">" + tabsHtml + "</div>" +
+        (multi.sessions.length < MAX_CUSTOMERS ? "<button type=\"button\" class=\"cg-wp-ctab-add\" id=\"cgWpAddCustTab\">" + wt.addCust + "</button>" : "") +
+      "</div>";
+
+    el.classList.add("cg-wp449-prohead");
+    el.innerHTML = row1Html + row2Html + row3Html;
 
     function wireModalMenuRows(){
-      el.querySelectorAll("[data-csel-pick]").forEach(function(r){ r.addEventListener("click", function(e){ if (e.target.closest("[data-csel-del], [data-csel-st], [data-csel-pin]")) return; modalCustMenuOpen = false; switchToCustomerSession(Number(r.getAttribute("data-csel-pick") || 0)); }); });
+      el.querySelectorAll("[data-csel-pick]").forEach(function(r){ r.addEventListener("click", function(e){ if (e.target.closest("[data-csel-del], [data-csel-st], [data-csel-pin], [data-csel-unarch]")) return; modalCustMenuOpen = false; switchToCustomerSession(Number(r.getAttribute("data-csel-pick") || 0)); }); });
       el.querySelectorAll("[data-csel-st]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); cycleSessionStatus446(Number(b.getAttribute("data-csel-st") || 0)); }); });
       el.querySelectorAll("[data-csel-pin]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); toggleSessionPinFav446(Number(b.getAttribute("data-csel-pin") || 0)); }); });
+      el.querySelectorAll("[data-csel-unarch]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); modalCustMenuOpen = false; restoreFromArchive446(Number(b.getAttribute("data-csel-unarch") || 0)); }); });
       el.querySelectorAll("[data-csel-del]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); modalCustMenuOpen = false; deleteCustomerSession(Number(b.getAttribute("data-csel-del") || 0)); }); });
     }
 
+    el.querySelectorAll("[data-mday-shift]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); setActiveViewDay449("day", shiftDayKey449(dockUi446.selectedDate, Number(b.getAttribute("data-mday-shift") || 0))); }); });
+    el.querySelectorAll("[data-mday]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); var m = b.getAttribute("data-mday"); if (m === "today") setActiveViewDay449("day", getDayKey446(0)); else if (m === "tomorrow") setActiveViewDay449("day", getDayKey446(1)); else setActiveViewDay449(m, dockUi446.selectedDate); }); });
+    var vdp = document.getElementById("cgWpViewDatePick");
+    if (vdp) { vdp.addEventListener("change", function(e){ if (e.target.value) setActiveViewDay449("day", e.target.value); }); }
+    var cmv = document.getElementById("cgWpCustDateMove");
+    if (cmv) { cmv.addEventListener("change", function(e){ if (e.target.value) moveCustomerToDay449(multi.activeSessionIdx, e.target.value); }); }
+    el.querySelectorAll("[data-mdept]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); dockUi446.dept = b.getAttribute("data-mdept") || "all"; dockUi446.modalPage = 0; dockUi446.page = 0; renderCustTabs(); renderMultiDock(); }); });
     document.getElementById("cgWpCselBtn")?.addEventListener("click", function(e){ e.stopPropagation(); modalCustMenuOpen = !modalCustMenuOpen; document.getElementById("cgWpCselMenu")?.classList.toggle("is-open", modalCustMenuOpen); });
     var mSearch = document.getElementById("cgWpCselSearch");
     if (mSearch) {

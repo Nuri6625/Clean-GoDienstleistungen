@@ -1,6 +1,6 @@
-/* Clean&Go Berlin - Pro Offline-First PWA Service Worker (v416 - Etappe 2) */
-const SHELL_CACHE   = "cleanandgo-shell-v416";
-const RUNTIME_CACHE = "cleanandgo-runtime-v416";
+/* Clean&Go Berlin - Pro Offline-First PWA Service Worker (v417 - Etappe 2) */
+const SHELL_CACHE   = "cleanandgo-shell-v417";
+const RUNTIME_CACHE = "cleanandgo-runtime-v417";
 const SHELL_ASSETS  = [
   "./",
   "./index.html",

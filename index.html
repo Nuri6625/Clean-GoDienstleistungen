@@ -801,7 +801,7 @@
 
   <!-- EINZIGES HOCHWERTIGES STYLESHEET v62 ULTRA -->
   <link rel="preload" as="style" href="./core/cleango-base-bundle.css?v=447">
-  <link rel="preload" as="style" href="./core/cleango-features-master.css?v=447">
+  <link rel="preload" as="style" href="./core/cleango-features-master.css?v=448">
   <link id="cg-core-css" rel="stylesheet" href="./core/cleango-base-bundle.css?v=447">
 
 <!-- CG_V161_EARLY_HEAD_START -->
@@ -977,7 +977,7 @@ overflow:auto !important;
 </script>
 <!-- V239_DSGVO_MAP_HEAD_END -->
 
-  <link id="cg-features-css" rel="stylesheet" href="./core/cleango-features-master.css?v=447">
+  <link id="cg-features-css" rel="stylesheet" href="./core/cleango-features-master.css?v=448">
 
 <link rel="preload" as="image" href="./assets/posters/teppichreinigung_poster.webp?v=416" fetchpriority="high">
 <style id="cgV340CriticalSplash">html[data-theme="dark"],html[data-theme="dark"] body{background-color:#07090f}html[data-theme="light"],html[data-theme="light"] body{background-color:#f8fafc}#cgAufbauSplash{position:fixed;inset:0;z-index:2147483000;background:#07090f;display:flex;align-items:center;justify-content:center}#cgAufbauSplash.is-gone{display:none!important}html.cg-v158-no-splash #cgAufbauSplash{display:none!important}</style>
@@ -2986,7 +2986,7 @@ overflow:auto !important;
   </div>
 </aside>
 
-<script src="./core/cleango-modules-bundle.js?v=447"></script>
+<script src="./core/cleango-modules-bundle.js?v=448"></script>
 <script src="./firebase-config.js"></script>
 <script src="./core/cleango-runtime-bundle.js?v=447"></script>
 
@@ -3806,6 +3806,93 @@ overflow:auto !important;
   }
 
   runShortcut();
+})();
+</script>
+
+<script id="cgWorkerUiFix448">
+(function(){
+  var WA_SVG = '<svg class="cg-v448-wa-svg" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.85 9.85 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.44 9.89-9.89 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>';
+  var moModal = null;
+  var fixTimer = null;
+
+  function ensureWaButtonIcon(modal){
+    var btn = modal.querySelector('#cgWpWaBtn');
+    if (!btn) return;
+    var svg = btn.querySelector('svg');
+    var hasVisibleSvg = false;
+    if (svg) {
+      var r = svg.getBoundingClientRect ? svg.getBoundingClientRect() : null;
+      if (r && r.width >= 10 && r.height >= 10) hasVisibleSvg = true;
+    }
+    var txt = (btn.textContent || '').replace(/\s+/g, '');
+    if (!hasVisibleSvg && !txt) {
+      btn.innerHTML = WA_SVG;
+    } else if (svg && !hasVisibleSvg) {
+      svg.setAttribute('width', '20');
+      svg.setAttribute('height', '20');
+      svg.style.setProperty('width', '20px', 'important');
+      svg.style.setProperty('height', '20px', 'important');
+      svg.style.setProperty('display', 'block', 'important');
+      svg.style.setProperty('fill', '#ffffff', 'important');
+    } else if (!svg && txt && btn.offsetWidth > 0 && btn.offsetWidth < 110 && parseFloat(window.getComputedStyle(btn).fontSize) < 2) {
+      btn.innerHTML = WA_SVG;
+    }
+  }
+
+  function tagCompactOrderList(modal){
+    // Findet die Auftragsliste ueber die '#1'/'#2' Positionskarten oder den 'Leeren'-Header
+    var allDivs = modal.querySelectorAll('div');
+    for (var i = 0; i < allDivs.length; i++) {
+      var d = allDivs[i];
+      if (d.closest('#cgWpSumBox, #cgWpCustTabs')) continue;
+      if (d.children.length >= 2 && d.children.length <= 4) {
+        var btns = d.querySelectorAll('button');
+        var t = (d.textContent || '').trim();
+        if (btns.length >= 2 && btns.length <= 4 && /^#\d+\s/.test(t) && /€/.test(t)) {
+          d.setAttribute('data-cg448-orderitem', '1');
+          var list = d.parentElement;
+          if (list) {
+            list.setAttribute('data-cg448-orderlist', '1');
+            var box = list.parentElement;
+            if (box && box !== modal) {
+              box.setAttribute('data-cg448-orderbox', '1');
+              if (box.firstElementChild && box.firstElementChild !== list) {
+                box.firstElementChild.setAttribute('data-cg448-orderhead', '1');
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  function applyWorkerUiFix(){
+    fixTimer = null;
+    var modal = document.getElementById('cgWorkerProModal');
+    if (!modal) return;
+    ensureWaButtonIcon(modal);
+    tagCompactOrderList(modal);
+    if (!moModal && typeof MutationObserver !== 'undefined') {
+      moModal = new MutationObserver(function(){
+        if (fixTimer) clearTimeout(fixTimer);
+        fixTimer = setTimeout(applyWorkerUiFix, 70);
+      });
+      moModal.observe(modal, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    }
+  }
+
+  function sched(){
+    if (fixTimer) clearTimeout(fixTimer);
+    fixTimer = setTimeout(applyWorkerUiFix, 80);
+  }
+
+  document.addEventListener('click', function(e){
+    if (e.target && e.target.closest && e.target.closest('#cgWpMultiDock, #cgWorkerProModal, #cgV250MiniPinOrb')) sched();
+  }, { passive: true, capture: true });
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(applyWorkerUiFix, 300); });
+  else setTimeout(applyWorkerUiFix, 300);
+  setTimeout(applyWorkerUiFix, 1200);
 })();
 </script>
 </body>

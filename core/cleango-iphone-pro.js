@@ -1,11 +1,10 @@
-/* Clean&Go Berlin - v459 Isolierte iPhone-13-Pro-Erkennung & Polster-Schritt-Sync
-   - html.cg-iphone-13-pro wird AUSSCHLIESSLICH auf kompakten iPhones (iOS, <= 405px) gesetzt!
-   - Samsung S26 Ultra (Android), iPad, groessere iPhones & Desktop bleiben 100% unberuehrt.
-   - Polsterreinigung (Schritt 1-5) & Jalousien (Nr. 1-6) erhalten auf Mobilgeraeten
-     einzeilige Ueberschriften fuer exakt parallel ausgerichtete Bilder. */
+/* Clean&Go Berlin - v460 Isolierte iPhone-13-Pro-Skalierung & Polster-Schritt-Sync
+   - html.cg-iphone-13-pro gilt AUSSCHLIESSLICH fuer kompakte iPhones (iOS <= 405px).
+   - Samsung S26 Ultra (Android), groessere iPhones, iPad & Desktop bleiben 100% unberuehrt! */
 (function(){
   "use strict";
-  if (window.__cgV459IphoneIsolated) return;
+  if (window.__cgV460IphoneScale) return;
+  window.__cgV460IphoneScale = true;
   window.__cgV459IphoneIsolated = true;
 
   var docEl = document.documentElement;
@@ -13,8 +12,7 @@
   function isCompactIphoneDevice(){
     try {
       var ua = String(navigator.userAgent || "");
-      var isIPhone = /iPhone|iPod/i.test(ua);
-      if (!isIPhone) return false;
+      if (!/iPhone|iPod/i.test(ua)) return false;
       var w = Math.min(window.innerWidth || 999, (window.screen && window.screen.width) || 999);
       return w <= 405;
     } catch (_) {
@@ -28,8 +26,8 @@
     return active;
   }
 
-  /* A) Universell fuer Mobil (S26 Ultra + iPhone): Polsterreinigung Schritt 1-5 & Jalousien Nr. 1-6
-        -> Ueberschriften einzeilig + identische Kopfhoehe -> Bilder exakt parallel synchron! */
+  /* A) Mobil (S26 Ultra + iPhone): Polsterreinigung Schritt 1-5 & Jalousien Nr. 1-6
+        -> Einzeilige Ueberschriften -> Bilder exakt parallel synchron! */
   function tagParallelStepCards(){
     var rxBadge = /^(?:Schritt|Nr\.?|Step|Ad\u0131m|No\.?)\s*\d/i;
     var nodes = document.querySelectorAll("main span, main div, main strong, main b, section span, section div");
@@ -40,17 +38,14 @@
       var txt = String(el.textContent || "").replace(/\s+/g, " ").trim();
       if (!txt || txt.length > 16 || !rxBadge.test(txt)) continue;
 
-      // Karte mit genau 1 Bild suchen (max 4 Ebenen hoch)
       var card = el.parentElement;
       var foundCard = null;
       for (var d = 0; d < 4 && card && card !== document.body; d++) {
-        var imgs = card.querySelectorAll("img");
-        if (imgs.length === 1) { foundCard = card; break; }
+        if (card.querySelectorAll("img").length === 1) { foundCard = card; break; }
         card = card.parentElement;
       }
       if (!foundCard) continue;
 
-      // Header-Zeile innerhalb der Karte (enthaelt Badge, aber kein Bild)
       var head = el.parentElement;
       while (head && head.parentElement && head.parentElement !== foundCard && !head.parentElement.querySelector("img")) {
         head = head.parentElement;
@@ -61,64 +56,76 @@
       head.setAttribute("data-cg-step-head", "1");
       el.setAttribute("data-cg-step-badge", "1");
 
-      // Titel-Element neben dem Badge markieren
       var hKids = head.children;
       for (var k = 0; k < hKids.length; k++) {
         var hk = hKids[k];
         if (hk === el || hk.contains(el)) continue;
-        if (String(hk.textContent || "").trim()) {
-          hk.setAttribute("data-cg-step-title", "1");
-        }
+        if (String(hk.textContent || "").trim()) hk.setAttribute("data-cg-step-title", "1");
       }
 
-      // Beschreibungstext unter dem Bild markieren (gegen vertikales Abschneiden)
       var cKids = foundCard.children;
       for (var c = 0; c < cKids.length; c++) {
         var ck = cKids[c];
         if (ck === head || ck.querySelector("img") || ck.tagName === "IMG") continue;
-        if (String(ck.textContent || "").trim().length >= 10) {
-          ck.setAttribute("data-cg-step-desc", "1");
-        }
+        if (String(ck.textContent || "").trim().length >= 10) ck.setAttribute("data-cg-step-desc", "1");
       }
     }
   }
 
-  /* B) AUSSCHLIESSLICH auf iPhone 13 Pro / kompakten iPhones (html.cg-iphone-13-pro):
-        Exakte DOM-Elemente markieren, damit kein einziges Element ueberlappt oder abschneidet! */
+  /* B) AUSSCHLIESSLICH auf iPhone 13 Pro / kompakten iPhones (html.cg-iphone-13-pro) */
   function tagCompactIphoneElements(){
     if (!syncDeviceClass()) return;
 
-    // 1) Header-Status-Pill ("GESCHLOSSEN" / "GEOEFFNET") sicher aus Ueberlappung holen
+    // 1) Header-Status-Pill ("GESCHLOSSEN" / "GEOEFFNET") sicher erkennen — NIEMALS Brand-Elemente anfassen!
     var hdr = document.getElementById("cgHeader");
     if (hdr) {
       var inner = hdr.querySelector(".header-inner") || hdr.firstElementChild;
       var brand = hdr.querySelector(".brand-link");
       var acts  = hdr.querySelector(".header-actions");
       var rxStat = /GESCHLOSSEN|GE\u00D6FFNET|GEOFFNET|OPEN|CLOSED|A\u00C7IK|KAPALI/i;
+
+      // Vorherige Fehl-Markierung sicher loeschen
+      hdr.querySelectorAll('[data-cg-ip-status="1"]').forEach(function(old){
+        if (old.querySelector("img, .brand-name, .brand-text") || /CLEAN/i.test(old.textContent || "")) {
+          old.removeAttribute("data-cg-ip-status");
+        }
+      });
+
       var hNodes = hdr.querySelectorAll("div, span, button, a");
+      var bestPill = null;
       for (var i = 0; i < hNodes.length; i++) {
         var n = hNodes[i];
-        if (!n || (brand && (n === brand || brand.contains(n))) || (acts && (n === acts || acts.contains(n)))) continue;
-        var t = String(n.textContent || "").replace(/\s+/g, " ").trim();
-        if (!t || t.length > 42 || !rxStat.test(t) || /CLEAN/i.test(t)) continue;
+        if (!n || n === hdr || n === inner || n === brand || n === acts) continue;
+        if (brand && (n.contains(brand) || brand.contains(n))) continue;
+        if (acts && (n.contains(acts) || acts.contains(n))) continue;
+        if (n.querySelector("img, .brand-name, .brand-text, .header-actions")) continue;
 
-        // Aeussersten Pill-Wrapper finden (direkt unter inner oder hdr)
-        var pill = n;
-        while (pill.parentElement && pill.parentElement !== inner && pill.parentElement !== hdr) {
-          if (pill.parentElement === brand || pill.parentElement === acts) break;
-          pill = pill.parentElement;
+        var t = String(n.textContent || "").replace(/\s+/g, " ").trim();
+        if (!t || t.length > 36 || !rxStat.test(t) || /CLEAN/i.test(t)) continue;
+
+        // Genau die aeusserste Pill finden, die NUR den Status enthaelt (kein Brand, kein Acts!)
+        var cand = n;
+        while (cand.parentElement && cand.parentElement !== inner && cand.parentElement !== hdr) {
+          var p = cand.parentElement;
+          if (p === brand || p === acts || p.querySelector("img, .brand-name, .brand-text, .header-actions")) break;
+          if (/CLEAN/i.test(p.textContent || "")) break;
+          cand = p;
         }
-        if (pill && pill !== inner && pill !== hdr && pill !== brand && pill !== acts) {
-          pill.setAttribute("data-cg-ip-status", "1");
-          if (inner && acts && pill.parentElement !== inner) {
-            inner.insertBefore(pill, acts);
-          }
+        if (cand && !cand.querySelector("img, .brand-name, .brand-text") && !/CLEAN/i.test(cand.textContent || "")) {
+          bestPill = cand;
           break;
+        }
+      }
+
+      if (bestPill) {
+        bestPill.setAttribute("data-cg-ip-status", "1");
+        if (inner && acts && acts.parentElement === inner && bestPill.parentElement !== inner) {
+          inner.insertBefore(bestPill, acts);
         }
       }
     }
 
-    // 2) Video-Auswahl-Tabs in aside.hv-card (CLEAN&GO Teppichreinigung / Weitere Leistungen / Polsterreinigung)
+    // 2) Video-Auswahl-Tabs in aside.hv-card
     var hv = document.querySelector("aside.hv-card");
     if (hv) {
       var btns = hv.querySelectorAll("button");
@@ -146,21 +153,29 @@
       }
     }
 
-    // 4) Vorher/Nachher Tabs ("Vorher/Nachher", "Cleany-Test", "Firmenvideo", "Firmenfotos")
+    // 4) Vorher/Nachher Tabs & Service-Buttons
     var allBtns = document.querySelectorAll("section button, main button");
     for (var u = 0; u < allBtns.length; u++) {
       var ut = String(allBtns[u].textContent || "").trim();
       if (/Cleany-Test|Firmenvideo|Firmenfotos/i.test(ut) && allBtns[u].parentElement && allBtns[u].parentElement.querySelectorAll("button").length >= 3) {
         allBtns[u].parentElement.setAttribute("data-cg-ip-batabs", "1");
-        break;
+      }
+      if (/Kurz-Info|K\u0131sa\s+Bilgi|Quick\s+Info/i.test(ut) && allBtns[u].parentElement) {
+        allBtns[u].parentElement.setAttribute("data-cg-ip-svcacts", "1");
       }
     }
 
-    // 5) Service-Karten Button-Reihe ("Kurz-Info" / "Preise" / "Anfragen")
-    for (var s = 0; s < allBtns.length; s++) {
-      var st = String(allBtns[s].textContent || "").trim();
-      if (/Kurz-Info|K\u0131sa\s+Bilgi|Quick\s+Info/i.test(st) && allBtns[s].parentElement) {
-        allBtns[s].parentElement.setAttribute("data-cg-ip-svcacts", "1");
+    // 5) Footer WhatsApp-Zeile (damit Nummer + "Chat direkt oeffnen" sauber in 1 Zeile bleiben)
+    var ft = document.querySelector("footer.site-footer, footer");
+    if (ft) {
+      var fNodes = ft.querySelectorAll("p, div, li");
+      for (var f = 0; f < fNodes.length; f++) {
+        var fn = fNodes[f];
+        if (!fn || fn.children.length > 4) continue;
+        var ftTxt = String(fn.textContent || "").replace(/\s+/g, " ").trim();
+        if (/^WhatsApp\s*:/i.test(ftTxt) && ftTxt.length < 90) {
+          fn.setAttribute("data-cg-ip-ftwa", "1");
+        }
       }
     }
   }
@@ -179,11 +194,11 @@
 
   syncDeviceClass();
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function(){ runAll(); setTimeout(runAll, 600); setTimeout(runAll, 1600); });
+    document.addEventListener("DOMContentLoaded", function(){ runAll(); setTimeout(runAll, 500); setTimeout(runAll, 1500); });
   } else {
     runAll();
-    setTimeout(runAll, 600);
-    setTimeout(runAll, 1600);
+    setTimeout(runAll, 500);
+    setTimeout(runAll, 1500);
   }
   window.addEventListener("resize", schedule, { passive: true });
   window.addEventListener("orientationchange", schedule, { passive: true });

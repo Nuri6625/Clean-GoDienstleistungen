@@ -5584,7 +5584,7 @@ docAntikBullets: [
 (function(){
   "use strict";
   var CG_EMBEDDED_LOGO_URL = "./assets/logo.png?v=427";
-  var MAX_WORKER_SLOTS = 25, MAX_CUSTOMERS = 10;
+  var MAX_WORKER_SLOTS = 25, MAX_CUSTOMERS = 100, DOCK_PAGE_SIZE = 10;
   var WORKER_MULTI_KEY = "cg_v208_worker_multi_v1", WORKER_SESSION_KEY = "cg_v208_worker_unlocked";
   var DEFAULT_YAW = -28, DEFAULT_PITCH = 52;
   var SHAPE_KEYS = ["rect", "round", "oval", "octagon", "semi", "hexagon"];
@@ -5947,7 +5947,222 @@ docAntikBullets: [
     }
     return d;
   }
-  function makeNewCustomerSession(colorIdx){ return { id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5), colorIdx: colorIdx % CUSTOMER_COLORS.length, minimized: false, customerName: "", customerPhone: "", customerNo: "", addrStreet: "", addrZip: "", addrCity: "", quoteLang: "de", discountLabel: "stamm", discountPct: 0, extraFee: 0, activeSvcId: "teppich", items: [] }; }
+  /* === CG_V446_PRO_HELPERS_START === */
+  function getDayKey446(offsetDays){
+    var d = new Date();
+    if (offsetDays) d.setDate(d.getDate() + offsetDays);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function normalizeSession446(s){
+    if (!s || typeof s !== "object") return s;
+    if (!s.dayKey) s.dayKey = getDayKey446(0);
+    if (typeof s.archived !== "boolean") s.archived = false;
+    if (typeof s.pinnedFav !== "boolean") s.pinnedFav = false;
+    if (!s.status || (s.status !== "open" && s.status !== "sent" && s.status !== "done")) s.status = "open";
+    if (typeof s.sentWa !== "boolean") s.sentWa = false;
+    if (typeof s.sentPng !== "boolean") s.sentPng = false;
+    if (typeof s.hasAppt !== "boolean") s.hasAppt = false;
+    if (!s.createdAt) s.createdAt = Date.now();
+    return s;
+  }
+  var dockUi446 = { day: "today", dept: "all", query: "", page: 0, modalQuery: "", modalPage: 0 };
+  var DOCK_PRO_I18N_446 = {
+    de: {
+      today: "Heute", yesterday: "Gestern", all: "Alle", archive: "Archiv",
+      deptAll: "Alle", deptTeppich: "Teppich", deptPolster: "Polster", deptOther: "Sonst.", deptPin: "Pins",
+      searchPh: "Suchen: Name, Tel., PLZ...",
+      blockLbl: "Block", emptyToday: "Heute noch keine Kunden – tippe + Neu",
+      emptyFilter: "Kein Kunde in dieser Auswahl",
+      archDoneBtn: "Erledigte archivieren", unarchTip: "Aus Archiv holen",
+      stOpen: "Offen / R\u00FCckruf", stSent: "Angebot raus", stDone: "Best\u00E4tigt / Fix",
+      pinFavTip: "Block\u00FCbergreifend anpinnen & nach vorn holen",
+      sumOffers: "Angebote", sumFix: "fix", sumDoneArch: "archiviert"
+    },
+    tr: {
+      today: "Bug\u00FCn", yesterday: "D\u00FCn", all: "T\u00FCm\u00FC", archive: "Ar\u015Fiv",
+      deptAll: "T\u00FCm\u00FC", deptTeppich: "Hal\u0131", deptPolster: "Koltuk", deptOther: "Di\u011Fer", deptPin: "Pin",
+      searchPh: "Ara: \u0130sim, Tel, PLZ...",
+      blockLbl: "Etap", emptyToday: "Bug\u00FCn hen\u00FCz m\u00FC\u015Fteri yok – + Yeni'ye bas",
+      emptyFilter: "Bu filtrede m\u00FC\u015Fteri yok",
+      archDoneBtn: "Bitenleri ar\u015Fivle", unarchTip: "Ar\u015Fivden \u00E7\u0131kar",
+      stOpen: "A\u00E7\u0131k / Geri ara", stSent: "Teklif gitti", stDone: "Onayland\u0131 / Randevu",
+      pinFavTip: "T\u00FCm etaplarda sabitle ve \u00F6ne al",
+      sumOffers: "Teklif", sumFix: "onayl\u0131", sumDoneArch: "ar\u015Fivlendi"
+    },
+    en: {
+      today: "Today", yesterday: "Yesterday", all: "All", archive: "Archive",
+      deptAll: "All", deptTeppich: "Carpet", deptPolster: "Upholstery", deptOther: "Other", deptPin: "Pins",
+      searchPh: "Search: name, phone, ZIP...",
+      blockLbl: "Block", emptyToday: "No customers today yet – tap + New",
+      emptyFilter: "No matching customer",
+      archDoneBtn: "Archive done", unarchTip: "Restore from archive",
+      stOpen: "Open / Callback", stSent: "Quote sent", stDone: "Confirmed / Fixed",
+      pinFavTip: "Pin across all blocks & bring forward",
+      sumOffers: "Quotes", sumFix: "fixed", sumDoneArch: "archived"
+    }
+  };
+  function d446T(lg){ return DOCK_PRO_I18N_446[lg] || DOCK_PRO_I18N_446.de; }
+  function getDeptBucket446(s, lg){
+    var info = getSessionServiceInfo(s, lg);
+    var id = String((info && info.mainId) || s.activeSvcId || "teppich").toLowerCase();
+    if (/teppich|carpet|hali/.test(id)) return "teppich";
+    if (/polster|sofa|uphol|koltuk/.test(id)) return "polster";
+    return "other";
+  }
+  function sessionMatchesQuery446(s, q){
+    if (!q) return true;
+    var hay = [s.customerName, s.customerPhone, s.customerNo, s.addrStreet, s.addrZip, s.addrCity].join(" ").toLowerCase();
+    return hay.indexOf(q) !== -1;
+  }
+  function getFilteredSessionIndices446(opts){
+    var todayKey = getDayKey446(0), yestKey = getDayKey446(-1);
+    var dayMode = (opts && opts.day) || "today";
+    var deptMode = (opts && opts.dept) || "all";
+    var q = String((opts && opts.query) || "").trim().toLowerCase();
+    var lg = (opts && opts.lg) || getWpLang();
+    var out = [];
+    for (var i = 0; i < multi.sessions.length; i++) {
+      var s = normalizeSession446(multi.sessions[i]);
+      if (q) {
+        // Suche arbeitet block- und tagesuebergreifend (nur Archiv respektieren)
+        if (dayMode === "archive" ? !s.archived : s.archived) continue;
+        if (!sessionMatchesQuery446(s, q)) continue;
+      } else {
+        if (dayMode === "archive") {
+          if (!s.archived) continue;
+        } else {
+          if (s.archived) continue;
+          if (deptMode === "pin") {
+            if (!s.pinnedFav) continue;
+          } else if (dayMode === "today") {
+            if (s.dayKey !== todayKey && !s.pinnedFav) continue;
+          } else if (dayMode === "yesterday") {
+            if (s.dayKey !== yestKey) continue;
+          }
+        }
+      }
+      if (deptMode && deptMode !== "all" && deptMode !== "pin") {
+        if (getDeptBucket446(s, lg) !== deptMode) continue;
+      }
+      out.push(i);
+    }
+    // Gepinnte Favoriten immer blockuebergreifend an die Spitze sortieren
+    out.sort(function(a, b){
+      var sa = multi.sessions[a], sb = multi.sessions[b];
+      if (!!sa.pinnedFav !== !!sb.pinnedFav) return sa.pinnedFav ? -1 : 1;
+      return a - b;
+    });
+    return out;
+  }
+  function cycleSessionStatus446(idx){
+    if (idx < 0 || idx >= multi.sessions.length) return;
+    var s = normalizeSession446(multi.sessions[idx]);
+    s.status = (s.status === "open") ? "sent" : (s.status === "sent" ? "done" : "open");
+    persistMulti();
+    if (document.getElementById("cgWorkerProModal")?.classList.contains("is-open")) renderCustTabs();
+  }
+  function toggleSessionPinFav446(idx){
+    if (idx < 0 || idx >= multi.sessions.length) return;
+    var s = normalizeSession446(multi.sessions[idx]);
+    s.pinnedFav = !s.pinnedFav;
+    if (s.pinnedFav) {
+      s.archived = false;
+      multi.activeSessionIdx = idx;
+      multi.sessions[idx].minimized = false;
+      uiState.editIdx = -1; uiState.previewIdx = -1;
+      uiState.draft = restoreSessionDraft(s);
+    }
+    persistMulti();
+    if (document.getElementById("cgWorkerProModal")?.classList.contains("is-open")) renderCustTabs();
+  }
+  function archiveDoneSessions446(){
+    var changed = 0, lg = getWpLang(), t446 = d446T(lg);
+    for (var i = 0; i < multi.sessions.length; i++) {
+      var s = normalizeSession446(multi.sessions[i]);
+      if (!s.archived && s.status === "done") {
+        s.archived = true;
+        s.pinnedFav = false;
+        changed++;
+      }
+    }
+    if (changed > 0) {
+      var firstOpen = -1;
+      for (var j = 0; j < multi.sessions.length; j++) {
+        if (!multi.sessions[j].archived) { firstOpen = j; break; }
+      }
+      if (firstOpen === -1) {
+        var ns = makeNewCustomerSession(multi.sessions.length % CUSTOMER_COLORS.length);
+        ns.quoteLang = lg; ns.pinSymbol = "auto";
+        multi.sessions.push(ns);
+        firstOpen = multi.sessions.length - 1;
+      }
+      multi.activeSessionIdx = firstOpen;
+      uiState.draft = restoreSessionDraft(multi.sessions[firstOpen]);
+      dockUi446.page = 0;
+      persistMulti();
+      if (document.getElementById("cgWorkerProModal")?.classList.contains("is-open")) renderWorkerModal();
+      try { if (typeof showToast === "function") showToast("\uD83D\uDCE6 " + changed + " " + t446.sumDoneArch); } catch (_) {}
+    }
+  }
+  function restoreFromArchive446(idx){
+    if (idx < 0 || idx >= multi.sessions.length) return;
+    var s = normalizeSession446(multi.sessions[idx]);
+    s.archived = false;
+    s.dayKey = getDayKey446(0);
+    if (s.status === "done") s.status = "open";
+    dockUi446.day = "today";
+    switchToCustomerSession(idx);
+  }
+  function syncDockPageToIdx446(idx){
+    var s = normalizeSession446(multi.sessions[idx]);
+    if (s && !s.archived) {
+      var todayKey = getDayKey446(0);
+      if (s.dayKey === todayKey) dockUi446.day = "today";
+      else if (dockUi446.day === "today" && !s.pinnedFav) dockUi446.day = "all";
+    }
+    var list = getFilteredSessionIndices446({ day: dockUi446.day, dept: dockUi446.dept, query: dockUi446.query });
+    var pos = list.indexOf(idx);
+    if (pos >= 0) dockUi446.page = Math.floor(pos / DOCK_PAGE_SIZE);
+  }
+  function bindAutoActivityBadges446(){
+    if (window.__cgV446ActivityBound) return;
+    window.__cgV446ActivityBound = true;
+    document.addEventListener("click", function(e){
+      var t = e && e.target && e.target.closest;
+      if (!t) return;
+      var changed = false;
+      if (e.target.closest("#cgWpWaBtn")) {
+        var s1 = normalizeSession446(curSess());
+        s1.sentWa = true;
+        if (s1.status === "open") s1.status = "sent";
+        changed = true;
+      } else if (e.target.closest("#cgWpPngBtn, #cgCalcSendOfferBtn, #cgPngDlBtn, #cgPngShareBtn")) {
+        var s2 = normalizeSession446(curSess());
+        s2.sentPng = true;
+        if (s2.status === "open") s2.status = "sent";
+        changed = true;
+      } else {
+        var apptBtn = e.target.closest("#cgV323ApptModal button, #cgApptModal button");
+        if (apptBtn) {
+          var bt = String(apptBtn.textContent || "").toLowerCase();
+          if (/speichern|save|kaydet|termin.*best|whatsapp|png/.test(bt)) {
+            var s3 = normalizeSession446(curSess());
+            s3.hasAppt = true;
+            s3.status = "done";
+            changed = true;
+          }
+        }
+      }
+      if (changed) {
+        setTimeout(function(){
+          persistMulti();
+          if (document.getElementById("cgWorkerProModal")?.classList.contains("is-open")) renderCustTabs();
+        }, 120);
+      }
+    }, true);
+  }
+/* === CG_V446_PRO_HELPERS_END === */
+  function makeNewCustomerSession(colorIdx){ return normalizeSession446({ id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5), colorIdx: colorIdx % CUSTOMER_COLORS.length, minimized: false, customerName: "", customerPhone: "", customerNo: "", addrStreet: "", addrZip: "", addrCity: "", quoteLang: "de", discountLabel: "stamm", discountPct: 0, extraFee: 0, activeSvcId: "teppich", items: [], dayKey: getDayKey446(0), archived: false, pinnedFav: false, status: "open", sentWa: false, sentPng: false, hasAppt: false, createdAt: Date.now() }); }
   function loadMultiStore(){
     try {
       var raw = localStorage.getItem(WORKER_MULTI_KEY); if (raw) { var p = JSON.parse(raw); if (p && Array.isArray(p.sessions) && p.sessions.length) return p; }
@@ -5956,7 +6171,7 @@ docAntikBullets: [
     } catch (_) {}
     return { activeSessionIdx: 0, sessions: [makeNewCustomerSession(0)] };
   }
-  var multi = loadMultiStore(), uiState = { draft: makeBlankDraft("teppich"), editIdx: -1, previewIdx: -1, addrOpen: false, yaw: DEFAULT_YAW, pitch: DEFAULT_PITCH }, openGuardUntil = 0;
+  var multi = loadMultiStore(); if (multi && Array.isArray(multi.sessions)) multi.sessions.forEach(normalizeSession446); bindAutoActivityBadges446(); var uiState = { draft: makeBlankDraft("teppich"), editIdx: -1, previewIdx: -1, addrOpen: false, yaw: DEFAULT_YAW, pitch: DEFAULT_PITCH }, openGuardUntil = 0;
   function curSess(){ if (!multi.sessions.length) multi.sessions.push(makeNewCustomerSession(0)); if (multi.activeSessionIdx < 0 || multi.activeSessionIdx >= multi.sessions.length) multi.activeSessionIdx = 0; return multi.sessions[multi.activeSessionIdx]; }
   function persistMulti(){ try { localStorage.setItem(WORKER_MULTI_KEY, JSON.stringify(multi)); } catch (_) {} renderMultiDock(); }
   function getFullAddressStr(s){ return [(s.addrStreet || "").trim(), [(s.addrZip || "").trim(), (s.addrCity || "").trim()].filter(Boolean).join(" ")].filter(Boolean).join(", "); }
@@ -5993,7 +6208,7 @@ docAntikBullets: [
       sumDraft: "Aktuelle Eingabe", sumPos: "Positionen", sumSub: "Zwischensumme", sumExtras: "Zusatzleistungen", sumFee: "Anfahrt", sumGrand: "GESAMTPREIS", sumPlusDraft: "+ aktuelle Eingabe",
       confirmClear: "Alle gespeicherten Positionen dieses Kunden entfernen?",
       confirmDelCust: "Kunden-Auftrag \u201E{name}\u201C wirklich l\u00F6schen?",
-      maxCustAlert: "Maximal 10 parallele Kunden m\u00F6glich.", maxPosAlert: "Maximal 25 Positionen pro Kunde.",
+      maxCustAlert: "Maximal 100 Kunden m\u00F6glich.", maxPosAlert: "Maximal 25 Positionen pro Kunde.",
       toastLocked: "\uD83D\uDD12 Gesperrt \u2013 zum \u00D6ffnen wieder 3\u00D7 L\u00F6we + PIN", toastPng: "\u2705 PNG gespeichert: ",
       filePfx: "CleanGo_Angebot_", telPfx: "Tel./WA:", extraTag: "Extra",
       qFoot: "Clean&Go Berlin \u00B7 Inh. Nuri Ispirli \u00B7 Tel. 0176 64179293 · WA 0176 87450322 \u00B7 www.cleanandgo-berlin.de"
@@ -6027,7 +6242,7 @@ docAntikBullets: [
       sumDraft: "Mevcut Giri\u015F", sumPos: "Kalemler", sumSub: "Ara Toplam", sumExtras: "Ek Hizmetler", sumFee: "Servis / Yol", sumGrand: "TOPLAM F\u0130YAT", sumPlusDraft: "+ mevcut giri\u015F",
       confirmClear: "Bu m\u00FC\u015Fterinin t\u00FCm kay\u0131tl\u0131 kalemleri silinsin mi?",
       confirmDelCust: "\u201E{name}\u201C m\u00FC\u015Fteri teklifi ger\u00E7ekten silinsin mi?",
-      maxCustAlert: "En fazla 10 paralel m\u00FC\u015Fteri a\u00E7\u0131labilir.", maxPosAlert: "M\u00FC\u015Fteri ba\u015F\u0131na en fazla 25 kalem eklenebilir.",
+      maxCustAlert: "En fazla 100 m\u00FC\u015Fteri a\u00E7\u0131labilir.", maxPosAlert: "M\u00FC\u015Fteri ba\u015F\u0131na en fazla 25 kalem eklenebilir.",
       toastLocked: "\uD83D\uDD12 Kilitlendi \u2013 a\u00E7mak i\u00E7in 3\u00D7 Aslan + PIN", toastPng: "\u2705 PNG kaydedildi: ",
       filePfx: "CleanGo_Teklif_", telPfx: "Tel./WA:", extraTag: "Ekstra",
       qFoot: "Clean&Go Berlin \u00B7 Sahibi Nuri Ispirli \u00B7 Tel. 0176 64179293 · WA 0176 87450322 \u00B7 www.cleanandgo-berlin.de"
@@ -6061,7 +6276,7 @@ docAntikBullets: [
       sumDraft: "Current Input", sumPos: "Items", sumSub: "Subtotal", sumExtras: "Extras", sumFee: "Pickup / Fee", sumGrand: "TOTAL PRICE", sumPlusDraft: "+ current input",
       confirmClear: "Remove all saved items for this customer?",
       confirmDelCust: "Delete customer quote \u201C{name}\u201D?",
-      maxCustAlert: "Maximum 10 parallel customers allowed.", maxPosAlert: "Maximum 25 items per customer.",
+      maxCustAlert: "Maximum 100 customers allowed.", maxPosAlert: "Maximum 25 items per customer.",
       toastLocked: "\uD83D\uDD12 Locked \u2013 tap Lion 3\u00D7 + PIN to unlock", toastPng: "\u2705 PNG saved: ",
       filePfx: "CleanGo_Quote_", telPfx: "Tel./WA:", extraTag: "Extra",
       qFoot: "Clean&Go Berlin \u00B7 Owner Nuri Ispirli \u00B7 Tel. 0176 64179293 · WA 0176 87450322 \u00B7 www.cleanandgo-berlin.de"
@@ -6192,73 +6407,223 @@ docAntikBullets: [
     });
     return d;
   }
-  function renderMultiDock(){
-    var dock = ensureMultiDock(), modalOpen = !!document.getElementById("cgWorkerProModal")?.classList.contains("is-open");
-    if (!isWorkerPersistedUnlocked() || modalOpen) {
-      dockStackOpen = false; dockSymOpen = false; dockSvcOpen = false;
-      dock.classList.remove("is-show", "is-stack-open", "is-sym-open", "is-svc-open"); dock.innerHTML = ""; return;
-    }
-    ensurePinClockTicker();
-    var cur = curSess(), lg = getWpLang(cur), wt = wpT(lg), logoSrc = getLogoImgUrl(), curCol = CUSTOMER_COLORS[cur.colorIdx % CUSTOMER_COLORS.length];
-    var curSvc = getSessionServiceInfo(cur, lg), curSym = getSessionSymbolMeta(cur, lg), svcsList = getAllServicesList();
-    var pinOnlyTip = PIN_ONLY_LBL[lg] || PIN_ONLY_LBL.de;
-    var rowsHtml = multi.sessions.map(function(s, idx){
-      var col = CUSTOMER_COLORS[s.colorIdx % CUSTOMER_COLORS.length], sum = computeSessionSummary(s, lg, s.items.length ? null : s.savedDraft);
-      var sSvc = getSessionServiceInfo(s, lg), sSym = getSessionSymbolMeta(s, lg), isCur = (idx === multi.activeSessionIdx);
-      var name = (s.customerName || "").trim() || (wt.custPrefix + " #" + (idx + 1)), ph = analyzeGermanPhone(s.customerPhone);
-      var meta = (s.items.length ? (s.items.length + " " + wt.posShort) : wt.draftLbl) + (sum.totArea > 0 ? (" \u00B7 " + fmtNum(sum.totArea, lg) + " m\u00B2") : "") + (ph.carrier ? (" \u00B7 " + ph.carrier.label) : "");
-      var priceTxt = s.items.length ? fmtMoney(sum.grand, lg) : wt.openLbl;
-      return "<div class=\"cg-fs-item " + (isCur ? "is-cur" : "") + "\" style=\"--c-col:" + col + "\" data-fs-open=\"" + idx + "\"><div class=\"cg-fs-imain\"><span class=\"cg-fs-idot\"></span><span class=\"cg-fs-isym\">" + sSym.ico + "</span><div class=\"cg-fs-itxt\"><span class=\"cg-fs-iname\">" + name.replace(/</g,"&lt;") + "<span class=\"cg-fs-isvc\">" + sSvc.text.replace(/</g,"&lt;") + "</span></span><span class=\"cg-fs-imeta\">" + meta.replace(/</g,"&lt;") + "</span></div></div><div class=\"cg-fs-iright\"><span class=\"cg-fs-iprice\">" + priceTxt + "</span><button type=\"button\" class=\"cg-fs-ipin " + (isCur ? "is-pinned" : "") + "\" data-fs-pin=\"" + idx + "\" title=\"" + pinOnlyTip + "\" aria-label=\"" + pinOnlyTip + "\">\uD83D\uDCCC</button><button type=\"button\" class=\"cg-fs-idel\" data-fs-del=\"" + idx + "\">\u2715</button></div></div>";
-    }).join("");
-    var symOptsHtml = PIN_SYM_CATALOG.map(function(opt){
-      var isAct = ((cur.pinSymbol || "auto") === opt.id);
-      var dispIco = (opt.id === "auto") ? curSvc.svcIcon : opt.ico;
-      return "<button type=\"button\" class=\"cg-sym-opt " + (isAct ? "is-active" : "") + "\" data-sym-pick=\"" + opt.id + "\"><span class=\"cg-sym-oico\">" + dispIco + "</span><span class=\"cg-sym-olbl\">" + (opt.lbl[lg] || opt.lbl.de) + "</span></button>";
-    }).join("");
-    var svcOptsHtml = svcsList.map(function(sv){
-      var sid = String(sv.id || "teppich").toLowerCase();
-      var isAct = (curSvc.mainId === sid);
-      var ico = SVC_ICONS[sid] || "\u2728";
-      var lbl = getServiceShortLabel(sid, sv.name, lg);
-      return "<button type=\"button\" class=\"cg-svc-opt " + (isAct ? "is-active" : "") + "\" data-pin-svc=\"" + sid + "\"><span>" + ico + "</span><span>" + lbl.replace(/</g,"&lt;") + "</span></button>";
-    }).join("");
-    var curSum = computeSessionSummary(cur, lg, null), curName = (cur.customerName || "").trim() || (wt.custPrefix + " #" + (multi.activeSessionIdx + 1));
-    var subLine = cur.items.length ? (cur.items.length + " " + wt.posShort + " \u00B7 " + fmtMoney(curSum.grand, lg)) : wt.selectLbl;
-    var miniSvcTxt = curSym.isCustom ? (curSvc.text + " \u00B7 " + curSym.label) : curSvc.text;
-    var clockTxt = formatMiniBerlinDateTime(lg);
-    dock.innerHTML =
-      "<div class=\"cg-flow-stack\" id=\"cgFlowStackMenu\"><div class=\"cg-fs-head\"><span class=\"cg-fs-title\">" + wt.custPlural + " (" + multi.sessions.length + "/" + MAX_CUSTOMERS + ")</span><div class=\"cg-fs-hacts\">" + (multi.sessions.length < MAX_CUSTOMERS ? "<button type=\"button\" class=\"cg-fs-add\" id=\"cgFsAddBtn\">" + wt.addNew + "</button>" : "") + "<button type=\"button\" class=\"cg-fs-lock\" id=\"cgFsLockBtn\">" + wt.lockBtn + "</button></div></div><div class=\"cg-fs-list\">" + rowsHtml + "</div></div>" +
-      "<div class=\"cg-sym-popover\" id=\"cgFlowSymMenu\"><div class=\"cg-sym-head\"><span>" + (SYM_HEAD_LBL[lg] || SYM_HEAD_LBL.de) + "</span><span>" + curSym.ico + "</span></div><div class=\"cg-sym-grid\">" + symOptsHtml + "</div></div>" +
-      "<div class=\"cg-svc-popover\" id=\"cgFlowSvcMenu\"><div class=\"cg-sym-head\"><span>" + (SVC_HEAD_LBL[lg] || SVC_HEAD_LBL.de) + "</span><span>" + curSvc.svcIcon + "</span></div><div class=\"cg-svc-grid\">" + svcOptsHtml + "</div></div>" +
-      "<div class=\"cg-flow-trigger is-v218-pin\" style=\"--dock-col:" + curCol + "\">" +
-        "<div class=\"cg-flow-row1\">" +
-          "<span class=\"cg-flow-grip\" title=\"Frei verschieben\" aria-hidden=\"true\">\u22EE\u22EE</span>" +
-          "<span class=\"cg-flow-logo\" id=\"cgFlowLogoOpen\"><img src=\"" + logoSrc + "\" alt=\"Clean&amp;Go\"></span>" +
-          "<button type=\"button\" class=\"cg-flow-symbtn\" id=\"cgFlowSymBtn\" title=\"" + (SYM_HEAD_LBL[lg] || SYM_HEAD_LBL.de) + "\">" + curSym.ico + "</button>" +
-          "<button type=\"button\" class=\"cg-flow-selbtn\" id=\"cgFlowSelectBtn\"><div class=\"cg-flow-info\"><div class=\"cg-flow-top\"><span class=\"cg-flow-dot\" style=\"background:" + curCol + "\"></span><span class=\"cg-flow-name\">" + curName.replace(/</g,"&lt;") + "</span>" + (multi.sessions.length > 1 ? "<span class=\"cg-flow-cnt\">" + multi.sessions.length + "</span>" : "") + "</div><div class=\"cg-flow-sub\">" + subLine + "</div></div><span class=\"cg-flow-caret\">\u25B4</span></button>" +
-          "<button type=\"button\" class=\"cg-flow-max\" id=\"cgFlowMaxBtn\">\u2922</button>" +
-        "</div>" +
-        "<div class=\"cg-flow-mini-bar\"><button type=\"button\" class=\"cg-flow-svc-btn\" id=\"cgFlowSvcBtn\" title=\"" + (SVC_HEAD_LBL[lg] || SVC_HEAD_LBL.de) + "\"><span>" + curSvc.svcIcon + "</span><span class=\"cg-svc-lbl\">" + miniSvcTxt.replace(/</g,"&lt;") + "</span><span class=\"cg-svc-arr\">\u25BE</span></button><span class=\"cg-flow-mini-clock\" id=\"cgFlowMiniClock\">" + clockTxt + "</span></div>" +
-      "</div>";
-    dock.classList.add("is-show");
-    dock.classList.toggle("is-stack-open", dockStackOpen);
-    dock.classList.toggle("is-sym-open", dockSymOpen);
-    dock.classList.toggle("is-svc-open", dockSvcOpen);
-    document.getElementById("cgFlowSelectBtn")?.addEventListener("click", function(e){ e.stopPropagation(); dockSymOpen = false; dockSvcOpen = false; dockStackOpen = !dockStackOpen; dock.classList.remove("is-sym-open", "is-svc-open"); dock.classList.toggle("is-stack-open", dockStackOpen); });
-    document.getElementById("cgFlowSymBtn")?.addEventListener("click", function(e){ e.stopPropagation(); dockStackOpen = false; dockSvcOpen = false; dockSymOpen = !dockSymOpen; dock.classList.remove("is-stack-open", "is-svc-open"); dock.classList.toggle("is-sym-open", dockSymOpen); });
-    document.getElementById("cgFlowSvcBtn")?.addEventListener("click", function(e){ e.stopPropagation(); dockStackOpen = false; dockSymOpen = false; dockSvcOpen = !dockSvcOpen; dock.classList.remove("is-stack-open", "is-sym-open"); dock.classList.toggle("is-svc-open", dockSvcOpen); });
-    document.getElementById("cgFlowLogoOpen")?.addEventListener("click", function(e){ e.stopPropagation(); dockStackOpen = false; dockSymOpen = false; dockSvcOpen = false; openWorkerSafely(); });
-    document.getElementById("cgFlowMaxBtn")?.addEventListener("click", function(e){ e.stopPropagation(); dockStackOpen = false; dockSymOpen = false; dockSvcOpen = false; openWorkerSafely(); });
-    document.getElementById("cgFsAddBtn")?.addEventListener("click", function(e){ e.stopPropagation(); dockStackOpen = false; dockSymOpen = false; dockSvcOpen = false; createAndSwitchCustomerSession(); openWorkerSafely(); });
-    document.getElementById("cgFsLockBtn")?.addEventListener("click", function(e){ e.stopPropagation(); lockWorkerNow(); });
-    dock.querySelectorAll("[data-sym-pick]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); curSess().pinSymbol = b.getAttribute("data-sym-pick") || "auto"; dockSymOpen = false; persistMulti(); }); });
-    dock.querySelectorAll("[data-pin-svc]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); var nextSvc = b.getAttribute("data-pin-svc") || "teppich"; var s = curSess(); s.activeSvcId = nextSvc; uiState.editIdx = -1; uiState.previewIdx = -1; uiState.draft = makeBlankDraft(nextSvc); s.savedDraft = JSON.parse(JSON.stringify(uiState.draft)); dockSvcOpen = false; persistMulti(); }); });
-    dock.querySelectorAll("[data-fs-pin]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); pinCustomerToForeground(Number(b.getAttribute("data-fs-pin") || 0)); }); });
-    dock.querySelectorAll("[data-fs-open]").forEach(function(row){ row.addEventListener("click", function(e){ if (e.target.closest("[data-fs-del], [data-fs-pin]")) return; dockStackOpen = false; dockSymOpen = false; dockSvcOpen = false; switchToCustomerSession(Number(row.getAttribute("data-fs-open") || 0)); openWorkerSafely(); }); });
-    dock.querySelectorAll("[data-fs-del]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); deleteCustomerSession(Number(b.getAttribute("data-fs-del") || 0)); }); });
+  function renderMultiDock(){
+    var dock = ensureMultiDock(), modalOpen = !!document.getElementById("cgWorkerProModal")?.classList.contains("is-open");
+    if (!isWorkerPersistedUnlocked() || modalOpen) {
+      dockStackOpen = false; dockSymOpen = false; dockSvcOpen = false;
+      dock.classList.remove("is-show", "is-stack-open", "is-sym-open", "is-svc-open"); dock.innerHTML = ""; return;
+    }
+    ensurePinClockTicker();
+    multi.sessions.forEach(normalizeSession446);
+    var cur = curSess(), lg = getWpLang(cur), wt = wpT(lg), t446 = d446T(lg), logoSrc = getLogoImgUrl(), curCol = CUSTOMER_COLORS[cur.colorIdx % CUSTOMER_COLORS.length];
+    var curSvc = getSessionServiceInfo(cur, lg), curSym = getSessionSymbolMeta(cur, lg), svcsList = getAllServicesList();
+    var todayKey = getDayKey446(0), yestKey = getDayKey446(-1);
+
+    function buildStackParts446(){
+      var cntToday = 0, cntYest = 0, cntAll = 0, cntArch = 0, cntPin = 0, todayOffers = 0, todayFix = 0, doneActive = 0;
+      for (var k = 0; k < multi.sessions.length; k++) {
+        var x = multi.sessions[k];
+        if (x.archived) { cntArch++; continue; }
+        cntAll++;
+        if (x.pinnedFav) cntPin++;
+        if (x.status === "done") doneActive++;
+        if (x.dayKey === todayKey) {
+          cntToday++;
+          if (x.sentWa || x.sentPng || x.status === "sent" || x.status === "done") todayOffers++;
+          if (x.status === "done" || x.hasAppt) todayFix++;
+        } else if (x.dayKey === yestKey) {
+          cntYest++;
+        }
+      }
+
+      var filtered = getFilteredSessionIndices446({ day: dockUi446.day, dept: dockUi446.dept, query: dockUi446.query, lg: lg });
+      var totalFiltered = filtered.length;
+      var totalPages = Math.max(1, Math.ceil(totalFiltered / DOCK_PAGE_SIZE));
+      if (dockUi446.page >= totalPages) dockUi446.page = totalPages - 1;
+      if (dockUi446.page < 0) dockUi446.page = 0;
+      var startIdx = dockUi446.page * DOCK_PAGE_SIZE;
+      var pageIndices = filtered.slice(startIdx, startIdx + DOCK_PAGE_SIZE);
+
+      // Kompakter Titel: bei <= 10 klassisch "KUNDEN (2/10)", ab 11 "KUNDEN 12 · Block 2 (2/10)"
+      var titleTxt;
+      if (totalPages <= 1) {
+        titleTxt = wt.custPlural + " (" + totalFiltered + "/" + DOCK_PAGE_SIZE + ")";
+      } else {
+        titleTxt = wt.custPlural + " " + totalFiltered + " \u00B7 " + t446.blockLbl + " " + (dockUi446.page + 1) + " (" + pageIndices.length + "/" + DOCK_PAGE_SIZE + ")";
+      }
+
+      // Tages-Leiste (Heute / Gestern / Alle / Archiv)
+      var dayBarHtml =
+        "<button type=\"button\" class=\"cg-fs446-tab " + (dockUi446.day === "today" ? "is-on" : "") + "\" data-fs-day=\"today\">" + t446.today + " (" + cntToday + ")</button>" +
+        (cntYest > 0 ? "<button type=\"button\" class=\"cg-fs446-tab " + (dockUi446.day === "yesterday" ? "is-on" : "") + "\" data-fs-day=\"yesterday\">" + t446.yesterday + " (" + cntYest + ")</button>" : "") +
+        (cntAll > cntToday ? "<button type=\"button\" class=\"cg-fs446-tab " + (dockUi446.day === "all" ? "is-on" : "") + "\" data-fs-day=\"all\">" + t446.all + " (" + cntAll + ")</button>" : "") +
+        (cntArch > 0 ? "<button type=\"button\" class=\"cg-fs446-tab " + (dockUi446.day === "archive" ? "is-on" : "") + "\" data-fs-day=\"archive\">\uD83D\uDCE6 " + cntArch + "</button>" : "");
+
+      // Abteilungs- & Pin-Filter-Chips
+      var deptBarHtml =
+        "<button type=\"button\" class=\"cg-fs446-chip " + (dockUi446.dept === "all" ? "is-on" : "") + "\" data-fs-dept=\"all\">" + t446.deptAll + "</button>" +
+        "<button type=\"button\" class=\"cg-fs446-chip " + (dockUi446.dept === "teppich" ? "is-on" : "") + "\" data-fs-dept=\"teppich\">" + t446.deptTeppich + "</button>" +
+        "<button type=\"button\" class=\"cg-fs446-chip " + (dockUi446.dept === "polster" ? "is-on" : "") + "\" data-fs-dept=\"polster\">" + t446.deptPolster + "</button>" +
+        "<button type=\"button\" class=\"cg-fs446-chip " + (dockUi446.dept === "other" ? "is-on" : "") + "\" data-fs-dept=\"other\">" + t446.deptOther + "</button>" +
+        "<button type=\"button\" class=\"cg-fs446-chip is-pinchip " + (dockUi446.dept === "pin" ? "is-on" : "") + "\" data-fs-dept=\"pin\">\uD83D\uDCCC" + (cntPin > 0 ? (" " + cntPin) : "") + "</button>";
+
+      // 10er-Etappen-Leiste (erscheint automatisch ab Kunde 11)
+      var pagerHtml = "";
+      if (totalPages > 1) {
+        for (var p = 0; p < totalPages; p++) {
+          var fromN = p * DOCK_PAGE_SIZE + 1;
+          var toN = Math.min((p + 1) * DOCK_PAGE_SIZE, totalFiltered);
+          pagerHtml += "<button type=\"button\" class=\"cg-fs446-blk " + (p === dockUi446.page ? "is-on" : "") + "\" data-fs-page=\"" + p + "\">" + fromN + "\u2013" + toN + "</button>";
+        }
+      }
+
+      // Kunden-Zeilen im aktiven 10er-Block
+      var rowsHtml = "";
+      if (!pageIndices.length) {
+        rowsHtml = "<div class=\"cg-fs446-empty\">" + (dockUi446.day === "today" && !dockUi446.query && dockUi446.dept === "all" ? t446.emptyToday : t446.emptyFilter) + "</div>";
+      } else {
+        rowsHtml = pageIndices.map(function(idx){
+          var s = multi.sessions[idx];
+          var col = CUSTOMER_COLORS[s.colorIdx % CUSTOMER_COLORS.length], sum = computeSessionSummary(s, lg, s.items.length ? null : s.savedDraft);
+          var sSvc = getSessionServiceInfo(s, lg), sSym = getSessionSymbolMeta(s, lg), isCur = (idx === multi.activeSessionIdx);
+          var name = (s.customerName || "").trim() || (wt.custPrefix + " #" + (idx + 1)), ph = analyzeGermanPhone(s.customerPhone);
+          var meta = (s.items.length ? (s.items.length + " " + wt.posShort) : wt.draftLbl) + (sum.totArea > 0 ? (" \u00B7 " + fmtNum(sum.totArea, lg) + " m\u00B2") : "") + (ph.carrier ? (" \u00B7 " + ph.carrier.label) : "");
+          var priceTxt = s.items.length ? fmtMoney(sum.grand, lg) : wt.openLbl;
+          var stCls = s.status === "done" ? "is-done" : (s.status === "sent" ? "is-sent" : "is-open");
+          var stTip = s.status === "done" ? t446.stDone : (s.status === "sent" ? t446.stSent : t446.stOpen);
+          var badges = "";
+          if (s.sentPng) badges += "<span class=\"cg-fs446-bdg is-png\">\u2713PNG</span>";
+          if (s.sentWa)  badges += "<span class=\"cg-fs446-bdg is-wa\">\u2713WA</span>";
+          if (s.hasAppt) badges += "<span class=\"cg-fs446-bdg is-appt\">\uD83D\uDCC5</span>";
+
+          var rightCtrl = s.archived
+            ? ("<button type=\"button\" class=\"cg-fs446-unarch\" data-fs-unarch=\"" + idx + "\" title=\"" + t446.unarchTip + "\">\u21A9</button><button type=\"button\" class=\"cg-fs-idel\" data-fs-del=\"" + idx + "\">\u2715</button>")
+            : ("<button type=\"button\" class=\"cg-fs446-st " + stCls + "\" data-fs-status=\"" + idx + "\" title=\"" + stTip + "\" aria-label=\"" + stTip + "\"></button>" +
+               "<button type=\"button\" class=\"cg-fs-ipin " + (s.pinnedFav ? "is-pinned" : "") + "\" data-fs-pin=\"" + idx + "\" title=\"" + t446.pinFavTip + "\" aria-label=\"" + t446.pinFavTip + "\">\uD83D\uDCCC</button>" +
+               "<button type=\"button\" class=\"cg-fs-idel\" data-fs-del=\"" + idx + "\">\u2715</button>");
+
+          return "<div class=\"cg-fs-item " + (isCur ? "is-cur" : "") + (s.pinnedFav ? " is-fav446" : "") + "\" style=\"--c-col:" + col + "\" data-fs-open=\"" + idx + "\">" +
+            "<div class=\"cg-fs-imain\">" +
+              "<span class=\"cg-fs-idot\"></span>" +
+              "<span class=\"cg-fs-isym\">" + sSym.ico + "</span>" +
+              "<div class=\"cg-fs-itxt\">" +
+                "<span class=\"cg-fs-iname\">" + name.replace(/</g,"&lt;") + "<span class=\"cg-fs-isvc\">" + sSvc.text.replace(/</g,"&lt;") + "</span></span>" +
+                "<span class=\"cg-fs-imeta\">" + meta.replace(/</g,"&lt;") + (badges ? (" " + badges) : "") + "</span>" +
+              "</div>" +
+            "</div>" +
+            "<div class=\"cg-fs-iright\"><span class=\"cg-fs-iprice\">" + priceTxt + "</span>" + rightCtrl + "</div>" +
+          "</div>";
+        }).join("");
+      }
+
+      // Tages-Bilanz & Archiv-Button im Fuss
+      var footHtml =
+        "<span class=\"cg-fs446-stat\">" + t446.today + ": <b>" + cntToday + "</b> \u00B7 " + todayOffers + " " + t446.sumOffers + " \u00B7 " + todayFix + " " + t446.sumFix + "</span>" +
+        (doneActive > 0 && dockUi446.day !== "archive" ? "<button type=\"button\" class=\"cg-fs446-archbtn\" id=\"cgFsArchDoneBtn\">\uD83D\uDCE6 " + t446.archDoneBtn + " (" + doneActive + ")</button>" : "");
+
+      return { titleTxt: titleTxt, dayBarHtml: dayBarHtml, deptBarHtml: deptBarHtml, pagerHtml: pagerHtml, rowsHtml: rowsHtml, footHtml: footHtml, cntAll: cntAll };
+    }
+
+    var parts = buildStackParts446();
+    var symOptsHtml = PIN_SYM_CATALOG.map(function(opt){
+      var isAct = ((cur.pinSymbol || "auto") === opt.id);
+      var dispIco = (opt.id === "auto") ? curSvc.svcIcon : opt.ico;
+      return "<button type=\"button\" class=\"cg-sym-opt " + (isAct ? "is-active" : "") + "\" data-sym-pick=\"" + opt.id + "\"><span class=\"cg-sym-oico\">" + dispIco + "</span><span class=\"cg-sym-olbl\">" + (opt.lbl[lg] || opt.lbl.de) + "</span></button>";
+    }).join("");
+    var svcOptsHtml = svcsList.map(function(sv){
+      var sid = String(sv.id || "teppich").toLowerCase();
+      var isAct = (curSvc.mainId === sid);
+      var ico = SVC_ICONS[sid] || "\u2728";
+      var lbl = getServiceShortLabel(sid, sv.name, lg);
+      return "<button type=\"button\" class=\"cg-svc-opt " + (isAct ? "is-active" : "") + "\" data-pin-svc=\"" + sid + "\"><span>" + ico + "</span><span>" + lbl.replace(/</g,"&lt;") + "</span></button>";
+    }).join("");
+    var curSum = computeSessionSummary(cur, lg, null), curName = (cur.customerName || "").trim() || (wt.custPrefix + " #" + (multi.activeSessionIdx + 1));
+    var subLine = cur.items.length ? (cur.items.length + " " + wt.posShort + " \u00B7 " + fmtMoney(curSum.grand, lg)) : wt.selectLbl;
+    var miniSvcTxt = curSym.isCustom ? (curSvc.text + " \u00B7 " + curSym.label) : curSvc.text;
+    var clockTxt = formatMiniBerlinDateTime(lg);
+    var showSearch = (multi.sessions.length >= 4 || !!dockUi446.query);
+
+    dock.innerHTML =
+      "<div class=\"cg-flow-stack\" id=\"cgFlowStackMenu\">" +
+        "<div class=\"cg-fs-head\"><span class=\"cg-fs-title\" id=\"cgFsTitleTxt\">" + parts.titleTxt + "</span><div class=\"cg-fs-hacts\">" + (multi.sessions.length < MAX_CUSTOMERS ? "<button type=\"button\" class=\"cg-fs-add\" id=\"cgFsAddBtn\">" + wt.addNew + "</button>" : "") + "<button type=\"button\" class=\"cg-fs-lock\" id=\"cgFsLockBtn\">" + wt.lockBtn + "</button></div></div>" +
+        "<div class=\"cg-fs446-tools\">" +
+          "<div class=\"cg-fs446-daybar\" id=\"cgFsDayBar\">" + parts.dayBarHtml + "</div>" +
+          (showSearch ? "<div class=\"cg-fs446-searchwrap\"><span class=\"cg-fs446-sico\">\uD83D\uDD0D</span><input type=\"search\" class=\"cg-fs446-search\" id=\"cgFsSearchInp\" placeholder=\"" + t446.searchPh + "\" value=\"" + dockUi446.query.replace(/"/g, "&quot;") + "\" autocomplete=\"off\">" + (dockUi446.query ? "<button type=\"button\" class=\"cg-fs446-sclr\" id=\"cgFsSearchClr\">\u2715</button>" : "") + "</div>" : "") +
+          "<div class=\"cg-fs446-deptbar\" id=\"cgFsDeptBar\">" + parts.deptBarHtml + "</div>" +
+          "<div class=\"cg-fs446-pager" + (parts.pagerHtml ? " is-show" : "") + "\" id=\"cgFsPager\">" + parts.pagerHtml + "</div>" +
+        "</div>" +
+        "<div class=\"cg-fs-list\" id=\"cgFsListBody\">" + parts.rowsHtml + "</div>" +
+        "<div class=\"cg-fs446-foot\" id=\"cgFsFootBar\">" + parts.footHtml + "</div>" +
+      "</div>" +
+      "<div class=\"cg-sym-popover\" id=\"cgFlowSymMenu\"><div class=\"cg-sym-head\"><span>" + (SYM_HEAD_LBL[lg] || SYM_HEAD_LBL.de) + "</span><span>" + curSym.ico + "</span></div><div class=\"cg-sym-grid\">" + symOptsHtml + "</div></div>" +
+      "<div class=\"cg-svc-popover\" id=\"cgFlowSvcMenu\"><div class=\"cg-sym-head\"><span>" + (SVC_HEAD_LBL[lg] || SVC_HEAD_LBL.de) + "</span><span>" + curSvc.svcIcon + "</span></div><div class=\"cg-svc-grid\">" + svcOptsHtml + "</div></div>" +
+      "<div class=\"cg-flow-trigger is-v218-pin\" style=\"--dock-col:" + curCol + "\">" +
+        "<div class=\"cg-flow-row1\">" +
+          "<span class=\"cg-flow-grip\" title=\"Frei verschieben\" aria-hidden=\"true\">\u22EE\u22EE</span>" +
+          "<span class=\"cg-flow-logo\" id=\"cgFlowLogoOpen\"><img src=\"" + logoSrc + "\" alt=\"Clean&amp;Go\"></span>" +
+          "<button type=\"button\" class=\"cg-flow-symbtn\" id=\"cgFlowSymBtn\" title=\"" + (SYM_HEAD_LBL[lg] || SYM_HEAD_LBL.de) + "\">" + curSym.ico + "</button>" +
+          "<button type=\"button\" class=\"cg-flow-selbtn\" id=\"cgFlowSelectBtn\"><div class=\"cg-flow-info\"><div class=\"cg-flow-top\"><span class=\"cg-flow-dot\" style=\"background:" + curCol + "\"></span><span class=\"cg-flow-name\">" + curName.replace(/</g,"&lt;") + "</span>" + (parts.cntAll > 1 ? "<span class=\"cg-flow-cnt\">" + parts.cntAll + "</span>" : "") + "</div><div class=\"cg-flow-sub\">" + subLine + "</div></div><span class=\"cg-flow-caret\">\u25B4</span></button>" +
+          "<button type=\"button\" class=\"cg-flow-max\" id=\"cgFlowMaxBtn\">\u2922</button>" +
+        "</div>" +
+        "<div class=\"cg-flow-mini-bar\"><button type=\"button\" class=\"cg-flow-svc-btn\" id=\"cgFlowSvcBtn\" title=\"" + (SVC_HEAD_LBL[lg] || SVC_HEAD_LBL.de) + "\"><span>" + curSvc.svcIcon + "</span><span class=\"cg-svc-lbl\">" + miniSvcTxt.replace(/</g,"&lt;") + "</span><span class=\"cg-svc-arr\">\u25BE</span></button><span class=\"cg-flow-mini-clock\" id=\"cgFlowMiniClock\">" + clockTxt + "</span></div>" +
+      "</div>";
+
+    dock.classList.add("is-show");
+    dock.classList.toggle("is-stack-open", dockStackOpen);
+    dock.classList.toggle("is-sym-open", dockSymOpen);
+    dock.classList.toggle("is-svc-open", dockSvcOpen);
+
+    function wireDynamicRows446(){
+      dock.querySelectorAll("[data-fs-day]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); dockUi446.day = b.getAttribute("data-fs-day") || "today"; dockUi446.page = 0; refreshStackOnly446(); }); });
+      dock.querySelectorAll("[data-fs-dept]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); dockUi446.dept = b.getAttribute("data-fs-dept") || "all"; dockUi446.page = 0; refreshStackOnly446(); }); });
+      dock.querySelectorAll("[data-fs-page]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); dockUi446.page = Number(b.getAttribute("data-fs-page") || 0); refreshStackOnly446(); }); });
+      dock.querySelectorAll("[data-fs-status]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); cycleSessionStatus446(Number(b.getAttribute("data-fs-status") || 0)); }); });
+      dock.querySelectorAll("[data-fs-pin]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); toggleSessionPinFav446(Number(b.getAttribute("data-fs-pin") || 0)); }); });
+      dock.querySelectorAll("[data-fs-unarch]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); restoreFromArchive446(Number(b.getAttribute("data-fs-unarch") || 0)); }); });
+      dock.querySelectorAll("[data-fs-open]").forEach(function(row){ row.addEventListener("click", function(e){ if (e.target.closest("[data-fs-del], [data-fs-pin], [data-fs-status], [data-fs-unarch]")) return; dockStackOpen = false; dockSymOpen = false; dockSvcOpen = false; switchToCustomerSession(Number(row.getAttribute("data-fs-open") || 0)); openWorkerSafely(); }); });
+      dock.querySelectorAll("[data-fs-del]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); deleteCustomerSession(Number(b.getAttribute("data-fs-del") || 0)); }); });
+      document.getElementById("cgFsArchDoneBtn")?.addEventListener("click", function(e){ e.stopPropagation(); archiveDoneSessions446(); });
+    }
+
+    function refreshStackOnly446(){
+      var p2 = buildStackParts446();
+      var elT = document.getElementById("cgFsTitleTxt"); if (elT) elT.textContent = p2.titleTxt;
+      var elD = document.getElementById("cgFsDayBar");   if (elD) elD.innerHTML = p2.dayBarHtml;
+      var elP = document.getElementById("cgFsDeptBar");  if (elP) elP.innerHTML = p2.deptBarHtml;
+      var elG = document.getElementById("cgFsPager");    if (elG) { elG.innerHTML = p2.pagerHtml; elG.classList.toggle("is-show", !!p2.pagerHtml); }
+      var elL = document.getElementById("cgFsListBody"); if (elL) elL.innerHTML = p2.rowsHtml;
+      var elF = document.getElementById("cgFsFootBar");  if (elF) elF.innerHTML = p2.footHtml;
+      wireDynamicRows446();
+    }
+
+    var sInp = document.getElementById("cgFsSearchInp");
+    if (sInp) {
+      sInp.addEventListener("click", function(e){ e.stopPropagation(); });
+      sInp.addEventListener("input", function(e){
+        dockUi446.query = e.target.value || "";
+        dockUi446.page = 0;
+        refreshStackOnly446();
+      });
+    }
+    document.getElementById("cgFsSearchClr")?.addEventListener("click", function(e){
+      e.stopPropagation(); dockUi446.query = ""; dockUi446.page = 0;
+      if (sInp) { sInp.value = ""; sInp.focus(); }
+      refreshStackOnly446();
+    });
+
+    document.getElementById("cgFlowSelectBtn")?.addEventListener("click", function(e){ e.stopPropagation(); dockSymOpen = false; dockSvcOpen = false; dockStackOpen = !dockStackOpen; dock.classList.remove("is-sym-open", "is-svc-open"); dock.classList.toggle("is-stack-open", dockStackOpen); });
+    document.getElementById("cgFlowSymBtn")?.addEventListener("click", function(e){ e.stopPropagation(); dockStackOpen = false; dockSvcOpen = false; dockSymOpen = !dockSymOpen; dock.classList.remove("is-stack-open", "is-svc-open"); dock.classList.toggle("is-sym-open", dockSymOpen); });
+    document.getElementById("cgFlowSvcBtn")?.addEventListener("click", function(e){ e.stopPropagation(); dockStackOpen = false; dockSymOpen = false; dockSvcOpen = !dockSvcOpen; dock.classList.remove("is-stack-open", "is-sym-open"); dock.classList.toggle("is-svc-open", dockSvcOpen); });
+    document.getElementById("cgFlowLogoOpen")?.addEventListener("click", function(e){ e.stopPropagation(); dockStackOpen = false; dockSymOpen = false; dockSvcOpen = false; openWorkerSafely(); });
+    document.getElementById("cgFlowMaxBtn")?.addEventListener("click", function(e){ e.stopPropagation(); dockStackOpen = false; dockSymOpen = false; dockSvcOpen = false; openWorkerSafely(); });
+    document.getElementById("cgFsAddBtn")?.addEventListener("click", function(e){ e.stopPropagation(); dockStackOpen = false; dockSymOpen = false; dockSvcOpen = false; createAndSwitchCustomerSession(); openWorkerSafely(); });
+    document.getElementById("cgFsLockBtn")?.addEventListener("click", function(e){ e.stopPropagation(); lockWorkerNow(); });
+    dock.querySelectorAll("[data-sym-pick]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); curSess().pinSymbol = b.getAttribute("data-sym-pick") || "auto"; dockSymOpen = false; persistMulti(); }); });
+    dock.querySelectorAll("[data-pin-svc]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); var nextSvc = b.getAttribute("data-pin-svc") || "teppich"; var s = curSess(); s.activeSvcId = nextSvc; uiState.editIdx = -1; uiState.previewIdx = -1; uiState.draft = makeBlankDraft(nextSvc); s.savedDraft = JSON.parse(JSON.stringify(uiState.draft)); dockSvcOpen = false; persistMulti(); }); });
+    wireDynamicRows446();
   }
   function switchToCustomerSession(idx){ if (idx < 0 || idx >= multi.sessions.length) return; saveCurrentDraftIntoSession(); multi.activeSessionIdx = idx; multi.sessions[idx].minimized = false; uiState.editIdx = -1; uiState.previewIdx = -1; uiState.draft = restoreSessionDraft(multi.sessions[idx]); persistMulti(); if (document.getElementById("cgWorkerProModal")?.classList.contains("is-open")) renderWorkerModal(); }
-  function createAndSwitchCustomerSession(){ var wt = wpT(); if (multi.sessions.length >= MAX_CUSTOMERS) { alert(wt.maxCustAlert); return; } saveCurrentDraftIntoSession(); var curLg = getWpLang(), used = multi.sessions.map(function(s){ return s.colorIdx; }), nextCol = multi.sessions.length % CUSTOMER_COLORS.length; for (var c = 0; c < CUSTOMER_COLORS.length; c++) { if (used.indexOf(c) === -1) { nextCol = c; break; } } var ns = makeNewCustomerSession(nextCol); ns.quoteLang = curLg; ns.pinSymbol = "auto"; multi.sessions.push(ns); switchToCustomerSession(multi.sessions.length - 1); }
+  function createAndSwitchCustomerSession(){ var wt = wpT(); if (multi.sessions.length >= MAX_CUSTOMERS) { alert(wt.maxCustAlert); return; } saveCurrentDraftIntoSession(); var curLg = getWpLang(), used = multi.sessions.map(function(s){ return s.colorIdx; }), nextCol = multi.sessions.length % CUSTOMER_COLORS.length; for (var c = 0; c < CUSTOMER_COLORS.length; c++) { if (used.indexOf(c) === -1) { nextCol = c; break; } } var ns = makeNewCustomerSession(nextCol); ns.quoteLang = curLg; ns.pinSymbol = "auto"; multi.sessions.push(ns); dockUi446.day = "today"; dockUi446.dept = "all"; dockUi446.query = ""; syncDockPageToIdx446(multi.sessions.length - 1); switchToCustomerSession(multi.sessions.length - 1); }
   async function deleteCustomerSession(idx){ if (idx < 0 || idx >= multi.sessions.length) return; var wt = wpT(), target = multi.sessions[idx], nm = (target.customerName || "").trim() || (wt.custPrefix + " #" + (idx + 1)); if ((target.items.length || (target.customerName || "").trim()) && !(await window.cgConfirmDialog(wt.confirmDelCust.replace("{name}", nm)))) return; if (multi.sessions.length === 1) { var lg = getWpLang(); multi.sessions[0] = makeNewCustomerSession(0); multi.sessions[0].quoteLang = lg; multi.sessions[0].pinSymbol = "auto"; multi.activeSessionIdx = 0; } else { multi.sessions.splice(idx, 1); if (multi.activeSessionIdx >= multi.sessions.length) multi.activeSessionIdx = multi.sessions.length - 1; } uiState.editIdx = -1; uiState.previewIdx = -1; uiState.draft = restoreSessionDraft(curSess()); persistMulti(); if (document.getElementById("cgWorkerProModal")?.classList.contains("is-open")) renderWorkerModal(); }
   function minimizeCurrentSession(){ setWorkerPersistedUnlocked(true); saveCurrentDraftIntoSession(); curSess().minimized = true; var ov = document.getElementById("cgWorkerProModal"); if (ov) ov.classList.remove("is-open"); dockStackOpen = false; dockSymOpen = false; dockSvcOpen = false; persistMulti(); renderMultiDock(); unlockPageScroll(); }
 
@@ -6546,26 +6911,109 @@ docAntikBullets: [
     document.getElementById("cgWpCopyBtn").addEventListener("click", function(){ var wt = wpT(), txt = buildRichWhatsAppText(); try { navigator.clipboard.writeText(txt); } catch (_) {} var b = document.getElementById("cgWpCopyBtn"); b.textContent = wt.copiedBtn; setTimeout(function(){ b.textContent = wpT().copyBtn; }, 1800); });
   }
   var modalCustMenuOpen = false;
-  function renderCustTabs(){
-    var el = document.getElementById("cgWpCustTabs"); if (!el) return;
-    var lg = getWpLang(), wt = wpT(lg);
-    var menuRows = multi.sessions.map(function(s, i){
-      var col = CUSTOMER_COLORS[s.colorIdx % CUSTOMER_COLORS.length], sum = computeSessionSummary(s, lg, null);
-      var name = (s.customerName || "").trim() || (wt.custPrefix + " #" + (i + 1));
-      var meta = s.items.length ? (s.items.length + " " + wt.posShort + " \u00B7 " + fmtMoney(sum.grand, lg)) : wt.openLbl;
-      return "<div class=\"cg-fs-item " + (i === multi.activeSessionIdx ? "is-cur" : "") + "\" style=\"--c-col:" + col + "\" data-csel-pick=\"" + i + "\"><div class=\"cg-fs-imain\"><span class=\"cg-fs-idot\"></span><div class=\"cg-fs-itxt\"><span class=\"cg-fs-iname\">" + name.replace(/</g,"&lt;") + "</span><span class=\"cg-fs-imeta\">" + meta + "</span></div></div><button type=\"button\" class=\"cg-fs-idel\" data-csel-del=\"" + i + "\">\u2715</button></div>";
-    }).join("");
-    var tabsHtml = multi.sessions.map(function(s, i){
-      var col = CUSTOMER_COLORS[s.colorIdx % CUSTOMER_COLORS.length], act = (i === multi.activeSessionIdx), name = (s.customerName || "").trim() || (wt.custPrefix + " #" + (i + 1)), cnt = s.items.length ? (" (" + s.items.length + ")") : "";
-      return "<button type=\"button\" class=\"cg-wp-ctab " + (act ? "is-active" : "") + "\" style=\"border-color:" + (act ? col : "") + "\" data-ctab=\"" + i + "\"><span class=\"cg-wp-cdot\" style=\"background:" + col + "\"></span><span>" + name.slice(0, 12).replace(/</g,"&lt;") + cnt + "</span>" + (multi.sessions.length > 1 ? "<span class=\"cg-wp-ctab-x\" data-cdel=\"" + i + "\">\u2715</span>" : "") + "</button>";
-    }).join("");
-    el.innerHTML = "<div class=\"cg-wp-csel-wrap\"><button type=\"button\" class=\"cg-wp-csel-btn\" id=\"cgWpCselBtn\">\uD83D\uDC65 " + multi.sessions.length + "/" + MAX_CUSTOMERS + " \u25BE</button><div class=\"cg-wp-csel-menu " + (modalCustMenuOpen ? "is-open" : "") + "\" id=\"cgWpCselMenu\">" + menuRows + "</div></div><div class=\"cg-wp-tabs-scroll\">" + tabsHtml + "</div>" + (multi.sessions.length < MAX_CUSTOMERS ? "<button type=\"button\" class=\"cg-wp-ctab-add\" id=\"cgWpAddCustTab\">" + wt.addCust + "</button>" : "");
-    document.getElementById("cgWpCselBtn")?.addEventListener("click", function(e){ e.stopPropagation(); modalCustMenuOpen = !modalCustMenuOpen; document.getElementById("cgWpCselMenu")?.classList.toggle("is-open", modalCustMenuOpen); });
-    el.querySelectorAll("[data-csel-pick]").forEach(function(r){ r.addEventListener("click", function(e){ if (e.target.closest("[data-csel-del]")) return; modalCustMenuOpen = false; switchToCustomerSession(Number(r.getAttribute("data-csel-pick") || 0)); }); });
-    el.querySelectorAll("[data-csel-del]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); modalCustMenuOpen = false; deleteCustomerSession(Number(b.getAttribute("data-csel-del") || 0)); }); });
-    el.querySelectorAll("[data-ctab]").forEach(function(b){ b.addEventListener("click", function(e){ if (e.target.closest("[data-cdel]")) return; modalCustMenuOpen = false; switchToCustomerSession(Number(b.getAttribute("data-ctab") || 0)); }); });
-    el.querySelectorAll("[data-cdel]").forEach(function(x){ x.addEventListener("click", function(e){ e.stopPropagation(); deleteCustomerSession(Number(x.getAttribute("data-cdel") || 0)); }); });
-    document.getElementById("cgWpAddCustTab")?.addEventListener("click", function(){ modalCustMenuOpen = false; createAndSwitchCustomerSession(); });
+  function renderCustTabs(){
+    var el = document.getElementById("cgWpCustTabs"); if (!el) return;
+    multi.sessions.forEach(normalizeSession446);
+    var lg = getWpLang(), wt = wpT(lg), t446 = d446T(lg);
+
+    // Aktive (nicht archivierte) Kunden sammeln; Pins nach vorn
+    var activeIdx = [];
+    var archCount = 0;
+    for (var i0 = 0; i0 < multi.sessions.length; i0++) {
+      if (multi.sessions[i0].archived) archCount++;
+      else activeIdx.push(i0);
+    }
+    activeIdx.sort(function(a, b){
+      var sa = multi.sessions[a], sb = multi.sessions[b];
+      if (!!sa.pinnedFav !== !!sb.pinnedFav) return sa.pinnedFav ? -1 : 1;
+      return a - b;
+    });
+
+    // Aktuellen 10er-Block fuer die Tab-Leiste bestimmen
+    var curPos = activeIdx.indexOf(multi.activeSessionIdx);
+    var totalBlocks = Math.max(1, Math.ceil(activeIdx.length / DOCK_PAGE_SIZE));
+    if (curPos >= 0 && !dockUi446._manualModalBlock) {
+      dockUi446.modalPage = Math.floor(curPos / DOCK_PAGE_SIZE);
+    }
+    dockUi446._manualModalBlock = false;
+    if (dockUi446.modalPage >= totalBlocks) dockUi446.modalPage = totalBlocks - 1;
+    if (dockUi446.modalPage < 0) dockUi446.modalPage = 0;
+    var blockSlice = activeIdx.slice(dockUi446.modalPage * DOCK_PAGE_SIZE, (dockUi446.modalPage + 1) * DOCK_PAGE_SIZE);
+
+    function buildModalMenuRows(qStr){
+      var q = String(qStr || "").trim().toLowerCase();
+      var list = activeIdx.filter(function(i){ return !q || sessionMatchesQuery446(multi.sessions[i], q); });
+      if (!list.length) return "<div class=\"cg-fs446-empty\">" + t446.emptyFilter + "</div>";
+      return list.map(function(i){
+        var s = multi.sessions[i];
+        var col = CUSTOMER_COLORS[s.colorIdx % CUSTOMER_COLORS.length], sum = computeSessionSummary(s, lg, null);
+        var name = (s.customerName || "").trim() || (wt.custPrefix + " #" + (i + 1));
+        var meta = s.items.length ? (s.items.length + " " + wt.posShort + " \u00B7 " + fmtMoney(sum.grand, lg)) : wt.openLbl;
+        var stCls = s.status === "done" ? "is-done" : (s.status === "sent" ? "is-sent" : "is-open");
+        var bdgs = (s.sentPng ? " <span class=\"cg-fs446-bdg is-png\">\u2713PNG</span>" : "") + (s.sentWa ? " <span class=\"cg-fs446-bdg is-wa\">\u2713WA</span>" : "") + (s.hasAppt ? " <span class=\"cg-fs446-bdg is-appt\">\uD83D\uDCC5</span>" : "");
+        return "<div class=\"cg-fs-item " + (i === multi.activeSessionIdx ? "is-cur" : "") + (s.pinnedFav ? " is-fav446" : "") + "\" style=\"--c-col:" + col + "\" data-csel-pick=\"" + i + "\">" +
+          "<div class=\"cg-fs-imain\"><span class=\"cg-fs-idot\"></span><div class=\"cg-fs-itxt\"><span class=\"cg-fs-iname\">" + (s.pinnedFav ? "\uD83D\uDCCC " : "") + name.replace(/</g,"&lt;") + "</span><span class=\"cg-fs-imeta\">" + meta + bdgs + "</span></div></div>" +
+          "<div class=\"cg-fs-iright\"><button type=\"button\" class=\"cg-fs446-st " + stCls + "\" data-csel-st=\"" + i + "\"></button><button type=\"button\" class=\"cg-fs-ipin " + (s.pinnedFav ? "is-pinned" : "") + "\" data-csel-pin=\"" + i + "\">\uD83D\uDCCC</button><button type=\"button\" class=\"cg-fs-idel\" data-csel-del=\"" + i + "\">\u2715</button></div>" +
+        "</div>";
+      }).join("");
+    }
+
+    var blockNavHtml = "";
+    if (totalBlocks > 1) {
+      blockNavHtml = "<div class=\"cg-wp446-blknav\">";
+      for (var bp = 0; bp < totalBlocks; bp++) {
+        var bFrom = bp * DOCK_PAGE_SIZE + 1, bTo = Math.min((bp + 1) * DOCK_PAGE_SIZE, activeIdx.length);
+        blockNavHtml += "<button type=\"button\" class=\"cg-wp446-blkbtn " + (bp === dockUi446.modalPage ? "is-on" : "") + "\" data-mblk=\"" + bp + "\">" + bFrom + "\u2013" + bTo + "</button>";
+      }
+      blockNavHtml += "</div>";
+    }
+
+    var tabsHtml = blockSlice.map(function(i){
+      var s = multi.sessions[i];
+      var col = CUSTOMER_COLORS[s.colorIdx % CUSTOMER_COLORS.length], act = (i === multi.activeSessionIdx), name = (s.customerName || "").trim() || (wt.custPrefix + " #" + (i + 1)), cnt = s.items.length ? (" (" + s.items.length + ")") : "";
+      var stDot = s.status === "done" ? "#22c55e" : (s.status === "sent" ? "#f59e0b" : col);
+      return "<button type=\"button\" class=\"cg-wp-ctab " + (act ? "is-active" : "") + "\" style=\"border-color:" + (act ? col : "") + "\" data-ctab=\"" + i + "\"><span class=\"cg-wp-cdot\" style=\"background:" + stDot + "\"></span><span>" + (s.pinnedFav ? "\uD83D\uDCCC" : "") + name.slice(0, 12).replace(/</g,"&lt;") + cnt + "</span>" + (multi.sessions.length > 1 ? "<span class=\"cg-wp-ctab-x\" data-cdel=\"" + i + "\">\u2715</span>" : "") + "</button>";
+    }).join("");
+
+    var btnLbl = totalBlocks > 1
+      ? ("\uD83D\uDC65 " + activeIdx.length + " \u00B7 B" + (dockUi446.modalPage + 1) + " \u25BE")
+      : ("\uD83D\uDC65 " + activeIdx.length + "/" + DOCK_PAGE_SIZE + " \u25BE");
+
+    el.innerHTML =
+      "<div class=\"cg-wp-csel-wrap\">" +
+        "<button type=\"button\" class=\"cg-wp-csel-btn\" id=\"cgWpCselBtn\">" + btnLbl + "</button>" +
+        "<div class=\"cg-wp-csel-menu " + (modalCustMenuOpen ? "is-open" : "") + "\" id=\"cgWpCselMenu\">" +
+          (activeIdx.length >= 4 ? "<div class=\"cg-fs446-searchwrap is-modal\"><span class=\"cg-fs446-sico\">\uD83D\uDD0D</span><input type=\"search\" class=\"cg-fs446-search\" id=\"cgWpCselSearch\" placeholder=\"" + t446.searchPh + "\" value=\"" + dockUi446.modalQuery.replace(/"/g, "&quot;") + "\" autocomplete=\"off\"></div>" : "") +
+          "<div id=\"cgWpCselRows\">" + buildModalMenuRows(dockUi446.modalQuery) + "</div>" +
+          (archCount > 0 ? "<div class=\"cg-fs446-archinfo\">\uD83D\uDCE6 " + archCount + " " + t446.archive + "</div>" : "") +
+        "</div>" +
+      "</div>" +
+      blockNavHtml +
+      "<div class=\"cg-wp-tabs-scroll\">" + tabsHtml + "</div>" +
+      (multi.sessions.length < MAX_CUSTOMERS ? "<button type=\"button\" class=\"cg-wp-ctab-add\" id=\"cgWpAddCustTab\">" + wt.addCust + "</button>" : "");
+
+    function wireModalMenuRows(){
+      el.querySelectorAll("[data-csel-pick]").forEach(function(r){ r.addEventListener("click", function(e){ if (e.target.closest("[data-csel-del], [data-csel-st], [data-csel-pin]")) return; modalCustMenuOpen = false; switchToCustomerSession(Number(r.getAttribute("data-csel-pick") || 0)); }); });
+      el.querySelectorAll("[data-csel-st]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); cycleSessionStatus446(Number(b.getAttribute("data-csel-st") || 0)); }); });
+      el.querySelectorAll("[data-csel-pin]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); toggleSessionPinFav446(Number(b.getAttribute("data-csel-pin") || 0)); }); });
+      el.querySelectorAll("[data-csel-del]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); modalCustMenuOpen = false; deleteCustomerSession(Number(b.getAttribute("data-csel-del") || 0)); }); });
+    }
+
+    document.getElementById("cgWpCselBtn")?.addEventListener("click", function(e){ e.stopPropagation(); modalCustMenuOpen = !modalCustMenuOpen; document.getElementById("cgWpCselMenu")?.classList.toggle("is-open", modalCustMenuOpen); });
+    var mSearch = document.getElementById("cgWpCselSearch");
+    if (mSearch) {
+      mSearch.addEventListener("click", function(e){ e.stopPropagation(); });
+      mSearch.addEventListener("input", function(e){
+        dockUi446.modalQuery = e.target.value || "";
+        var rw = document.getElementById("cgWpCselRows");
+        if (rw) { rw.innerHTML = buildModalMenuRows(dockUi446.modalQuery); wireModalMenuRows(); }
+      });
+    }
+    el.querySelectorAll("[data-mblk]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); dockUi446.modalPage = Number(b.getAttribute("data-mblk") || 0); dockUi446._manualModalBlock = true; renderCustTabs(); }); });
+    el.querySelectorAll("[data-ctab]").forEach(function(b){ b.addEventListener("click", function(e){ if (e.target.closest("[data-cdel]")) return; modalCustMenuOpen = false; switchToCustomerSession(Number(b.getAttribute("data-ctab") || 0)); }); });
+    el.querySelectorAll("[data-cdel]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); modalCustMenuOpen = false; deleteCustomerSession(Number(b.getAttribute("data-cdel") || 0)); }); });
+    document.getElementById("cgWpAddCustTab")?.addEventListener("click", function(e){ e.stopPropagation(); modalCustMenuOpen = false; createAndSwitchCustomerSession(); });
+    wireModalMenuRows();
   }
   function updateAddrTogBadge(){ var s = curSess(), b = document.getElementById("cgWpAddrTog"); if (!b) return; var has = !!(s.customerNo.trim() || getFullAddressStr(s)); b.classList.toggle("is-active", uiState.addrOpen); b.classList.toggle("has-data", has); b.textContent = has ? "\uD83D\uDCCD \u2713" : (uiState.addrOpen ? "\uD83D\uDCCD \u2212" : "\uD83D\uDCCD +"); }
   function updateWorkerListTitle(){ var s = curSess(), wt = wpT(getWpLang(s)), el = document.getElementById("cgWpListTitle"); if (!el) return; var tag = [(s.customerName || "").trim(), (s.customerNo || "").trim() ? ("#" + s.customerNo.trim()) : ""].filter(Boolean).join(" \u00B7 "); el.textContent = tag ? (wt.listTitle + " \u00B7 " + tag) : wt.listTitle; }

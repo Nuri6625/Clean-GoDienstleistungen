@@ -6419,13 +6419,27 @@ docAntikBullets: [
     var curSvc = getSessionServiceInfo(cur, lg), curSym = getSessionSymbolMeta(cur, lg), svcsList = getAllServicesList();
     var todayKey = getDayKey446(0), yestKey = getDayKey446(-1);
 
-    function stripLegacyV341(){
+    function stripLegacyAndFitStack(){
       var sm = document.getElementById("cgFlowStackMenu");
       if (!sm) return;
       sm.querySelectorAll(".cg-v341-st-dot").forEach(function(n){ n.remove(); });
       sm.querySelectorAll(".cg-v341-dock-row, .cg-v341-row-l, .cg-v341-row-r").forEach(function(n){
         n.classList.remove("cg-v341-dock-row", "cg-v341-row-l", "cg-v341-row-r");
       });
+      if (!dockStackOpen) return;
+      // Sicherstellen, dass das breitere Popup nie rechts oder links aus dem Handy-Bildschirm ragt
+      sm.style.removeProperty("margin-left");
+      var vw = window.innerWidth || document.documentElement.clientWidth || 390;
+      var rect = sm.getBoundingClientRect();
+      if (rect && rect.width > 0) {
+        if (rect.right > vw - 8) {
+          var shift = Math.ceil(rect.right - (vw - 8));
+          sm.style.setProperty("margin-left", (-shift) + "px", "important");
+        } else if (rect.left < 8) {
+          var shiftR = Math.ceil(8 - rect.left);
+          sm.style.setProperty("margin-left", shiftR + "px", "important");
+        }
+      }
     }
 
     function buildStackParts446(){
@@ -6506,16 +6520,24 @@ docAntikBullets: [
                "<button type=\"button\" class=\"cg-fs-ipin " + (s.pinnedFav ? "is-pinned" : "") + "\" data-fs-pin=\"" + idx + "\" title=\"" + t446.pinFavTip + "\" aria-label=\"" + t446.pinFavTip + "\">\uD83D\uDCCC</button>" +
                "<button type=\"button\" class=\"cg-fs-idel\" data-fs-del=\"" + idx + "\">\u2715</button>");
 
-          return "<div class=\"cg-fs-item " + (isCur ? "is-cur" : "") + (s.pinnedFav ? " is-fav447" : "") + "\" style=\"--c-col:" + col + "\" data-fs-open=\"" + idx + "\">" +
-            "<div class=\"cg-fs-imain\">" +
-              "<span class=\"cg-fs-idot\"></span>" +
-              "<span class=\"cg-fs-isym\">" + sSym.ico + "</span>" +
-              "<div class=\"cg-fs-itxt\">" +
-                "<span class=\"cg-fs-iname\"><span class=\"cg-fs447-nm\">" + name.replace(/</g,"&lt;") + "</span><span class=\"cg-fs-isvc\">" + sSvc.text.replace(/</g,"&lt;") + "</span></span>" +
-                "<span class=\"cg-fs-imeta\"><span class=\"cg-fs447-mtxt\">" + meta.replace(/</g,"&lt;") + "</span>" + badges + "</span>" +
+          // 2-zeilige kompakte Karte: Zeile 1 = voller Kundenname + Preis, Zeile 2 = Abteilung/Meta + Aktionen
+          return "<div class=\"cg-fs-item cg-fs448-card " + (isCur ? "is-cur" : "") + (s.pinnedFav ? " is-fav447" : "") + "\" style=\"--c-col:" + col + "\" data-fs-open=\"" + idx + "\">" +
+            "<div class=\"cg-fs448-r1\">" +
+              "<div class=\"cg-fs448-r1l\">" +
+                "<span class=\"cg-fs-idot\"></span>" +
+                "<span class=\"cg-fs-isym\">" + sSym.ico + "</span>" +
+                "<span class=\"cg-fs448-nm\">" + name.replace(/</g,"&lt;") + "</span>" +
               "</div>" +
+              "<span class=\"cg-fs-iprice\">" + priceTxt + "</span>" +
             "</div>" +
-            "<div class=\"cg-fs-iright\"><span class=\"cg-fs-iprice\">" + priceTxt + "</span>" + rightCtrl + "</div>" +
+            "<div class=\"cg-fs448-r2\">" +
+              "<div class=\"cg-fs448-r2l\">" +
+                "<span class=\"cg-fs-isvc\">" + sSvc.text.replace(/</g,"&lt;") + "</span>" +
+                "<span class=\"cg-fs448-mtxt\">" + meta.replace(/</g,"&lt;") + "</span>" +
+                badges +
+              "</div>" +
+              "<div class=\"cg-fs-iright\">" + rightCtrl + "</div>" +
+            "</div>" +
           "</div>";
         }).join("");
       }
@@ -6547,7 +6569,7 @@ docAntikBullets: [
     var showSearch = (multi.sessions.length >= 4 || !!dockUi446.query);
 
     dock.innerHTML =
-      "<div class=\"cg-flow-stack cg-fs447-pro\" id=\"cgFlowStackMenu\">" +
+      "<div class=\"cg-flow-stack cg-fs447-pro cg-fs448-pro\" id=\"cgFlowStackMenu\">" +
         "<div class=\"cg-fs-head\"><span class=\"cg-fs-title\" id=\"cgFsTitleTxt\">" + parts.titleTxt + "</span><div class=\"cg-fs-hacts\">" + (multi.sessions.length < MAX_CUSTOMERS ? "<button type=\"button\" class=\"cg-fs-add\" id=\"cgFsAddBtn\">" + wt.addNew + "</button>" : "") + "<button type=\"button\" class=\"cg-fs-lock\" id=\"cgFsLockBtn\">" + wt.lockBtn + "</button></div></div>" +
         "<section class=\"cg-fs447-tools\" id=\"cgFsTools447\">" +
           "<nav class=\"cg-fs447-daybar\" id=\"cgFsDayBar\">" + parts.dayBarHtml + "</nav>" +
@@ -6586,7 +6608,7 @@ docAntikBullets: [
       dock.querySelectorAll("[data-fs-open]").forEach(function(row){ row.addEventListener("click", function(e){ if (e.target.closest("[data-fs-del], [data-fs-pin], [data-fs-status], [data-fs-unarch]")) return; dockStackOpen = false; dockSymOpen = false; dockSvcOpen = false; switchToCustomerSession(Number(row.getAttribute("data-fs-open") || 0)); openWorkerSafely(); }); });
       dock.querySelectorAll("[data-fs-del]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); deleteCustomerSession(Number(b.getAttribute("data-fs-del") || 0)); }); });
       document.getElementById("cgFsArchDoneBtn")?.addEventListener("click", function(e){ e.stopPropagation(); archiveDoneSessions446(); });
-      stripLegacyV341();
+      stripLegacyAndFitStack();
     }
 
     function refreshStackOnly446(){
@@ -6615,7 +6637,7 @@ docAntikBullets: [
       refreshStackOnly446();
     });
 
-    document.getElementById("cgFlowSelectBtn")?.addEventListener("click", function(e){ e.stopPropagation(); dockSymOpen = false; dockSvcOpen = false; dockStackOpen = !dockStackOpen; dock.classList.remove("is-sym-open", "is-svc-open"); dock.classList.toggle("is-stack-open", dockStackOpen); stripLegacyV341(); });
+    document.getElementById("cgFlowSelectBtn")?.addEventListener("click", function(e){ e.stopPropagation(); dockSymOpen = false; dockSvcOpen = false; dockStackOpen = !dockStackOpen; dock.classList.remove("is-sym-open", "is-svc-open"); dock.classList.toggle("is-stack-open", dockStackOpen); requestAnimationFrame(stripLegacyAndFitStack); });
     document.getElementById("cgFlowSymBtn")?.addEventListener("click", function(e){ e.stopPropagation(); dockStackOpen = false; dockSvcOpen = false; dockSymOpen = !dockSymOpen; dock.classList.remove("is-stack-open", "is-svc-open"); dock.classList.toggle("is-sym-open", dockSymOpen); });
     document.getElementById("cgFlowSvcBtn")?.addEventListener("click", function(e){ e.stopPropagation(); dockStackOpen = false; dockSymOpen = false; dockSvcOpen = !dockSvcOpen; dock.classList.remove("is-stack-open", "is-sym-open"); dock.classList.toggle("is-svc-open", dockSvcOpen); });
     document.getElementById("cgFlowLogoOpen")?.addEventListener("click", function(e){ e.stopPropagation(); dockStackOpen = false; dockSymOpen = false; dockSvcOpen = false; openWorkerSafely(); });
@@ -6625,7 +6647,7 @@ docAntikBullets: [
     dock.querySelectorAll("[data-sym-pick]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); curSess().pinSymbol = b.getAttribute("data-sym-pick") || "auto"; dockSymOpen = false; persistMulti(); }); });
     dock.querySelectorAll("[data-pin-svc]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); var nextSvc = b.getAttribute("data-pin-svc") || "teppich"; var s = curSess(); s.activeSvcId = nextSvc; uiState.editIdx = -1; uiState.previewIdx = -1; uiState.draft = makeBlankDraft(nextSvc); s.savedDraft = JSON.parse(JSON.stringify(uiState.draft)); dockSvcOpen = false; persistMulti(); }); });
     wireDynamicRows446();
-    requestAnimationFrame(stripLegacyV341);
+    requestAnimationFrame(stripLegacyAndFitStack);
   }
   function switchToCustomerSession(idx){ if (idx < 0 || idx >= multi.sessions.length) return; saveCurrentDraftIntoSession(); multi.activeSessionIdx = idx; multi.sessions[idx].minimized = false; uiState.editIdx = -1; uiState.previewIdx = -1; uiState.draft = restoreSessionDraft(multi.sessions[idx]); persistMulti(); if (document.getElementById("cgWorkerProModal")?.classList.contains("is-open")) renderWorkerModal(); }
   function createAndSwitchCustomerSession(){ var wt = wpT(); if (multi.sessions.length >= MAX_CUSTOMERS) { alert(wt.maxCustAlert); return; } saveCurrentDraftIntoSession(); var curLg = getWpLang(), used = multi.sessions.map(function(s){ return s.colorIdx; }), nextCol = multi.sessions.length % CUSTOMER_COLORS.length; for (var c = 0; c < CUSTOMER_COLORS.length; c++) { if (used.indexOf(c) === -1) { nextCol = c; break; } } var ns = makeNewCustomerSession(nextCol); ns.quoteLang = curLg; ns.pinSymbol = "auto"; multi.sessions.push(ns); dockUi446.day = "today"; dockUi446.dept = "all"; dockUi446.query = ""; syncDockPageToIdx446(multi.sessions.length - 1); switchToCustomerSession(multi.sessions.length - 1); }

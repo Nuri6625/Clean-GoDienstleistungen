@@ -3843,3 +3843,241 @@ html[data-theme="dark"] .cg-wp446-blkbtn {
   }
 }
 /* === /CG_V447_DOCK_PRO_MASTER_CSS === */
+
+/* === CG_V448_KOMPAKT_PRO_CSS === */
+
+/* 1) OFFENES PIN-DOCK: Volle Breite (nie auf 220px gequetscht) + 2-Zeilen-Kundenkarte */
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs448-pro {
+  width: min(338px, calc(100vw - 16px)) !important;
+  min-width: min(296px, calc(100vw - 16px)) !important;
+  max-width: calc(100vw - 16px) !important;
+  right: auto !important;
+  padding: 8px 9px !important;
+  border-radius: 16px !important;
+}
+html body #cgWpMultiDock.is-align-right #cgFlowStackMenu.cg-fs448-pro {
+  left: auto !important;
+  right: 0 !important;
+}
+
+/* Kompaktere Werkzeug-Leiste im Dock (alle Filter direkt sichtbar ohne Abschneiden) */
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs448-pro > .cg-fs-head {
+  padding: 0 2px 6px !important;
+  margin: 0 0 6px !important;
+}
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs448-pro > .cg-fs447-tools {
+  gap: 5px !important;
+  padding: 6px 7px !important;
+  margin: 0 0 6px !important;
+  border-radius: 11px !important;
+}
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs448-pro .cg-fs447-tab,
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs448-pro .cg-fs447-chip,
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs448-pro .cg-fs447-blk {
+  height: 22px !important;
+  padding: 0 7.5px !important;
+  font-size: 10px !important;
+}
+
+/* 2-Zeilen-Kundenkarte: Zeile 1 = Name + Preis | Zeile 2 = Abteilung + Meta + Ampel/Pin/X */
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs448-pro .cg-fs-item.cg-fs448-card {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  min-height: 0 !important;
+  padding: 6px 8px 6px 9px !important;
+  border-radius: 11px !important;
+}
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs448-pro .cg-fs448-r1 {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs448-pro .cg-fs448-r1l {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs448-pro .cg-fs448-nm {
+  display: block !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  font-size: 12.2px !important;
+  font-weight: 800 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  color: #0f172a !important;
+}
+html[data-theme="dark"] body #cgWpMultiDock #cgFlowStackMenu.cg-fs448-pro .cg-fs448-nm {
+  color: #f8fafc !important;
+}
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs448-pro .cg-fs448-r2 {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs448-pro .cg-fs448-r2l {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 4px !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs448-pro .cg-fs448-mtxt {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  font-size: 9.8px !important;
+  font-weight: 600 !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  color: #475569 !important;
+}
+html[data-theme="dark"] body #cgWpMultiDock #cgFlowStackMenu.cg-fs448-pro .cg-fs448-mtxt {
+  color: #94a3b8 !important;
+}
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs448-pro .cg-fs-ipin,
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs448-pro .cg-fs-idel,
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs448-pro .cg-fs447-unarch {
+  width: 21px !important;
+  height: 21px !important;
+  min-width: 21px !important;
+  max-width: 21px !important;
+  flex: 0 0 21px !important;
+  font-size: 10px !important;
+  border-radius: 6px !important;
+}
+
+/* 2) MITARBEITER-RECHNER: WHATSAPP-SYMBOL IMMER SICHTBAR (#cgWpWaBtn & .is-wa) */
+#cgWorkerProModal #cgWpWaBtn,
+#cgWpPngModal #cgPngShareBtn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  color: #ffffff !important;
+}
+#cgWorkerProModal #cgWpWaBtn svg,
+#cgWorkerProModal .cg-wp-btn.is-wa svg,
+#cgWpPngModal .cg-wp-btn.is-wa svg {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  min-height: 20px !important;
+  max-width: 22px !important;
+  max-height: 22px !important;
+  display: block !important;
+  flex-shrink: 0 !important;
+  fill: #ffffff !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* 3) SCHMALE, KOMPAKTE TEPPICH-AUFTRAGSLISTE (DESKTOP & MOBIL, OHNE INFO-VERLUST!) */
+#cgWorkerProModal [data-cg448-orderbox="1"] {
+  padding: 7px 9px !important;
+  border-radius: 13px !important;
+}
+#cgWorkerProModal [data-cg448-orderhead="1"] {
+  margin-bottom: 5px !important;
+  padding-bottom: 4px !important;
+}
+#cgWorkerProModal [data-cg448-orderlist="1"] {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+}
+#cgWorkerProModal [data-cg448-orderitem="1"] {
+  padding: 5px 8px !important;
+  margin: 0 !important;
+  border-radius: 10px !important;
+  min-height: 0 !important;
+  gap: 2px !important;
+  line-height: 1.16 !important;
+}
+#cgWorkerProModal [data-cg448-orderitem="1"] > div {
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  gap: 5px !important;
+  align-items: center !important;
+}
+#cgWorkerProModal [data-cg448-orderitem="1"] strong,
+#cgWorkerProModal [data-cg448-orderitem="1"] b {
+  font-size: 11.6px !important;
+  line-height: 1.16 !important;
+}
+#cgWorkerProModal [data-cg448-orderitem="1"] small,
+#cgWorkerProModal [data-cg448-orderitem="1"] .cg-wp-isub,
+#cgWorkerProModal [data-cg448-orderitem="1"] .cg-wp-imeta {
+  font-size: 10.2px !important;
+  line-height: 1.15 !important;
+}
+#cgWorkerProModal [data-cg448-orderitem="1"] button {
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px !important;
+  min-height: 22px !important;
+  padding: 0 !important;
+  border-radius: 6px !important;
+  font-size: 10.5px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+@media (max-width: 640px) {
+  html body #cgWpMultiDock #cgFlowStackMenu.cg-fs448-pro {
+    width: min(322px, calc(100vw - 14px)) !important;
+    min-width: min(286px, calc(100vw - 14px)) !important;
+    padding: 7px 8px !important;
+  }
+  html body #cgWpMultiDock #cgFlowStackMenu.cg-fs448-pro .cg-fs448-nm {
+    font-size: 11.8px !important;
+  }
+  #cgWorkerProModal [data-cg448-orderbox="1"] {
+    padding: 6px 7px !important;
+  }
+  #cgWorkerProModal [data-cg448-orderitem="1"] {
+    padding: 4.5px 7px !important;
+    gap: 2px !important;
+  }
+  #cgWorkerProModal [data-cg448-orderitem="1"] strong,
+  #cgWorkerProModal [data-cg448-orderitem="1"] b {
+    font-size: 11px !important;
+  }
+  #cgWorkerProModal [data-cg448-orderitem="1"] small,
+  #cgWorkerProModal [data-cg448-orderitem="1"] .cg-wp-isub,
+  #cgWorkerProModal [data-cg448-orderitem="1"] .cg-wp-imeta {
+    font-size: 9.6px !important;
+  }
+  #cgWorkerProModal [data-cg448-orderitem="1"] button {
+    width: 21px !important;
+    height: 21px !important;
+    min-width: 21px !important;
+    min-height: 21px !important;
+    font-size: 10px !important;
+  }
+}
+/* === /CG_V448_KOMPAKT_PRO_CSS === */

@@ -800,9 +800,9 @@
 </script>
 
   <!-- EINZIGES HOCHWERTIGES STYLESHEET v62 ULTRA -->
-  <link rel="preload" as="style" href="./core/cleango-base-bundle.css?v=416">
+  <link rel="preload" as="style" href="./core/cleango-base-bundle.css?v=440">
   <link rel="preload" as="style" href="./core/cleango-features-master.css?v=416">
-  <link id="cg-core-css" rel="stylesheet" href="./core/cleango-base-bundle.css?v=416">
+  <link id="cg-core-css" rel="stylesheet" href="./core/cleango-base-bundle.css?v=440">
 
 <!-- CG_V161_EARLY_HEAD_START -->
 <style>
@@ -984,7 +984,7 @@ overflow:auto !important;
   <style id="cgV346CriticalSplashLock">html.cg-v346-splash-lock,html.cg-v346-splash-lock body{overflow:hidden!important;scrollbar-gutter:auto!important;scrollbar-width:none!important}html.cg-v346-splash-lock::-webkit-scrollbar,html.cg-v346-splash-lock body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}html.cg-v346-splash-lock body{padding-right:var(--cg-v346-sbw,0px)!important}html.cg-v346-splash-lock #cgAufbauSplash{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;margin:0!important;overflow:hidden!important;z-index:2147483600!important}</style>
   <script id="cgV346SplashLockBoot">(function(){try{if(document.documentElement.classList.contains("cg-v158-no-splash")||window.__cgSkipSplashReturn)return;var sbw=0,p=document.createElement("div");p.style.cssText="position:fixed;top:-9999px;left:-9999px;width:80px;height:80px;overflow-y:scroll;visibility:hidden;pointer-events:none;";document.documentElement.appendChild(p);sbw=Math.max(0,Math.min(30,p.offsetWidth-p.clientWidth));document.documentElement.removeChild(p);document.documentElement.style.setProperty("--cg-v346-sbw",sbw+"px");document.documentElement.classList.add("cg-v346-splash-lock");}catch(_){}})();</script>
   <meta name="application-name" content="C&Go Berlin">
-  <script src="./core/cleango-launch-gate.js?v=428" defer></script>
+  <script src="./core/cleango-launch-gate.js?v=440" defer></script>
     <style id="cgTapNoHighlight">html,body,*,*::before,*::after{-webkit-tap-highlight-color:transparent !important;} a:focus:not(:focus-visible),button:focus:not(:focus-visible),[role="button"]:focus{outline:none !important;}</style>
 </head>
 <body>
@@ -2944,7 +2944,7 @@ overflow:auto !important;
 
   <!-- EINZIGES MODULARES JAVASCRIPT v62 ULTRA -->
   <script id="cgV400Copyright2027Migrate">(function(){try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!k||!/cg|clean|state|brand|edit/i.test(k))continue;var v=localStorage.getItem(k);if(!v||v.indexOf("2026")===-1)continue;var nv=v.replace(/((?:©|\\u00A9|&copy;)?\s*)2026(\s+Clean(?:&|&amp;|\\u0026)Go)/g,"$12027$2").replace(/("copyrightText"\s*:\s*"[^"]*?)2026([^"]*")/g,"$12027$2").replace(/("footer-copyright"\s*:\s*"[^"]*?)2026([^"]*")/g,"$12027$2");if(nv!==v)localStorage.setItem(k,nv);}}catch(_){}})();</script>
-<script id="cg-core-js" src="./core/cleango-core-bundle.js?v=416"></script>
+<script id="cg-core-js" src="./core/cleango-core-bundle.js?v=440"></script>
 
 <!-- CG_V138_START -->
 <aside id="cgCookieBarV101" class="cg-flow-ck" role="dialog" aria-label="Cookie-Einstellungen">
@@ -2986,9 +2986,9 @@ overflow:auto !important;
   </div>
 </aside>
 
-<script src="./core/cleango-modules-bundle.js?v=416"></script>
+<script src="./core/cleango-modules-bundle.js?v=440"></script>
 <script src="./firebase-config.js"></script>
-<script src="./core/cleango-runtime-bundle.js?v=416"></script>
+<script src="./core/cleango-runtime-bundle.js?v=440"></script>
 
 <!-- CG_V287_SPLASH_FAILSAFE_START -->
   <script>
@@ -3311,7 +3311,7 @@ overflow:auto !important;
     try { forceBrandColorsEverywhere(); } catch(e) {}
     try { patchFooterAndLinks(); } catch(e) {}
     try { fixQuoteModalButtons(); } catch(e) {}
-    try { ensureOfferCtaButton(); } catch(e) {}
+    /* Button jetzt nativ in cleango-modules-bundle.js */
   }
 
   function schedule(){
@@ -3374,6 +3374,84 @@ overflow:auto !important;
   setTimeout(applyRubin, 1200);
   try { new MutationObserver(function(){ setTimeout(applyRubin, 150); }).observe(document.documentElement, { childList: true, subtree: true }); } catch(e) {}
 })();
+</script>
+
+<script id="cgMobileAutoFit440">
+(function(){
+  var timer = null;
+  var SELECTORS = [
+    '.cg-v283-hvb-name',
+    '.cg-v212-one-liner',
+    '#leistungen .sec-title',
+    '.sec-head .sec-title',
+    '#cgCompanyPhotosView .cg-fp-card-title',
+    '.plz-title'
+  ];
+
+  function minPxFor(el){
+    if (el.classList.contains('sec-title')) return 17;
+    if (el.classList.contains('cg-v283-hvb-name')) return 9.5;
+    if (el.classList.contains('cg-v212-one-liner')) return 10;
+    if (el.classList.contains('cg-fp-card-title')) return 9.8;
+    return 10.5;
+  }
+
+  function fitOne(el){
+    if (!el || el.offsetParent === null) return;
+    if (el.closest && el.closest('#cgLaunchGate')) return;
+    if (el.getAttribute('data-cg-fit-orig')) {
+      el.style.fontSize = el.getAttribute('data-cg-fit-orig');
+    } else {
+      el.setAttribute('data-cg-fit-orig', el.style.fontSize || '');
+    }
+
+    var vw = window.innerWidth || document.documentElement.clientWidth || 390;
+    var rect = el.getBoundingClientRect();
+    var overflowsBox = (el.scrollWidth > el.clientWidth + 1.5);
+    var overflowsScreen = (rect.right > vw - 6);
+    if (!overflowsBox && !overflowsScreen) return;
+
+    var cur = parseFloat(window.getComputedStyle(el).fontSize) || 14;
+    var minPx = minPxFor(el);
+    var guard = 0;
+    while (cur > minPx && guard < 18) {
+      cur = Math.max(minPx, +(cur - 0.5).toFixed(2));
+      el.style.setProperty('font-size', cur + 'px', 'important');
+      rect = el.getBoundingClientRect();
+      if (el.scrollWidth <= el.clientWidth + 1 && rect.right <= vw - 6) break;
+      guard++;
+    }
+
+    // Sicherheitsnetz fuer extrem schmale Displays (<350px) beim One-Liner: lieber sauber umbrechen statt abschneiden
+    if (el.classList.contains('cg-v212-one-liner') && (el.scrollWidth > el.clientWidth + 2 || el.getBoundingClientRect().right > vw - 6)) {
+      el.style.setProperty('white-space', 'normal', 'important');
+      el.style.setProperty('border-radius', '12px', 'important');
+    }
+  }
+
+  function runFit(){
+    timer = null;
+    if ((window.innerWidth || 999) > 768) return;
+    var list = document.querySelectorAll(SELECTORS.join(','));
+    for (var i = 0; i < list.length; i++) fitOne(list[i]);
+  }
+
+  function sched(ms){
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(runFit, ms || 120);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ sched(150); });
+  else sched(150);
+  window.addEventListener('load', function(){ sched(250); });
+  window.addEventListener('resize', function(){ sched(140); });
+  window.addEventListener('orientationchange', function(){ sched(240); });
+  setTimeout(runFit, 900);
+  setTimeout(runFit, 2200);
+  try {
+    new MutationObserver(function(){ sched(180); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  } catch(e) {}
+})();
 </script>
 </body>
 </html>

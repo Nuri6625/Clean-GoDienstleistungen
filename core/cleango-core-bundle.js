@@ -423,13 +423,13 @@
         if (valEl)  valEl.textContent  = "ca. " + priceStr;
         if (waBtn) {
           var msgP = cfg.waIntro + "\n\u2022 " + tObj.name + "\n\u2022 " + qty + "x (" + w + " \u00d7 " + h + " cm)\n\u2022 Richtpreis: ca. " + priceStr;
-          waBtn.href = "https://wa.me/4917664179293?text=" + encodeURIComponent(msgP);
+          waBtn.href = "https://wa.me/4917687450322?text=" + encodeURIComponent(msgP);
         }
       } else {
         if (metaEl) metaEl.textContent = cfg.resEnterPrompt;
         if (valEl)  valEl.textContent  = String(tObj.rate).replace(".", ",") + " \u20ac/m\u00b2";
         if (waBtn) {
-          waBtn.href = "https://wa.me/4917664179293?text=" + encodeURIComponent(cfg.waIntro + "\n\u2022 " + tObj.name);
+          waBtn.href = "https://wa.me/4917687450322?text=" + encodeURIComponent(cfg.waIntro + "\n\u2022 " + tObj.name);
         }
       }
     } else {
@@ -439,7 +439,7 @@
         var lines = [cfg.waIntro, "\u2022 " + tObj.name];
         if (hasDims) lines.push("\u2022 " + qty + "x (" + Math.round(rawW) + " \u00d7 " + Math.round(rawH) + " cm)");
         else if (!isNaN(rawQ) && rawQ > 0) lines.push("\u2022 Menge: " + qty + " Stk.");
-        waBtn.href = "https://wa.me/4917664179293?text=" + encodeURIComponent(lines.join("\n"));
+        waBtn.href = "https://wa.me/4917687450322?text=" + encodeURIComponent(lines.join("\n"));
       }
     }
   }
@@ -545,7 +545,7 @@
                 "</div>" +
                 "<div class=\"cg-zb-foot-grid\">" +
                   "<div class=\"cg-zb-res\"><div class=\"cg-zb-res-meta\" id=\"cgZbAreaTxt\"></div><div class=\"cg-zb-res-val\" id=\"cgZbPriceTxt\"></div></div>" +
-                  "<a id=\"cgZbWaBtn\" class=\"cg-zb-cta\" href=\"https://wa.me/4917664179293\" target=\"_blank\" rel=\"noopener noreferrer\"><span>\ud83d\udcac</span><span id=\"cgZbWaTxt\"></span></a>" +
+                  "<a id=\"cgZbWaBtn\" class=\"cg-zb-cta\" href=\"https://wa.me/4917687450322\" target=\"_blank\" rel=\"noopener noreferrer\"><span>\ud83d\udcac</span><span id=\"cgZbWaTxt\"></span></a>" +
                 "</div>" +
               "</div></div></div>" +
             "</div>" +
@@ -952,17 +952,17 @@
     de: {
       nr: "Nr.", btnDl: "\u2b07 Bild herunterladen", btnWa: "\ud83d\udcac Per WhatsApp teilen",
       types: ["Zebra- / Doppelrollo", "Alu- / K\u00fcchenjalousie", "Plissee / Faltstore", "Stoff- / Verdunkelungsrollo", "Lamellenvorhang (Vertikal)", "Raffrollo / Faltrollo"],
-      waShare: function(ttl, cap){ return "Clean&Go Berlin Rollos & Jalousien (" + ttl + "):" + (cap ? ("\n" + cap) : "") + "\n\ud83d\udcde Tel./WhatsApp: 0176 64179293\n\ud83c\udf10 https://www.cleanandgo-berlin.de"; }
+      waShare: function(ttl, cap){ return "Clean&Go Berlin Rollos & Jalousien (" + ttl + "):" + (cap ? ("\n" + cap) : "") + "\n\ud83d\udcde Tel./WhatsApp: 0176 87450322\n\ud83c\udf10 https://www.cleanandgo-berlin.de"; }
     },
     tr: {
       nr: "No", btnDl: "\u2b07 Foto\u011fraf\u0131 \u0130ndir", btnWa: "\ud83d\udcac WhatsApp ile Payla\u015f",
       types: ["Zebra / Stor Perde", "Al\u00fcminyum / Mutfak Jaluzi", "Plise Perde", "Kuma\u015f / Karartma Stor", "Dikey Jaluzi", "Katlamal\u0131 / Keten Perde"],
-      waShare: function(ttl, cap){ return "Clean&Go Berlin Perde & Jaluzi (" + ttl + "):" + (cap ? ("\n" + cap) : "") + "\n\ud83d\udcde Tel./WhatsApp: 0176 64179293\n\ud83c\udf10 https://www.cleanandgo-berlin.de"; }
+      waShare: function(ttl, cap){ return "Clean&Go Berlin Perde & Jaluzi (" + ttl + "):" + (cap ? ("\n" + cap) : "") + "\n\ud83d\udcde Tel./WhatsApp: 0176 87450322\n\ud83c\udf10 https://www.cleanandgo-berlin.de"; }
     },
     en: {
       nr: "No.", btnDl: "\u2b07 Download Image", btnWa: "\ud83d\udcac Share via WhatsApp",
       types: ["Zebra / Dual Roller Blind", "Alu / Kitchen Venetian Blind", "Plissee / Pleated Shade", "Fabric / Blackout Blind", "Vertical Blinds", "Roman / Linen Shade"],
-      waShare: function(ttl, cap){ return "Clean&Go Berlin Blinds & Shades (" + ttl + "):" + (cap ? ("\n" + cap) : "") + "\n\ud83d\udcde Tel./WhatsApp: 0176 64179293\n\ud83c\udf10 https://www.cleanandgo-berlin.de"; }
+      waShare: function(ttl, cap){ return "Clean&Go Berlin Blinds & Shades (" + ttl + "):" + (cap ? ("\n" + cap) : "") + "\n\ud83d\udcde Tel./WhatsApp: 0176 87450322\n\ud83c\udf10 https://www.cleanandgo-berlin.de"; }
     }
   };
 
@@ -1536,7 +1536,7 @@
       }
       const fallback = (state.brand.tickerItems && state.brand.tickerItems.length)
         ? state.brand.tickerItems
-        : ["Clean&Go Berlin · Alles aus einer Hand · WhatsApp: 0176 64179293"];
+        : ["Clean&Go Berlin · Alles aus einer Hand · WhatsApp: 0176 87450322"];
       return fallback.map((t) => ({ badge: "", color: "red", text: t }));
     };
 
@@ -1619,7 +1619,7 @@
     // ================= HELPERS =================
     const fmtEur = (n) => Number(n || 0).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
     const intlPhoneDigits = () => {
-      const digits = (state.brand.whatsappDisplay || "0176 64179293").replace(/[^0-9]/g, "");
+      const digits = (state.brand.whatsappDisplay || "0176 87450322").replace(/[^0-9]/g, "");
       return digits.startsWith("0") ? "49" + digits.slice(1) : digits;
     };
     const telHref = () => `tel:+${intlPhoneDigits()}`;
@@ -3239,7 +3239,7 @@ const onScroll = () => {
       state.brand.subtitle = $("#supSubtitle").value.trim() || "DIENSTLEISTUNGEN";
       state.brand.headerLine3 = $("#supHeaderLine3").value.trim();
       state.brand.footerLine3 = $("#supFooterLine3").value.trim();
-      state.brand.whatsappDisplay = $("#supWa").value.trim() || "0176 64179293";
+      state.brand.whatsappDisplay = $("#supWa").value.trim() || "0176 87450322";
       state.brand.email = $("#supEmail").value.trim() || "info@cleanandgo-berlin.de";
       state.brand.address = $("#supAddress").value.trim() || "Potsdamer Straße 37, 14943 Luckenwalde";
       state.brand.serviceHoursPhone = ($("#supHoursPhone")?.value || "").trim() || "Mo–Fr 09:00–18:00 · Sa 10:00–15:00 Uhr";
@@ -4385,7 +4385,7 @@ const onScroll = () => {
       { name: "+ Büro & Praxen",       badge: "💼 GEWERBE-TARIF",   color: "purple", text: "Diskrete Büro-, Praxis- & Kitareinigung zu festen Zeiten & klaren Konditionen!" },
       { name: "+ Entrümpelung",        badge: "📦 BESENREIN",       color: "gold",   text: "Schnelle Entrümpelung & Haushaltsauflösung inkl. Entsorgung · Besenrein!" },
       { name: "+ Gartenpflege",        badge: "🌿 GARTENPFLEGE",    color: "green",  text: "Rasen, Hecken & Grünanlagenpflege in Berlin · Jetzt Termin sichern!" },
-      { name: "+ Neukunden-Bonus",     badge: "🎉 NEUKUNDEN-BONUS", color: "red",    text: "Jetzt per WhatsApp anfragen (0176 64179293) & schnelles Festpreis-Angebot erhalten!" },
+      { name: "+ Neukunden-Bonus",     badge: "🎉 NEUKUNDEN-BONUS", color: "red",    text: "Jetzt per WhatsApp anfragen (0176 87450322) & schnelles Festpreis-Angebot erhalten!" },
       { name: "+ Standort Hinweis",    badge: "📍 Berlin", color: "purple", text: "Clean&Go · Potsdamer Straße 37, 14943 Luckenwalde · Im Einsatz in ganz Berlin!" }
     ];
 
@@ -9242,7 +9242,7 @@ $("#v74VidRenameBtn")?.addEventListener("click", (e) => {
             { badge: "🚚 GRATIS ABHOLUNG", color: "red", text: "Teppichreinigung Berlin: Abholung & Lieferung in 1–3 Werktagen" },
             { badge: "🌿 100% BIO", color: "green", text: "Faserschonende Bio-Tiefenwäsche · Hygienisch frisch & allergikerfreundlich" },
             { badge: "⭐ VOLLSERVICE", color: "gold", text: "Teppich, Garten, Gebäude, Büro, Winterdienst & Entrümpelung aus einer Hand" },
-            { badge: "💬 WHATSAPP", color: "green", text: "WhatsApp 24/7: 0176 64179293 · Telefon-Terminannahme Mo–Fr 09:00–18:00, Sa 10:00–15:00 Uhr" },
+            { badge: "💬 WHATSAPP", color: "green", text: "WhatsApp 24/7: 0176 87450322 · Telefon-Terminannahme Mo–Fr 09:00–18:00, Sa 10:00–15:00 Uhr" },
               { badge: "\uD83E\uDDF8 -15% KITA & SCHULE", color: "gold", text: "F\u00fcr Berliner Kitas & Schuleinrichtungen: 15 % Dauer-Rabatt auf kindgerechte Bio-Tiefenw\u00e4sche" }
           ],
           heroEyebrow: "★ Berlin · Privat & Gewerbe",
@@ -9335,7 +9335,7 @@ $("#v74VidRenameBtn")?.addEventListener("click", (e) => {
             { badge: "🚚 ÜCRETSİZ ALIM", color: "red", text: "Berlin Halı Yıkama: 1–3 iş günü içinde kapıdan alım & teslimat" },
             { badge: "🌿 %100 BİO YIKAMA", color: "green", text: "Dokuya zarar vermeyen derinlemesine Bio halı yıkama · Hijyenik & ferah" },
             { badge: "⭐ TÜM HİZMETLER", color: "gold", text: "Halı Yıkama, Bahçe Bakımı, Bina & Ofis Temizliği, Kış Hizmeti ve Eşya Boşaltma" },
-            { badge: "💬 WHATSAPP 24/7", color: "green", text: "WhatsApp 24/7: 0176 64179293 · Telefon Randevu: Pzt–Cum 09:00–18:00, Cmt 10:00–15:00" },
+            { badge: "💬 WHATSAPP 24/7", color: "green", text: "WhatsApp 24/7: 0176 87450322 · Telefon Randevu: Pzt–Cum 09:00–18:00, Cmt 10:00–15:00" },
               { badge: "\uD83E\uDDF8 %15 KRE\u015e & OKUL", color: "gold", text: "Berlin kre\u015f ve okullar\u0131 i\u00e7in %15 s\u00fcrekli indirim \u00b7 \u00c7ocuk dostu %100 Bio hal\u0131 y\u0131kama" }
           ],
           heroEyebrow: "★ Berlin · Bireysel & Kurumsal",
@@ -9533,7 +9533,7 @@ $("#v74VidRenameBtn")?.addEventListener("click", (e) => {
             { badge: "🚚 FREE PICKUP", color: "red", text: "Carpet Cleaning Berlin: Pickup & delivery in 1–3 business days" },
             { badge: "🌿 100% BIO WASH", color: "green", text: "Gentle organic deep carpet wash · Hygienically fresh & allergy-friendly" },
             { badge: "⭐ FULL SERVICE", color: "gold", text: "Carpet, Garden, Building, Office, Winter Service & Clearance from one source" },
-            { badge: "💬 WHATSAPP 24/7", color: "green", text: "WhatsApp 24/7: 0176 64179293 · Phone Booking: Mon–Fri 09:00–18:00, Sat 10:00–15:00" },
+            { badge: "💬 WHATSAPP 24/7", color: "green", text: "WhatsApp 24/7: 0176 87450322 · Phone Booking: Mon–Fri 09:00–18:00, Sat 10:00–15:00" },
               { badge: "\uD83E\uDDF8 -15% KITA & SCHOOL", color: "gold", text: "For Berlin Daycares & Schools: 15% ongoing discount on child-safe organic carpet washing" }
           ],
           heroEyebrow: "★ Berlin · Private & Commercial",

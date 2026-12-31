@@ -624,15 +624,15 @@
       tr: 'Hal\u0131, Bah\u00e7e, Bina, Ofis, K\u0131\u015f Hizmeti ve Bo\u015faltma Tek Elden',
       en: 'Carpet, Garden, Building, Office, Winter Service & Clearance from One Source'
     },
-    'whatsapp 24/7: 0176 64179293 \u00b7 telefon-terminannahme mo-fr 09:00-18:00, sa 10:00-15:00 uhr': {
-      de: 'WhatsApp 24/7: 0176 64179293 \u00b7 Telefon-Terminannahme Mo\u2013Fr 09:00\u201318:00, Sa 10:00\u201315:00 Uhr',
-      tr: 'WhatsApp 7/24: 0176 64179293 \u00b7 Telefonla Randevu Pzt\u2013Cum 09:00\u201318:00, Cmt 10:00\u201315:00',
-      en: 'WhatsApp 24/7: 0176 64179293 \u00b7 Phone Appointments Mon\u2013Fri 09:00\u201318:00, Sat 10:00\u201315:00'
+    'whatsapp 24/7: 0176 87450322 \u00b7 telefon-terminannahme mo-fr 09:00-18:00, sa 10:00-15:00 uhr': {
+      de: 'WhatsApp 24/7: 0176 87450322 \u00b7 Telefon-Terminannahme Mo\u2013Fr 09:00\u201318:00, Sa 10:00\u201315:00 Uhr',
+      tr: 'WhatsApp 7/24: 0176 87450322 \u00b7 Telefonla Randevu Pzt\u2013Cum 09:00\u201318:00, Cmt 10:00\u201315:00',
+      en: 'WhatsApp 24/7: 0176 87450322 \u00b7 Phone Appointments Mon\u2013Fri 09:00\u201318:00, Sat 10:00\u201315:00'
     },
-    'whatsapp 24/7: 0176 64179293 \u00b7 telefon-terminannahme mo-fr 09-18, sa 10-15 uhr': {
-      de: 'WhatsApp 24/7: 0176 64179293 \u00b7 Telefon-Terminannahme Mo\u2013Fr 09\u201318, Sa 10\u201315 Uhr',
-      tr: 'WhatsApp 7/24: 0176 64179293 \u00b7 Telefonla Randevu Pzt\u2013Cum 09\u201318, Cmt 10\u201315',
-      en: 'WhatsApp 24/7: 0176 64179293 \u00b7 Phone Appointments Mon\u2013Fri 09\u201318, Sat 10\u201315'
+    'whatsapp 24/7: 0176 87450322 \u00b7 telefon-terminannahme mo-fr 09-18, sa 10-15 uhr': {
+      de: 'WhatsApp 24/7: 0176 87450322 \u00b7 Telefon-Terminannahme Mo\u2013Fr 09\u201318, Sa 10\u201315 Uhr',
+      tr: 'WhatsApp 7/24: 0176 87450322 \u00b7 Telefonla Randevu Pzt\u2013Cum 09\u201318, Cmt 10\u201315',
+      en: 'WhatsApp 24/7: 0176 87450322 \u00b7 Phone Appointments Mon\u2013Fri 09\u201318, Sat 10\u201315'
     },
     'f\u00fcr berliner kitas & schuleinrichtungen: 15 % dauer-rabatt auf kindgerechte bio-tiefenw\u00e4sche': {
       de: 'F\u00fcr Berliner Kitas & Schuleinrichtungen: 15 % Dauer-Rabatt auf kindgerechte Bio-Tiefenw\u00e4sche',

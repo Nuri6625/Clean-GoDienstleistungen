@@ -1133,7 +1133,7 @@
       if (waEl) {
         var msg = t.waCalcMsg.replace('{REG}', regStr).replace('{FINAL}', finalStr);
         waEl.textContent = '\uD83D\uDCAC ' + t.calcWa;
-        waEl.href = 'https://wa.me/4917664179293?text=' + encodeURIComponent(msg);
+        waEl.href = 'https://wa.me/4917687450322?text=' + encodeURIComponent(msg);
       }
     }
 
@@ -1198,7 +1198,7 @@
 
       var waBtn = el('cgKitaWaBtn');
       waBtn.textContent = '\uD83D\uDCAC ' + t.btnWa;
-      waBtn.href = 'https://wa.me/4917664179293?text=' + encodeURIComponent(t.waMsg);
+      waBtn.href = 'https://wa.me/4917687450322?text=' + encodeURIComponent(t.waMsg);
 
       el('cgKitaCallBtn').textContent = '\uD83D\uDCDE ' + t.btnCall;
       el('cgKitaCalcOpenBtn').textContent = '\uD83E\uDDEE ' + t.btnCalc;
@@ -2031,7 +2031,7 @@ docAntikBullets: [
       el('cgPtOpenDocBtn').textContent = t.btnContract;
       var wa = el('cgPtWaBtn');
       wa.textContent = t.btnWa;
-      wa.href = 'https://wa.me/4917664179293?text=' + encodeURIComponent(t.waQuick);
+      wa.href = 'https://wa.me/4917687450322?text=' + encodeURIComponent(t.waQuick);
 
       el('cgPtRibbon').textContent = t.ribbon;
       el('cgPtCapPrefix').textContent = t.capPrefix + ' ';
@@ -2214,7 +2214,7 @@ docAntikBullets: [
 
       var sendWaBtn = document.getElementById('cgPtSendWa');
       var sendMailBtn = document.getElementById('cgPtSendMail');
-      if (sendWaBtn) sendWaBtn.addEventListener('click', function(){ window.open('https://wa.me/4917664179293?text=' + encodeURIComponent(buildLeadMessage()), '_blank', 'noopener'); });
+      if (sendWaBtn) sendWaBtn.addEventListener('click', function(){ window.open('https://wa.me/4917687450322?text=' + encodeURIComponent(buildLeadMessage()), '_blank', 'noopener'); });
       if (sendMailBtn) sendMailBtn.addEventListener('click', function(){
         window.location.href = 'mailto:info@cleanandgo-berlin.de?subject=' + encodeURIComponent('B2B Kooperationsanfrage / Aussendienst-Termin Berlin') + '&body=' + encodeURIComponent(buildLeadMessage());
       });
@@ -5934,7 +5934,7 @@ docAntikBullets: [
     document.getElementById("cgCsMathEq").innerHTML = buildFormulaEqHtml(csState.shape, L, W, area, data.unitPrice, exSum, lang);
     document.getElementById("cgCsTotalPrice").textContent = fmtMoney(total, lang);
     var waText = t.waTpl.replace("{type}", shortTypeName(csState.idx, data.item.title, lang)).replace("{shapeDims}", formatShapeDims(csState.shape, L, W, lang)).replace("{area}", fmtNum(area, lang)).replace("{tariff}", data.tariff.name).replace("{extras}", exNames.length ? ("\n\u2795 *Extras:* _" + exNames.join(", ") + "_") : "").replace("{price}", fmtMoney(total, lang));
-    document.getElementById("cgCsWaBtn").href = (window.__cgV198CarpetBridge && window.__cgV198CarpetBridge.waHref) ? window.__cgV198CarpetBridge.waHref(waText) : ("https://api.whatsapp.com/send?phone=4917664179293&text=" + encodeURIComponent(waText));
+    document.getElementById("cgCsWaBtn").href = (window.__cgV198CarpetBridge && window.__cgV198CarpetBridge.waHref) ? window.__cgV198CarpetBridge.waHref(waText) : ("https://api.whatsapp.com/send?phone=4917687450322&text=" + encodeURIComponent(waText));
   }
   function closeCustomerModal(){ var ov = document.getElementById("cgCarpetSketchModal"); if (ov) ov.classList.remove("is-open"); unlockPageScroll(); }
   window.cgOpenCarpetSketchModal = function(carpetIdx){ ensureCustomerModal(); csState.idx = (typeof carpetIdx === "number" && !isNaN(carpetIdx)) ? carpetIdx : 0; document.getElementById("cgCsLenNum").value = String(csState.len); document.getElementById("cgCsLenRng").value = String(Math.min(8, Math.max(0.5, csState.len))); document.getElementById("cgCsWidNum").value = String(csState.wid); document.getElementById("cgCsWidRng").value = String(Math.min(6, Math.max(0.5, csState.wid))); renderCustomerModal(); document.getElementById("cgCarpetSketchModal").classList.add("is-open"); document.body.style.overflow = "hidden"; };
@@ -8701,7 +8701,7 @@ window.addEventListener("touchcancel", function(){ activeTouchIds.clear(); }, { 
      ===================================================================== */
   function getWaHref(){
     var a = document.querySelector(".cg-wa-link, .hdr-wa-btn");
-    return (a && a.getAttribute("href")) ? a.getAttribute("href") : "https://wa.me/4917664179293";
+    return (a && a.getAttribute("href")) ? a.getAttribute("href") : "https://wa.me/4917687450322";
   }
   function ensureStatusModal(){
     var ov = document.getElementById("cgOpenStatusModal");
@@ -8730,7 +8730,7 @@ window.addEventListener("touchcancel", function(){ activeTouchIds.clear(); }, { 
         "<div class=\"cg-os-hours\" id=\"cgOsHours\"></div>" +
         "<div class=\"cg-os-acts\">" +
           "<button type=\"button\" class=\"cg-os-calbtn\" id=\"cgOsCalJump\"></button>" +
-          "<a class=\"cg-os-wabtn\" id=\"cgOsWaBtn\" href=\"https://wa.me/4917664179293\" target=\"_blank\" rel=\"noopener\"></a>" +
+          "<a class=\"cg-os-wabtn\" id=\"cgOsWaBtn\" href=\"https://wa.me/4917687450322\" target=\"_blank\" rel=\"noopener\"></a>" +
         "</div>" +
       "</div>";
     document.body.appendChild(ov);
@@ -9464,7 +9464,7 @@ window.addEventListener("touchcancel", function(){ activeTouchIds.clear(); }, { 
   }
   function getWaBaseUrl(){
     var a = document.querySelector(".cg-wa-link, .hdr-wa-btn");
-    var href = (a && a.getAttribute("href")) ? a.getAttribute("href") : "https://wa.me/4917664179293";
+    var href = (a && a.getAttribute("href")) ? a.getAttribute("href") : "https://wa.me/4917687450322";
     return href.split("?")[0];
   }
   function openWaMsg(msg){

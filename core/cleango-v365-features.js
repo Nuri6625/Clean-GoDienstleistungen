@@ -516,7 +516,7 @@
         if (custRugList375.length === 0) return;
         ev.preventDefault();
         ev.stopImmediatePropagation();
-        window.open("https://wa.me/4917664179293?text=" + encodeURIComponent(buildCustomerListWaText375()), "_blank", "noopener,noreferrer");
+        window.open("https://wa.me/4917687450322?text=" + encodeURIComponent(buildCustomerListWaText375()), "_blank", "noopener,noreferrer");
       }, true);
     }
     if (prBtn && !prBtn.dataset.cgV375Bound) {
@@ -711,7 +711,7 @@
           var waTxt = buildSketchListWaText376();
           var nextHref = (window.__cgV198CarpetBridge && window.__cgV198CarpetBridge.waHref)
             ? window.__cgV198CarpetBridge.waHref(waTxt)
-            : ("https://api.whatsapp.com/send?phone=4917664179293&text=" + encodeURIComponent(waTxt));
+            : ("https://api.whatsapp.com/send?phone=4917687450322&text=" + encodeURIComponent(waTxt));
           if (waBtn.getAttribute("href") !== nextHref) waBtn.href = nextHref;
         }
       }
@@ -882,7 +882,7 @@
         var txt = buildSketchListWaText376();
         var href = (window.__cgV198CarpetBridge && window.__cgV198CarpetBridge.waHref)
           ? window.__cgV198CarpetBridge.waHref(txt)
-          : ("https://api.whatsapp.com/send?phone=4917664179293&text=" + encodeURIComponent(txt));
+          : ("https://api.whatsapp.com/send?phone=4917687450322&text=" + encodeURIComponent(txt));
         window.open(href, "_blank", "noopener,noreferrer");
       }, true);
     }
@@ -1779,7 +1779,7 @@
     pane.querySelector("#cgV366WReset").addEventListener("click", function(){ stainSeed++; resetScenario(); });
     pane.querySelector("#cgV366WCta").addEventListener("click", function(){
       var s = getSc();
-      window.open("https://wa.me/4917664179293?text=" + encodeURIComponent(s.tr.waTpl.replace("{s}", s.item.name)), "_blank", "noopener,noreferrer");
+      window.open("https://wa.me/4917687450322?text=" + encodeURIComponent(s.tr.waTpl.replace("{s}", s.item.name)), "_blank", "noopener,noreferrer");
     });
 
     /* KUGELSICHERE INLINE-TAB-TRENNUNG: NIEMALS Vorher/Nachher & Cleany-Test gleichzeitig sichtbar! */

@@ -2843,7 +2843,7 @@
       btnDl: "\u2b07 Speichern", btnDlLong: "\u2b07 Bild herunterladen",
       btnWa: "\ud83d\udcac WhatsApp", btnWaLong: "\ud83d\udcac Per WhatsApp teilen",
       waShare: function(ttl, cap){
-        return "Schau dir mal Clean&Go Berlin an (" + ttl + "):" + (cap ? ("\n" + cap) : "") + "\n\ud83d\udcde Tel./WhatsApp: 0176 64179293\n\ud83c\udf10 https://www.cleanandgo-berlin.de";
+        return "Schau dir mal Clean&Go Berlin an (" + ttl + "):" + (cap ? ("\n" + cap) : "") + "\n\ud83d\udcde Tel./WhatsApp: 0176 87450322\n\ud83c\udf10 https://www.cleanandgo-berlin.de";
       },
       upBtn: "\ud83d\udcf7 Foto(s) hochladen",
       supHint: "Supervisor: L\u00e4dt direkt in den gew\u00e4hlten Unter-Tab hoch",
@@ -2874,7 +2874,7 @@
       btnDl: "\u2b07 \u0130ndir", btnDlLong: "\u2b07 Foto\u011fraf\u0131 \u0130ndir",
       btnWa: "\ud83d\udcac WhatsApp", btnWaLong: "\ud83d\udcac WhatsApp ile Payla\u015f",
       waShare: function(ttl, cap){
-        return "Clean&Go Berlin (" + ttl + "):" + (cap ? ("\n" + cap) : "") + "\n\ud83d\udcde Tel./WhatsApp: 0176 64179293\n\ud83c\udf10 https://www.cleanandgo-berlin.de";
+        return "Clean&Go Berlin (" + ttl + "):" + (cap ? ("\n" + cap) : "") + "\n\ud83d\udcde Tel./WhatsApp: 0176 87450322\n\ud83c\udf10 https://www.cleanandgo-berlin.de";
       },
       upBtn: "\ud83d\udcf7 Foto\u011fraf Y\u00fckle",
       supHint: "Y\u00f6netici: Se\u00e7ili alt kategoriye do\u011frudan y\u00fckler",
@@ -2903,7 +2903,7 @@
       btnDl: "\u2b07 Save", btnDlLong: "\u2b07 Download Image",
       btnWa: "\ud83d\udcac WhatsApp", btnWaLong: "\ud83d\udcac Share via WhatsApp",
       waShare: function(ttl, cap){
-        return "Check out Clean&Go Berlin (" + ttl + "):" + (cap ? ("\n" + cap) : "") + "\n\ud83d\udcde Tel./WhatsApp: 0176 64179293\n\ud83c\udf10 https://www.cleanandgo-berlin.de";
+        return "Check out Clean&Go Berlin (" + ttl + "):" + (cap ? ("\n" + cap) : "") + "\n\ud83d\udcde Tel./WhatsApp: 0176 87450322\n\ud83c\udf10 https://www.cleanandgo-berlin.de";
       },
       upBtn: "\ud83d\udcf7 Upload Photo(s)",
       supHint: "Supervisor: Uploads directly into the active sub-tab",
@@ -3724,7 +3724,7 @@
       waIntro: "Hallo Clean&Go Berlin Team, ich m\u00f6chte eine Polsterreinigung vor Ort anfragen:",
       stepLbl: "Schritt",
       btnDl: "\u2b07 Bild herunterladen", btnWa: "\ud83d\udcac Per WhatsApp teilen",
-      waShare: function(ttl, cap){ return "Clean&Go Berlin Polsterreinigung (" + ttl + "):" + (cap ? ("\n" + cap) : "") + "\n\ud83d\udcde Tel./WhatsApp: 0176 64179293\n\ud83c\udf10 https://www.cleanandgo-berlin.de"; }
+      waShare: function(ttl, cap){ return "Clean&Go Berlin Polsterreinigung (" + ttl + "):" + (cap ? ("\n" + cap) : "") + "\n\ud83d\udcde Tel./WhatsApp: 0176 87450322\n\ud83c\udf10 https://www.cleanandgo-berlin.de"; }
     },
     tr: {
       kicker: "EK H\u0130ZMETLER \u00b7 BERL\u0130N",
@@ -3757,7 +3757,7 @@
       waIntro: "Merhaba Clean&Go Berlin, yerinde koltuk y\u0131kama hizmeti i\u00e7in teklif almak istiyorum:",
       stepLbl: "Ad\u0131m",
       btnDl: "\u2b07 Foto\u011fraf\u0131 \u0130ndir", btnWa: "\ud83d\udcac WhatsApp ile Payla\u015f",
-      waShare: function(ttl, cap){ return "Clean&Go Berlin Koltuk Y\u0131kama (" + ttl + "):" + (cap ? ("\n" + cap) : "") + "\n\ud83d\udcde Tel./WhatsApp: 0176 64179293\n\ud83c\udf10 https://www.cleanandgo-berlin.de"; }
+      waShare: function(ttl, cap){ return "Clean&Go Berlin Koltuk Y\u0131kama (" + ttl + "):" + (cap ? ("\n" + cap) : "") + "\n\ud83d\udcde Tel./WhatsApp: 0176 87450322\n\ud83c\udf10 https://www.cleanandgo-berlin.de"; }
     },
     en: {
       kicker: "EXTRA SERVICES \u00b7 BERLIN",
@@ -3790,7 +3790,7 @@
       waIntro: "Hello Clean&Go Berlin, I would like to inquire about on-site upholstery cleaning:",
       stepLbl: "Step",
       btnDl: "\u2b07 Download Image", btnWa: "\ud83d\udcac Share via WhatsApp",
-      waShare: function(ttl, cap){ return "Clean&Go Berlin Upholstery Cleaning (" + ttl + "):" + (cap ? ("\n" + cap) : "") + "\n\ud83d\udcde Tel./WhatsApp: 0176 64179293\n\ud83c\udf10 https://www.cleanandgo-berlin.de"; }
+      waShare: function(ttl, cap){ return "Clean&Go Berlin Upholstery Cleaning (" + ttl + "):" + (cap ? ("\n" + cap) : "") + "\n\ud83d\udcde Tel./WhatsApp: 0176 87450322\n\ud83c\udf10 https://www.cleanandgo-berlin.de"; }
     }
   };
 
@@ -3899,7 +3899,7 @@
         var linesP = [cfg.base.waIntro, "\u2022 " + tObj.name + " (" + qty + "x)"];
         if (note) linesP.push("\u2022 Hinweis: " + note);
         linesP.push("\u2022 Richtpreis: ca. " + pStr);
-        wa.href = "https://wa.me/4917664179293?text=" + encodeURIComponent(linesP.join("\n"));
+        wa.href = "https://wa.me/4917687450322?text=" + encodeURIComponent(linesP.join("\n"));
       }
     } else {
       if (mEl) mEl.textContent = cfg.base.resNoPriceMeta;
@@ -3907,7 +3907,7 @@
       if (wa) {
         var linesN = [cfg.base.waIntro, "\u2022 " + tObj.name + ((!isNaN(rawQ) && rawQ > 0) ? (" (" + qty + "x)") : "")];
         if (note) linesN.push("\u2022 Hinweis: " + note);
-        wa.href = "https://wa.me/4917664179293?text=" + encodeURIComponent(linesN.join("\n"));
+        wa.href = "https://wa.me/4917687450322?text=" + encodeURIComponent(linesN.join("\n"));
       }
     }
   }
@@ -4205,7 +4205,7 @@
             "</div>" +
             "<div class=\"cg-zb-foot-grid\">" +
               "<div class=\"cg-po-res\"><div class=\"cg-zb-res-meta\" id=\"cgPoResMeta\"></div><div class=\"cg-po-res-val\" id=\"cgPoResVal\"></div></div>" +
-              "<a id=\"cgPoWaBtn\" class=\"cg-zb-cta\" href=\"https://wa.me/4917664179293\" target=\"_blank\" rel=\"noopener noreferrer\"><span>\ud83d\udcac</span><span id=\"cgPoWaTxt\"></span></a>" +
+              "<a id=\"cgPoWaBtn\" class=\"cg-zb-cta\" href=\"https://wa.me/4917687450322\" target=\"_blank\" rel=\"noopener noreferrer\"><span>\ud83d\udcac</span><span id=\"cgPoWaTxt\"></span></a>" +
             "</div>" +
           "</div></div></div>" +
         "</div>" +
@@ -6685,7 +6685,7 @@ if (elapsed >= TALK_MS) beginMoonwalk(ts);
         return;
       }
     }
-    window.open("https://wa.me/4917664179293", "_blank", "noopener,noreferrer");
+    window.open("https://wa.me/4917687450322", "_blank", "noopener,noreferrer");
   }
 
   rig.close.addEventListener("click", function(e){ e.stopPropagation(); if (animMode === "walk" || animMode === "talk") beginMoonwalk(performance.now()); });

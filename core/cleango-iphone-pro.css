@@ -1,0 +1,300 @@
+/* ==========================================================================
+   Clean&Go Berlin — Separate iPhone 13 / 13 Pro / Compact Phone Anpassung
+   Datei: core/cleango-iphone-pro.css (v457)
+   Gilt AUSSCHLIESSLICH fuer kompakte Smartphones bis 430px Breite.
+   Desktop, Laptop, Tablet & groessere Bildschirme bleiben 100% unberuehrt!
+   ========================================================================== */
+
+@media (max-width: 430px) {
+
+  /* Grund-Schutz gegen horizontales Ueberlaufen auf 375px - 430px */
+  html, body {
+    overflow-x: clip;
+  }
+  body {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     1) HERO-BEREICH: 3 CTA-Buttons (kein "Tarifl...") & 4 Trust-Pills komplett lesbar
+     ------------------------------------------------------------------------ */
+  .hero-actions,
+  .hero-cta,
+  .hero-ctas,
+  div:has(> [data-edit-id="hero-cta-price"]) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+    overflow: visible !important;
+    flex-wrap: wrap !important;
+  }
+  .hero-actions,
+  .hero-cta,
+  .hero-ctas > a,
+  div:has(> [data-edit-id="hero-cta-price"]) > a {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 10px 10px !important;
+    font-size: 12.6px !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+  [data-edit-id="hero-cta-wa"],
+  div:has(> [data-edit-id="hero-cta-price"]) > a:first-child {
+    grid-column: 1 / -1 !important;
+    font-size: 13.4px !important;
+    padding: 11px 14px !important;
+  }
+  [data-edit-id="hero-cta-call"],
+  [data-edit-id="hero-cta-price"] {
+    font-size: 12.2px !important;
+    padding: 9.5px 8px !important;
+  }
+
+  /* 4 Trust-Pills im 2x2 Raster: kein Abschneiden ("1-3 Werktag", "aus 1 Ha") */
+  .trust-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    width: 100% !important;
+  }
+  .trust-row .trust-item {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 38px !important;
+    padding: 7px 9px !important;
+    font-size: 11px !important;
+    line-height: 1.24 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    word-break: break-word !important;
+    box-sizing: border-box !important;
+  }
+  .trust-row .trust-item .trust-dot {
+    flex: 0 0 6px !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     2) HERO VIDEO-PLAYER: Steuerung & Video-Tabs ohne Abschneiden
+     ------------------------------------------------------------------------ */
+  aside.hv-card {
+    padding: 10px !important;
+    overflow: hidden !important;
+  }
+  aside.hv-card .hv-ctrl-group,
+  aside.hv-card .hv-playlist-row,
+  aside.hv-card .hv-seek-row + div {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px 6px !important;
+    padding: 6px 6px !important;
+    width: 100% !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+  aside.hv-card .hv-ctrl-group,
+  aside.hv-card .hv-playlist-row,
+  aside.hv-card .hv-seek-row + div button,
+  aside.hv-card .hv-ctrl-group,
+  aside.hv-card .hv-playlist-row,
+  aside.hv-card .hv-seek-row + div .hv-btn {
+    flex-shrink: 0 !important;
+    min-width: 28px !important;
+    height: 28px !important;
+    padding: 0 6px !important;
+    font-size: 11px !important;
+  }
+
+  /* Video-Auswahl-Tabs: einspaltig in voller Breite -> 100% lesbar! */
+  aside.hv-card .hv-seek-row + div + div {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 6px !important;
+    width: 100% !important;
+    overflow: visible !important;
+  }
+  aside.hv-card .hv-seek-row + div + div > button,
+  aside.hv-card .hv-seek-row + div + div > button,
+  aside.hv-card .hv-seek-row + div + div > a {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 32px !important;
+    padding: 6px 11px !important;
+    font-size: 11.6px !important;
+    line-height: 1.25 !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    box-sizing: border-box !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     3) JALOUSIEN / SONNENSCHUTZ KARTEN (Nr. 1 - Nr. 6):
+        1 Spalte statt gequetschte 2 Spalten -> volle Titel & ungeschnittene Texte!
+     ------------------------------------------------------------------------ */
+  .blind-grid,
+  .cg-jal-grid,
+  .jal-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+    width: 100% !important;
+  }
+  .blind-card,
+  .cg-jal-card,
+  .jal-card {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: hidden !important;
+    padding: 11px 12px !important;
+  }
+  .blind-card,
+  .cg-jal-card,
+  .jal-card img {
+    width: 100% !important;
+    height: 168px !important;
+    object-fit: cover !important;
+    border-radius: 10px !important;
+  }
+  .blind-title,
+  .cg-jal-title,
+  .jal-title,
+  .blind-card,
+  .cg-jal-card,
+  .jal-card h3,
+  .blind-card,
+  .cg-jal-card,
+  .jal-card h4 {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    font-size: 14px !important;
+    line-height: 1.28 !important;
+  }
+  .blind-desc,
+  .cg-jal-desc,
+  .jal-desc,
+  .blind-card,
+  .cg-jal-card,
+  .jal-card p {
+    display: block !important;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    max-height: none !important;
+    height: auto !important;
+    -webkit-line-clamp: unset !important;
+    line-clamp: unset !important;
+    font-size: 12.6px !important;
+    line-height: 1.4 !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     4) SCHWEBENDES "● LIVE +" PILL:
+        Aus dem oberen Lesebereich raus -> kompakt unten links ueber dem Dock!
+        (Ueberlappt nie mehr Video, Teppichfoto oder Nr. 2 Alu-Jalousien!)
+     ------------------------------------------------------------------------ */
+  #cgFloatingTicker,
+  #cgHolidayTicker,
+  #cgLivePill,
+  #cgLiveTicker,
+  #cgTickerBadge,
+  #cgTickerMinBtn,
+  #cgTickerPill,
+  #cgTickerTrack,
+  #cgV238LivePill,
+  #setShowTicker,
+  #tsSaveTickerBtn,
+  .cg-live-pill,
+  .cg-live-pill-tr,
+  .cg-v238-live-pill,
+  .cg-wp-live-pill,
+  .floating-ticker,
+  .live-pill {
+    top: auto !important;
+    right: auto !important;
+    left: 10px !important;
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    transform: none !important;
+    height: 30px !important;
+    padding: 0 9px !important;
+    font-size: 10.5px !important;
+    z-index: 940 !important;
+  }
+  body:has(#cgWpMultiDock.is-show) #cgV238LivePill,
+  body:has(#cgWpMultiDock.is-show) .cg-live-pill,
+  body:has(#cgWpMultiDock.is-show) .floating-ticker {
+    bottom: calc(146px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     5) UNTERE MOBIL-NAVIGATION (#cgMobileDock):
+        Sauber tief verankert + WhatsApp-Button mit genug Innenabstand!
+     ------------------------------------------------------------------------ */
+  nav.flow-dock-mobile#cgMobileDock {
+    left: 8px !important;
+    right: 8px !important;
+    bottom: calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
+    max-width: calc(100vw - 16px) !important;
+    transform: none !important;
+    padding: 4px 5px !important;
+    gap: 3px !important;
+    border-radius: 22px !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(76px, 1.18fr) !important;
+    align-items: center !important;
+    box-sizing: border-box !important;
+  }
+  nav.flow-dock-mobile#cgMobileDock .flow-tab {
+    min-width: 0 !important;
+    padding: 5px 3px !important;
+    gap: 2px !important;
+    border-radius: 17px !important;
+    font-size: 10.2px !important;
+    line-height: 1.1 !important;
+  }
+  nav.flow-dock-mobile#cgMobileDock .flow-tab svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+  nav.flow-dock-mobile#cgMobileDock .flow-tab span {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
+  }
+  nav.flow-dock-mobile#cgMobileDock .flow-tab.is-wa {
+    padding: 5px 7px !important;
+    font-size: 9.8px !important;
+  }
+
+  /* Nach-oben-Pfeil (↑) sauber rechts ueber dem Dock */
+  #scrollTopBtn,
+  .scroll-top-btn,
+  .back-to-top {
+    right: 10px !important;
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    width: 36px !important;
+    height: 36px !important;
+  }
+}

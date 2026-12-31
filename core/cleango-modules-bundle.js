@@ -6257,6 +6257,21 @@ docAntikBullets: [
       }
     }, true);
   }
+  function formatDayMini450(isoDay){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDay || ""));
+    return m ? (m[3] + "." + m[2] + ".") : String(isoDay || "");
+  }
+  function openNativeDateInput450(inp, ev){
+    if (!inp) return;
+    if (typeof inp.showPicker === "function") {
+      try {
+        if (ev) ev.preventDefault();
+        inp.showPicker();
+        return;
+      } catch (_) {}
+    }
+    try { inp.focus({ preventScroll: true }); } catch (_) {}
+  }
 /* === CG_V446_PRO_HELPERS_END === */
   function makeNewCustomerSession(colorIdx){ return normalizeSession446({ id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5), colorIdx: colorIdx % CUSTOMER_COLORS.length, minimized: false, customerName: "", customerPhone: "", customerNo: "", addrStreet: "", addrZip: "", addrCity: "", quoteLang: "de", discountLabel: "stamm", discountPct: 0, extraFee: 0, activeSvcId: "teppich", items: [], dayKey: getDayKey446(0), archived: false, pinnedFav: false, status: "open", sentWa: false, sentPng: false, hasAppt: false, createdAt: Date.now() }); }
   function loadMultiStore(){
@@ -6529,9 +6544,9 @@ docAntikBullets: [
       var rect = sm.getBoundingClientRect();
       if (rect && rect.width > 0) {
         if (rect.right > vw - 8) {
-          sm.style.setProperty("margin-left", (-Math.ceil(rect.right - (vw - 8))) + "px", "important");
+          sm.style.marginLeft = (-Math.ceil(rect.right - (vw - 8))) + "px";
         } else if (rect.left < 8) {
-          sm.style.setProperty("margin-left", Math.ceil(8 - rect.left) + "px", "important");
+          sm.style.marginLeft = Math.ceil(8 - rect.left) + "px";
         }
       }
     }
@@ -6546,81 +6561,79 @@ docAntikBullets: [
       var startIdx = dockUi446.page * DOCK_PAGE_SIZE;
       var pageIndices = filtered.slice(startIdx, startIdx + DOCK_PAGE_SIZE);
 
-      var dayLbl = dockUi446.viewMode === "all" ? t446.allShort : (dockUi446.viewMode === "archive" ? t446.archive : (dockUi446.selectedDate === todayKey ? t446.today : (dockUi446.selectedDate === tomKey ? t446.tomorrow : formatDayShort449(dockUi446.selectedDate, lg))));
-      var titleTxt;
-      if (totalPages <= 1) {
-        titleTxt = dayLbl + " (" + totalFiltered + "/" + DAILY_SLOT_TARGET_449 + ")";
-      } else {
-        titleTxt = dayLbl + " " + totalFiltered + " \u00B7 B" + (dockUi446.page + 1) + " (" + pageIndices.length + "/" + DAILY_SLOT_TARGET_449 + ")";
-      }
+      var dayLbl = dockUi446.viewMode === "all" ? t446.allShort : (dockUi446.viewMode === "archive" ? t446.archive : (dockUi446.selectedDate === todayKey ? t446.today : (dockUi446.selectedDate === tomKey ? t446.tomorrow : formatDayMini450(dockUi446.selectedDate))));
+      var titleTxt = (totalPages <= 1)
+        ? (dayLbl + " (" + totalFiltered + "/" + DAILY_SLOT_TARGET_449 + ")")
+        : (dayLbl + " " + totalFiltered + " \u00B7 B" + (dockUi446.page + 1) + " (" + pageIndices.length + "/" + DAILY_SLOT_TARGET_449 + ")");
 
       var isDay = (dockUi446.viewMode === "day");
       var dayBarHtml =
-        "<button type=\"button\" class=\"cg-fs447-tab is-nav\" data-fs-shift=\"-1\" title=\"-1\">\u25C0</button>" +
-        "<button type=\"button\" class=\"cg-fs447-tab " + (isDay && dockUi446.selectedDate === todayKey ? "is-on" : "") + "\" data-fs-daymode=\"today\">" + t446.today + "</button>" +
-        "<button type=\"button\" class=\"cg-fs447-tab " + (isDay && dockUi446.selectedDate === tomKey ? "is-on" : "") + "\" data-fs-daymode=\"tomorrow\">" + t446.tomorrow + "</button>" +
-        "<label class=\"cg-fs447-tab cg-fs449-datepill " + (isDay && dockUi446.selectedDate !== todayKey && dockUi446.selectedDate !== tomKey ? "is-on" : "") + "\" title=\"" + t446.dayPickTip + "\">\uD83D\uDCC5 " + formatDayShort449(dockUi446.selectedDate, lg) + "<input type=\"date\" class=\"cg-fs449-dateinp\" id=\"cgFsDatePick\" value=\"" + dockUi446.selectedDate + "\"></label>" +
-        "<button type=\"button\" class=\"cg-fs447-tab is-nav\" data-fs-shift=\"1\" title=\"+1\">\u25B6</button>" +
-        "<button type=\"button\" class=\"cg-fs447-tab " + (dockUi446.viewMode === "all" ? "is-on" : "") + "\" data-fs-daymode=\"all\">" + t446.allShort + " (" + st.allActive + ")</button>" +
-        (st.archived > 0 ? "<button type=\"button\" class=\"cg-fs447-tab " + (dockUi446.viewMode === "archive" ? "is-on" : "") + "\" data-fs-daymode=\"archive\">\uD83D\uDCE6 " + st.archived + "</button>" : "");
+        "<button type=\"button\" class=\"cg-fs450-tab is-nav\" data-fs-shift=\"-1\" title=\"-1\">\u25C0</button>" +
+        "<button type=\"button\" class=\"cg-fs450-tab " + (isDay && dockUi446.selectedDate === todayKey ? "is-on" : "") + "\" data-fs-daymode=\"today\">" + t446.today + "</button>" +
+        "<button type=\"button\" class=\"cg-fs450-tab " + (isDay && dockUi446.selectedDate === tomKey ? "is-on" : "") + "\" data-fs-daymode=\"tomorrow\">" + t446.tomorrow + "</button>" +
+        "<label for=\"cgFsDatePick\" class=\"cg-fs450-tab cg-fs450-datebtn " + (isDay && dockUi446.selectedDate !== todayKey && dockUi446.selectedDate !== tomKey ? "is-on" : "") + "\" id=\"cgFsDateLbl\" title=\"" + t446.dayPickTip + "\">\uD83D\uDCC5 " + formatDayMini450(dockUi446.selectedDate) + "</label>" +
+        "<button type=\"button\" class=\"cg-fs450-tab is-nav\" data-fs-shift=\"1\" title=\"+1\">\u25B6</button>" +
+        "<button type=\"button\" class=\"cg-fs450-tab " + (dockUi446.viewMode === "all" ? "is-on" : "") + "\" data-fs-daymode=\"all\">" + t446.allShort + " " + st.allActive + "</button>" +
+        (st.archived > 0 ? "<button type=\"button\" class=\"cg-fs450-tab " + (dockUi446.viewMode === "archive" ? "is-on" : "") + "\" data-fs-daymode=\"archive\">\uD83D\uDCE6 " + st.archived + "</button>" : "");
 
       var deptBarHtml =
-        "<button type=\"button\" class=\"cg-fs447-chip " + (dockUi446.dept === "all" ? "is-on" : "") + "\" data-fs-dept=\"all\">" + t446.deptAll + " (" + st.total + ")</button>" +
-        "<button type=\"button\" class=\"cg-fs447-chip " + (dockUi446.dept === "teppich" ? "is-on" : "") + "\" data-fs-dept=\"teppich\">\uD83E\uDDF6 " + t446.deptTeppich + (st.teppich ? (" " + st.teppich) : "") + "</button>" +
-        "<button type=\"button\" class=\"cg-fs447-chip " + (dockUi446.dept === "polster" ? "is-on" : "") + "\" data-fs-dept=\"polster\">\uD83D\uDECB\uFE0F " + t446.deptPolster + (st.polster ? (" " + st.polster) : "") + "</button>" +
-        "<button type=\"button\" class=\"cg-fs447-chip " + (dockUi446.dept === "other" ? "is-on" : "") + "\" data-fs-dept=\"other\">\u2728 " + t446.deptOther + (st.other ? (" " + st.other) : "") + "</button>" +
-        "<button type=\"button\" class=\"cg-fs447-chip is-pinchip " + (dockUi446.dept === "pin" ? "is-on" : "") + "\" data-fs-dept=\"pin\">\uD83D\uDCCC" + (st.pin > 0 ? (" " + st.pin) : "") + "</button>";
+        "<button type=\"button\" class=\"cg-fs450-chip " + (dockUi446.dept === "all" ? "is-on" : "") + "\" data-fs-dept=\"all\">" + t446.deptAll + " " + st.total + "</button>" +
+        "<button type=\"button\" class=\"cg-fs450-chip is-dep-teppich " + (dockUi446.dept === "teppich" ? "is-on" : "") + "\" data-fs-dept=\"teppich\">\uD83E\uDDF6 " + t446.deptTeppich + (st.teppich ? (" " + st.teppich) : "") + "</button>" +
+        "<button type=\"button\" class=\"cg-fs450-chip is-dep-polster " + (dockUi446.dept === "polster" ? "is-on" : "") + "\" data-fs-dept=\"polster\">\uD83D\uDECB\uFE0F " + t446.deptPolster + (st.polster ? (" " + st.polster) : "") + "</button>" +
+        "<button type=\"button\" class=\"cg-fs450-chip is-dep-other " + (dockUi446.dept === "other" ? "is-on" : "") + "\" data-fs-dept=\"other\">\u2728 " + t446.deptOther + (st.other ? (" " + st.other) : "") + "</button>" +
+        "<button type=\"button\" class=\"cg-fs450-chip is-pinchip " + (dockUi446.dept === "pin" ? "is-on" : "") + "\" data-fs-dept=\"pin\">\uD83D\uDCCC" + (st.pin > 0 ? (" " + st.pin) : "") + "</button>";
 
       var pagerHtml = "";
       if (totalPages > 1) {
         for (var p = 0; p < totalPages; p++) {
           var fromN = p * DOCK_PAGE_SIZE + 1;
           var toN = Math.min((p + 1) * DOCK_PAGE_SIZE, totalFiltered);
-          pagerHtml += "<button type=\"button\" class=\"cg-fs447-blk " + (p === dockUi446.page ? "is-on" : "") + "\" data-fs-page=\"" + p + "\">" + fromN + "\u2013" + toN + "</button>";
+          pagerHtml += "<button type=\"button\" class=\"cg-fs450-blk " + (p === dockUi446.page ? "is-on" : "") + "\" data-fs-page=\"" + p + "\">" + fromN + "\u2013" + toN + "</button>";
         }
       }
 
       var rowsHtml = "";
       if (!pageIndices.length) {
-        rowsHtml = "<div class=\"cg-fs447-empty\">" + (dockUi446.viewMode === "day" && !dockUi446.query && dockUi446.dept === "all" ? t446.emptyDay : t446.emptyFilter) + "</div>";
+        rowsHtml = "<div class=\"cg-fs450-empty\">" + (dockUi446.viewMode === "day" && !dockUi446.query && dockUi446.dept === "all" ? t446.emptyDay : t446.emptyFilter) + "</div>";
       } else {
         rowsHtml = pageIndices.map(function(idx){
           var s = multi.sessions[idx];
           var col = CUSTOMER_COLORS[s.colorIdx % CUSTOMER_COLORS.length], sum = computeSessionSummary(s, lg, s.items.length ? null : s.savedDraft);
           var dep = getDeptMeta449(s, lg), sSym = getSessionSymbolMeta(s, lg), isCur = (idx === multi.activeSessionIdx);
-          var name = (s.customerName || "").trim() || (wt.custPrefix + " #" + (idx + 1)), ph = analyzeGermanPhone(s.customerPhone);
-          var dayTag = (dockUi446.viewMode !== "day" || s.dayKey !== dockUi446.selectedDate) ? (formatDayShort449(s.dayKey, lg) + " \u00B7 ") : "";
-          var meta = dayTag + (s.items.length ? (s.items.length + " " + wt.posShort) : wt.draftLbl) + (sum.totArea > 0 ? (" \u00B7 " + fmtNum(sum.totArea, lg) + " m\u00B2") : "") + (ph.carrier ? (" \u00B7 " + ph.carrier.label) : "");
+          var name = (s.customerName || "").trim() || (wt.custPrefix + " #" + (idx + 1));
+          var dayTag = (dockUi446.viewMode !== "day" || s.dayKey !== dockUi446.selectedDate) ? (formatDayMini450(s.dayKey) + " \u00B7 ") : "";
+          var areaTxt = sum.totArea > 0 ? (" \u00B7 " + fmtNum(sum.totArea, lg) + "m\u00B2") : "";
+          var meta = dayTag + (s.items.length ? (s.items.length + " " + wt.posShort + areaTxt) : (wt.draftLbl + areaTxt));
           var priceTxt = s.items.length ? fmtMoney(sum.grand, lg) : wt.openLbl;
           var stCls = s.status === "done" ? "is-done" : (s.status === "sent" ? "is-sent" : "is-open");
           var stTip = s.status === "done" ? t446.stDone : (s.status === "sent" ? t446.stSent : t446.stOpen);
           var badges = "";
-          if (s.sentPng) badges += "<span class=\"cg-fs447-bdg is-png\">\u2713PNG</span>";
-          if (s.sentWa)  badges += "<span class=\"cg-fs447-bdg is-wa\">\u2713WA</span>";
-          if (s.hasAppt) badges += "<span class=\"cg-fs447-bdg is-appt\">\uD83D\uDCC5</span>";
+          if (s.sentPng) badges += "<span class=\"cg-fs450-bdg is-png\">\u2713PNG</span>";
+          if (s.sentWa)  badges += "<span class=\"cg-fs450-bdg is-wa\">\u2713WA</span>";
+          if (s.hasAppt) badges += "<span class=\"cg-fs450-bdg is-appt\">\uD83D\uDCC5</span>";
 
           var rightCtrl = s.archived
-            ? ("<button type=\"button\" class=\"cg-fs447-unarch\" data-fs-unarch=\"" + idx + "\" title=\"" + t446.unarchTip + "\">\u21A9</button><button type=\"button\" class=\"cg-fs-idel\" data-fs-del=\"" + idx + "\">\u2715</button>")
-            : ("<button type=\"button\" class=\"cg-fs447-st " + stCls + "\" data-fs-status=\"" + idx + "\" title=\"" + stTip + "\" aria-label=\"" + stTip + "\"></button>" +
-               "<button type=\"button\" class=\"cg-fs-ipin " + (s.pinnedFav ? "is-pinned" : "") + "\" data-fs-pin=\"" + idx + "\" title=\"" + t446.pinFavTip + "\" aria-label=\"" + t446.pinFavTip + "\">\uD83D\uDCCC</button>" +
-               "<button type=\"button\" class=\"cg-fs-idel\" data-fs-del=\"" + idx + "\">\u2715</button>");
+            ? ("<button type=\"button\" class=\"cg-fs450-unarch\" data-fs-unarch=\"" + idx + "\" title=\"" + t446.unarchTip + "\">\u21A9</button><button type=\"button\" class=\"cg-fs450-del\" data-fs-del=\"" + idx + "\">\u2715</button>")
+            : ("<button type=\"button\" class=\"cg-fs450-st " + stCls + "\" data-fs-status=\"" + idx + "\" title=\"" + stTip + "\" aria-label=\"" + stTip + "\"></button>" +
+               "<button type=\"button\" class=\"cg-fs450-pin " + (s.pinnedFav ? "is-pinned" : "") + "\" data-fs-pin=\"" + idx + "\" title=\"" + t446.pinFavTip + "\" aria-label=\"" + t446.pinFavTip + "\">\uD83D\uDCCC</button>" +
+               "<button type=\"button\" class=\"cg-fs450-del\" data-fs-del=\"" + idx + "\">\u2715</button>");
 
-          return "<div class=\"cg-fs-item cg-fs448-card " + (isCur ? "is-cur" : "") + (s.pinnedFav ? " is-fav447" : "") + "\" style=\"--c-col:" + col + "\" data-fs-open=\"" + idx + "\">" +
-            "<div class=\"cg-fs448-r1\">" +
-              "<div class=\"cg-fs448-r1l\">" +
-                "<span class=\"cg-fs-idot\"></span>" +
-                "<span class=\"cg-fs-isym\">" + sSym.ico + "</span>" +
-                "<span class=\"cg-fs448-nm\">" + name.replace(/</g,"&lt;") + "</span>" +
+          return "<div class=\"cg-fs-item cg-fs450-card " + (isCur ? "is-cur" : "") + (s.pinnedFav ? " is-fav" : "") + "\" style=\"--c-col:" + col + "\" data-fs-open=\"" + idx + "\">" +
+            "<div class=\"cg-fs450-r1\">" +
+              "<div class=\"cg-fs450-r1l\">" +
+                "<span class=\"cg-fs450-dot\"></span>" +
+                "<span class=\"cg-fs450-sym\">" + sSym.ico + "</span>" +
+                "<span class=\"cg-fs450-nm\">" + name.replace(/</g,"&lt;") + "</span>" +
               "</div>" +
-              "<span class=\"cg-fs-iprice\">" + priceTxt + "</span>" +
+              "<span class=\"cg-fs450-price\">" + priceTxt + "</span>" +
             "</div>" +
-            "<div class=\"cg-fs448-r2\">" +
-              "<div class=\"cg-fs448-r2l\">" +
-                "<span class=\"cg-fs-isvc " + dep.cls + "\">" + dep.ico + " " + dep.label.replace(/</g,"&lt;") + "</span>" +
-                "<span class=\"cg-fs448-mtxt\">" + meta.replace(/</g,"&lt;") + "</span>" +
+            "<div class=\"cg-fs450-r2\">" +
+              "<div class=\"cg-fs450-r2l\">" +
+                "<span class=\"cg-fs450-svc " + dep.cls + "\">" + dep.ico + " " + dep.label.replace(/</g,"&lt;") + "</span>" +
+                "<span class=\"cg-fs450-meta\">" + meta.replace(/</g,"&lt;") + "</span>" +
                 badges +
               "</div>" +
-              "<div class=\"cg-fs-iright\">" + rightCtrl + "</div>" +
+              "<div class=\"cg-fs450-acts\">" + rightCtrl + "</div>" +
             "</div>" +
           "</div>";
         }).join("");
@@ -6628,10 +6641,11 @@ docAntikBullets: [
 
       var capPct = Math.min(100, Math.round((st.total / DAILY_SLOT_TARGET_449) * 100));
       var capCls = st.total >= DAILY_SLOT_TARGET_449 ? "is-full" : (st.total >= 11 ? "is-warn" : "");
+      var offersShort = lg === "tr" ? "Tek." : (lg === "en" ? "Q." : "Ang.");
       var footHtml =
-        "<span class=\"cg-fs447-stat\">" + dayLbl + ": <b>" + st.total + "/" + DAILY_SLOT_TARGET_449 + "</b> \u00B7 " + st.offers + " " + t446.sumOffers + " \u00B7 " + st.fix + " " + t446.sumFix + "</span>" +
-        "<span class=\"cg-fs449-capbar " + capCls + "\"><i style=\"width:" + capPct + "%\"></i></span>" +
-        (st.doneActive > 0 && dockUi446.viewMode !== "archive" ? "<button type=\"button\" class=\"cg-fs447-archbtn\" id=\"cgFsArchDoneBtn\">\uD83D\uDCE6 " + st.doneActive + "</button>" : "");
+        "<span class=\"cg-fs450-stat\">" + dayLbl + ": <b>" + st.total + "/" + DAILY_SLOT_TARGET_449 + "</b> \u00B7 " + st.offers + " " + offersShort + " \u00B7 " + st.fix + " " + t446.sumFix + "</span>" +
+        "<span class=\"cg-fs450-capbar " + capCls + "\"><i style=\"width:" + capPct + "%\"></i></span>" +
+        (st.doneActive > 0 && dockUi446.viewMode !== "archive" ? "<button type=\"button\" class=\"cg-fs450-archbtn\" id=\"cgFsArchDoneBtn\">\uD83D\uDCE6 " + st.doneActive + "</button>" : "");
 
       return { titleTxt: titleTxt, dayBarHtml: dayBarHtml, deptBarHtml: deptBarHtml, pagerHtml: pagerHtml, rowsHtml: rowsHtml, footHtml: footHtml, cntAll: st.allActive };
     }
@@ -6656,16 +6670,17 @@ docAntikBullets: [
     var showSearch = (multi.sessions.length >= 4 || !!dockUi446.query);
 
     dock.innerHTML =
-      "<div class=\"cg-flow-stack cg-fs447-pro cg-fs448-pro\" id=\"cgFlowStackMenu\">" +
-        "<div class=\"cg-fs-head\"><span class=\"cg-fs-title\" id=\"cgFsTitleTxt\">" + parts.titleTxt + "</span><div class=\"cg-fs-hacts\">" + (multi.sessions.length < MAX_CUSTOMERS ? "<button type=\"button\" class=\"cg-fs-add\" id=\"cgFsAddBtn\">" + wt.addNew + "</button>" : "") + "<button type=\"button\" class=\"cg-fs-lock\" id=\"cgFsLockBtn\">" + wt.lockBtn + "</button></div></div>" +
-        "<section class=\"cg-fs447-tools\" id=\"cgFsTools447\">" +
-          "<nav class=\"cg-fs447-daybar\" id=\"cgFsDayBar\">" + parts.dayBarHtml + "</nav>" +
-          (showSearch ? "<div class=\"cg-fs447-searchwrap\"><span class=\"cg-fs447-sico\">\uD83D\uDD0D</span><input type=\"search\" class=\"cg-fs447-search\" id=\"cgFsSearchInp\" placeholder=\"" + t446.searchPh + "\" value=\"" + dockUi446.query.replace(/"/g, "&quot;") + "\" autocomplete=\"off\">" + (dockUi446.query ? "<button type=\"button\" class=\"cg-fs447-sclr\" id=\"cgFsSearchClr\">\u2715</button>" : "") + "</div>" : "") +
-          "<nav class=\"cg-fs447-deptbar\" id=\"cgFsDeptBar\">" + parts.deptBarHtml + "</nav>" +
-          "<nav class=\"cg-fs447-pager" + (parts.pagerHtml ? " is-show" : "") + "\" id=\"cgFsPager\">" + parts.pagerHtml + "</nav>" +
+      "<div class=\"cg-flow-stack cg-fs447-pro cg-fs450-pro\" id=\"cgFlowStackMenu\">" +
+        "<input type=\"date\" class=\"cg-fs450-hidden-date\" id=\"cgFsDatePick\" value=\"" + dockUi446.selectedDate + "\" tabindex=\"-1\" aria-hidden=\"true\">" +
+        "<div class=\"cg-fs450-head\"><span class=\"cg-fs450-title\" id=\"cgFsTitleTxt\">" + parts.titleTxt + "</span><div class=\"cg-fs450-hacts\">" + (multi.sessions.length < MAX_CUSTOMERS ? "<button type=\"button\" class=\"cg-fs450-add\" id=\"cgFsAddBtn\">" + wt.addNew + "</button>" : "") + "<button type=\"button\" class=\"cg-fs-lock cg-fs450-lock\" id=\"cgFsLockBtn\">" + wt.lockBtn + "</button></div></div>" +
+        "<section class=\"cg-fs450-tools\" id=\"cgFsTools450\">" +
+          "<nav class=\"cg-fs450-daybar\" id=\"cgFsDayBar\">" + parts.dayBarHtml + "</nav>" +
+          (showSearch ? "<div class=\"cg-fs450-searchwrap\"><span class=\"cg-fs450-sico\">\uD83D\uDD0D</span><input type=\"search\" class=\"cg-fs450-search\" id=\"cgFsSearchInp\" placeholder=\"" + t446.searchPh + "\" value=\"" + dockUi446.query.replace(/"/g, "&quot;") + "\" autocomplete=\"off\">" + (dockUi446.query ? "<button type=\"button\" class=\"cg-fs450-sclr\" id=\"cgFsSearchClr\">\u2715</button>" : "") + "</div>" : "") +
+          "<nav class=\"cg-fs450-deptbar\" id=\"cgFsDeptBar\">" + parts.deptBarHtml + "</nav>" +
+          "<nav class=\"cg-fs450-pager" + (parts.pagerHtml ? " is-show" : "") + "\" id=\"cgFsPager\">" + parts.pagerHtml + "</nav>" +
         "</section>" +
-        "<div class=\"cg-fs-list\" id=\"cgFsListBody\">" + parts.rowsHtml + "</div>" +
-        "<footer class=\"cg-fs447-foot\" id=\"cgFsFootBar\">" + parts.footHtml + "</footer>" +
+        "<div class=\"cg-fs-list cg-fs450-list\" id=\"cgFsListBody\">" + parts.rowsHtml + "</div>" +
+        "<footer class=\"cg-fs450-foot\" id=\"cgFsFootBar\">" + parts.footHtml + "</footer>" +
       "</div>" +
       "<div class=\"cg-sym-popover\" id=\"cgFlowSymMenu\"><div class=\"cg-sym-head\"><span>" + (SYM_HEAD_LBL[lg] || SYM_HEAD_LBL.de) + "</span><span>" + curSym.ico + "</span></div><div class=\"cg-sym-grid\">" + symOptsHtml + "</div></div>" +
       "<div class=\"cg-svc-popover\" id=\"cgFlowSvcMenu\"><div class=\"cg-sym-head\"><span>" + (SVC_HEAD_LBL[lg] || SVC_HEAD_LBL.de) + "</span><span>" + curSvc.svcIcon + "</span></div><div class=\"cg-svc-grid\">" + svcOptsHtml + "</div></div>" +
@@ -6685,13 +6700,26 @@ docAntikBullets: [
     dock.classList.toggle("is-sym-open", dockSymOpen);
     dock.classList.toggle("is-svc-open", dockSvcOpen);
 
+    var dpHidden = document.getElementById("cgFsDatePick");
+    if (dpHidden) {
+      dpHidden.addEventListener("click", function(e){ e.stopPropagation(); });
+      dpHidden.addEventListener("change", function(e){
+        e.stopPropagation();
+        if (e.target.value) {
+          dockUi446.viewMode = "day";
+          dockUi446.selectedDate = e.target.value;
+          dockUi446.page = 0;
+          refreshStackOnly446();
+        }
+      });
+    }
+
     function wireDynamicRows446(){
-      dock.querySelectorAll("[data-fs-shift]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); dockUi446.viewMode = "day"; dockUi446.selectedDate = shiftDayKey449(dockUi446.selectedDate, Number(b.getAttribute("data-fs-shift") || 0)); dockUi446.page = 0; refreshStackOnly446(); }); });
-      dock.querySelectorAll("[data-fs-daymode]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); var dm = b.getAttribute("data-fs-daymode"); if (dm === "today") { dockUi446.viewMode = "day"; dockUi446.selectedDate = getDayKey446(0); } else if (dm === "tomorrow") { dockUi446.viewMode = "day"; dockUi446.selectedDate = getDayKey446(1); } else { dockUi446.viewMode = dm; } dockUi446.page = 0; refreshStackOnly446(); }); });
-      var dp = document.getElementById("cgFsDatePick");
-      if (dp) {
-        dp.addEventListener("click", function(e){ e.stopPropagation(); });
-        dp.addEventListener("change", function(e){ e.stopPropagation(); if (e.target.value) { dockUi446.viewMode = "day"; dockUi446.selectedDate = e.target.value; dockUi446.page = 0; refreshStackOnly446(); } });
+      dock.querySelectorAll("[data-fs-shift]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); dockUi446.viewMode = "day"; dockUi446.selectedDate = shiftDayKey449(dockUi446.selectedDate, Number(b.getAttribute("data-fs-shift") || 0)); dockUi446.page = 0; if (dpHidden) dpHidden.value = dockUi446.selectedDate; refreshStackOnly446(); }); });
+      dock.querySelectorAll("[data-fs-daymode]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); var dm = b.getAttribute("data-fs-daymode"); if (dm === "today") { dockUi446.viewMode = "day"; dockUi446.selectedDate = getDayKey446(0); } else if (dm === "tomorrow") { dockUi446.viewMode = "day"; dockUi446.selectedDate = getDayKey446(1); } else { dockUi446.viewMode = dm; } dockUi446.page = 0; if (dpHidden) dpHidden.value = dockUi446.selectedDate; refreshStackOnly446(); }); });
+      var dateLbl = document.getElementById("cgFsDateLbl");
+      if (dateLbl && dpHidden) {
+        dateLbl.addEventListener("click", function(e){ e.stopPropagation(); openNativeDateInput450(dpHidden, e); });
       }
       dock.querySelectorAll("[data-fs-dept]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); dockUi446.dept = b.getAttribute("data-fs-dept") || "all"; dockUi446.page = 0; refreshStackOnly446(); }); });
       dock.querySelectorAll("[data-fs-page]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); dockUi446.page = Number(b.getAttribute("data-fs-page") || 0); refreshStackOnly446(); }); });
@@ -7080,19 +7108,19 @@ docAntikBullets: [
       var baseList = q
         ? getFilteredSessionIndices446({ viewMode: dockUi446.viewMode, selectedDate: dockUi446.selectedDate, dept: dockUi446.dept, query: q, lg: lg })
         : filteredIdx;
-      if (!baseList.length) return "<div class=\"cg-fs447-empty\">" + t446.emptyFilter + "</div>";
+      if (!baseList.length) return "<div class=\"cg-fs450-empty\">" + t446.emptyFilter + "</div>";
       return baseList.map(function(i){
         var s = multi.sessions[i];
         var col = CUSTOMER_COLORS[s.colorIdx % CUSTOMER_COLORS.length], sum = computeSessionSummary(s, lg, null);
         var dep = getDeptMeta449(s, lg);
         var name = (s.customerName || "").trim() || (wt.custPrefix + " #" + (i + 1));
-        var dTxt = formatDayShort449(s.dayKey, lg);
+        var dTxt = formatDayMini450(s.dayKey);
         var meta = dTxt + " \u00B7 " + (s.items.length ? (s.items.length + " " + wt.posShort + " \u00B7 " + fmtMoney(sum.grand, lg)) : wt.openLbl);
         var stCls = s.status === "done" ? "is-done" : (s.status === "sent" ? "is-sent" : "is-open");
-        var bdgs = (s.sentPng ? " <span class=\"cg-fs447-bdg is-png\">\u2713PNG</span>" : "") + (s.sentWa ? " <span class=\"cg-fs447-bdg is-wa\">\u2713WA</span>" : "") + (s.hasAppt ? " <span class=\"cg-fs447-bdg is-appt\">\uD83D\uDCC5</span>" : "");
-        return "<div class=\"cg-fs-item " + (i === multi.activeSessionIdx ? "is-cur" : "") + (s.pinnedFav ? " is-fav447" : "") + "\" style=\"--c-col:" + col + "\" data-csel-pick=\"" + i + "\">" +
+        var bdgs = (s.sentPng ? " <span class=\"cg-fs450-bdg is-png\">\u2713PNG</span>" : "") + (s.sentWa ? " <span class=\"cg-fs450-bdg is-wa\">\u2713WA</span>" : "") + (s.hasAppt ? " <span class=\"cg-fs450-bdg is-appt\">\uD83D\uDCC5</span>" : "");
+        return "<div class=\"cg-fs-item " + (i === multi.activeSessionIdx ? "is-cur" : "") + (s.pinnedFav ? " is-fav" : "") + "\" style=\"--c-col:" + col + "\" data-csel-pick=\"" + i + "\">" +
           "<div class=\"cg-fs-imain\"><span class=\"cg-fs-idot\"></span><div class=\"cg-fs-itxt\"><span class=\"cg-fs-iname\">" + (s.pinnedFav ? "\uD83D\uDCCC " : "") + dep.ico + " " + name.replace(/</g,"&lt;") + "</span><span class=\"cg-fs-imeta\">" + meta + bdgs + "</span></div></div>" +
-          "<div class=\"cg-fs-iright\">" + (s.archived ? ("<button type=\"button\" class=\"cg-fs447-unarch\" data-csel-unarch=\"" + i + "\">\u21A9</button>") : ("<button type=\"button\" class=\"cg-fs447-st " + stCls + "\" data-csel-st=\"" + i + "\"></button><button type=\"button\" class=\"cg-fs-ipin " + (s.pinnedFav ? "is-pinned" : "") + "\" data-csel-pin=\"" + i + "\">\uD83D\uDCCC</button>")) + "<button type=\"button\" class=\"cg-fs-idel\" data-csel-del=\"" + i + "\">\u2715</button></div>" +
+          "<div class=\"cg-fs-iright\">" + (s.archived ? ("<button type=\"button\" class=\"cg-fs450-unarch\" data-csel-unarch=\"" + i + "\">\u21A9</button>") : ("<button type=\"button\" class=\"cg-fs450-st " + stCls + "\" data-csel-st=\"" + i + "\"></button><button type=\"button\" class=\"cg-fs450-pin " + (s.pinnedFav ? "is-pinned" : "") + "\" data-csel-pin=\"" + i + "\">\uD83D\uDCCC</button>")) + "<button type=\"button\" class=\"cg-fs450-del\" data-csel-del=\"" + i + "\">\u2715</button></div>" +
         "</div>";
       }).join("");
     }
@@ -7102,47 +7130,47 @@ docAntikBullets: [
     var capCls = st.total >= DAILY_SLOT_TARGET_449 ? "is-full" : (st.total >= 11 ? "is-warn" : "");
     var capText = st.total >= DAILY_SLOT_TARGET_449 ? (st.total + "/" + DAILY_SLOT_TARGET_449 + "+") : (st.total + "/" + DAILY_SLOT_TARGET_449);
 
-    // ZEILE 1: Tages-Planer (links) + 15/Tag-Auslastung & Aktiver-Kunde-Datum (rechts)
     var row1Html =
-      "<div class=\"cg-wp449-cmdrow\">" +
-        "<div class=\"cg-wp449-daygrp\">" +
-          "<button type=\"button\" class=\"cg-wp449-btn is-nav\" data-mday-shift=\"-1\" title=\"-1\">\u25C0</button>" +
-          "<button type=\"button\" class=\"cg-wp449-btn " + (isDay && dockUi446.selectedDate === todayKey ? "is-on" : "") + "\" data-mday=\"today\">" + t446.today + "</button>" +
-          "<button type=\"button\" class=\"cg-wp449-btn " + (isDay && dockUi446.selectedDate === tomKey ? "is-on" : "") + "\" data-mday=\"tomorrow\">" + t446.tomorrow + "</button>" +
-          "<label class=\"cg-wp449-btn cg-wp449-datepill " + (isDay && dockUi446.selectedDate !== todayKey && dockUi446.selectedDate !== tomKey ? "is-on" : "") + "\" title=\"" + t446.dayPickTip + "\">\uD83D\uDCC5 " + formatDayShort449(dockUi446.selectedDate, lg) + "<input type=\"date\" class=\"cg-fs449-dateinp\" id=\"cgWpViewDatePick\" value=\"" + dockUi446.selectedDate + "\"></label>" +
-          "<button type=\"button\" class=\"cg-wp449-btn is-nav\" data-mday-shift=\"1\" title=\"+1\">\u25B6</button>" +
-          "<button type=\"button\" class=\"cg-wp449-btn " + (dockUi446.viewMode === "all" ? "is-on" : "") + "\" data-mday=\"all\">" + t446.allShort + " (" + st.allActive + ")</button>" +
-          (st.archived > 0 ? "<button type=\"button\" class=\"cg-wp449-btn " + (dockUi446.viewMode === "archive" ? "is-on" : "") + "\" data-mday=\"archive\">\uD83D\uDCE6 " + st.archived + "</button>" : "") +
+      "<input type=\"date\" class=\"cg-fs450-hidden-date\" id=\"cgWpViewDatePick\" value=\"" + dockUi446.selectedDate + "\" tabindex=\"-1\" aria-hidden=\"true\">" +
+      "<input type=\"date\" class=\"cg-fs450-hidden-date\" id=\"cgWpCustDateMove\" value=\"" + cur.dayKey + "\" tabindex=\"-1\" aria-hidden=\"true\">" +
+      "<div class=\"cg-wp450-cmdrow\">" +
+        "<div class=\"cg-wp450-daygrp\">" +
+          "<button type=\"button\" class=\"cg-wp450-btn is-nav\" data-mday-shift=\"-1\" title=\"-1\">\u25C0</button>" +
+          "<button type=\"button\" class=\"cg-wp450-btn " + (isDay && dockUi446.selectedDate === todayKey ? "is-on" : "") + "\" data-mday=\"today\">" + t446.today + "</button>" +
+          "<button type=\"button\" class=\"cg-wp450-btn " + (isDay && dockUi446.selectedDate === tomKey ? "is-on" : "") + "\" data-mday=\"tomorrow\">" + t446.tomorrow + "</button>" +
+          "<label for=\"cgWpViewDatePick\" class=\"cg-wp450-btn " + (isDay && dockUi446.selectedDate !== todayKey && dockUi446.selectedDate !== tomKey ? "is-on" : "") + "\" id=\"cgWpViewDateLbl\" title=\"" + t446.dayPickTip + "\">\uD83D\uDCC5 " + formatDayShort449(dockUi446.selectedDate, lg) + "</label>" +
+          "<button type=\"button\" class=\"cg-wp450-btn is-nav\" data-mday-shift=\"1\" title=\"+1\">\u25B6</button>" +
+          "<button type=\"button\" class=\"cg-wp450-btn " + (dockUi446.viewMode === "all" ? "is-on" : "") + "\" data-mday=\"all\">" + t446.allShort + " (" + st.allActive + ")</button>" +
+          (st.archived > 0 ? "<button type=\"button\" class=\"cg-wp450-btn " + (dockUi446.viewMode === "archive" ? "is-on" : "") + "\" data-mday=\"archive\">\uD83D\uDCE6 " + st.archived + "</button>" : "") +
         "</div>" +
-        "<div class=\"cg-wp449-capgrp\">" +
-          "<span class=\"cg-wp449-capbadge " + capCls + "\" title=\"" + t446.dayPickTip + "\"><span>\uD83D\uDDD3\uFE0F " + capText + "</span><span class=\"cg-fs449-capbar " + capCls + "\"><i style=\"width:" + capPct + "%\"></i></span></span>" +
-          "<label class=\"cg-wp449-custdate\" title=\"" + t446.moveCustDayTip + "\">\u21C4 " + formatDayShort449(cur.dayKey, lg) + "<input type=\"date\" class=\"cg-fs449-dateinp\" id=\"cgWpCustDateMove\" value=\"" + cur.dayKey + "\"></label>" +
+        "<div class=\"cg-wp450-capgrp\">" +
+          "<span class=\"cg-wp450-capbadge " + capCls + "\" title=\"" + t446.dayPickTip + "\"><span>\uD83D\uDDD3\uFE0F " + capText + "</span><span class=\"cg-fs450-capbar " + capCls + "\"><i style=\"width:" + capPct + "%\"></i></span></span>" +
+          "<label for=\"cgWpCustDateMove\" class=\"cg-wp450-custdate\" id=\"cgWpCustDateLbl\" title=\"" + t446.moveCustDayTip + "\">\u21C4 " + formatDayShort449(cur.dayKey, lg) + "</label>" +
         "</div>" +
       "</div>";
 
-    // ZEILE 2: Eindeutige Abteilungs-Kategorien mit Symbol + Zaehler
     var row2Html =
-      "<div class=\"cg-wp449-deptrow\">" +
-        "<button type=\"button\" class=\"cg-wp449-dchip " + (dockUi446.dept === "all" ? "is-on" : "") + "\" data-mdept=\"all\">" + t446.deptAll + " <b>" + st.total + "</b></button>" +
-        "<button type=\"button\" class=\"cg-wp449-dchip is-dep-teppich " + (dockUi446.dept === "teppich" ? "is-on" : "") + "\" data-mdept=\"teppich\">\uD83E\uDDF6 " + t446.deptTeppich + " <b>" + st.teppich + "</b></button>" +
-        "<button type=\"button\" class=\"cg-wp449-dchip is-dep-polster " + (dockUi446.dept === "polster" ? "is-on" : "") + "\" data-mdept=\"polster\">\uD83D\uDECB\uFE0F " + t446.deptPolster + " <b>" + st.polster + "</b></button>" +
-        "<button type=\"button\" class=\"cg-wp449-dchip is-dep-other " + (dockUi446.dept === "other" ? "is-on" : "") + "\" data-mdept=\"other\">\u2728 " + t446.deptOther + " <b>" + st.other + "</b></button>" +
-        "<button type=\"button\" class=\"cg-wp449-dchip is-dep-pin " + (dockUi446.dept === "pin" ? "is-on" : "") + "\" data-mdept=\"pin\">\uD83D\uDCCC " + t446.deptPin + " <b>" + st.pin + "</b></button>" +
+      "<div class=\"cg-wp450-deptrow\">" +
+        "<button type=\"button\" class=\"cg-wp450-dchip " + (dockUi446.dept === "all" ? "is-on" : "") + "\" data-mdept=\"all\">" + t446.deptAll + " <b>" + st.total + "</b></button>" +
+        "<button type=\"button\" class=\"cg-wp450-dchip is-dep-teppich " + (dockUi446.dept === "teppich" ? "is-on" : "") + "\" data-mdept=\"teppich\">\uD83E\uDDF6 " + t446.deptTeppich + " <b>" + st.teppich + "</b></button>" +
+        "<button type=\"button\" class=\"cg-wp450-dchip is-dep-polster " + (dockUi446.dept === "polster" ? "is-on" : "") + "\" data-mdept=\"polster\">\uD83D\uDECB\uFE0F " + t446.deptPolster + " <b>" + st.polster + "</b></button>" +
+        "<button type=\"button\" class=\"cg-wp450-dchip is-dep-other " + (dockUi446.dept === "other" ? "is-on" : "") + "\" data-mdept=\"other\">\u2728 " + t446.deptOther + " <b>" + st.other + "</b></button>" +
+        "<button type=\"button\" class=\"cg-wp450-dchip is-dep-pin " + (dockUi446.dept === "pin" ? "is-on" : "") + "\" data-mdept=\"pin\">\uD83D\uDCCC " + t446.deptPin + " <b>" + st.pin + "</b></button>" +
       "</div>";
 
     var blockNavHtml = "";
     if (totalBlocks > 1) {
-      blockNavHtml = "<div class=\"cg-wp446-blknav\">";
+      blockNavHtml = "<div class=\"cg-wp450-blknav\">";
       for (var bp = 0; bp < totalBlocks; bp++) {
         var bFrom = bp * DOCK_PAGE_SIZE + 1, bTo = Math.min((bp + 1) * DOCK_PAGE_SIZE, filteredIdx.length);
-        blockNavHtml += "<button type=\"button\" class=\"cg-wp446-blkbtn " + (bp === dockUi446.modalPage ? "is-on" : "") + "\" data-mblk=\"" + bp + "\">" + bFrom + "\u2013" + bTo + "</button>";
+        blockNavHtml += "<button type=\"button\" class=\"cg-wp450-blkbtn " + (bp === dockUi446.modalPage ? "is-on" : "") + "\" data-mblk=\"" + bp + "\">" + bFrom + "\u2013" + bTo + "</button>";
       }
       blockNavHtml += "</div>";
     }
 
     var tabsHtml = "";
     if (!blockSlice.length) {
-      tabsHtml = "<span class=\"cg-wp449-notabs\">" + (dockUi446.viewMode === "day" ? t446.emptyDay : t446.emptyFilter) + "</span>";
+      tabsHtml = "<span class=\"cg-wp450-notabs\">" + (dockUi446.viewMode === "day" ? t446.emptyDay : t446.emptyFilter) + "</span>";
     } else {
       tabsHtml = blockSlice.map(function(i){
         var s = multi.sessions[i];
@@ -7152,7 +7180,7 @@ docAntikBullets: [
         var stDot = s.status === "done" ? "#22c55e" : (s.status === "sent" ? "#f59e0b" : col);
         return "<button type=\"button\" class=\"cg-wp-ctab " + (act ? "is-active" : "") + " " + dep.cls + "\" style=\"border-color:" + (act ? col : "") + "\" data-ctab=\"" + i + "\" title=\"" + dep.label.replace(/"/g,"") + " \u00B7 " + formatDayShort449(s.dayKey, lg) + "\">" +
           "<span class=\"cg-wp-cdot\" style=\"background:" + stDot + "\"></span>" +
-          "<span class=\"cg-wp449-tico\">" + (s.pinnedFav ? "\uD83D\uDCCC" : dep.ico) + "</span>" +
+          "<span class=\"cg-wp450-tico\">" + (s.pinnedFav ? "\uD83D\uDCCC" : dep.ico) + "</span>" +
           "<span>" + name.slice(0, 12).replace(/</g,"&lt;") + cnt + "</span>" +
           (multi.sessions.length > 1 ? "<span class=\"cg-wp-ctab-x\" data-cdel=\"" + i + "\">\u2715</span>" : "") +
         "</button>";
@@ -7163,13 +7191,12 @@ docAntikBullets: [
       ? ("\uD83D\uDC65 " + filteredIdx.length + " \u00B7 B" + (dockUi446.modalPage + 1) + " \u25BE")
       : ("\uD83D\uDC65 " + filteredIdx.length + "/" + DAILY_SLOT_TARGET_449 + " \u25BE");
 
-    // ZEILE 3: Kunden-Dropdown (X/15) + 15er-Bloecke + Kunden-Tabs + (+ Kunde)
     var row3Html =
-      "<div class=\"cg-wp449-tabsrow\">" +
+      "<div class=\"cg-wp450-tabsrow\">" +
         "<div class=\"cg-wp-csel-wrap\">" +
           "<button type=\"button\" class=\"cg-wp-csel-btn\" id=\"cgWpCselBtn\">" + btnLbl + "</button>" +
           "<div class=\"cg-wp-csel-menu " + (modalCustMenuOpen ? "is-open" : "") + "\" id=\"cgWpCselMenu\">" +
-            (filteredIdx.length >= 4 || dockUi446.modalQuery ? "<div class=\"cg-fs447-searchwrap is-modal\"><span class=\"cg-fs447-sico\">\uD83D\uDD0D</span><input type=\"search\" class=\"cg-fs447-search\" id=\"cgWpCselSearch\" placeholder=\"" + t446.searchPh + "\" value=\"" + dockUi446.modalQuery.replace(/"/g, "&quot;") + "\" autocomplete=\"off\"></div>" : "") +
+            (filteredIdx.length >= 4 || dockUi446.modalQuery ? "<div class=\"cg-fs450-searchwrap is-modal\"><span class=\"cg-fs450-sico\">\uD83D\uDD0D</span><input type=\"search\" class=\"cg-fs450-search\" id=\"cgWpCselSearch\" placeholder=\"" + t446.searchPh + "\" value=\"" + dockUi446.modalQuery.replace(/"/g, "&quot;") + "\" autocomplete=\"off\"></div>" : "") +
             "<div id=\"cgWpCselRows\">" + buildModalMenuRows(dockUi446.modalQuery) + "</div>" +
           "</div>" +
         "</div>" +
@@ -7178,7 +7205,7 @@ docAntikBullets: [
         (multi.sessions.length < MAX_CUSTOMERS ? "<button type=\"button\" class=\"cg-wp-ctab-add\" id=\"cgWpAddCustTab\">" + wt.addCust + "</button>" : "") +
       "</div>";
 
-    el.classList.add("cg-wp449-prohead");
+    el.classList.add("cg-wp450-prohead");
     el.innerHTML = row1Html + row2Html + row3Html;
 
     function wireModalMenuRows(){
@@ -7192,9 +7219,15 @@ docAntikBullets: [
     el.querySelectorAll("[data-mday-shift]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); setActiveViewDay449("day", shiftDayKey449(dockUi446.selectedDate, Number(b.getAttribute("data-mday-shift") || 0))); }); });
     el.querySelectorAll("[data-mday]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); var m = b.getAttribute("data-mday"); if (m === "today") setActiveViewDay449("day", getDayKey446(0)); else if (m === "tomorrow") setActiveViewDay449("day", getDayKey446(1)); else setActiveViewDay449(m, dockUi446.selectedDate); }); });
     var vdp = document.getElementById("cgWpViewDatePick");
-    if (vdp) { vdp.addEventListener("change", function(e){ if (e.target.value) setActiveViewDay449("day", e.target.value); }); }
+    var vdl = document.getElementById("cgWpViewDateLbl");
+    if (vdp) vdp.addEventListener("change", function(e){ if (e.target.value) setActiveViewDay449("day", e.target.value); });
+    if (vdl && vdp) vdl.addEventListener("click", function(e){ e.stopPropagation(); openNativeDateInput450(vdp, e); });
+
     var cmv = document.getElementById("cgWpCustDateMove");
-    if (cmv) { cmv.addEventListener("change", function(e){ if (e.target.value) moveCustomerToDay449(multi.activeSessionIdx, e.target.value); }); }
+    var cml = document.getElementById("cgWpCustDateLbl");
+    if (cmv) cmv.addEventListener("change", function(e){ if (e.target.value) moveCustomerToDay449(multi.activeSessionIdx, e.target.value); });
+    if (cml && cmv) cml.addEventListener("click", function(e){ e.stopPropagation(); openNativeDateInput450(cmv, e); });
+
     el.querySelectorAll("[data-mdept]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); dockUi446.dept = b.getAttribute("data-mdept") || "all"; dockUi446.modalPage = 0; dockUi446.page = 0; renderCustTabs(); renderMultiDock(); }); });
     document.getElementById("cgWpCselBtn")?.addEventListener("click", function(e){ e.stopPropagation(); modalCustMenuOpen = !modalCustMenuOpen; document.getElementById("cgWpCselMenu")?.classList.toggle("is-open", modalCustMenuOpen); });
     var mSearch = document.getElementById("cgWpCselSearch");

@@ -16102,20 +16102,20 @@ max-height: 92dvh !important;
 margin: auto !important;
 }
 }
-#cgWpMultiDock #cgFlowStackMenu .cg-fs-item,
+#cgWpMultiDock #cgFlowStackMenu:not(.cg-fs450-pro) .cg-fs-item,
 #cgWpMultiDock .cg-v341-dock-row {
 padding: 3.5px 4.5px !important;
 gap: 3px !important;
 min-height: 27px !important;
 }
-#cgWpMultiDock #cgFlowStackMenu .cg-fs-imain,
+#cgWpMultiDock #cgFlowStackMenu:not(.cg-fs450-pro) .cg-fs-imain,
 #cgWpMultiDock .cg-v341-row-l {
 gap: 3px !important;
 min-width: 0 !important;
 flex: 1 1 auto !important;
 overflow: hidden !important;
 }
-#cgWpMultiDock #cgFlowStackMenu .cg-fs-idot {
+#cgWpMultiDock #cgFlowStackMenu:not(.cg-fs450-pro) .cg-fs-idot {
 width: 6px !important;
 height: 6px !important;
 min-width: 6px !important;
@@ -16123,7 +16123,7 @@ max-width: 6px !important;
 margin: 0 !important;
 flex-shrink: 0 !important;
 }
-#cgWpMultiDock #cgFlowStackMenu .cg-fs-isym {
+#cgWpMultiDock #cgFlowStackMenu:not(.cg-fs450-pro) .cg-fs-isym {
 font-size: 0.72rem !important;
 width: 14px !important;
 min-width: 14px !important;
@@ -16133,13 +16133,13 @@ padding: 0 !important;
 text-align: center !important;
 flex-shrink: 0 !important;
 }
-#cgWpMultiDock #cgFlowStackMenu .cg-fs-itxt,
-#cgWpMultiDock #cgFlowStackMenu .cg-fs-iname {
+#cgWpMultiDock #cgFlowStackMenu:not(.cg-fs450-pro) .cg-fs-itxt,
+#cgWpMultiDock #cgFlowStackMenu:not(.cg-fs450-pro) .cg-fs-iname {
 min-width: 0 !important;
 flex: 1 1 auto !important;
 overflow: hidden !important;
 }
-#cgWpMultiDock #cgFlowStackMenu .cg-fs-iname,
+#cgWpMultiDock #cgFlowStackMenu:not(.cg-fs450-pro) .cg-fs-iname,
 #cgWpMultiDock .cg-v341-row-l strong,
 #cgWpMultiDock .cg-v341-row-l b {
 font-size: 0.69rem !important;
@@ -16150,7 +16150,7 @@ white-space: nowrap !important;
 overflow: hidden !important;
 text-overflow: ellipsis !important;
 }
-#cgWpMultiDock #cgFlowStackMenu .cg-fs-imeta,
+#cgWpMultiDock #cgFlowStackMenu:not(.cg-fs450-pro) .cg-fs-imeta,
 #cgWpMultiDock .cg-v341-row-l small {
 font-size: 0.56rem !important;
 line-height: 1.08 !important;
@@ -16173,8 +16173,8 @@ box-shadow: 0 0 0 1.5px rgba(239, 68, 68, 0.22) !important;
 box-shadow: 0 0 0 1.5px rgba(34, 197, 94, 0.24) !important;
 }
 #cgWpMultiDock .cg-v341-row-r button,
-#cgWpMultiDock #cgFlowStackMenu [data-fs-pin],
-#cgWpMultiDock #cgFlowStackMenu [data-fs-del] {
+#cgWpMultiDock #cgFlowStackMenu:not(.cg-fs450-pro) [data-fs-pin],
+#cgWpMultiDock #cgFlowStackMenu:not(.cg-fs450-pro) [data-fs-del] {
 width: 17px !important;
 height: 17px !important;
 min-width: 17px !important;
@@ -16184,9 +16184,9 @@ border-radius: 5px !important;
 padding: 0 !important;
 }
 @media (max-width: 640px) {
-#cgWpMultiDock #cgFlowStackMenu .cg-fs-idot { width: 5.5px !important; height: 5.5px !important; min-width: 5.5px !important; }
-#cgWpMultiDock #cgFlowStackMenu .cg-fs-isym { font-size: 0.66rem !important; width: 12px !important; min-width: 12px !important; }
-#cgWpMultiDock #cgFlowStackMenu .cg-fs-iname,
+#cgWpMultiDock #cgFlowStackMenu:not(.cg-fs450-pro) .cg-fs-idot { width: 5.5px !important; height: 5.5px !important; min-width: 5.5px !important; }
+#cgWpMultiDock #cgFlowStackMenu:not(.cg-fs450-pro) .cg-fs-isym { font-size: 0.66rem !important; width: 12px !important; min-width: 12px !important; }
+#cgWpMultiDock #cgFlowStackMenu:not(.cg-fs450-pro) .cg-fs-iname,
 #cgWpMultiDock .cg-v341-row-l strong { font-size: 0.65rem !important; }
 #cgWpMultiDock .cg-v341-st-dot { width: 5.5px !important; height: 5.5px !important; min-width: 5.5px !important; }
 #cgWpMultiDock .cg-v341-row-r button { width: 16px !important; height: 16px !important; min-width: 16px !important; max-width: 16px !important; font-size: 0.54rem !important; }

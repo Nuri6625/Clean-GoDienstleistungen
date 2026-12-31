@@ -1,10 +1,9 @@
 /* ==========================================================================
-   Clean&Go Berlin — v461 Isoliertes iPhone-13-Pro-CSS (430px Viewport) & Step-Sync
+   Clean&Go Berlin — v462 Finales iPhone-13-Pro-CSS (430px Viewport) & Step-Sync
    - TEIL A (<= 768px): Polsterreinigung (Schritt 1-5) & Jalousien (Nr. 1-6)
      -> Einzeilige Ueberschriften -> linke & rechte Bilder exakt parallel!
    - TEIL B (html.cg-iphone-13-pro): AUSSCHLIESSLICH kompakte iPhones (<= 405px).
-     Durch den nativen 430px-Viewport skaliert Safari die gesamte Seite exakt
-     proportional auf ~90.7% (wie S26 Ultra / Pro Max) — 0% Einfluss auf andere Geraete!
+     Samsung S26 Ultra (Android), iPhone Pro Max, iPad & Desktop bleiben 100% UNBERUEHRT!
    - LIVE-Button bleibt auf allen Geraeten 100% unangetastet rechts oben!
    ========================================================================== */
 
@@ -80,7 +79,6 @@
 
 /* ==========================================================================
    TEIL B: EXKLUSIV FUER IPHONE 13 / 13 PRO (html.cg-iphone-13-pro @ 430px Viewport)
-   -> Identische Struktur & Optik wie S26 Ultra / Pro Max!
    ========================================================================== */
 html.cg-iphone-13-pro,
 html.cg-iphone-13-pro body {
@@ -90,12 +88,75 @@ html.cg-iphone-13-pro body {
   padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
 }
 
-/* 1) HEADER: Dank 430px-Viewport + sauberem Flex-Abstand 0% Ueberlappung mit GESCHLOSSEN! */
+/* 1) HEADER: Status ("GESCHLOSSEN") & Wetter ("4°") kompakt & luftig ohne Ueberlappung */
 html.cg-iphone-13-pro header.site-header .header-inner {
   gap: 5px !important;
 }
+html.cg-iphone-13-pro header.site-header [data-cg-ip-hdrstat="1"] {
+  padding: 2.5px 7px !important;
+  font-size: 8.6px !important;
+  line-height: 1.12 !important;
+  max-width: 102px !important;
+}
+html.cg-iphone-13-pro header.site-header [data-cg-ip-hdrstat="1"] * {
+  font-size: inherit !important;
+  line-height: inherit !important;
+}
+html.cg-iphone-13-pro header.site-header .header-actions {
+  gap: 4px !important;
+}
+html.cg-iphone-13-pro header.site-header .header-actions > * {
+  height: 30px !important;
+  min-height: 30px !important;
+  padding-left: 7px !important;
+  padding-right: 7px !important;
+  font-size: 11px !important;
+}
 
-/* 2) HERO BUTTONS & 4 TRUST-PILLS: exakt wie S26 Ultra — ALLE 4 TRUST-PILLS 1-ZEILIG! */
+/* 2) INPUTS & SELECTS KOMPAKTER (z.B. Polster-Anfragerechner: "3-2-1 Garnitur (komplett)" voll sichtbar!) */
+html.cg-iphone-13-pro main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.cg-iphone-13-pro main select,
+html.cg-iphone-13-pro main .cg-sel-trigger,
+html.cg-iphone-13-pro main .cg-sel-btn,
+html.cg-iphone-13-pro section input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.cg-iphone-13-pro section select,
+html.cg-iphone-13-pro section .cg-sel-trigger,
+html.cg-iphone-13-pro section .cg-sel-btn {
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 5px 10px !important;
+  font-size: 12.2px !important;
+  line-height: 1.2 !important;
+  border-radius: 10px !important;
+  box-sizing: border-box !important;
+}
+html.cg-iphone-13-pro main select,
+html.cg-iphone-13-pro main .cg-sel-trigger,
+html.cg-iphone-13-pro main .cg-sel-btn,
+html.cg-iphone-13-pro section select,
+html.cg-iphone-13-pro section .cg-sel-trigger,
+html.cg-iphone-13-pro section .cg-sel-btn {
+  padding-right: 22px !important;
+  font-size: 11.6px !important;
+  letter-spacing: -0.015em !important;
+}
+html.cg-iphone-13-pro main textarea,
+html.cg-iphone-13-pro section textarea {
+  padding: 7px 10px !important;
+  font-size: 12.2px !important;
+  border-radius: 10px !important;
+}
+html.cg-iphone-13-pro body [data-cg-ip-selrow="1"] {
+  display: grid !important;
+  grid-template-columns: minmax(0, 2.25fr) minmax(74px, 0.75fr) !important;
+  gap: 8px !important;
+  align-items: end !important;
+}
+html.cg-iphone-13-pro body [data-cg-ip-selrow="1"] > * {
+  min-width: 0 !important;
+}
+
+/* 3) HERO BUTTONS & 4 TRUST-PILLS: Komplett lesbar & 1-zeilig */
 html.cg-iphone-13-pro div:has(> [data-edit-id="hero-cta-price"]) {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -136,36 +197,162 @@ html.cg-iphone-13-pro .trust-row .trust-item {
   text-overflow: ellipsis !important;
 }
 
-/* 3) VIDEO-AUSWAHL-TABS: Hohe Spezifitaet -> 1 Spalte volle Breite, 1-zeilig komplett lesbar! */
+/* 4) VIDEO-AUSWAHL-TABS: 3 Spalten nebeneinander, CLEAN&GO Zeile 1 + Thema VOLL in Zeile 2! */
 html.cg-iphone-13-pro body aside.hv-card [data-cg-ip-vtabs="1"] {
-  display: flex !important;
-  flex-direction: column !important;
-  grid-template-columns: 1fr !important;
-  gap: 6px !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 5px !important;
   width: 100% !important;
 }
 html.cg-iphone-13-pro body aside.hv-card [data-cg-ip-vtabs="1"] > button {
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
-  flex: 0 0 auto !important;
   height: auto !important;
-  min-height: 34px !important;
-  padding: 7px 12px !important;
+  min-height: 44px !important;
+  padding: 6px 4px !important;
   display: flex !important;
-  flex-direction: row !important;
+  flex-direction: column !important;
   align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 7px !important;
-  font-size: 12px !important;
-  line-height: 1.2 !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  text-align: center !important;
+  white-space: normal !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+html.cg-iphone-13-pro body aside.hv-card [data-cg-ip-vtabs="1"] > button > :first-child,
+html.cg-iphone-13-pro body aside.hv-card .cg-ip-vt-l1 {
+  display: block !important;
+  font-size: 8.6px !important;
+  font-weight: 800 !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
+  letter-spacing: 0.01em !important;
+}
+html.cg-iphone-13-pro body aside.hv-card [data-cg-ip-vtabs="1"] > button > :last-child,
+html.cg-iphone-13-pro body aside.hv-card .cg-ip-vt-l2 {
+  display: block !important;
+  font-size: 9.5px !important;
+  font-weight: 900 !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+  letter-spacing: -0.025em !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+/* 5) B2B-BEREICH: Kein Abschneiden links/rechts bei "Fuer Waeschereien..." & "Teppichreinigung im eigenen Namen..."! */
+html.cg-iphone-13-pro body [data-cg-ip-b2bwrap="1"] {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  box-sizing: border-box !important;
+  align-items: stretch !important;
+}
+html.cg-iphone-13-pro body [data-cg-ip-b2bh="1"] {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  overflow-wrap: break-word !important;
+  word-break: normal !important;
+  font-size: 16.5px !important;
+  line-height: 1.24 !important;
+  box-sizing: border-box !important;
+}
+html.cg-iphone-13-pro body [data-cg-ip-b2bsub="1"] {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding: 0 !important;
+  text-align: left !important;
+  white-space: normal !important;
+  overflow: visible !important;
+  overflow-wrap: break-word !important;
+  font-size: 12.2px !important;
+  line-height: 1.3 !important;
+  box-sizing: border-box !important;
+}
+html.cg-iphone-13-pro body [data-cg-ip-b2bbar="1"] {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 5px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+html.cg-iphone-13-pro body [data-cg-ip-b2bbar="1"] > * {
+  white-space: nowrap !important;
+  font-size: 9.6px !important;
+  padding: 4px 8px !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+/* 6) KITA-BEREICH: Obere Leiste voll lesbar + 3 untere Pills von beiden Seiten sauber nach innen eingerueckt! */
+html.cg-iphone-13-pro body [data-cg-ip-kitabar="1"] {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 5px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+html.cg-iphone-13-pro body [data-cg-ip-kitabar="1"] > :first-child {
+  font-size: 8.2px !important;
+  letter-spacing: 0.015em !important;
+  padding: 4px 7px !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
-  text-align: left !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+html.cg-iphone-13-pro body [data-cg-ip-kitabar="1"] > :last-child {
+  font-size: 9.6px !important;
+  padding: 4px 8px !important;
+  white-space: nowrap !important;
+  flex: 0 0 auto !important;
+}
+html.cg-iphone-13-pro body [data-cg-ip-kitapills="1"] {
+  display: grid !important;
+  grid-template-columns: 1.18fr 1fr 0.92fr !important;
+  align-items: center !important;
+  gap: 5px !important;
+  width: calc(100% - 8px) !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+html.cg-iphone-13-pro body [data-cg-ip-kitapills="1"] > * {
+  width: 100% !important;
+  min-width: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  font-size: 9.2px !important;
+  padding: 4.5px 4px !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
 }
 
-/* 4) EINZEILIGE UEBERSCHRIFTEN & EYEBROWS ("Unsere Dienstleistungen", "Vorher/Nachher", "Preisliste") */
+/* 7) EINZEILIGE UEBERSCHRIFTEN, EYEBROWS, SERVICE-BUTTONS & VORHER/NACHHER-TABS */
 html.cg-iphone-13-pro body [data-cg-ip-eyebrow="1"] {
   white-space: nowrap !important;
   font-size: 10.2px !important;
@@ -190,24 +377,6 @@ html.cg-iphone-13-pro body [data-cg-ip-h1line="price"] {
   overflow: visible !important;
   text-overflow: clip !important;
 }
-
-/* 5) B2B-KOOPERATION PILL-ZEILE: Komplett lesbar in 1 Zeile */
-html.cg-iphone-13-pro body [data-cg-ip-b2bbar="1"] {
-  display: flex !important;
-  flex-wrap: nowrap !important;
-  align-items: center !important;
-  gap: 5px !important;
-  width: 100% !important;
-}
-html.cg-iphone-13-pro body [data-cg-ip-b2bbar="1"] > * {
-  white-space: nowrap !important;
-  font-size: 9.8px !important;
-  padding: 4px 8px !important;
-  overflow: visible !important;
-  text-overflow: clip !important;
-}
-
-/* 6) SERVICE-KARTEN BUTTONS ("Kurz-Info" / "Preise" / "Anfragen"): 1-zeilig */
 html.cg-iphone-13-pro body [data-cg-ip-svcacts="1"] {
   display: flex !important;
   flex-wrap: nowrap !important;
@@ -227,23 +396,6 @@ html.cg-iphone-13-pro body [data-cg-ip-svcacts="1"] > button {
   align-items: center !important;
   justify-content: center !important;
   gap: 4px !important;
-}
-
-/* 7) KITA-PILLS & VORHER/NACHHER 4 TABS: Alle sauber EINZEILIG ohne Abschneiden! */
-html.cg-iphone-13-pro body [data-cg-ip-kitapills="1"] {
-  display: flex !important;
-  flex-wrap: nowrap !important;
-  justify-content: center !important;
-  align-items: center !important;
-  gap: 5px !important;
-  width: 100% !important;
-  overflow: visible !important;
-}
-html.cg-iphone-13-pro body [data-cg-ip-kitapills="1"] > * {
-  flex: 0 1 auto !important;
-  font-size: 10px !important;
-  padding: 4px 7.5px !important;
-  white-space: nowrap !important;
 }
 html.cg-iphone-13-pro body [data-cg-ip-batabs="1"] {
   display: flex !important;
@@ -265,7 +417,114 @@ html.cg-iphone-13-pro body [data-cg-ip-batabs="1"] > button {
   text-overflow: clip !important;
 }
 
-/* 8) FOOTER WHATSAPP-ZEILE: Einzeilig */
+/* 8) WETTER-, OEFFNUNGSZEITEN- & FEIERTAGS-POPUPS/BANNER ("01.01.27 geschlossen") KOMPAKT! */
+html.cg-iphone-13-pro #cgBerlinHolidayBanner,
+html.cg-iphone-13-pro #cgBerlinHolidayTopBar,
+html.cg-iphone-13-pro #cgBerlinHolidayWrap,
+html.cg-iphone-13-pro #cgHdrWeatherIco,
+html.cg-iphone-13-pro #cgHdrWeatherTemp,
+html.cg-iphone-13-pro #cgHolBackdrop,
+html.cg-iphone-13-pro #cgHolidayModal,
+html.cg-iphone-13-pro #cgHolidayPop,
+html.cg-iphone-13-pro #cgHolidayTicker,
+html.cg-iphone-13-pro #cgHolMiniTab,
+html.cg-iphone-13-pro #cgHolTopBar,
+html.cg-iphone-13-pro #cgHolTopSpacer,
+html.cg-iphone-13-pro #cgHolWelcome,
+html.cg-iphone-13-pro #cgHoursModal,
+html.cg-iphone-13-pro #cgHoursPop,
+html.cg-iphone-13-pro #cgHoursPopup,
+html.cg-iphone-13-pro #cgOpenHoursPop,
+html.cg-iphone-13-pro #cgOpenStatusModal,
+html.cg-iphone-13-pro #cgOpenStatusPop,
+html.cg-iphone-13-pro #cgV387HolPull,
+html.cg-iphone-13-pro #cgWeatherCard,
+html.cg-iphone-13-pro #cgWeatherCurCond,
+html.cg-iphone-13-pro #cgWeatherCurTemp,
+html.cg-iphone-13-pro #cgWeatherDropdown,
+html.cg-iphone-13-pro #cgWeatherFeels,
+html.cg-iphone-13-pro #cgWeatherForecastList,
+html.cg-iphone-13-pro #cgWeatherHeroAnim,
+html.cg-iphone-13-pro #cgWeatherHum,
+html.cg-iphone-13-pro #cgWeatherModal,
+html.cg-iphone-13-pro #cgWeatherPop,
+html.cg-iphone-13-pro #cgWeatherPopup,
+html.cg-iphone-13-pro #cgWeatherUpdated,
+html.cg-iphone-13-pro #cgWeatherWind,
+html.cg-iphone-13-pro .cg-hol-banner,
+html.cg-iphone-13-pro .cg-holiday-pop,
+html.cg-iphone-13-pro .cg-hours-pop,
+html.cg-iphone-13-pro .cg-weather-modal,
+html.cg-iphone-13-pro .cg-weather-pop,
+html.cg-iphone-13-pro [data-cg-ip-infopop="1"] {
+  max-width: calc(100vw - 14px) !important;
+  font-size: 11px !important;
+  line-height: 1.3 !important;
+  box-sizing: border-box !important;
+}
+html.cg-iphone-13-pro #cgBerlinHolidayBanner *,
+html.cg-iphone-13-pro #cgBerlinHolidayTopBar *,
+html.cg-iphone-13-pro #cgBerlinHolidayWrap *,
+html.cg-iphone-13-pro #cgHdrWeatherIco *,
+html.cg-iphone-13-pro #cgHdrWeatherTemp *,
+html.cg-iphone-13-pro #cgHolBackdrop *,
+html.cg-iphone-13-pro #cgHolidayModal *,
+html.cg-iphone-13-pro #cgHolidayPop *,
+html.cg-iphone-13-pro #cgHolidayTicker *,
+html.cg-iphone-13-pro #cgHolMiniTab *,
+html.cg-iphone-13-pro #cgHolTopBar *,
+html.cg-iphone-13-pro #cgHolTopSpacer *,
+html.cg-iphone-13-pro #cgHolWelcome *,
+html.cg-iphone-13-pro #cgHoursModal *,
+html.cg-iphone-13-pro #cgHoursPop *,
+html.cg-iphone-13-pro #cgHoursPopup *,
+html.cg-iphone-13-pro #cgOpenHoursPop *,
+html.cg-iphone-13-pro #cgOpenStatusModal *,
+html.cg-iphone-13-pro #cgOpenStatusPop *,
+html.cg-iphone-13-pro #cgV387HolPull *,
+html.cg-iphone-13-pro #cgWeatherCard *,
+html.cg-iphone-13-pro #cgWeatherCurCond *,
+html.cg-iphone-13-pro #cgWeatherCurTemp *,
+html.cg-iphone-13-pro #cgWeatherDropdown *,
+html.cg-iphone-13-pro #cgWeatherFeels *,
+html.cg-iphone-13-pro #cgWeatherForecastList *,
+html.cg-iphone-13-pro #cgWeatherHeroAnim *,
+html.cg-iphone-13-pro #cgWeatherHum *,
+html.cg-iphone-13-pro #cgWeatherModal *,
+html.cg-iphone-13-pro #cgWeatherPop *,
+html.cg-iphone-13-pro #cgWeatherPopup *,
+html.cg-iphone-13-pro #cgWeatherUpdated *,
+html.cg-iphone-13-pro #cgWeatherWind *,
+html.cg-iphone-13-pro .cg-hol-banner *,
+html.cg-iphone-13-pro .cg-holiday-pop *,
+html.cg-iphone-13-pro .cg-hours-pop *,
+html.cg-iphone-13-pro .cg-weather-modal *,
+html.cg-iphone-13-pro .cg-weather-pop *,
+html.cg-iphone-13-pro [data-cg-ip-infopop="1"] * {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+html.cg-iphone-13-pro [data-cg-ip-infopop="1"] {
+  padding: 9px 10px !important;
+  border-radius: 15px !important;
+  overflow-x: hidden !important;
+}
+html.cg-iphone-13-pro [data-cg-ip-infopop="1"] h2,
+html.cg-iphone-13-pro [data-cg-ip-infopop="1"] h3,
+html.cg-iphone-13-pro [data-cg-ip-infopop="1"] h4 {
+  font-size: 12.6px !important;
+  line-height: 1.2 !important;
+}
+html.cg-iphone-13-pro [data-cg-ip-infopop="1"] p,
+html.cg-iphone-13-pro [data-cg-ip-infopop="1"] span,
+html.cg-iphone-13-pro [data-cg-ip-infopop="1"] td,
+html.cg-iphone-13-pro [data-cg-ip-infopop="1"] th,
+html.cg-iphone-13-pro [data-cg-ip-infopop="1"] li {
+  font-size: 10.6px !important;
+  line-height: 1.28 !important;
+}
+
+/* 9) FOOTER WHATSAPP-ZEILE & UNTERE MOBIL-NAVIGATION (#cgMobileDock) */
 html.cg-iphone-13-pro footer.site-footer [data-cg-ip-ftwa="1"],
 html.cg-iphone-13-pro footer.site-footer [data-cg-ip-ftwa="1"] a,
 html.cg-iphone-13-pro footer.site-footer [data-cg-ip-ftwa="1"] strong,
@@ -273,8 +532,6 @@ html.cg-iphone-13-pro footer.site-footer [data-cg-ip-ftwa="1"] span {
   font-size: 11.4px !important;
   white-space: nowrap !important;
 }
-
-/* 9) UNTERE MOBIL-NAVIGATION (#cgMobileDock): alle 5 Begriffe 100% voll lesbar */
 html.cg-iphone-13-pro nav.flow-dock-mobile#cgMobileDock {
   left: 8px !important;
   right: 8px !important;

@@ -984,7 +984,7 @@ overflow:auto !important;
   <style id="cgV346CriticalSplashLock">html.cg-v346-splash-lock,html.cg-v346-splash-lock body{overflow:hidden!important;scrollbar-gutter:auto!important;scrollbar-width:none!important}html.cg-v346-splash-lock::-webkit-scrollbar,html.cg-v346-splash-lock body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}html.cg-v346-splash-lock body{padding-right:var(--cg-v346-sbw,0px)!important}html.cg-v346-splash-lock #cgAufbauSplash{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;margin:0!important;overflow:hidden!important;z-index:2147483600!important}</style>
   <script id="cgV346SplashLockBoot">(function(){try{if(document.documentElement.classList.contains("cg-v158-no-splash")||window.__cgSkipSplashReturn)return;var sbw=0,p=document.createElement("div");p.style.cssText="position:fixed;top:-9999px;left:-9999px;width:80px;height:80px;overflow-y:scroll;visibility:hidden;pointer-events:none;";document.documentElement.appendChild(p);sbw=Math.max(0,Math.min(30,p.offsetWidth-p.clientWidth));document.documentElement.removeChild(p);document.documentElement.style.setProperty("--cg-v346-sbw",sbw+"px");document.documentElement.classList.add("cg-v346-splash-lock");}catch(_){}})();</script>
   <meta name="application-name" content="C&Go Berlin">
-  <script src="./core/cleango-launch-gate.js?v=424" defer></script>
+  <script src="./core/cleango-launch-gate.js?v=425" defer></script>
     <style id="cgTapNoHighlight">html,body,*,*::before,*::after{-webkit-tap-highlight-color:transparent !important;} a:focus:not(:focus-visible),button:focus:not(:focus-visible),[role="button"]:focus{outline:none !important;}</style>
 </head>
 <body>
@@ -3030,18 +3030,23 @@ overflow:auto !important;
   <script src="./core/cleango-v365-features.js?v=416"></script>
 
 
+
 <style id="cgServiceFooterCss">
   .cg-svc-footer-wrap{display:flex;justify-content:center;align-items:center;margin:14px auto 8px;width:100%;}
-  .cg-svc-footer-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;line-height:1.2;text-decoration:none;color:inherit;background:rgba(148,163,184,0.14);border:1px solid rgba(148,163,184,0.34);transition:transform .16s ease,opacity .16s ease;}
+  .cg-svc-footer-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;line-height:1.2;text-decoration:none;color:inherit;background:rgba(148,163,184,0.14);border:1px solid rgba(44,164,190,0.42);transition:transform .16s ease,opacity .16s ease;}
   .cg-svc-footer-pill:hover{transform:translateY(-1px);opacity:0.92;}
-  .cg-svc-footer-ico{width:15px;height:15px;flex-shrink:0;color:#e8c474;}
-  .cg-svc-footer-lbl{opacity:0.82;font-weight:500;}
+  .cg-svc-footer-ico{width:15px;height:15px;flex-shrink:0;color:#2CA4BE;}
+  .cg-svc-footer-lbl{opacity:0.84;font-weight:500;}
   .cg-svc-footer-num{font-weight:700;letter-spacing:0.01em;}
+  .cg-petrol-amp{color:#2CA4BE !important;-webkit-text-fill-color:#2CA4BE !important;}
+  .cg-wa-num-inline{font-weight:700;color:#4ade80;margin-right:6px;white-space:nowrap;}
 </style>
 <script id="cgServiceFooterFix">
 (function(){
   var OLD_WA = /4917664179293/g;
   var NEW_WA = '4917687450322';
+  var scheduled = false;
+
   function fixWaUrl(u){
     if (typeof u !== 'string') return u;
     if (/wa\.me|whatsapp\.com/i.test(u) && OLD_WA.test(u)) {
@@ -3049,6 +3054,7 @@ overflow:auto !important;
     }
     return u;
   }
+
   var origOpen = window.open;
   if (typeof origOpen === 'function') {
     window.open = function(url){
@@ -3057,20 +3063,103 @@ overflow:auto !important;
       return origOpen.apply(this, args);
     };
   }
-  function patchAll(){
-    var links = document.querySelectorAll('a[href*="wa.me"], a[href*="whatsapp.com"]');
-    for (var i = 0; i < links.length; i++) {
-      var h = links[i].getAttribute('href');
-      var nh = fixWaUrl(h);
-      if (nh !== h) links[i].setAttribute('href', nh);
-    }
-    if (!document.getElementById('cgServiceFooterRow')) {
-      var footers = document.querySelectorAll('footer, #footer, .site-footer');
-      var target = null;
-      for (var j = 0; j < footers.length; j++) {
-        if (!footers[j].closest('#cgLaunchGate')) { target = footers[j]; break; }
+
+  function replaceRedInCssStr(str){
+    if (!str) return str;
+    return str
+      .replace(/#(?:dc2626|ef4444|e11d48|c81e1e|b91c1c|ff2d2d|ff3b30|d92626|cc0000|e53935|f43f5e)/gi, '#157A96')
+      .replace(/rgba?\(\s*(?:220|239|225|200|185|255|217|229|244)\s*,\s*(?:38|68|29|30|28|45|59|57|63)\s*,\s*(?:38|68|72|30|28|45|48|53|94)(?:\s*,\s*[\d.]+)?\s*\)/gi, '#157A96');
+  }
+
+  function patchBrandColors(){
+    // 1) Rotes '&' in CLEAN&GO / Clean&Go (Header, Footer, Modals) auf Petrol-Blau
+    var spans = document.querySelectorAll('span, em, b, strong, i');
+    for (var i = 0; i < spans.length; i++) {
+      var el = spans[i];
+      if (el.getAttribute('data-cg-petrol') === '1') continue;
+      if (el.children.length === 0 && el.textContent && el.textContent.trim() === '&') {
+        var par = el.parentElement;
+        var pt = par ? (par.textContent || '') : '';
+        if (/clean\s*&\s*go/i.test(pt)) {
+          el.classList.add('cg-petrol-amp');
+          el.setAttribute('data-cg-petrol', '1');
+        }
       }
-      if (target) {
+    }
+
+    // 2) Rotes Segment im Ring um das Header-Logo auf Petrol-Blau umfaerben
+    var logoImgs = document.querySelectorAll('img[src*="logo"]');
+    for (var j = 0; j < logoImgs.length; j++) {
+      var node = logoImgs[j];
+      for (var depth = 0; depth < 3 && node; depth++) {
+        if (node.getAttribute && node.getAttribute('data-cg-ring') !== '1') {
+          var cs = window.getComputedStyle(node);
+          if (cs) {
+            var bgImg = cs.backgroundImage || '';
+            var newBg = replaceRedInCssStr(bgImg);
+            if (newBg !== bgImg && /gradient/i.test(bgImg)) {
+              node.style.setProperty('background-image', newBg, 'important');
+              node.setAttribute('data-cg-ring', '1');
+            }
+            var bc = cs.borderColor || '';
+            if (replaceRedInCssStr(bc) !== bc) {
+              node.style.setProperty('border-color', '#2CA4BE', 'important');
+              node.setAttribute('data-cg-ring', '1');
+            }
+          }
+          // Falls ein SVG-Ring direkt daneben/darum liegt
+          var svgs = node.querySelectorAll ? node.querySelectorAll('svg *') : [];
+          for (var s = 0; s < svgs.length; s++) {
+            ['stroke','fill','stop-color'].forEach(function(attr){
+              var v = svgs[s].getAttribute(attr);
+              if (v && replaceRedInCssStr(v) !== v) svgs[s].setAttribute(attr, '#2CA4BE');
+            });
+          }
+        }
+        node = node.parentElement;
+      }
+    }
+  }
+
+  function patchFooterAndLinks(){
+    // 1) Alle wa.me / whatsapp.com Links sicher auf neue WhatsApp-Nummer 4917687450322
+    var waLinks = document.querySelectorAll('a[href*="wa.me"], a[href*="whatsapp.com"]');
+    for (var i = 0; i < waLinks.length; i++) {
+      var a = waLinks[i];
+      var h = a.getAttribute('href');
+      var nh = fixWaUrl(h);
+      if (nh !== h) a.setAttribute('href', nh);
+
+      // Verwirrendes kleines WA-Icon direkt hinter "Telefon: 0176 64179293" ausblenden!
+      var parentBlock = a.closest('p, li, div');
+      if (parentBlock && /64179293/.test(parentBlock.textContent || '') && (a.textContent || '').trim().length <= 2) {
+        a.style.display = 'none';
+      }
+    }
+
+    // 2) Im Footer-Kontaktbereich: WhatsApp-Zeile klar mit Nummer 0176 87450322 anzeigen
+    var footers = document.querySelectorAll('footer, #footer, .site-footer');
+    var targetFooter = null;
+    for (var f = 0; f < footers.length; f++) {
+      if (!footers[f].closest('#cgLaunchGate')) { targetFooter = footers[f]; break; }
+    }
+    if (targetFooter) {
+      var fLinks = targetFooter.querySelectorAll('a[href*="wa.me"], a[href*="whatsapp.com"]');
+      for (var k = 0; k < fLinks.length; k++) {
+        var fl = fLinks[k];
+        if (fl.style.display === 'none') continue;
+        var txt = (fl.textContent || '').trim();
+        if (txt.length > 3 && !/87450322/.test(txt) && fl.getAttribute('data-cg-wa-num') !== '1') {
+          var numSpan = document.createElement('span');
+          numSpan.className = 'cg-wa-num-inline';
+          numSpan.textContent = '0176 87450322 · ';
+          fl.insertBefore(numSpan, fl.firstChild);
+          fl.setAttribute('data-cg-wa-num', '1');
+        }
+      }
+
+      // Service-Nr. Pill unten im Footer (mit Petrol-Telefon-Symbol)
+      if (!document.getElementById('cgServiceFooterRow')) {
         var wrap = document.createElement('div');
         wrap.id = 'cgServiceFooterRow';
         wrap.className = 'cg-svc-footer-wrap';
@@ -3082,19 +3171,32 @@ overflow:auto !important;
             '<span class="cg-svc-footer-lbl">Service-Nr.:</span>' +
             '<span class="cg-svc-footer-num">+49 176 64179293</span>' +
           '</a>';
-        target.appendChild(wrap);
+        targetFooter.appendChild(wrap);
       }
     }
   }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', patchAll);
-  } else {
-    patchAll();
+
+  function runAll(){
+    scheduled = false;
+    try { patchBrandColors(); } catch(e) {}
+    try { patchFooterAndLinks(); } catch(e) {}
   }
-  setTimeout(patchAll, 600);
-  setTimeout(patchAll, 1800);
+
+  function schedule(){
+    if (scheduled) return;
+    scheduled = true;
+    setTimeout(runAll, 120);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', runAll);
+  } else {
+    runAll();
+  }
+  setTimeout(runAll, 500);
+  setTimeout(runAll, 1500);
   try {
-    new MutationObserver(patchAll).observe(document.documentElement, { childList: true, subtree: true });
+    new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
   } catch(e) {}
 })();
 </script>

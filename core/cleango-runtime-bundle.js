@@ -473,7 +473,7 @@
       parts.push(
         "<div class=\"cg-sbar-pill is-worker\">" +
           "<button type=\"button\" class=\"cg-sbar-main\" data-sbar-act=\"open-w\" title=\"" + escAttr(L.tipOpenW) + "\" data-tip=\"" + escAttr(L.tipOpenW) + "\" aria-label=\"" + escAttr(L.tipOpenW) + "\">" +
-            "<span class=\"cg-sbar-ico\"><img src=\"./assets/logo.png?v=190\" alt=\"Clean&Go\"><span class=\"cg-sbar-dot\" aria-hidden=\"true\"></span></span>" +
+            "<span class=\"cg-sbar-ico\"><img src=\"./assets/logo.png?v=424\" alt=\"Clean&Go\"><span class=\"cg-sbar-dot\" aria-hidden=\"true\"></span></span>" +
             "<span class=\"cg-sbar-text\">" + L.barWorker + "</span>" +
           "</button>" +
           "<button type=\"button\" class=\"cg-sbar-logout\" data-sbar-act=\"out-w\" title=\"" + escAttr(L.tipOutW) + "\" data-tip=\"" + escAttr(L.tipOutW) + "\" aria-label=\"" + escAttr(L.tipOutW) + "\"><svg class=\"cg-v394-pwr-svg\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 2.8v8.4\"/><path d=\"M17.8 6.4a8.2 8.2 0 1 1-11.6 0\"/></svg><span class=\"cg-sbar-logout-txt\"> " + L.logout + "</span></button>" +
@@ -580,7 +580,7 @@
     ov.setAttribute("aria-hidden", "true");
     var badgeInner = isSup
       ? ADMIN_3D_SVG
-      : "<img class=\"cg-auth-logo-img\" src=\"./assets/logo.png?v=190\" alt=\"Clean&Go\">";
+      : "<img class=\"cg-auth-logo-img\" src=\"./assets/logo.png?v=424\" alt=\"Clean&Go\">";
     ov.innerHTML =
       "<div class=\"cg-auth-card " + (isSup ? "is-sup" : "is-worker") + "\">" +
         "<div class=\"cg-auth-head\">" +
@@ -1115,7 +1115,7 @@
     orb.setAttribute("title", "Tippen: PIN \u00F6ffnen \u00B7 Ziehen: verschieben");
     orb.setAttribute("aria-label", "PIN-Symbol \u00F6ffnen");
     orb.innerHTML =
-      "<img src=\"./assets/logo.png?v=190\" alt=\"PIN\" draggable=\"false\">" +
+      "<img src=\"./assets/logo.png?v=424\" alt=\"PIN\" draggable=\"false\">" +
       "<span class=\"cg-v250-orb-dot\" aria-hidden=\"true\"></span>" +
       "<span class=\"cg-v250-orb-cnt\" id=\"cgV250OrbCnt\">#1</span>" +
       "<span class=\"cg-v250-orb-grip\" aria-hidden=\"true\"></span>";
@@ -9621,7 +9621,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     try {
       var img = document.querySelector("#cgAufbauSplash img, header img[src*='logo'], img.cg-logo-img");
       if (img && img.src) return img.src;
-      return new URL("./assets/logo.png", window.location.href).href;
+      return new URL("./assets/logo.png?v=424", window.location.href).href;
     } catch (_) { return ""; }
   }
 
@@ -11594,7 +11594,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     try {
       var img = document.querySelector("#cgAufbauSplash img, header img[src*='logo'], img.cg-logo-img");
       if (img && img.src) return img.src;
-      return new URL("./assets/logo.png", window.location.href).href;
+      return new URL("./assets/logo.png?v=424", window.location.href).href;
     } catch (_) { return ""; }
   }
   function fmtStamp(lg){

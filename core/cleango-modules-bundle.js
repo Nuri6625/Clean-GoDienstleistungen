@@ -30,7 +30,7 @@
        ===================================================================== */
     function initTransparentFavicon(){
       if (location.protocol === 'file:') return;
-      var candidates = ['./assets/logo.png?v=190', './cleanandgo-icon-512.png?v=190', './cleanandgo-icon-192.png?v=190'];
+      var candidates = ['./assets/logo.png?v=424', './cleanandgo-icon-512.png?v=190', './cleanandgo-icon-192.png?v=190'];
       var idx = 0;
       function tryNext(){
         if (idx >= candidates.length) return;
@@ -1889,7 +1889,7 @@ docAntikBullets: [
               '<button type="button" class="cg-pt-doc-opt" id="cgPtDocOptAntik" data-doc="antik"><strong id="cgPtDocOptAntikT"></strong><span id="cgPtDocOptAntikS"></span></button>' +
             '</div>' +
             '<div class="cg-pt-doc-preview">' +
-              '<div class="cg-pt-doc-head"><img class="cg-logo-img" src="./assets/logo.png?v=190" alt="Clean&Go Logo" onerror="this.style.display=\'none\'"><div><strong id="cgPtDocHeadTxt"></strong><span id="cgPtDocMetaTxt" style="font-size:11px;opacity:0.78"></span></div></div>' +
+              '<div class="cg-pt-doc-head"><img class="cg-logo-img" src="./assets/logo.png?v=424" alt="Clean&Go Logo" onerror="this.style.display=\'none\'"><div><strong id="cgPtDocHeadTxt"></strong><span id="cgPtDocMetaTxt" style="font-size:11px;opacity:0.78"></span></div></div>' +
               '<div class="cg-pt-doc-list" id="cgPtDocBullets"></div>' +
             '</div>' +
             '<div class="cg-pt-dactions"><a id="cgPtDocOpenLink" class="cg-pt-btn-pri" href="' + CONTRACT_STD + '"></a><a id="cgPtDocDlLink" class="cg-pt-btn-doc" href="' + CONTRACT_STD + '" download="CleanGo_Kooperationsvertrag_20Prozent.html"></a></div>' +
@@ -5583,7 +5583,7 @@ docAntikBullets: [
 /* === MODULE: cleango-mod-05.js === */
 (function(){
   "use strict";
-  var CG_EMBEDDED_LOGO_URL = "./assets/logo.png?v=190";
+  var CG_EMBEDDED_LOGO_URL = "./assets/logo.png?v=424";
   var MAX_WORKER_SLOTS = 25, MAX_CUSTOMERS = 10;
   var WORKER_MULTI_KEY = "cg_v208_worker_multi_v1", WORKER_SESSION_KEY = "cg_v208_worker_unlocked";
   var DEFAULT_YAW = -28, DEFAULT_PITCH = 52;
@@ -5788,7 +5788,7 @@ docAntikBullets: [
   }
   function getServiceShortLabel(svcId, fullName, lang){ var t = CS_I18N[lang || "de"] || CS_I18N.de; var hit = t.svcShort && t.svcShort[String(svcId || "").toLowerCase()]; return hit || String(fullName || svcId || "").split(/[\s&/]+/)[0].slice(0, 10); }
   function getBridge(idx){ var br = window.__cgV198CarpetBridge; var carpets = br ? br.getCarpets() : [{idx:0,rawTitle:"Maschinenteppich",title:"Maschinenteppich",basePrice:10},{idx:1,rawTitle:"Shaggy",title:"Shaggy",basePrice:12},{idx:2,rawTitle:"Wollteppich",title:"Wolle",basePrice:20},{idx:3,rawTitle:"Perser",title:"Perser",basePrice:25},{idx:4,rawTitle:"Seide",title:"Seide",basePrice:30}]; var tariff = br ? br.getTariff() : {id:"basic",name:"Basic",factor:1}, tariffs = br ? br.getTariffs() : [tariff], item = carpets[idx] || carpets[0]; return { carpets: carpets, tariff: tariff, tariffs: tariffs, item: item, unitPrice: Number(item.basePrice || 10) * Number(tariff.factor || 1) }; }
-  function getLogoImgUrl(){ return (CG_EMBEDDED_LOGO_URL && CG_EMBEDDED_LOGO_URL.indexOf("data:image/") === 0) ? CG_EMBEDDED_LOGO_URL : "./assets/logo.png?v=190"; }
+  function getLogoImgUrl(){ return (CG_EMBEDDED_LOGO_URL && CG_EMBEDDED_LOGO_URL.indexOf("data:image/") === 0) ? CG_EMBEDDED_LOGO_URL : "./assets/logo.png?v=424"; }
 
   /* 5) 360-GRAD DREHBARE 3D-PROJEKTIONS-ENGINE (6 FORMEN) */
   function buildOrbit3DSvg(kind, shape, lenM, widM, showGrid, yawDeg, pitchDeg, uid){

@@ -6308,15 +6308,15 @@ docAntikBullets: [
   }
   function getDockLabels453(lg){
     if (lg === "tr") return {
-      dayLbl: "G\u00FCn / G\u00F6r\u00FCn\u00FCm", deptLbl: "B\u00F6l\u00FCm / Filtre",
+      dayLbl: "G\u00FCn", deptLbl: "Filtre",
       pickDate: "Tarih se\u00E7...", offersShort: "Tek.", fixShort: "Onay", slotsLbl: "Randevu"
     };
     if (lg === "en") return {
-      dayLbl: "Day / View", deptLbl: "Area / Filter",
+      dayLbl: "Day", deptLbl: "Filter",
       pickDate: "Pick date...", offersShort: "Quotes", fixShort: "Fixed", slotsLbl: "Slots"
     };
     return {
-      dayLbl: "Tag / Ansicht", deptLbl: "Bereich / Filter",
+      dayLbl: "Tag", deptLbl: "Filter",
       pickDate: "Datum w\u00E4hlen...", offersShort: "Ang.", fixShort: "Fix", slotsLbl: "Termine"
     };
   }
@@ -6612,7 +6612,7 @@ docAntikBullets: [
         n.classList.remove("cg-v341-dock-row", "cg-v341-row-l", "cg-v341-row-r");
       });
       if (!dockStackOpen) return;
-      sm.style.removeProperty("margin-left");
+      ["margin-left","width","min-width","max-width","overflow","overflow-y"].forEach(function(p){ sm.style.removeProperty(p); });
       var vw = window.innerWidth || document.documentElement.clientWidth || 390;
       var rect = sm.getBoundingClientRect();
       if (rect && rect.width > 0) {
@@ -6761,11 +6761,11 @@ docAntikBullets: [
                 "<span class=\"cg-fs453-flbl\">" + lb453.dayLbl + "</span>" +
                 "<span class=\"cg-fs453-navpair\"><button type=\"button\" class=\"cg-fs453-step\" data-fs-shift=\"-1\" title=\"-1\">\u25C0</button><button type=\"button\" class=\"cg-fs453-step\" data-fs-shift=\"1\" title=\"+1\">\u25B6</button></span>" +
               "</div>" +
-              "<select class=\"cg-fs453-sel\" id=\"cgFsDaySel\" aria-label=\"" + lb453.dayLbl + "\">" + parts.dayOptsHtml + "</select>" +
+              "<select class=\"cg-fs453-sel\" id=\"cgFsDaySel\" data-cg-sel-bound=\"1\" aria-label=\"" + lb453.dayLbl + "\">" + parts.dayOptsHtml + "</select>" +
             "</div>" +
             "<div class=\"cg-fs453-field\">" +
               "<div class=\"cg-fs453-flblrow\"><span class=\"cg-fs453-flbl\">" + lb453.deptLbl + "</span></div>" +
-              "<select class=\"cg-fs453-sel\" id=\"cgFsDeptSel\" aria-label=\"" + lb453.deptLbl + "\">" + parts.deptOptsHtml + "</select>" +
+              "<select class=\"cg-fs453-sel\" id=\"cgFsDeptSel\" data-cg-sel-bound=\"1\" aria-label=\"" + lb453.deptLbl + "\">" + parts.deptOptsHtml + "</select>" +
             "</div>" +
           "</div>" +
           (showSearch ? "<div class=\"cg-fs450-searchwrap\"><span class=\"cg-fs450-sico\">\uD83D\uDD0D</span><input type=\"search\" class=\"cg-fs450-search\" id=\"cgFsSearchInp\" placeholder=\"" + t446.searchPh + "\" value=\"" + dockUi446.query.replace(/"/g, "&quot;") + "\" autocomplete=\"off\">" + (dockUi446.query ? "<button type=\"button\" class=\"cg-fs450-sclr\" id=\"cgFsSearchClr\">\u2715</button>" : "") + "</div>" : "") +
@@ -7294,11 +7294,11 @@ docAntikBullets: [
               "<span class=\"cg-fs453-flbl\">" + lb453.dayLbl + "</span>" +
               "<span class=\"cg-fs453-navpair\"><button type=\"button\" class=\"cg-fs453-step\" data-mday-shift=\"-1\" title=\"-1\">\u25C0</button><button type=\"button\" class=\"cg-fs453-step\" data-mday-shift=\"1\" title=\"+1\">\u25B6</button></span>" +
             "</div>" +
-            "<select class=\"cg-fs453-sel\" id=\"cgWpDaySel\" aria-label=\"" + lb453.dayLbl + "\">" + dayOpts + "</select>" +
+            "<select class=\"cg-fs453-sel\" id=\"cgWpDaySel\" data-cg-sel-bound=\"1\" aria-label=\"" + lb453.dayLbl + "\">" + dayOpts + "</select>" +
           "</div>" +
           "<div class=\"cg-fs453-field\">" +
             "<div class=\"cg-fs453-flblrow\"><span class=\"cg-fs453-flbl\">" + lb453.deptLbl + "</span></div>" +
-            "<select class=\"cg-fs453-sel\" id=\"cgWpDeptSel\" aria-label=\"" + lb453.deptLbl + "\">" + deptOpts + "</select>" +
+            "<select class=\"cg-fs453-sel\" id=\"cgWpDeptSel\" data-cg-sel-bound=\"1\" aria-label=\"" + lb453.deptLbl + "\">" + deptOpts + "</select>" +
           "</div>" +
         "</div>" +
         "<div class=\"cg-wp450-capgrp\">" +

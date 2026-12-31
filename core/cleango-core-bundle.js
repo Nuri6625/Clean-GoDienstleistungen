@@ -5901,7 +5901,7 @@ table{width:100%;border-collapse:collapse;margin:18px 0}
 .noprint{margin-top:20px;display:flex;gap:10px;justify-content:flex-end}
 .pbtn{padding:10px 18px;border-radius:999px;border:none;background:#c91926;color:#fff;font-weight:800;cursor:pointer}
 @media print{body{background:#fff;padding:0}.sheet{box-shadow:none;border:none}.noprint{display:none}}
-</style></head><body>
+</style><style id=\"cg-print-rubin-431\">.brand-sub,.sub-brand{color:#157A96!important;}.owner,.inhaber{color:#9F1239!important;font-weight:700!important;}</style></head><body>
         <div class="sheet">
           <div class="head">
             <div style="display:flex;align-items:center;gap:14px"><img src="${new URL("./assets/logo.png?v=427", location.href).href}" alt="Clean&amp;Go Berlin Logo" style="width:64px;height:64px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 2px 5px rgba(15,23,42,0.16))"><div>

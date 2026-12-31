@@ -9725,7 +9725,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
         '.p-foot{background:#ffffff!important;border-top:0.8px solid #cbd5e1!important;font-size:6.8pt!important;padding:4px 8px!important}' +
         'tr{page-break-inside:avoid!important;break-inside:avoid!important}' +
       '}' +
-      '</style></head><body>' +
+      '</style><style id=\"cg-print-rubin-431\">.brand-sub,.sub-brand{color:#157A96!important;}.owner,.inhaber{color:#9F1239!important;font-weight:700!important;}</style></head><body>' +
         '<div class="ctrl-bar" role="toolbar">' +
           '<div class="ctrl-left">' +
             '<span class="pv-tag">' + esc(tr.previewTag) + '</span>' +
@@ -11768,7 +11768,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
           'tr{page-break-inside:avoid!important;break-inside:avoid!important}' +
           'tr.day-row td{background:#1e293b!important;color:#fde68a!important}' +
         '}' +
-        '</style></head><body>' +
+        '</style><style id=\"cg-print-rubin-431\">.brand-sub,.sub-brand{color:#157A96!important;}.owner,.inhaber{color:#9F1239!important;font-weight:700!important;}</style></head><body>' +
         '<div class="ctrl-bar"><div class="ctrl-left"><span class="pv-tag">' + esc(tr.pvAll) + '</span><input type="search" id="fIn" placeholder="' + esc(tr.searchPh) + '"></div>' +
         '<div class="ctrl-acts"><button type="button" class="btn is-pri" onclick="window.print()">' + esc(tr.btnPrint) + '</button><button type="button" class="btn" onclick="' + closeAct + '">' + esc(tr.btnClose) + '</button></div></div>' +
         '<div class="desk"><article class="paper">' +
@@ -11842,7 +11842,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
         'td{color:#0f172a;font-weight:700}' +
         '.p-foot{padding:10px 18px;border-top:1px solid #e2e8f0;background:#fffdf8;display:flex;justify-content:space-between;font-size:.70rem;color:#64748b;font-weight:700}' +
         '@media print{html,body{background:#ffffff!important;display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.ctrl-bar{display:none!important}.desk{display:block!important;padding:0!important}.paper{width:100%!important;border:none!important;box-shadow:none!important}}' +
-        '</style></head><body>' +
+        '</style><style id=\"cg-print-rubin-431\">.brand-sub,.sub-brand{color:#157A96!important;}.owner,.inhaber{color:#9F1239!important;font-weight:700!important;}</style></head><body>' +
         '<div class="ctrl-bar"><span class="pv-tag">' + esc(tr.pvOne) + '</span><div class="ctrl-acts"><button type="button" class="btn is-pri" onclick="window.print()">' + esc(tr.btnPrint) + '</button><button type="button" class="btn" onclick="' + closeAct + '">' + esc(tr.btnClose) + '</button></div></div>' +
         '<div class="desk"><article class="paper">' +
           '<header class="p-head"><div class="brand">' + (logoUrl ? ('<img src="' + esc(logoUrl) + '" alt="Clean&Go">') : '') + '<div><h1>' + esc(tr.docOne) + '</h1><p>' + esc(tr.sub) + '</p></div></div></header>' +

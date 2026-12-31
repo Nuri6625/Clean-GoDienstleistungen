@@ -1,10 +1,10 @@
-/* Clean&Go Berlin - v462 Finales isoliertes iPhone-13-Pro-Modul & Step-Sync
-   - html.cg-iphone-13-pro + 430px-Viewport gelten AUSSCHLIESSLICH fuer kompakte iPhones
-     (iPhone/iPod mit kuerzerer Bildschirmseite <= 405px im Hochformat).
-   - Samsung S26 Ultra (Android), iPhone Pro Max, iPad & Desktop bleiben 100% unberuehrt! */
+/* Clean&Go Berlin - v463 Kompakt-Smartphone-System (iPhone 13 Pro & kleine Displays) + Step-Sync
+   - Greift fuer kompakte iPhones (iOS <= 405px) & kompakte Android-Displays (<= 380px).
+   - Samsung S26 Ultra (~412px), iPhone Pro Max (430px+), Tablets & Desktop bleiben 100% unberuehrt! */
 (function(){
   "use strict";
-  if (window.__cgV462IphoneFinal) return;
+  if (window.__cgV463IphoneComplete) return;
+  window.__cgV463IphoneComplete = true;
   window.__cgV462IphoneFinal = true;
   window.__cgV461IphonePerfect = true;
   window.__cgV460IphoneScale = true;
@@ -13,12 +13,17 @@
   var docEl = document.documentElement;
   var TARGET_W = 430;
 
-  function getCompactIphoneShortSide(){
+  function getCompactPhoneShortSide(){
     try {
       var ua = String(navigator.userAgent || "");
-      if (!/iPhone|iPod/i.test(ua)) return 0;
+      var isIPhone  = /iPhone|iPod/i.test(ua);
+      var isAndroid = /Android/i.test(ua) && /Mobile/i.test(ua);
+      if (!isIPhone && !isAndroid) return 0;
       var sw = window.screen ? Math.min(window.screen.width || 999, window.screen.height || 999) : 999;
-      return (sw > 0 && sw <= 405) ? sw : 0;
+      if (sw <= 0) return 0;
+      if (isIPhone && sw <= 405) return sw;
+      if (isAndroid && sw <= 380) return sw;
+      return 0;
     } catch (_) {
       return 0;
     }
@@ -31,8 +36,8 @@
     return (window.innerHeight || 800) >= (window.innerWidth || 390);
   }
 
-  function syncIphoneViewport(){
-    var sw = getCompactIphoneShortSide();
+  function syncCompactViewport(){
+    var sw = getCompactPhoneShortSide();
     var active = (sw > 0) && isPortraitNow();
     docEl.classList.toggle("cg-iphone-13-pro", active);
     var vp = document.querySelector('meta[name="viewport"]');
@@ -91,11 +96,11 @@
     }
   }
 
-  /* B) EXKLUSIV fuer iPhone 13 Pro / kompakte iPhones (html.cg-iphone-13-pro) */
-  function tagCompactIphoneElements(){
-    if (!syncIphoneViewport()) return;
+  /* B) EXKLUSIV fuer kompakte Smartphones (html.cg-iphone-13-pro @ 430px Viewport) */
+  function tagCompactElements(){
+    if (!syncCompactViewport()) return;
 
-    // 1) Header-Status-Pill ("GESCHLOSSEN") fuer sanfte Kompaktgroesse markieren (ohne Position zu aendern!)
+    // 1) Header-Status-Pill ("GESCHLOSSEN") kompakt halten (ohne Position zu aendern!)
     var hdr = document.getElementById("cgHeader");
     if (hdr) {
       var brand = hdr.querySelector(".brand-link");
@@ -118,7 +123,7 @@
       }
     }
 
-    // 2) Video-Auswahl-Tabs in aside.hv-card: CLEAN&GO Zeile 1 + Thema sauber in Zeile 2!
+    // 2) Video-Auswahl-Tabs in aside.hv-card: CLEAN&GO Zeile 1 + Thema sauber in Zeile 2
     var hv = document.querySelector("aside.hv-card");
     if (hv) {
       var vBtns = hv.querySelectorAll("button");
@@ -131,7 +136,6 @@
           for (var ti = 0; ti < tabs.length; ti++) {
             var tb = tabs[ti];
             tb.setAttribute("data-cg-ip-vtab", "1");
-            // Falls Titel einzeilig mit "·" getrennt ist (z.B. "Clean&Go · Teppichreinigung"), sauber auf 2 Zeilen trennen
             if (!tb.getAttribute("data-cg-vt-split") && tb.children.length <= 2) {
               var rawT = String(tb.textContent || "").replace(/\s+/g, " ").trim();
               if (rawT.indexOf("\u00B7") !== -1) {
@@ -150,7 +154,7 @@
       }
     }
 
-    // 3) Ueberschriften: Einzeilige Sections + B2B ("Fuer Waeschereien..." & "Teppichreinigung im eigenen Namen...")
+    // 3) Ueberschriften: Einzeilige Sections + B2B-Kopf
     var headings = document.querySelectorAll("main h2, main h3, main h4, main p, section h2, section h3, section h4, section p");
     for (var h = 0; h < headings.length; h++) {
       var hd = headings[h];
@@ -173,22 +177,59 @@
       }
     }
 
-    // 4) Eyebrows, B2B-Leiste, Kita-Kopfzeile & Kita-3-Pills
+    // 4) Eyebrows, B2B-Leiste, Kita-Kopfzeile, Kita-3er-Pills (EXAKT aeussere Reihe!) & B2B-3er-Kacheln
+    // Eventuelle Fehl-Markierungen zuerst sicher loeschen
+    document.querySelectorAll('[data-cg-ip-kitapills="1"]').forEach(function(n){
+      if (n.children.length !== 3) n.removeAttribute("data-cg-ip-kitapills");
+    });
+
     var smallEls = document.querySelectorAll("main span, main div, main p, section span, section div, section p");
     for (var i = 0; i < smallEls.length; i++) {
       var el = smallEls[i];
-      if (!el || el.children.length > 2 || el.closest("#cgHeader, #cgWorkerProModal, #cgV323ApptModal, footer")) continue;
+      if (!el || el.closest("#cgHeader, #cgWorkerProModal, #cgV323ApptModal, footer")) continue;
       var tx = String(el.textContent || "").replace(/\s+/g, " ").trim();
-      if (!tx || tx.length > 64) continue;
+      if (!tx || tx.length > 90) continue;
 
-      if (/VOLLSERVICE|TAM\s+H\u0130ZMET|FULL\s+SERVICE|TRANSPARENT\s*&\s*FAIR/i.test(tx)) {
+      if (el.children.length <= 2 && /VOLLSERVICE|TAM\s+H\u0130ZMET|FULL\s+SERVICE|TRANSPARENT\s*&\s*FAIR/i.test(tx)) {
         el.setAttribute("data-cg-ip-eyebrow", "1");
-      } else if (/B2B-KOOPERATION|B2B\s+\u0130\u015EB\u0130RL\u0130|B2B\s+PARTNER/i.test(tx) && el.parentElement && el.parentElement.children.length >= 2 && el.parentElement.children.length <= 4) {
+      } else if (el.children.length <= 2 && /B2B-KOOPERATION|B2B\s+\u0130\u015EB\u0130RL\u0130|B2B\s+PARTNER/i.test(tx) && el.parentElement && el.parentElement.children.length >= 2 && el.parentElement.children.length <= 4) {
         el.parentElement.setAttribute("data-cg-ip-b2bbar", "1");
-      } else if (/N\u00C4CHSTE\s+GENERATION|GELECEK\s+NES|NEXT\s+GENERATION/i.test(tx) && el.parentElement && el.parentElement.children.length >= 2 && el.parentElement.children.length <= 4) {
+      } else if (el.children.length <= 2 && /N\u00C4CHSTE\s+GENERATION|GELECEK\s+NES|NEXT\s+GENERATION/i.test(tx) && el.parentElement && el.parentElement.children.length >= 2 && el.parentElement.children.length <= 4) {
         el.parentElement.setAttribute("data-cg-ip-kitabar", "1");
-      } else if (/Allergikergerecht|Alerji\s+dostu|Allergy/i.test(tx) && el.parentElement && el.parentElement.children.length >= 2 && el.parentElement.children.length <= 5) {
-        el.parentElement.setAttribute("data-cg-ip-kitapills", "1");
+      }
+
+      // FIX 1: Kita 3er-Pills — exakt den Container mit 3 direkten Pill-Kindern finden!
+      if (/Allergikergerecht|Alerji\s+dostu|Allergy/i.test(tx) && tx.length < 36) {
+        var kp = el.parentElement;
+        for (var up = 0; up < 4 && kp && kp !== document.body; up++) {
+          var kpTxt = String(kp.textContent || "");
+          if (kp.children.length === 3 && /Bio|chemiefrei|Organik/i.test(kpTxt) && /Ferien|Tatil|Holiday/i.test(kpTxt) && !kp.querySelector("h2, h3, button")) {
+            kp.setAttribute("data-cg-ip-kitapills", "1");
+            break;
+          }
+          kp = kp.parentElement;
+        }
+      }
+
+      // FIX 2: B2B 3er-Kacheln (Direkt-Start 20% | Flex-Staffel 5-20% | Antik & Perser 20%+)
+      if (/Antik\s*&\s*Perser|Antika|Antique/i.test(tx) && tx.length < 40) {
+        var bc = el.parentElement;
+        for (var bu = 0; bu < 5 && bc && bc !== document.body; bu++) {
+          var bcTxt = String(bc.textContent || "");
+          if (bc.children.length === 3 && /Direkt-Start|Flex-Staffel|Staffel|Kademeli|Direct/i.test(bcTxt) && !bc.querySelector("h2, img")) {
+            bc.setAttribute("data-cg-ip-b2bcards", "1");
+            for (var ci = 0; ci < bc.children.length; ci++) {
+              var box = bc.children[ci];
+              box.setAttribute("data-cg-ip-b2bbox", "1");
+              if (box.children.length >= 2) {
+                box.children[0].setAttribute("data-cg-ip-b2bt", "1");
+                box.children[box.children.length - 1].setAttribute("data-cg-ip-b2bs", "1");
+              }
+            }
+            break;
+          }
+          bc = bc.parentElement;
+        }
       }
     }
 
@@ -204,21 +245,27 @@
       }
     }
 
-    // 6) Rechner-Zeilen mit Select + Anzahl (z. B. Polster-Anfragerechner: Polster-Art + Stk.)
+    // FIX 4: Polster-Art Select + Stk. Reihe (auch wenn Select in .cg-sel-wrap eingewickelt ist!)
     var sels = document.querySelectorAll("main select, section select");
     for (var si = 0; si < sels.length; si++) {
       var sl = sels[si];
       if (!sl || sl.closest("#cgWorkerProModal, #cgV323ApptModal, aside.hv-card, #cgHeader")) continue;
-      var field = sl.closest(".field, .cg-field") || sl.parentElement;
-      if (field && field.parentElement && field.parentElement.children.length === 2) {
-        var row = field.parentElement;
-        if (row.querySelector('input[type="number"], input[placeholder*="Stk" i], input[placeholder*="Adet" i], input[placeholder*="Qty" i]')) {
-          row.setAttribute("data-cg-ip-selrow", "1");
+      var cur = sl.parentElement;
+      for (var su = 0; su < 4 && cur && cur !== document.body; su++) {
+        if (cur.children.length === 2) {
+          var c0 = cur.children[0], c1 = cur.children[1];
+          var hasSelIn0 = c0.contains(sl);
+          var other = hasSelIn0 ? c1 : c0;
+          if (other && other.querySelector("input:not([type='hidden']):not([type='checkbox']):not([type='radio'])") && !other.querySelector("select")) {
+            cur.setAttribute("data-cg-ip-selrow", "1");
+            break;
+          }
         }
+        cur = cur.parentElement;
       }
     }
 
-    // 7) Footer WhatsApp-Zeile -> sauber 1-zeilig
+    // 6) Footer WhatsApp-Zeile -> sauber 1-zeilig
     var ft = document.querySelector("footer.site-footer, footer");
     if (ft) {
       var fNodes = ft.querySelectorAll("p, div, li");
@@ -232,39 +279,76 @@
       }
     }
 
-    // 8) Geoeffnete Wetter- / Oeffnungszeiten- / Feiertags-Popups (z.B. "01.01.27 geschlossen", "Neujahr", "Wetter")
-    var topCandidates = document.querySelectorAll("body > div, body > aside, body > section, #cgHeader div");
-    for (var pi = 0; pi < topCandidates.length; pi++) {
-      var pop = topCandidates[pi];
-      if (!pop || pop.id === "cgHeader" || pop.id === "cgWorkerProModal" || pop.id === "cgV323ApptModal" || pop.id === "cgWpMultiDock" || pop.id === "cgAufbauSplash" || pop.id === "cgMobileDock" || pop.id === "cgLiveBar") continue;
-      if (pop.closest("#cgWorkerProModal, #cgV323ApptModal, #cgWpMultiDock, main, footer")) continue;
-      var cs = null;
-      try { cs = window.getComputedStyle(pop); } catch (_) {}
-      if (!cs || (cs.position !== "fixed" && cs.position !== "absolute")) continue;
-      if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity || "1") < 0.05) continue;
-      var pTxt = String(pop.textContent || "").trim();
-      if (!pTxt || pTxt.length < 18 || pTxt.length > 2600) continue;
-      if (/(?:\d{2}\.\d{2}\.\d{2,4}|Neujahr|Feiertag|\u00D6ffnungszeiten|Berlin-Wetter|Gef\u00FChlt|Wind|Luftfeucht|GESCHLOSSEN|GE\u00D6FFNET)/i.test(pTxt)) {
-        if (!pop.querySelector("header.site-header, main") && !/LIVE\s*\+/i.test(pTxt.slice(0, 20))) {
-          pop.setAttribute("data-cg-ip-infopop", "1");
+    // FIX 3: Berlin Uhr, Kalender & Wetter Modal ("01.01.2027 · Geschlossen" + "18 km/h" + Uhr/Kalender Balance)
+    var modalRoots = document.querySelectorAll("body > div, body > dialog, body > aside, body > section");
+    for (var mi = 0; mi < modalRoots.length; mi++) {
+      var mr = modalRoots[mi];
+      if (!mr || mr.id === "cgHeader" || mr.id === "cgWorkerProModal" || mr.id === "cgV323ApptModal" || mr.id === "cgWpMultiDock" || mr.id === "cgAufbauSplash" || mr.id === "cgMobileDock" || mr.id === "cgLiveBar") continue;
+      var mt = String(mr.textContent || "");
+      if (!/(?:Uhr,\s*Kalender|Kalender\s*&\s*Wetter|Saat,\s*Takvim|Clock,\s*Calendar)/i.test(mt)) continue;
+
+      mr.setAttribute("data-cg-ip-calmodal", "1");
+
+      // a) "Heute" Button & Status-Zeile ("01.01.2027 · Geschlossen")
+      var mBtns = mr.querySelectorAll("button");
+      for (var mb = 0; mb < mBtns.length; mb++) {
+        var bTxt = String(mBtns[mb].textContent || "").replace(/\s+/g, " ").trim();
+        if (/^(Heute|Bug\u00FCn|Today)$/i.test(bTxt)) {
+          mBtns[mb].setAttribute("data-cg-ip-caltoday", "1");
+          var sRow = mBtns[mb].parentElement;
+          if (sRow && sRow.children.length >= 2) {
+            sRow.setAttribute("data-cg-ip-calstatrow", "1");
+            for (var sc = 0; sc < sRow.children.length; sc++) {
+              if (sRow.children[sc] !== mBtns[mb]) {
+                sRow.children[sc].setAttribute("data-cg-ip-calstatbox", "1");
+              }
+            }
+          }
+          break;
         }
       }
+
+      // b) 2-Spalten Uhr + Kalender Raster fuer mehr Platz im Kalender
+      var mDivs = mr.querySelectorAll("div");
+      for (var md = 0; md < mDivs.length; md++) {
+        var dEl = mDivs[md];
+        if (dEl.children.length === 2) {
+          var t0 = String(dEl.children[0].textContent || "");
+          var t1 = String(dEl.children[1].textContent || "");
+          if (/\d{2}:\d{2}/.test(t0) && /\bMo\b.*\bDi\b|\bPt\b.*\bSa\b|\bMo\b.*\bTu\b/.test(t1)) {
+            dEl.setAttribute("data-cg-ip-calgrid", "1");
+            break;
+          }
+        }
+      }
+
+      // c) Unterer Wetter-Hinweis-Streifen ("01.01. · Regen · 98% · 18 km/h | Trockener Abholservice")
+      for (var mf = 0; mf < mDivs.length; mf++) {
+        var fEl = mDivs[mf];
+        if (fEl.children.length >= 2 && fEl.children.length <= 4) {
+          var fTxt = String(fEl.textContent || "").replace(/\s+/g, " ").trim();
+          if (fTxt.length < 110 && /km\/h|Abholservice|Teslimat|Pickup/i.test(fTxt) && /%/.test(fTxt)) {
+            fEl.setAttribute("data-cg-ip-calfoot", "1");
+          }
+        }
+      }
+      break;
     }
   }
 
   var tmr = null;
   function runAll(){
     tmr = null;
-    try { syncIphoneViewport(); } catch (_) {}
+    try { syncCompactViewport(); } catch (_) {}
     try { tagParallelStepCards(); } catch (_) {}
-    try { tagCompactIphoneElements(); } catch (_) {}
+    try { tagCompactElements(); } catch (_) {}
   }
   function schedule(){
     if (tmr) clearTimeout(tmr);
     tmr = setTimeout(runAll, 90);
   }
 
-  syncIphoneViewport();
+  syncCompactViewport();
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function(){ runAll(); setTimeout(runAll, 450); setTimeout(runAll, 1400); });
   } else {

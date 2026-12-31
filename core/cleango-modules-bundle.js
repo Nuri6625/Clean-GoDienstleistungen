@@ -6272,6 +6272,10 @@ docAntikBullets: [
     }
     try { inp.focus({ preventScroll: true }); } catch (_) {}
   }
+  function buildPngShareBtnHtml451(label){
+    var clean = String(label || "Teilen / WA").replace(/[\uD83D\uDCE4\uD83D\uDCAC\uFE0F]/g, "").replace(/WhatsApp/gi, "WA").replace(/\s+/g, " ").trim();
+    return '<svg class="cg-v451-wasvg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.85 9.85 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.44 9.89-9.89 9.89zm5.42-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.6.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg><span>' + clean + '</span>';
+  }
 /* === CG_V446_PRO_HELPERS_END === */
   function makeNewCustomerSession(colorIdx){ return normalizeSession446({ id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5), colorIdx: colorIdx % CUSTOMER_COLORS.length, minimized: false, customerName: "", customerPhone: "", customerNo: "", addrStreet: "", addrZip: "", addrCity: "", quoteLang: "de", discountLabel: "stamm", discountPct: 0, extraFee: 0, activeSvcId: "teppich", items: [], dayKey: getDayKey446(0), archived: false, pinnedFav: false, status: "open", sentWa: false, sentPng: false, hasAppt: false, createdAt: Date.now() }); }
   function loadMultiStore(){
@@ -6312,7 +6316,7 @@ docAntikBullets: [
       langRowLbl: "Sprache (Tool, WA & PNG):",
       waBtn: "\uD83D\uDCAC WhatsApp", waCustBtn: "\uD83D\uDCAC An Kunden-WA", pngBtn: "\uD83D\uDDBC\uFE0F Angebot-PNG", pngBusy: "\u23F3 Erstelle...",
       copyBtn: "\uD83D\uDCCB Kopieren", copiedBtn: "\u2713 Kopiert!", lockBtn: "\uD83D\uDD12 Sperren",
-      pngHead: "\uD83D\uDDBC\uFE0F Kostenvoranschlag-Karte (PNG)", pngSave: "\u2B07 PNG speichern", pngShare: "\uD83D\uDCE4 Teilen / WhatsApp",
+      pngHead: "\uD83D\uDDBC\uFE0F Kostenvoranschlag-Karte (PNG)", pngSave: "\u2B07 PNG speichern", pngShare: "Teilen / WA",
       custPrefix: "Kunde", custPlural: "Kunden", addCust: "+ Kunde", addNew: "+ Neu",
       draftLbl: "Entwurf", openLbl: "Offen", selectLbl: "Ausw\u00E4hlen", posShort: "Pos.", pcsShort: "Stk.",
       sumCust: "\uD83D\uDC64 Kunde", sumPhone: "\uD83D\uDCDE Telefon", sumAddr: "\uD83D\uDCCD Adresse",
@@ -6346,7 +6350,7 @@ docAntikBullets: [
       langRowLbl: "Dil (Aray\u00FCz, WA & PNG):",
       waBtn: "\uD83D\uDCAC WhatsApp", waCustBtn: "\uD83D\uDCAC M\u00FC\u015Fteriye WA", pngBtn: "\uD83D\uDDBC\uFE0F Teklif-PNG", pngBusy: "\u23F3 Haz\u0131rlan\u0131yor...",
       copyBtn: "\uD83D\uDCCB Kopyala", copiedBtn: "\u2713 Kopyaland\u0131!", lockBtn: "\uD83D\uDD12 Kilitle",
-      pngHead: "\uD83D\uDDBC\uFE0F Fiyat Teklifi Kart\u0131 (PNG)", pngSave: "\u2B07 PNG \u0130ndir", pngShare: "\uD83D\uDCE4 Payla\u015F / WhatsApp",
+      pngHead: "\uD83D\uDDBC\uFE0F Fiyat Teklifi Kart\u0131 (PNG)", pngSave: "\u2B07 PNG \u0130ndir", pngShare: "Payla\u015F / WA",
       custPrefix: "M\u00FC\u015Fteri", custPlural: "M\u00FC\u015Fteri", addCust: "+ M\u00FC\u015Fteri", addNew: "+ Yeni",
       draftLbl: "Taslak", openLbl: "A\u00E7\u0131k", selectLbl: "Se\u00E7", posShort: "Kalem", pcsShort: "Adet",
       sumCust: "\uD83D\uDC64 M\u00FC\u015Fteri", sumPhone: "\uD83D\uDCDE Telefon", sumAddr: "\uD83D\uDCCD Adres",
@@ -6380,7 +6384,7 @@ docAntikBullets: [
       langRowLbl: "Language (UI, WA & PNG):",
       waBtn: "\uD83D\uDCAC WhatsApp", waCustBtn: "\uD83D\uDCAC Customer WA", pngBtn: "\uD83D\uDDBC\uFE0F Quote PNG", pngBusy: "\u23F3 Creating...",
       copyBtn: "\uD83D\uDCCB Copy", copiedBtn: "\u2713 Copied!", lockBtn: "\uD83D\uDD12 Lock",
-      pngHead: "\uD83D\uDDBC\uFE0F Price Quote Card (PNG)", pngSave: "\u2B07 Save PNG", pngShare: "\uD83D\uDCE4 Share / WhatsApp",
+      pngHead: "\uD83D\uDDBC\uFE0F Price Quote Card (PNG)", pngSave: "\u2B07 Save PNG", pngShare: "Share / WA",
       custPrefix: "Customer", custPlural: "Customers", addCust: "+ Cust.", addNew: "+ New",
       draftLbl: "Draft", openLbl: "Open", selectLbl: "Select", posShort: "Items", pcsShort: "pcs",
       sumCust: "\uD83D\uDC64 Customer", sumPhone: "\uD83D\uDCDE Phone", sumAddr: "\uD83D\uDCCD Address",
@@ -6643,7 +6647,7 @@ docAntikBullets: [
       var capCls = st.total >= DAILY_SLOT_TARGET_449 ? "is-full" : (st.total >= 11 ? "is-warn" : "");
       var offersShort = lg === "tr" ? "Tek." : (lg === "en" ? "Q." : "Ang.");
       var footHtml =
-        "<span class=\"cg-fs450-stat\">" + dayLbl + ": <b>" + st.total + "/" + DAILY_SLOT_TARGET_449 + "</b> \u00B7 " + st.offers + " " + offersShort + " \u00B7 " + st.fix + " " + t446.sumFix + "</span>" +
+        "<span class=\"cg-fs450-stat\"><b>" + st.total + "/" + DAILY_SLOT_TARGET_449 + "</b> \u00B7 " + st.offers + " " + offersShort + " \u00B7 " + st.fix + " " + t446.sumFix + "</span>" +
         "<span class=\"cg-fs450-capbar " + capCls + "\"><i style=\"width:" + capPct + "%\"></i></span>" +
         (st.doneActive > 0 && dockUi446.viewMode !== "archive" ? "<button type=\"button\" class=\"cg-fs450-archbtn\" id=\"cgFsArchDoneBtn\">\uD83D\uDCE6 " + st.doneActive + "</button>" : "");
 
@@ -6672,7 +6676,7 @@ docAntikBullets: [
     dock.innerHTML =
       "<div class=\"cg-flow-stack cg-fs447-pro cg-fs450-pro\" id=\"cgFlowStackMenu\">" +
         "<input type=\"date\" class=\"cg-fs450-hidden-date\" id=\"cgFsDatePick\" value=\"" + dockUi446.selectedDate + "\" tabindex=\"-1\" aria-hidden=\"true\">" +
-        "<div class=\"cg-fs450-head\"><span class=\"cg-fs450-title\" id=\"cgFsTitleTxt\">" + parts.titleTxt + "</span><div class=\"cg-fs450-hacts\">" + (multi.sessions.length < MAX_CUSTOMERS ? "<button type=\"button\" class=\"cg-fs450-add\" id=\"cgFsAddBtn\">" + wt.addNew + "</button>" : "") + "<button type=\"button\" class=\"cg-fs-lock cg-fs450-lock\" id=\"cgFsLockBtn\">" + wt.lockBtn + "</button></div></div>" +
+        "<div class=\"cg-fs450-head\"><span class=\"cg-fs450-title\" id=\"cgFsTitleTxt\">" + parts.titleTxt + "</span><div class=\"cg-fs450-hacts\">" + (multi.sessions.length < MAX_CUSTOMERS ? "<button type=\"button\" class=\"cg-fs450-add\" id=\"cgFsAddBtn\">" + wt.addNew + "</button>" : "") + "<button type=\"button\" class=\"cg-fs-lock cg-fs450-lock\" id=\"cgFsLockBtn\" title=\"" + wt.lockBtn + "\" aria-label=\"" + wt.lockBtn + "\">\uD83D\uDD12</button></div></div>" +
         "<section class=\"cg-fs450-tools\" id=\"cgFsTools450\">" +
           "<nav class=\"cg-fs450-daybar\" id=\"cgFsDayBar\">" + parts.dayBarHtml + "</nav>" +
           (showSearch ? "<div class=\"cg-fs450-searchwrap\"><span class=\"cg-fs450-sico\">\uD83D\uDD0D</span><input type=\"search\" class=\"cg-fs450-search\" id=\"cgFsSearchInp\" placeholder=\"" + t446.searchPh + "\" value=\"" + dockUi446.query.replace(/"/g, "&quot;") + "\" autocomplete=\"off\">" + (dockUi446.query ? "<button type=\"button\" class=\"cg-fs450-sclr\" id=\"cgFsSearchClr\">\u2715</button>" : "") + "</div>" : "") +
@@ -6985,7 +6989,7 @@ docAntikBullets: [
     var wt = wpT();
     var h = document.getElementById("cgPngHeadTitle"); if (h) h.textContent = wt.pngHead;
     var d = document.getElementById("cgPngDlBtn"); if (d) d.textContent = wt.pngSave;
-    var sh = document.getElementById("cgPngShareBtn"); if (sh) sh.textContent = wt.pngShare;
+    var sh = document.getElementById("cgPngShareBtn"); if (sh) sh.innerHTML = buildPngShareBtnHtml451(wt.pngShare);
     var cl = document.getElementById("cgPngCleanyLbl"); if (cl) { var clg = getWpLang(); cl.textContent = clg === "tr" ? "Cleany figürünü ekle (göndermeden önce seç)" : (clg === "en" ? "Include Cleany figure (toggle before sending)" : "Cleany-Figur auf Angebot anzeigen (vor Versand abwählbar)"); }
     var cc = document.getElementById("cgPngCleanyChk"); if (cc) cc.checked = !!offerShowCleany;
   }
@@ -7003,7 +7007,7 @@ docAntikBullets: [
   function ensurePngPreviewModal(){
     if (document.getElementById("cgWpPngModal")) { syncPngModalLang(); return; }
     var wt = wpT(), m = document.createElement("div"); m.id = "cgWpPngModal"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
-    m.innerHTML = "<div class=\"cg-png-card\"><div class=\"cg-png-head\"><strong id=\"cgPngHeadTitle\">" + wt.pngHead + "</strong><button type=\"button\" class=\"cg-cs-close\" id=\"cgPngClose\" aria-label=\"Close\">\u2715</button></div><div class=\"cg-png-body\"><img id=\"cgPngPreviewImg\" alt=\"Quote\"></div><div class=\"cg-png-cleany-bar\" style=\"display:flex;align-items:center;justify-content:center;padding:8px 14px;border-top:1px solid rgba(148,163,184,0.22);background:rgba(248,250,252,0.75)\"><label style=\"display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;font-weight:800;color:#0f172a;user-select:none\"><input type=\"checkbox\" id=\"cgPngCleanyChk\" checked style=\"width:16px;height:16px;accent-color:#c91926;cursor:pointer\"><span>🦁 <span id=\"cgPngCleanyLbl\">Cleany-Figur auf Angebot anzeigen (vor Versand abwählbar)</span></span></label></div><div class=\"cg-png-foot\"><button type=\"button\" class=\"cg-wp-btn is-png\" id=\"cgPngDlBtn\">" + wt.pngSave + "</button><button type=\"button\" class=\"cg-wp-btn is-wa\" id=\"cgPngShareBtn\">" + wt.pngShare + "</button></div></div>";
+    m.innerHTML = "<div class=\"cg-png-card\"><div class=\"cg-png-head\"><strong id=\"cgPngHeadTitle\">" + wt.pngHead + "</strong><button type=\"button\" class=\"cg-cs-close\" id=\"cgPngClose\" aria-label=\"Close\">\u2715</button></div><div class=\"cg-png-body\"><img id=\"cgPngPreviewImg\" alt=\"Quote\"></div><div class=\"cg-png-cleany-bar\" style=\"display:flex;align-items:center;justify-content:center;padding:8px 14px;border-top:1px solid rgba(148,163,184,0.22);background:rgba(248,250,252,0.75)\"><label style=\"display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;font-weight:800;color:#0f172a;user-select:none\"><input type=\"checkbox\" id=\"cgPngCleanyChk\" checked style=\"width:16px;height:16px;accent-color:#c91926;cursor:pointer\"><span>🦁 <span id=\"cgPngCleanyLbl\">Cleany-Figur auf Angebot anzeigen (vor Versand abwählbar)</span></span></label></div><div class=\"cg-png-foot\"><button type=\"button\" class=\"cg-wp-btn is-png\" id=\"cgPngDlBtn\">" + wt.pngSave + "</button><button type=\"button\" class=\"cg-wp-btn is-wa\" id=\"cgPngShareBtn\">" + buildPngShareBtnHtml451(wt.pngShare) + "</button></div></div>";
     document.body.appendChild(m);
     var closeP = function(){ m.classList.remove("is-open"); unlockPageScroll(); };
     m.addEventListener("click", function(e){ if (e.target === m) closeP(); }); document.getElementById("cgPngClose").addEventListener("click", closeP);

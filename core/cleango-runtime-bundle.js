@@ -11629,16 +11629,99 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     var d = (it && it.includeDate === false) ? "" : String((it && it.dateIso) || "").trim();
     return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : "9999-99-99";
   }
-  function sortAppts(list){
-    return (Array.isArray(list) ? list.slice() : []).sort(function(a, b){
-      var da = dateKey(a), dbK = dateKey(b);
-      if (da !== dbK) return da < dbK ? -1 : 1;
-      var ta = timeMinutes(a), tb = timeMinutes(b);
-      if (ta !== tb) return ta - tb;
-      var za = extractZip(a) || "99999", zb = extractZip(b) || "99999";
-      if (za !== zb) return za < zb ? -1 : 1;
-      return String(a.customer || "").localeCompare(String(b.customer || ""));
-    });
+  /* === CG_V451_BERLIN_ROUTE_SORT === */
+  function getBerlinDistrictInfo451(it){
+    var zStr = extractZip(it);
+    var z = zStr ? parseInt(zStr, 10) : 0;
+    var addrLow = String((it && it.address) || "").toLowerCase();
+
+    function mk(zone, order, name){
+      return { zone: zone, order: order, name: name, zip: zStr || "" };
+    }
+
+    // 1) Exakte Berliner PLZ -> geografisch benachbarte Touren-Zonen (Sued-Kern -> Sued-West -> West -> Mitte/NW -> Nord/NO -> Ost -> Umland)
+    if (z >= 10000 && z <= 19999) {
+      if ((z >= 12043 && z <= 12059) || (z >= 12347 && z <= 12359)) return mk(1, 101, "Neuk\u00F6lln");
+      if (z >= 10961 && z <= 10999) return mk(1, 102, "Kreuzberg");
+      if (z === 12099 || (z >= 12101 && z <= 12109) || (z >= 12277 && z <= 12279) || (z >= 12305 && z <= 12309)) return mk(1, 103, "Tempelhof");
+
+      if ((z >= 10777 && z <= 10789 && z !== 10785 && z !== 10787) || (z >= 10823 && z <= 10829) || (z >= 12157 && z <= 12161)) return mk(2, 201, "Sch\u00F6neberg");
+      if ((z >= 12163 && z <= 12169) || (z >= 12203 && z <= 12209) || (z >= 12247 && z <= 12249)) return mk(2, 202, "Steglitz-Lichterfelde");
+      if (z === 14109 || z === 14129 || (z >= 14163 && z <= 14169) || z === 14195) return mk(2, 203, "Zehlendorf");
+
+      if ((z >= 10707 && z <= 10719) || z === 14193 || (z >= 14197 && z <= 14199)) return mk(3, 301, "Wilmersdorf");
+      if ((z >= 10585 && z <= 10629) || (z >= 14050 && z <= 14059)) return mk(3, 302, "Charlottenburg");
+      if ((z >= 13581 && z <= 13599) || (z >= 13627 && z <= 13629) || z === 14089) return mk(3, 303, "Spandau");
+
+      if ((z >= 10551 && z <= 10559) || z === 10785 || z === 10787) return mk(4, 401, "Tiergarten-Moabit");
+      if (z >= 10115 && z <= 10179) return mk(4, 402, "Mitte");
+      if (z >= 13347 && z <= 13359) return mk(4, 403, "Wedding");
+      if (z >= 13403 && z <= 13469) return mk(4, 404, "Reinickendorf");
+
+      if (z >= 10405 && z <= 10439) return mk(5, 501, "Prenzlauer Berg");
+      if (z >= 13125 && z <= 13189) return mk(5, 502, "Pankow");
+      if (z >= 13051 && z <= 13089) return mk(5, 503, "Wei\u00DFensee-Hohensch.");
+      if (z >= 10243 && z <= 10249) return mk(5, 504, "Friedrichshain");
+      if (z >= 10315 && z <= 10369) return mk(5, 505, "Lichtenberg");
+
+      if (z >= 12619 && z <= 12689) return mk(6, 601, "Marzahn-Hellersdorf");
+      if (z >= 12435 && z <= 12489) return mk(6, 602, "Treptow");
+      if (z >= 12524 && z <= 12589 && z !== 12529) return mk(6, 603, "K\u00F6penick");
+
+      if (z === 12529 || (z >= 14513 && z <= 14558) || (z >= 14943 && z <= 14979) || (z >= 15806 && z <= 15838)) return mk(7, 701, "S\u00FCd-Umland / Luckenwalde");
+      if (z >= 14467 && z <= 14482) return mk(7, 702, "Potsdam");
+      if (z >= 14000 && z <= 16999) return mk(7, 703, "Brandenburg");
+    }
+
+    // 2) Fallback ueber Bezirksnamen im Adresstext, falls noch keine PLZ eingetragen
+    var nameRules = [
+      [/neuk\u00F6lln|neukoelln|britz|buckow|rudow/, 1, 101, "Neuk\u00F6lln"],
+      [/kreuzberg/, 1, 102, "Kreuzberg"],
+      [/tempelhof|mariendorf|marienfelde|lichtenrade/, 1, 103, "Tempelhof"],
+      [/sch\u00F6neberg|schoeneberg|friedenau/, 2, 201, "Sch\u00F6neberg"],
+      [/steglitz|lankwitz|lichterfelde/, 2, 202, "Steglitz-Lichterfelde"],
+      [/zehlendorf|dahlem|wannsee|nikolassee/, 2, 203, "Zehlendorf"],
+      [/wilmersdorf|grunewald|schmargendorf/, 3, 301, "Wilmersdorf"],
+      [/charlottenburg|westend/, 3, 302, "Charlottenburg"],
+      [/spandau|gatow|kladow|staaken/, 3, 303, "Spandau"],
+      [/tiergarten|moabit|hansaviertel/, 4, 401, "Tiergarten-Moabit"],
+      [/\bmitte\b/, 4, 402, "Mitte"],
+      [/wedding|gesundbrunnen/, 4, 403, "Wedding"],
+      [/reinickendorf|tegel|wittenau|frohnau|hermsdorf/, 4, 404, "Reinickendorf"],
+      [/prenzlauer/, 5, 501, "Prenzlauer Berg"],
+      [/pankow|niedersch\u00F6nhausen|buch\b|karow/, 5, 502, "Pankow"],
+      [/wei\u00DFensee|weissensee|hohensch\u00F6nhausen|hohenschoenhausen/, 5, 503, "Wei\u00DFensee-Hohensch."],
+      [/friedrichshain/, 5, 504, "Friedrichshain"],
+      [/lichtenberg|karlshorst|rummelsburg/, 5, 505, "Lichtenberg"],
+      [/marzahn|hellersdorf|biesdorf|kaulsdorf|mahlsdorf/, 6, 601, "Marzahn-Hellersdorf"],
+      [/treptow|adlershof|johannisthal|baumschulenweg|altglienicke/, 6, 602, "Treptow"],
+      [/k\u00F6penick|koepenick|friedrichshagen|gr\u00FCnau|gruenau|m\u00FCggelheim/, 6, 603, "K\u00F6penick"],
+      [/luckenwalde|teltow|kleinmachnow|sch\u00F6nefeld|blankenfelde/, 7, 701, "S\u00FCd-Umland / Luckenwalde"],
+      [/potsdam/, 7, 702, "Potsdam"]
+    ];
+    for (var i = 0; i < nameRules.length; i++) {
+      if (nameRules[i][0].test(addrLow)) return mk(nameRules[i][1], nameRules[i][2], nameRules[i][3]);
+    }
+    return mk(9, 999, zStr ? ("PLZ " + zStr) : "Sonstiges");
+  }
+
+  function sortAppts(list, mode){
+    var sortMode = (mode === "time") ? "time" : "route";
+    return (Array.isArray(list) ? list.slice() : []).sort(function(a, b){
+      var da = dateKey(a), dbK = dateKey(b);
+      if (da !== dbK) return da < dbK ? -1 : 1;
+      if (sortMode === "time") {
+        var ta0 = timeMinutes(a), tb0 = timeMinutes(b);
+        if (ta0 !== tb0) return ta0 - tb0;
+      }
+      var ga = getBerlinDistrictInfo451(a), gb = getBerlinDistrictInfo451(b);
+      if (ga.order !== gb.order) return ga.order - gb.order;
+      var za = extractZip(a) || "99999", zb = extractZip(b) || "99999";
+      if (za !== zb) return za < zb ? -1 : 1;
+      var ta = timeMinutes(a), tb = timeMinutes(b);
+      if (ta !== tb) return ta - tb;
+      return String(a.customer || "").localeCompare(String(b.customer || ""));
+    });
   }
   function dayLabel(iso, lg){
     var tr = APPT_I18N[lg] || APPT_I18N.de;
@@ -11680,112 +11763,259 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
   }
 
   /* ================= 3) A4-DRUCKVORSCHAU FUER ALLE TERMINE (SORTIERT & NACH TAGEN GRUPPIERT) ================= */
-  window.cgOpenAppointmentsPdfWindow = function(list, lang, queryText){
-    var lg = (lang === "tr" || lang === "en") ? lang : "de";
-    var tr = APPT_I18N[lg] || APPT_I18N.de;
-    var sorted = sortAppts(list);
-    var logoUrl = getLogoAbs();
-
-    var groups = [], gMap = {};
-    sorted.forEach(function(it){
-      var dk = dateKey(it);
-      if (!gMap[dk]) { gMap[dk] = { key: dk, items: [] }; groups.push(gMap[dk]); }
-      gMap[dk].items.push(it);
-    });
-
-    var bodyRows = "";
-    groups.forEach(function(grp){
-      var dLbl = dayLabel(grp.key, lg);
-      bodyRows += '<tr class="day-row" data-day="' + esc(grp.key) + '"><td colspan="7">\uD83D\uDCC5 ' + esc(dLbl) + ' &nbsp;\u00B7&nbsp; ' + grp.items.length + ' ' + esc(tr.countLbl) + '</td></tr>';
-      grp.items.forEach(function(it){
-        var tm = (it.includeTime !== false && it.slot) ? it.slot : "\u2014";
-        var nm = String(it.customer || "\u2014").trim() + (it.customerNo ? (" (" + it.customerNo + ")") : "");
-        var p1 = fmtPhone(it.phone), p2 = fmtPhone(it.whatsapp);
-        var ph = p1;
-        if (p2 && p2.replace(/\D/g, "") !== p1.replace(/\D/g, "")) ph = p1 ? (p1 + " / WA: " + p2) : ("WA: " + p2);
-        var addr = String(it.address || "\u2014").trim();
-        var typeW = (tr.types && tr.types[it.apptType]) || it.apptType || "";
-        var scParts = [typeW, it.scopeText, it.note].filter(Boolean);
-        var scope = scParts.join(" \u00B7 ") || "\u2014";
-        var price = String(it.priceStr || "\u2014").trim();
-        var stLbl = it.done ? tr.done : tr.open;
-        var hay = [dLbl, tm, nm, ph, addr, scope, price, stLbl].join(" ").toLowerCase();
-        bodyRows += '<tr class="appt-row" data-day="' + esc(grp.key) + '" data-hay="' + esc(hay) + '">' +
-          '<td class="c-tm">' + esc(tm) + '</td>' +
-          '<td class="c-nm">' + esc(nm) + '</td>' +
-          '<td class="c-ph">' + esc(ph || "\u2014") + '</td>' +
-          '<td class="c-ad">' + esc(addr) + '</td>' +
-          '<td class="c-sc">' + esc(scope) + '</td>' +
-          '<td class="c-pr">' + esc(price) + '</td>' +
-          '<td class="c-st' + (it.done ? " is-done" : "") + '">' + esc(stLbl) + '</td>' +
-        '</tr>';
-      });
-    });
-
-    var buildDoc = function(isFb){
-      var closeAct = isFb ? "try{window.parent.postMessage('cg_v361_close_pdf','*');}catch(_){}" : "window.close();";
-      return '<!DOCTYPE html><html lang="' + lg + '" data-theme="light" style="color-scheme:light only!important"><head><meta charset="utf-8">' +
-        '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only">' +
-        '<title>' + esc(tr.docAll) + '</title><style>' +
-        '@page{size:A4 landscape;margin:8mm}' +
-        '*{box-sizing:border-box;margin:0;padding:0}' +
-        ':root,html,body{color-scheme:light only!important;background:#e2e8f0!important;color:#0f172a!important}' +
-        'body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column}' +
-        '.ctrl-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 14px;background:#ffffff;border-bottom:1.5px solid #cbd5e1;box-shadow:0 2px 10px rgba(15,23,42,.08)}' +
-        '.ctrl-left{display:flex;align-items:center;gap:8px;flex:1 1 220px;min-width:0}' +
-        '.pv-tag{padding:3px 9px;border-radius:999px;background:#fef3c7;border:1px solid #d4a03a;color:#78350f;font-size:.70rem;font-weight:800;white-space:nowrap}' +
-        '.ctrl-left input{flex:1 1 160px;min-width:120px;max-width:290px;height:31px;padding:0 10px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:.77rem;outline:none}' +
-        '.ctrl-acts{display:flex;align-items:center;gap:6px}' +
-        '.btn{height:31px;padding:0 12px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;font-size:.75rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}' +
-        '.btn.is-pri{background:#b45309;color:#ffffff;border-color:#92400e}' +
-        '.desk{flex:1 1 auto;padding:18px 14px 28px;overflow-x:auto;display:flex;justify-content:center;align-items:flex-start}' +
-        '.paper{width:277mm;min-width:700px;max-width:100%;min-height:178mm;background:#ffffff;border:1px solid #cbd5e1;border-radius:4px;box-shadow:0 12px 34px rgba(15,23,42,.18);display:flex;flex-direction:column;overflow:hidden}' +
-        '.p-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px 9px;background:#fffdf8;border-bottom:2px solid #c98a1c}' +
-        '.brand{display:flex;align-items:center;gap:10px}.brand img{width:36px;height:36px;object-fit:contain;border-radius:50%;background:#ffffff;padding:2px;border:1.5px solid #d4a03a}' +
-        '.brand h1{font-size:1.06rem;font-weight:900;color:#991b1b}.brand p{font-size:.72rem;color:#475569;font-weight:600;margin-top:2px}' +
-        '.meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.70rem;font-weight:800}' +
-        '.chip{padding:2.5px 8px;border-radius:999px;background:#fef3c7;border:1px solid #d4a03a;color:#78350f;white-space:nowrap}' +
-        '.p-body{flex:1 1 auto;padding:8px 12px 10px;background:#ffffff}' +
-        'table{width:100%;border-collapse:collapse;table-layout:fixed}' +
-        'th,td{padding:4.8px 6px;border-bottom:0.8px solid #e2e8f0;font-size:.73rem;line-height:1.18;text-align:left;vertical-align:middle;color:#0f172a;word-break:break-word}' +
-        'th{font-size:.66rem;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:#78350f;background:#fef9e7;border-bottom:1.5px solid #c98a1c}' +
-        'tr.day-row td{background:#0f172a;color:#fde68a;font-weight:900;font-size:.74rem;padding:5.5px 8px;border-top:2px solid #c98a1c;border-bottom:1px solid #c98a1c}' +
-        'tr.appt-row:nth-child(even){background:#f8fafc}' +
-        'th.c-tm,td.c-tm{width:11%;font-weight:800;white-space:nowrap}' +
-        'th.c-nm,td.c-nm{width:16%;font-weight:800}' +
-        'th.c-ph,td.c-ph{width:16%}' +
-        'th.c-ad,td.c-ad{width:23%}' +
-        'th.c-sc,td.c-sc{width:19%;color:#334155}' +
-        'th.c-pr,td.c-pr{width:8%;text-align:right;font-weight:900;color:#78350f;white-space:nowrap}' +
-        'th.c-st,td.c-st{width:7%;text-align:center;font-weight:900;color:#b91c1c;white-space:nowrap}' +
-        'td.c-st.is-done{color:#15803d}' +
-        '.empty{padding:32px;text-align:center;color:#64748b;font-weight:700}' +
-        '.p-foot{padding:7px 14px;border-top:1px solid #e2e8f0;background:#fffdf8;display:flex;justify-content:space-between;font-size:.65rem;color:#64748b;font-weight:700}' +
-        '@media print{' +
-          'html,body{background:#ffffff!important;padding:0!important;margin:0!important;display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
-          '.ctrl-bar{display:none!important}.desk{display:block!important;padding:0!important;overflow:visible!important}' +
-          '.paper{width:100%!important;min-width:0!important;min-height:0!important;border:none!important;border-radius:0!important;box-shadow:none!important}' +
-          'tr{page-break-inside:avoid!important;break-inside:avoid!important}' +
-          'tr.day-row td{background:#1e293b!important;color:#fde68a!important}' +
-        '}' +
-        '</style><style id=\"cg-print-rubin-431\">.brand-sub,.sub-brand{color:#157A96!important;}.owner,.inhaber{color:#9F1239!important;font-weight:700!important;}</style></head><body>' +
-        '<div class="ctrl-bar"><div class="ctrl-left"><span class="pv-tag">' + esc(tr.pvAll) + '</span><input type="search" id="fIn" placeholder="' + esc(tr.searchPh) + '"></div>' +
-        '<div class="ctrl-acts"><button type="button" class="btn is-pri" onclick="window.print()">' + esc(tr.btnPrint) + '</button><button type="button" class="btn" onclick="' + closeAct + '">' + esc(tr.btnClose) + '</button></div></div>' +
-        '<div class="desk"><article class="paper">' +
-          '<header class="p-head"><div class="brand">' + (logoUrl ? ('<img src="' + esc(logoUrl) + '" alt="Clean&Go">') : '') + '<div><h1>' + esc(tr.docAll) + '</h1><p>' + esc(tr.sub) + '</p></div></div>' +
-          '<div class="meta"><span class="chip" id="cntChip">' + sorted.length + ' ' + esc(tr.countLbl) + '</span><span class="chip">' + esc(tr.createdLbl) + ': ' + esc(fmtStamp(lg)) + '</span>' + (queryText ? ('<span class="chip">' + esc(tr.filterLbl) + ': ' + esc(queryText) + '</span>') : '') + '</div></header>' +
-          '<div class="p-body">' + (sorted.length ? ('<table><thead><tr><th class="c-tm">' + esc(tr.cols.time) + '</th><th class="c-nm">' + esc(tr.cols.cust) + '</th><th class="c-ph">' + esc(tr.cols.phone) + '</th><th class="c-ad">' + esc(tr.cols.addr) + '</th><th class="c-sc">' + esc(tr.cols.scope) + '</th><th class="c-pr">' + esc(tr.cols.price) + '</th><th class="c-st">' + esc(tr.cols.status) + '</th></tr></thead><tbody id="tb">' + bodyRows + '</tbody></table>') : ('<div class="empty">' + esc(tr.empty) + '</div>')) + '</div>' +
-          '<footer class="p-foot"><span>' + esc(tr.foot) + '</span><span>' + esc(fmtStamp(lg)) + '</span></footer>' +
-        '</article></div>' +
-        '<script>var fIn=document.getElementById("fIn");if(fIn){fIn.addEventListener("input",function(){var q=fIn.value.trim().toLowerCase(),vis=0,dayVis={};document.querySelectorAll("tr.appt-row").forEach(function(r){var ok=!q||(r.getAttribute("data-hay")||"").indexOf(q)!==-1;r.style.display=ok?"":"none";if(ok){vis++;dayVis[r.getAttribute("data-day")]=1;}});document.querySelectorAll("tr.day-row").forEach(function(d){d.style.display=dayVis[d.getAttribute("data-day")]?"":"none";});var c=document.getElementById("cntChip");if(c)c.textContent=vis+" ' + esc(tr.countLbl) + '";});}<\/script></body></html>';
-    };
-
-    var win = null;
-    try { win = window.open("", "cg_appts_pdf_v361", "width=1180,height=780,scrollbars=yes,resizable=yes"); } catch (_) { win = null; }
-    if (win && !win.closed) {
-      try { win.document.open(); win.document.write(buildDoc(false)); win.document.close(); win.focus(); return; } catch (_) {}
-    }
-    openFallbackPreview(buildDoc(true));
+  window.cgOpenAppointmentsPdfWindow = function(list, lang, queryText){
+    var lg = (lang === "tr" || lang === "en") ? lang : "de";
+    var tr = APPT_I18N[lg] || APPT_I18N.de;
+    var rawList = Array.isArray(list) ? list.slice() : [];
+    var logoUrl = getLogoAbs();
+
+    var uiTxt = {
+      de: {
+        pvTag: "A4-Querformat \u00B7 1 Seite pro Tag \u00B7 Nachbar-Bezirke & PLZ",
+        sortRoute: "\uD83D\uDDFA\uFE0F Nachbar-Bezirke & PLZ",
+        sortTime: "\uD83D\uDD52 Nach Uhrzeit",
+        colDist: "Bezirk / PLZ",
+        routeLbl: "Tour:",
+        pageLbl: "Seite"
+      },
+      tr: {
+        pvTag: "A4 Yatay \u00B7 Her G\u00FCn Yeni Sayfa \u00B7 Yak\u0131n B\u00F6lge & PLZ",
+        sortRoute: "\uD83D\uDDFA\uFE0F Yak\u0131n B\u00F6lge & PLZ",
+        sortTime: "\uD83D\uDD52 Saate G\u00F6re",
+        colDist: "B\u00F6lge / PLZ",
+        routeLbl: "Rota:",
+        pageLbl: "Sayfa"
+      },
+      en: {
+        pvTag: "A4 Landscape \u00B7 1 Page per Day \u00B7 Neighbor Districts & ZIP",
+        sortRoute: "\uD83D\uDDFA\uFE0F Neighbor Districts & ZIP",
+        sortTime: "\uD83D\uDD52 By Time",
+        colDist: "District / ZIP",
+        routeLbl: "Route:",
+        pageLbl: "Page"
+      }
+    }[lg];
+
+    function buildSheetsHtml(mode){
+      var sorted = sortAppts(rawList, mode);
+      var groups = [], gMap = {};
+      sorted.forEach(function(it){
+        var dk = dateKey(it);
+        if (!gMap[dk]) { gMap[dk] = { key: dk, items: [] }; groups.push(gMap[dk]); }
+        gMap[dk].items.push(it);
+      });
+
+      if (!groups.length) {
+        return '<section class="paper day-sheet"><div class="p-body" style="padding:34px;text-align:center;color:#64748b;font-weight:700">' + esc(tr.empty) + '</div></section>';
+      }
+
+      var totalDays = groups.length;
+      return groups.map(function(grp, gIdx){
+        var dLbl = dayLabel(grp.key, lg);
+
+        // Bezirks-Route fuer diesen Tag zusammenfassen (in exakter Nachbarschafts-Reihenfolge!)
+        var distOrder = [], distCount = {};
+        grp.items.forEach(function(it){
+          var di = getBerlinDistrictInfo451(it);
+          if (!distCount[di.name]) { distCount[di.name] = 0; distOrder.push(di.name); }
+          distCount[di.name]++;
+        });
+        var routeSummary = distOrder.map(function(dn){ return dn + " (" + distCount[dn] + ")"; }).join(" \u2192 ");
+
+        var rows = "";
+        var prevZone = -1;
+        grp.items.forEach(function(it){
+          var di = getBerlinDistrictInfo451(it);
+          var tm = (it.includeTime !== false && it.slot) ? it.slot : "\u2014";
+          var nm = String(it.customer || "\u2014").trim() + (it.customerNo ? (" (" + it.customerNo + ")") : "");
+          var p1 = fmtPhone(it.phone), p2 = fmtPhone(it.whatsapp);
+          var ph = p1;
+          if (p2 && p2.replace(/\D/g, "") !== p1.replace(/\D/g, "")) ph = p1 ? (p1 + " / WA: " + p2) : ("WA: " + p2);
+          var addr = String(it.address || "\u2014").trim();
+          var typeW = (tr.types && tr.types[it.apptType]) || it.apptType || "";
+          var scParts = [typeW, it.scopeText, it.note].filter(Boolean);
+          var scope = scParts.join(" \u00B7 ") || "\u2014";
+          var price = String(it.priceStr || "\u2014").trim();
+          var stLbl = it.done ? tr.done : tr.open;
+          var hay = [dLbl, di.name, di.zip, tm, nm, ph, addr, scope, price, stLbl].join(" ").toLowerCase();
+          var zoneSplitCls = (mode !== "time" && prevZone !== -1 && prevZone !== di.zone) ? " is-zone-split" : "";
+          prevZone = di.zone;
+
+          rows += '<tr class="appt-row' + zoneSplitCls + '" data-day="' + esc(grp.key) + '" data-hay="' + esc(hay) + '">' +
+            '<td class="c-dist"><span class="dist-pill z-' + di.zone + '">' + esc(di.name) + '</span>' + (di.zip ? ('<div class="zip-sub">' + esc(di.zip) + '</div>') : '') + '</td>' +
+            '<td class="c-tm">' + esc(tm) + '</td>' +
+            '<td class="c-nm">' + esc(nm) + '</td>' +
+            '<td class="c-ph">' + esc(ph || "\u2014") + '</td>' +
+            '<td class="c-ad">' + esc(addr) + '</td>' +
+            '<td class="c-sc">' + esc(scope) + '</td>' +
+            '<td class="c-pr">' + esc(price) + '</td>' +
+            '<td class="c-st' + (it.done ? " is-done" : "") + '">' + esc(stLbl) + '</td>' +
+          '</tr>';
+        });
+
+        return '<section class="paper day-sheet' + (gIdx > 0 ? ' has-break' : '') + '" data-day="' + esc(grp.key) + '">' +
+          '<header class="p-head">' +
+            '<div class="brand">' +
+              (logoUrl ? ('<img src="' + esc(logoUrl) + '" alt="Clean&amp;Go">') : '') +
+              '<div><h1>' + esc(tr.docAll) + '</h1><p>' + esc(tr.sub) + '</p></div>' +
+            '</div>' +
+            '<div class="meta">' +
+              '<span class="chip is-day">\uD83D\uDCC5 ' + esc(dLbl) + '</span>' +
+              '<span class="chip is-cnt"><span class="day-vis-cnt">' + grp.items.length + '</span> ' + esc(tr.countLbl) + '</span>' +
+              '<span class="chip is-pg">' + esc(uiTxt.pageLbl) + ' <span class="pg-num">' + (gIdx + 1) + '</span> / <span class="pg-tot">' + totalDays + '</span></span>' +
+            '</div>' +
+          '</header>' +
+          '<div class="route-strip"><strong>\uD83D\uDDFA\uFE0F ' + esc(uiTxt.routeLbl) + '</strong> <span>' + esc(routeSummary) + '</span></div>' +
+          '<div class="p-body">' +
+            '<table><thead><tr>' +
+              '<th class="c-dist">' + esc(uiTxt.colDist) + '</th>' +
+              '<th class="c-tm">' + esc(tr.cols.time) + '</th>' +
+              '<th class="c-nm">' + esc(tr.cols.cust) + '</th>' +
+              '<th class="c-ph">' + esc(tr.cols.phone) + '</th>' +
+              '<th class="c-ad">' + esc(tr.cols.addr) + '</th>' +
+              '<th class="c-sc">' + esc(tr.cols.scope) + '</th>' +
+              '<th class="c-pr">' + esc(tr.cols.price) + '</th>' +
+              '<th class="c-st">' + esc(tr.cols.status) + '</th>' +
+            '</tr></thead><tbody>' + rows + '</tbody></table>' +
+          '</div>' +
+          '<footer class="p-foot"><span>' + esc(tr.foot) + '</span><span>' + esc(tr.createdLbl) + ': ' + esc(fmtStamp(lg)) + '</span></footer>' +
+        '</section>';
+      }).join("");
+    }
+
+    var sheetsRouteHtml = buildSheetsHtml("route");
+    var sheetsTimeHtml  = buildSheetsHtml("time");
+
+    var buildDoc = function(isFb){
+      var closeAct = isFb ? "try{window.parent.postMessage('cg_v361_close_pdf','*');}catch(_){}" : "window.close();";
+      return '<!DOCTYPE html><html lang="' + lg + '" data-theme="light" style="color-scheme:light only"><head><meta charset="utf-8">' +
+        '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only">' +
+        '<title>' + esc(tr.docAll) + '</title><style>' +
+        '@page{size:A4 landscape;margin:8mm}' +
+        '*{box-sizing:border-box;margin:0;padding:0}' +
+        ':root,html,body{color-scheme:light only;background:#e2e8f0;color:#0f172a}' +
+        'body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column}' +
+        '.ctrl-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 14px;background:#ffffff;border-bottom:1.5px solid #cbd5e1;box-shadow:0 2px 10px rgba(15,23,42,.08)}' +
+        '.ctrl-left{display:flex;align-items:center;gap:8px;flex:1 1 240px;min-width:0;flex-wrap:wrap}' +
+        '.pv-tag{padding:3px 9px;border-radius:999px;background:#e0f2fe;border:1px solid #2CA4BE;color:#0c4a6e;font-size:.70rem;font-weight:800;white-space:nowrap}' +
+        '.ctrl-left input{flex:1 1 150px;min-width:120px;max-width:260px;height:31px;padding:0 10px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:.77rem;outline:none}' +
+        '.ctrl-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}' +
+        '.btn{height:31px;padding:0 11px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;font-size:.74rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}' +
+        '.btn.is-on{background:#0e7490;color:#ffffff;border-color:#0e7490}' +
+        '.btn.is-pri{background:#0f172a;color:#ffffff;border-color:#0f172a}' +
+        '.desk{flex:1 1 auto;padding:18px 14px 28px;overflow-x:auto;display:flex;flex-direction:column;align-items:center;gap:18px}' +
+        '.paper{width:279mm;min-width:760px;max-width:100%;min-height:178mm;background:#ffffff;border:1px solid #cbd5e1;border-radius:6px;box-shadow:0 12px 34px rgba(15,23,42,.16);display:flex;flex-direction:column;overflow:hidden}' +
+        '.p-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px 8px;background:#f8fafc;border-bottom:2px solid #2CA4BE}' +
+        '.brand{display:flex;align-items:center;gap:10px}.brand img{width:34px;height:34px;object-fit:contain;border-radius:50%;background:#ffffff;padding:2px;border:1.5px solid #2CA4BE}' +
+        '.brand h1{font-size:1.02rem;font-weight:900;color:#0f172a}.brand p{font-size:.70rem;color:#475569;font-weight:600;margin-top:1px}' +
+        '.meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.70rem;font-weight:800}' +
+        '.chip{padding:3px 9px;border-radius:999px;background:#e0f2fe;border:1px solid #7dd3fc;color:#0c4a6e;white-space:nowrap}' +
+        '.chip.is-day{background:#0f172a;border-color:#0f172a;color:#ffffff;font-size:.74rem}' +
+        '.chip.is-pg{background:#f1f5f9;border-color:#cbd5e1;color:#334155}' +
+        '.route-strip{padding:5px 14px;background:#ecfeff;border-bottom:1px solid #bae6fd;font-size:.72rem;color:#155e75;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}' +
+        '.route-strip strong{color:#0e7490;font-weight:900}' +
+        '.p-body{flex:1 1 auto;padding:8px 12px 10px;background:#ffffff}' +
+        'table{width:100%;border-collapse:collapse;table-layout:fixed}' +
+        'th,td{padding:5px 5.5px;border-bottom:0.8px solid #e2e8f0;font-size:.72rem;line-height:1.18;text-align:left;vertical-align:middle;color:#0f172a;word-break:break-word}' +
+        'th{font-size:.64rem;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:#0c4a6e;background:#f0f9ff;border-bottom:1.5px solid #2CA4BE}' +
+        'tr.appt-row:nth-child(even){background:#f8fafc}' +
+        'tr.appt-row.is-zone-split td{border-top:2px solid #94a3b8}' +
+        'th.c-dist,td.c-dist{width:13%}th.c-tm,td.c-tm{width:9%;font-weight:800;white-space:nowrap}' +
+        'th.c-nm,td.c-nm{width:14%;font-weight:800}th.c-ph,td.c-ph{width:13%}th.c-ad,td.c-ad{width:20%}' +
+        'th.c-sc,td.c-sc{width:17%}th.c-pr,td.c-pr{width:8%;text-align:right;font-weight:900;white-space:nowrap}' +
+        'th.c-st,td.c-st{width:6%;text-align:center;font-weight:800}' +
+        'td.c-st.is-done{color:#15803d}' +
+        '.dist-pill{display:inline-block;padding:1.5px 6px;border-radius:6px;font-size:.66rem;font-weight:800;line-height:1.2;border:1px solid #cbd5e1;background:#f1f5f9;color:#0f172a}' +
+        '.dist-pill.z-1{background:#e0f2fe;border-color:#7dd3fc;color:#075985}' +
+        '.dist-pill.z-2{background:#ede9fe;border-color:#c4b5fd;color:#5b21b6}' +
+        '.dist-pill.z-3{background:#fef3c7;border-color:#fcd34d;color:#92400e}' +
+        '.dist-pill.z-4{background:#dcfce7;border-color:#86efac;color:#166534}' +
+        '.dist-pill.z-5{background:#ffe4e6;border-color:#fda4af;color:#9f1239}' +
+        '.dist-pill.z-6{background:#ffedd5;border-color:#fdba74;color:#9a3412}' +
+        '.dist-pill.z-7{background:#f1f5f9;border-color:#94a3b8;color:#334155}' +
+        '.zip-sub{font-size:.64rem;font-weight:800;color:#475569;margin-top:2px}' +
+        '.p-foot{padding:6px 14px;background:#f8fafc;border-top:1px solid #cbd5e1;display:flex;justify-content:space-between;font-size:.66rem;color:#475569;font-weight:700}' +
+        '.is-hidden{display:none}' +
+        '@media print{' +
+          'html,body{background:#ffffff}' +
+          '.ctrl-bar{display:none}' +
+          '.desk{padding:0;gap:0;display:block}' +
+          '.paper{width:100%;min-width:0;min-height:0;border:none;border-radius:0;box-shadow:none;overflow:visible}' +
+          '.day-sheet.has-break{break-before:page;page-break-before:always}' +
+          'thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}' +
+          '*{-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+        '}' +
+        '</style></head><body>' +
+        '<div class="ctrl-bar">' +
+          '<div class="ctrl-left">' +
+            '<span class="pv-tag">' + esc(uiTxt.pvTag) + '</span>' +
+            '<input id="cgApptFilterInp" type="search" placeholder="' + esc(tr.searchPh) + '" value="' + esc(queryText || "") + '">' +
+          '</div>' +
+          '<div class="ctrl-acts">' +
+            '<button type="button" class="btn is-on" id="cgBtnModeRoute">' + esc(uiTxt.sortRoute) + '</button>' +
+            '<button type="button" class="btn" id="cgBtnModeTime">' + esc(uiTxt.sortTime) + '</button>' +
+            '<button type="button" class="btn is-pri" onclick="window.print()">' + esc(tr.btnPrint) + '</button>' +
+            '<button type="button" class="btn" onclick="' + closeAct + '">' + esc(tr.btnClose) + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<main class="desk" id="cgDeskRoute">' + sheetsRouteHtml + '</main>' +
+        '<main class="desk is-hidden" id="cgDeskTime">' + sheetsTimeHtml + '</main>' +
+        '<script>(function(){' +
+          'var curMode="route";' +
+          'var dR=document.getElementById("cgDeskRoute"),dT=document.getElementById("cgDeskTime");' +
+          'var bR=document.getElementById("cgBtnModeRoute"),bT=document.getElementById("cgBtnModeTime");' +
+          'var inp=document.getElementById("cgApptFilterInp");' +
+          'function applyFilter(){' +
+            'var q=String((inp&&inp.value)||"").trim().toLowerCase();' +
+            'var desk=(curMode==="time")?dT:dR;' +
+            'var sheets=desk.querySelectorAll(".day-sheet");' +
+            'var visSheets=[];' +
+            'for(var s=0;s<sheets.length;s++){' +
+              'var rows=sheets[s].querySelectorAll("tr.appt-row");' +
+              'var visRows=0;' +
+              'for(var r=0;r<rows.length;r++){' +
+                'var ok=!q||String(rows[r].getAttribute("data-hay")||"").indexOf(q)!==-1;' +
+                'rows[r].style.display=ok?"":"none";' +
+                'if(ok) visRows++;' +
+              '}' +
+              'var cntEl=sheets[s].querySelector(".day-vis-cnt"); if(cntEl) cntEl.textContent=String(visRows);' +
+              'var showSheet=(visRows>0||rows.length===0);' +
+              'sheets[s].style.display=showSheet?"":"none";' +
+              'sheets[s].classList.remove("has-break");' +
+              'if(showSheet) visSheets.push(sheets[s]);' +
+            '}' +
+            'for(var v=0;v<visSheets.length;v++){' +
+              'if(v>0) visSheets[v].classList.add("has-break");' +
+              'var pn=visSheets[v].querySelector(".pg-num"); if(pn) pn.textContent=String(v+1);' +
+              'var pt=visSheets[v].querySelector(".pg-tot"); if(pt) pt.textContent=String(visSheets.length);' +
+            '}' +
+          '}' +
+          'function setMode(m){' +
+            'curMode=m;' +
+            'dR.classList.toggle("is-hidden",m!=="route");' +
+            'dT.classList.toggle("is-hidden",m!=="time");' +
+            'bR.classList.toggle("is-on",m==="route");' +
+            'bT.classList.toggle("is-on",m==="time");' +
+            'applyFilter();' +
+          '}' +
+          'if(bR) bR.addEventListener("click",function(){setMode("route");});' +
+          'if(bT) bT.addEventListener("click",function(){setMode("time");});' +
+          'if(inp) inp.addEventListener("input",applyFilter);' +
+          'applyFilter();' +
+        '})();<\/script></body></html>';
+    };
+
+    try {
+      var w = window.open("", "_blank");
+      if (w && w.document) {
+        w.document.open();
+        w.document.write(buildDoc(false));
+        w.document.close();
+        try { w.focus(); } catch (_) {}
+        return;
+      }
+    } catch (_) {}
+    openFallbackPreview(buildDoc(true));
   };
 
   /* ================= 4) A4-DRUCKVORSCHAU FUER EINEN EINZELNEN TERMIN ================= */

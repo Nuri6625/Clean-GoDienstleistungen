@@ -9734,7 +9734,7 @@ bottom: var(--cg-dock-bottom, calc(84px + env(safe-area-inset-bottom, 0px))) !im
 max-width: calc(100vw - 20px) !important;
 }
 .cg-flow-selbtn { max-width: min(220px, calc(100vw - 110px)) !important; }
-.cg-flow-stack { max-height: 44dvh; }
+.cg-flow-stack:not(.cg-fs450-pro) { max-height: 44dvh; }
 }
 #cgWpMultiDock.is-free-pos {
 left: var(--cg-dock-x, 12px) !important;
@@ -14905,18 +14905,18 @@ html[data-theme="light"] #cgWpTypePills .cg-cs-tpill.is-active, html[data-theme=
 background: linear-gradient(135deg, #0f172a, #1e293b) !important; color: #fde68a !important; border-color: #0f172a !important;
 }
 #cgWpPngModal .cg-png-acts, #cgWpPngModal .cg-png-foot, #cgWpPngModal .cg-png-actions {
-display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-gap: 8px !important; width: 100% !important; align-items: stretch !important;
+display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+gap: 8px; width: 100%; align-items: stretch;
 }
 #cgWpPngModal .cg-png-acts > button, #cgWpPngModal .cg-png-acts > a,
 #cgWpPngModal .cg-png-foot > button, #cgWpPngModal .cg-png-foot > a {
-width: 100% !important; min-width: 0 !important; margin: 0 !important;
-padding: 9px 6px !important; font-size: 0.77rem !important; font-weight: 800 !important;
-white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important;
-display: inline-flex !important; align-items: center !important; justify-content: center !important;
-gap: 4px !important; border-radius: 11px !important;
+width: 100%; min-width: 0; margin: 0;
+padding: 9px 6px; font-size: 0.77rem; font-weight: 800;
+white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+display: inline-flex; align-items: center; justify-content: center;
+gap: 4px; border-radius: 11px;
 }
-#cgWorkerProModal .cg-wp-card { display: flex !important; flex-direction: column !important; overflow: hidden !important; }
+#cgWorkerProModal .cg-wp-card { display: flex; flex-direction: column; overflow: hidden; }
 #cgWorkerProModal .cg-wp-body { flex: 1 1 auto !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch !important; padding-bottom: 14px !important; }
 #cgWorkerProModal .cg-v336-fixed-footer {
 position: sticky !important; bottom: 0 !important; left: 0 !important; right: 0 !important;

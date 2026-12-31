@@ -19756,3 +19756,58 @@ max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:el
   }
 }
 /* === /CG_V440_MOBILE_GALLERY_FIX === */
+
+/* === CG_V441_UNIVERSAL_MOBILE_FIT === */
+@media (max-width: 768px) {
+  /* 1) Video-Auswahlbuttons (Teppichreinigung / Weitere Leistungen / Polsterreinigung):
+        Block-Span fuer exakte Breitenmessung, kompaktes Seitenpadding ohne Strukturverlust */
+  .cg-v441-vidbtn {
+    padding-left: 3px !important;
+    padding-right: 3px !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+  .cg-v283-hvb-brand {
+    display: block !important;
+    max-width: 100% !important;
+    line-height: 1.15 !important;
+  }
+  .cg-v283-hvb-name {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: clip !important;
+    letter-spacing: -0.025em !important;
+  }
+
+  /* 2) Schritt-Karten (z. B. Polsterreinigung "Schmutzwasser & Ergebnis"):
+        Kein Zerhacken mitten im Wort ("Erge / bnis") */
+  .cg-v441-step-title {
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    hyphens: auto !important;
+    -webkit-hyphens: auto !important;
+    line-height: 1.2 !important;
+  }
+
+  /* 3) 3er-Badge-/Chip-Leisten (z. B. "Dampf & Tiefenwaesche | Vor Ort Berlin | Bio & Hygienisch"):
+        Langer Badge darf Platz neben kuerzerem Badge nutzen statt abgeschnitten zu werden */
+  .cg-v441-pill-row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 5px !important;
+  }
+  .cg-v441-pill {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    white-space: nowrap !important;
+    padding-left: 7px !important;
+    padding-right: 7px !important;
+    box-sizing: border-box !important;
+  }
+}
+/* === /CG_V441_UNIVERSAL_MOBILE_FIT === */

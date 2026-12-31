@@ -9,7 +9,7 @@
   window.__cgV415LaunchGateInit = true;
 
   var LAUNCH_UTC = Date.UTC(2026, 11, 31, 11, 0, 0);
-  var LOGO_SRC   = "./assets/logo.png?v=424";
+  var LOGO_SRC   = "./assets/logo.png?v=427";
   var CLEANY_FALLBACK_IMG = "./assets/cleany_offer_standing.png";
   var qs = "";
   try { qs = String(location.search || ""); } catch (_) {}

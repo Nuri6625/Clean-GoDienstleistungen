@@ -2087,7 +2087,7 @@ const onScroll = () => {
       /* V190_LOGO_SYNC_START */
       b.headerLine3 = "";
       if (!localStorage.getItem("cg_logo_v190_synced")) {
-        b.logoSrc = "./assets/logo.png?v=424";
+        b.logoSrc = "./assets/logo.png?v=427";
         try { localStorage.setItem("cg_logo_v190_synced", "1"); } catch (_) {}
       }
       if (!localStorage.getItem("cg_prices_v190_synced")) {
@@ -2129,8 +2129,8 @@ const onScroll = () => {
           localStorage.setItem("cg_prices_v190_synced", "1");
         } catch (_) {}
       }
-      const rawLogoSrc = (await resolveMediaSrc(b.logoSrc)) || "./assets/logo.png?v=424";
-      const logoSrc = /^\.\/assets\/logo(?:-premium)?\.png(\?v=\d+)?/i.test(rawLogoSrc) ? "./assets/logo.png?v=424" : rawLogoSrc;
+      const rawLogoSrc = (await resolveMediaSrc(b.logoSrc)) || "./assets/logo.png?v=427";
+      const logoSrc = /^\.\/assets\/logo(?:-premium)?\.png(\?v=\d+)?/i.test(rawLogoSrc) ? "./assets/logo.png?v=427" : rawLogoSrc;
       /* V190_LOGO_SYNC_END */
       $$(".cg-logo-img").forEach((img) => {
         img.onerror = () => { img.onerror = null; img.src = DEFAULT_LOGO_SVG; };
@@ -2394,7 +2394,7 @@ const onScroll = () => {
         const full = sLoc.name || s.name;
         const shrt = cgTabShort(s.id, full);
         return `<button type="button" class="cat-tab ${s.id === activePriceCat ? "is-active" : ""}" data-pcat="${s.id}" title="${full}"><span class="cg-ptab-full">${full}</span><span class="cg-ptab-short">${shrt}</span></button>`;
-      }).join("") + `<button type="button" class="cg-tabs-lion-btn" id="cgPriceTabsLionBtn" title="Clean&amp;Go Berlin" aria-label="Clean&amp;Go Berlin"><img class="cg-logo-img" src="./assets/logo.png?v=424" alt="Clean&amp;Go" decoding="async"></button>`;
+      }).join("") + `<button type="button" class="cg-tabs-lion-btn" id="cgPriceTabsLionBtn" title="Clean&amp;Go Berlin" aria-label="Clean&amp;Go Berlin"><img class="cg-logo-img" src="./assets/logo.png?v=427" alt="Clean&amp;Go" decoding="async"></button>`;
       $("#cgPriceTabsLionBtn")?.addEventListener("click", (e) => {
         e.stopPropagation();
         if (typeof window.__cgV203LionTap === "function") { window.__cgV203LionTap(); return; }
@@ -5904,7 +5904,7 @@ table{width:100%;border-collapse:collapse;margin:18px 0}
 </style></head><body>
         <div class="sheet">
           <div class="head">
-            <div style="display:flex;align-items:center;gap:14px"><img src="${new URL("./assets/logo.png?v=424", location.href).href}" alt="Clean&amp;Go Berlin Logo" style="width:64px;height:64px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 2px 5px rgba(15,23,42,0.16))"><div>
+            <div style="display:flex;align-items:center;gap:14px"><img src="${new URL("./assets/logo.png?v=427", location.href).href}" alt="Clean&amp;Go Berlin Logo" style="width:64px;height:64px;object-fit:contain;flex-shrink:0;filter:drop-shadow(0 2px 5px rgba(15,23,42,0.16))"><div>
               <div class="brand">CLEAN<span>&amp;</span>GO BERLIN</div>
               <div class="sub">${b.subtitle || "DIENSTLEISTUNGEN"}</div>
               <div style="font-size:.82rem;color:#475569;margin-top:6px">Inh. ${b.owner} · ${b.address || "Potsdamer Straße 37, 14943 Luckenwalde"}<br>WhatsApp/Tel: ${b.whatsappDisplay} · ${b.email}</div>

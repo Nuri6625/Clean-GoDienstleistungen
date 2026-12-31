@@ -473,7 +473,7 @@
       parts.push(
         "<div class=\"cg-sbar-pill is-worker\">" +
           "<button type=\"button\" class=\"cg-sbar-main\" data-sbar-act=\"open-w\" title=\"" + escAttr(L.tipOpenW) + "\" data-tip=\"" + escAttr(L.tipOpenW) + "\" aria-label=\"" + escAttr(L.tipOpenW) + "\">" +
-            "<span class=\"cg-sbar-ico\"><img src=\"./assets/logo.png?v=424\" alt=\"Clean&Go\"><span class=\"cg-sbar-dot\" aria-hidden=\"true\"></span></span>" +
+            "<span class=\"cg-sbar-ico\"><img src=\"./assets/logo.png?v=427\" alt=\"Clean&Go\"><span class=\"cg-sbar-dot\" aria-hidden=\"true\"></span></span>" +
             "<span class=\"cg-sbar-text\">" + L.barWorker + "</span>" +
           "</button>" +
           "<button type=\"button\" class=\"cg-sbar-logout\" data-sbar-act=\"out-w\" title=\"" + escAttr(L.tipOutW) + "\" data-tip=\"" + escAttr(L.tipOutW) + "\" aria-label=\"" + escAttr(L.tipOutW) + "\"><svg class=\"cg-v394-pwr-svg\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M12 2.8v8.4\"/><path d=\"M17.8 6.4a8.2 8.2 0 1 1-11.6 0\"/></svg><span class=\"cg-sbar-logout-txt\"> " + L.logout + "</span></button>" +
@@ -580,7 +580,7 @@
     ov.setAttribute("aria-hidden", "true");
     var badgeInner = isSup
       ? ADMIN_3D_SVG
-      : "<img class=\"cg-auth-logo-img\" src=\"./assets/logo.png?v=424\" alt=\"Clean&Go\">";
+      : "<img class=\"cg-auth-logo-img\" src=\"./assets/logo.png?v=427\" alt=\"Clean&Go\">";
     ov.innerHTML =
       "<div class=\"cg-auth-card " + (isSup ? "is-sup" : "is-worker") + "\">" +
         "<div class=\"cg-auth-head\">" +
@@ -1115,7 +1115,7 @@
     orb.setAttribute("title", "Tippen: PIN \u00F6ffnen \u00B7 Ziehen: verschieben");
     orb.setAttribute("aria-label", "PIN-Symbol \u00F6ffnen");
     orb.innerHTML =
-      "<img src=\"./assets/logo.png?v=424\" alt=\"PIN\" draggable=\"false\">" +
+      "<img src=\"./assets/logo.png?v=427\" alt=\"PIN\" draggable=\"false\">" +
       "<span class=\"cg-v250-orb-dot\" aria-hidden=\"true\"></span>" +
       "<span class=\"cg-v250-orb-cnt\" id=\"cgV250OrbCnt\">#1</span>" +
       "<span class=\"cg-v250-orb-grip\" aria-hidden=\"true\"></span>";
@@ -9569,7 +9569,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
   var PDF_I18N = {
     de: {
       docTitle: "Clean&Go Berlin \u2013 Kundenliste",
-      sub: "Inh. Nuri Ispirli \u00B7 Tel./WA 0176 64179293 \u00B7 Berlin",
+      sub: "Inh. Nuri Ispirli \u00B7 Tel. 0176 64179293 · WA 0176 87450322 \u00B7 Berlin",
       previewTag: "A4-Querformat \u00B7 Druckvorschau",
       countLbl: "Kunden",
       createdLbl: "Stand",
@@ -9583,7 +9583,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     },
     tr: {
       docTitle: "Clean&Go Berlin \u2013 M\u00FC\u015Fteri Listesi",
-      sub: "Sahibi Nuri Ispirli \u00B7 Tel./WA 0176 64179293 \u00B7 Berlin",
+      sub: "Sahibi Nuri Ispirli \u00B7 Tel. 0176 64179293 · WA 0176 87450322 \u00B7 Berlin",
       previewTag: "A4 Yatay \u00B7 Bask\u0131 \u00D6nizleme",
       countLbl: "M\u00FC\u015Fteri",
       createdLbl: "Tarih",
@@ -9597,7 +9597,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     },
     en: {
       docTitle: "Clean&Go Berlin \u2013 Customer List",
-      sub: "Owner Nuri Ispirli \u00B7 Tel./WA 0176 64179293 \u00B7 Berlin",
+      sub: "Owner Nuri Ispirli \u00B7 Tel. 0176 64179293 · WA 0176 87450322 \u00B7 Berlin",
       previewTag: "A4 Landscape \u00B7 Print Preview",
       countLbl: "Customers",
       createdLbl: "Generated",
@@ -9621,7 +9621,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     try {
       var img = document.querySelector("#cgAufbauSplash img, header img[src*='logo'], img.cg-logo-img");
       if (img && img.src) return img.src;
-      return new URL("./assets/logo.png?v=424", window.location.href).href;
+      return new URL("./assets/logo.png?v=427", window.location.href).href;
     } catch (_) { return ""; }
   }
 
@@ -11517,7 +11517,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     de: {
       docAll: "Clean&Go Berlin \u2013 Terminplan",
       docOne: "Clean&Go Berlin \u2013 Terminkarte",
-      sub: "Inh. Nuri Ispirli \u00B7 Tel./WA 0176 64179293 \u00B7 Berlin",
+      sub: "Inh. Nuri Ispirli \u00B7 Tel. 0176 64179293 · WA 0176 87450322 \u00B7 Berlin",
       pvAll: "A4-Querformat \u00B7 Termin-Druckvorschau (Datum \u2192 Zeit \u2192 PLZ)",
       pvOne: "A4-Hochformat \u00B7 Einzeltermin-Vorschau",
       btnPrint: "\uD83D\uDDA8\uFE0F Drucken / PDF",
@@ -11540,7 +11540,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     tr: {
       docAll: "Clean&Go Berlin \u2013 Randevu Plan\u0131",
       docOne: "Clean&Go Berlin \u2013 Randevu Kart\u0131",
-      sub: "Sahibi Nuri Ispirli \u00B7 Tel./WA 0176 64179293 \u00B7 Berlin",
+      sub: "Sahibi Nuri Ispirli \u00B7 Tel. 0176 64179293 · WA 0176 87450322 \u00B7 Berlin",
       pvAll: "A4 Yatay \u00B7 Randevu Bask\u0131 \u00D6nizleme (Tarih \u2192 Saat \u2192 PLZ)",
       pvOne: "A4 Dikey \u00B7 Tek Randevu \u00D6nizleme",
       btnPrint: "\uD83D\uDDA8\uFE0F Yazd\u0131r / PDF",
@@ -11563,7 +11563,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     en: {
       docAll: "Clean&Go Berlin \u2013 Appointment Schedule",
       docOne: "Clean&Go Berlin \u2013 Appointment Card",
-      sub: "Owner Nuri Ispirli \u00B7 Tel./WA 0176 64179293 \u00B7 Berlin",
+      sub: "Owner Nuri Ispirli \u00B7 Tel. 0176 64179293 · WA 0176 87450322 \u00B7 Berlin",
       pvAll: "A4 Landscape \u00B7 Schedule Preview (Date \u2192 Time \u2192 ZIP)",
       pvOne: "A4 Portrait \u00B7 Single Appointment Preview",
       btnPrint: "\uD83D\uDDA8\uFE0F Print / Save PDF",
@@ -11594,7 +11594,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     try {
       var img = document.querySelector("#cgAufbauSplash img, header img[src*='logo'], img.cg-logo-img");
       if (img && img.src) return img.src;
-      return new URL("./assets/logo.png?v=424", window.location.href).href;
+      return new URL("./assets/logo.png?v=427", window.location.href).href;
     } catch (_) { return ""; }
   }
   function fmtStamp(lg){
@@ -13006,7 +13006,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       pngCleanyKicker: "CLEANYS GRUSS",
       pngCleanyL1: "Eine richtig gute Entscheidung!",
       pngCleanyL2: "Ihre Teppiche sind bei uns in besten H\u00E4nden.",
-      foot: "Clean&Go Berlin \u00B7 Inh. Nuri Ispirli \u00B7 Tel./WA 0176 64179293 \u00B7 www.cleanandgo-berlin.de",
+      foot: "Clean&Go Berlin \u00B7 Inh. Nuri Ispirli \u00B7 Tel. 0176 64179293 · WA 0176 87450322 \u00B7 www.cleanandgo-berlin.de",
       filePfx: "CleanGo_Termin_"
     },
     tr: {
@@ -13126,7 +13126,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       pngCleanyKicker: "CLEANY\u2019DEN MESAJ",
       pngCleanyL1: "\u00C7ok do\u011Fru bir karar verdiniz!",
       pngCleanyL2: "Hal\u0131lar\u0131n\u0131z bizimle emin ellerde.",
-      foot: "Clean&Go Berlin \u00B7 Sahibi Nuri Ispirli \u00B7 Tel./WA 0176 64179293 \u00B7 www.cleanandgo-berlin.de",
+      foot: "Clean&Go Berlin \u00B7 Sahibi Nuri Ispirli \u00B7 Tel. 0176 64179293 · WA 0176 87450322 \u00B7 www.cleanandgo-berlin.de",
       filePfx: "CleanGo_Randevu_"
     },
     en: {
@@ -13246,7 +13246,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       pngCleanyKicker: "CLEANY\u2019S NOTE",
       pngCleanyL1: "You made a great choice!",
       pngCleanyL2: "Your carpets are in the very best hands.",
-      foot: "Clean&Go Berlin \u00B7 Owner Nuri Ispirli \u00B7 Tel./WA 0176 64179293 \u00B7 www.cleanandgo-berlin.de",
+      foot: "Clean&Go Berlin \u00B7 Owner Nuri Ispirli \u00B7 Tel. 0176 64179293 · WA 0176 87450322 \u00B7 www.cleanandgo-berlin.de",
       filePfx: "CleanGo_Appointment_"
     }
   };

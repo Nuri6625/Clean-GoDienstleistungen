@@ -30,7 +30,7 @@
        ===================================================================== */
     function initTransparentFavicon(){
       if (location.protocol === 'file:') return;
-      var candidates = ['./assets/logo.png?v=424', './cleanandgo-icon-512.png?v=190', './cleanandgo-icon-192.png?v=190'];
+      var candidates = ['./assets/logo.png?v=427', './cleanandgo-icon-512.png?v=190', './cleanandgo-icon-192.png?v=190'];
       var idx = 0;
       function tryNext(){
         if (idx >= candidates.length) return;
@@ -1889,7 +1889,7 @@ docAntikBullets: [
               '<button type="button" class="cg-pt-doc-opt" id="cgPtDocOptAntik" data-doc="antik"><strong id="cgPtDocOptAntikT"></strong><span id="cgPtDocOptAntikS"></span></button>' +
             '</div>' +
             '<div class="cg-pt-doc-preview">' +
-              '<div class="cg-pt-doc-head"><img class="cg-logo-img" src="./assets/logo.png?v=424" alt="Clean&Go Logo" onerror="this.style.display=\'none\'"><div><strong id="cgPtDocHeadTxt"></strong><span id="cgPtDocMetaTxt" style="font-size:11px;opacity:0.78"></span></div></div>' +
+              '<div class="cg-pt-doc-head"><img class="cg-logo-img" src="./assets/logo.png?v=427" alt="Clean&Go Logo" onerror="this.style.display=\'none\'"><div><strong id="cgPtDocHeadTxt"></strong><span id="cgPtDocMetaTxt" style="font-size:11px;opacity:0.78"></span></div></div>' +
               '<div class="cg-pt-doc-list" id="cgPtDocBullets"></div>' +
             '</div>' +
             '<div class="cg-pt-dactions"><a id="cgPtDocOpenLink" class="cg-pt-btn-pri" href="' + CONTRACT_STD + '"></a><a id="cgPtDocDlLink" class="cg-pt-btn-doc" href="' + CONTRACT_STD + '" download="CleanGo_Kooperationsvertrag_20Prozent.html?v=426"></a></div>' +
@@ -5583,7 +5583,7 @@ docAntikBullets: [
 /* === MODULE: cleango-mod-05.js === */
 (function(){
   "use strict";
-  var CG_EMBEDDED_LOGO_URL = "./assets/logo.png?v=424";
+  var CG_EMBEDDED_LOGO_URL = "./assets/logo.png?v=427";
   var MAX_WORKER_SLOTS = 25, MAX_CUSTOMERS = 10;
   var WORKER_MULTI_KEY = "cg_v208_worker_multi_v1", WORKER_SESSION_KEY = "cg_v208_worker_unlocked";
   var DEFAULT_YAW = -28, DEFAULT_PITCH = 52;
@@ -5732,7 +5732,7 @@ docAntikBullets: [
       waTpl: "Hallo Clean&Go Berlin, ich m\u00F6chte eine Teppichreinigung anfragen:\n\uD83E\uDDF6 *Teppichart:* {type}\n\uD83D\uDCD0 *Form & Ma\u00DFe:* {shapeDims} _({area} m\u00B2)_\n\u2B50 *Tarif:* {tariff}{extras}\n\uD83D\uDCB6 *Richtpreis:* *{price}*",
       qTitle: "KOSTENVORANSCHLAG", qSubCarpet: "Unverbindliches Angebot \u00B7 Teppichreinigung", qSubMixed: "Unverbindliches Reinigungs- & Serviceangebot",
       qCust: "Kunde", qCustNo: "Kd.-Nr.", qAddr: "Adresse", qDate: "Datum", qTariff: "Tarif", qValid: "G\u00FCltig: 14 Tage", qPos: "Positionen", qArea: "Teppichfl\u00E4che", qSubSum: "Zwischensumme", qFee: "Anfahrt / Service", qTotal: "GESAMTPREIS", qExtras: "Extras", qNote: "Notiz", qInclFringe: "inkl. Fransen",
-      qFoot: "Clean&Go Berlin \u00B7 Inh. Nuri Ispirli \u00B7 Tel./WA 0176 64179293 \u00B7 www.cleanandgo-berlin.de"
+      qFoot: "Clean&Go Berlin \u00B7 Inh. Nuri Ispirli \u00B7 Tel. 0176 64179293 · WA 0176 87450322 \u00B7 www.cleanandgo-berlin.de"
     },
     tr: {
       kicker: "3D HALI \u00C7\u0130Z\u0130M\u0130 & HESAPLAYICI", title: "Metrekare Hesaplay\u0131c\u0131", sub: "Hal\u0131 t\u00FCr\u00FC, \u015Fekil & ekler \u2013 3D hal\u0131y\u0131 d\u00F6nd\u00FCr\u00FCn.",
@@ -5749,7 +5749,7 @@ docAntikBullets: [
       waTpl: "Merhaba Clean&Go Berlin, hal\u0131 y\u0131kama teklifi almak istiyorum:\n\uD83E\uDDF6 *Hal\u0131 T\u00FCr\u00FC:* {type}\n\uD83D\uDCD0 *\u015Eekil & \u00D6l\u00E7\u00FC:* {shapeDims} _({area} m\u00B2)_\n\u2B50 *Tarife:* {tariff}{extras}\n\uD83D\uDCB6 *Tahmini Fiyat:* *{price}*",
       qTitle: "F\u0130YAT TEKL\u0130F\u0130", qSubCarpet: "Hal\u0131 Y\u0131kama \u00D6n Fiyat Teklifi", qSubMixed: "Temizlik & Hizmet \u00D6n Fiyat Teklifi",
       qCust: "M\u00FC\u015Fteri", qCustNo: "M\u00FC\u015Ft. No", qAddr: "Adres", qDate: "Tarih", qTariff: "Tarife", qValid: "Ge\u00E7erlilik: 14 G\u00FCn", qPos: "Kalemler", qArea: "Hal\u0131 Alan\u0131", qSubSum: "Ara Toplam", qFee: "Servis / Yol", qTotal: "TOPLAM F\u0130YAT", qExtras: "Ekler", qNote: "Not", qInclFringe: "sa\u00E7ak dahil",
-      qFoot: "Clean&Go Berlin \u00B7 Inh. Nuri Ispirli \u00B7 Tel./WA 0176 64179293 \u00B7 www.cleanandgo-berlin.de"
+      qFoot: "Clean&Go Berlin \u00B7 Inh. Nuri Ispirli \u00B7 Tel. 0176 64179293 · WA 0176 87450322 \u00B7 www.cleanandgo-berlin.de"
     },
     en: {
       kicker: "3D CARPET SKETCH & CALCULATOR", title: "Area & Price Calculator", sub: "Pick type, shape & extras \u2013 drag 3D rug to rotate.",
@@ -5766,7 +5766,7 @@ docAntikBullets: [
       waTpl: "Hello Clean&Go Berlin, I would like to request carpet cleaning:\n\uD83E\uDDF6 *Carpet:* {type}\n\uD83D\uDCD0 *Shape & Size:* {shapeDims} _({area} m\u00B2)_\n\u2B50 *Tariff:* {tariff}{extras}\n\uD83D\uDCB6 *Est. Price:* *{price}*",
       qTitle: "PRICE ESTIMATE", qSubCarpet: "Non-Binding Quote \u00B7 Carpet Cleaning", qSubMixed: "Non-Binding Cleaning & Service Quote",
       qCust: "Customer", qCustNo: "Cust. No.", qAddr: "Address", qDate: "Date", qTariff: "Tariff", qValid: "Valid: 14 Days", qPos: "Items", qArea: "Carpet Area", qSubSum: "Subtotal", qFee: "Pickup / Fee", qTotal: "TOTAL PRICE", qExtras: "Extras", qNote: "Note", qInclFringe: "incl. fringes",
-      qFoot: "Clean&Go Berlin \u00B7 Owner Nuri Ispirli \u00B7 Tel./WA 0176 64179293 \u00B7 www.cleanandgo-berlin.de"
+      qFoot: "Clean&Go Berlin \u00B7 Owner Nuri Ispirli \u00B7 Tel. 0176 64179293 · WA 0176 87450322 \u00B7 www.cleanandgo-berlin.de"
     }
   };
   var PRE_RECT = [[1.8,1.2],[2.3,1.6],[3.0,2.0],[3.5,2.5],[2.5,0.8],[2.4,1.7],[2.5,1.7],[3.3,2.2],[3.4,2.4],[4.0,3.0],[0.8,0.5],[1.5,0.8],[2.0,0.8],[3.0,0.8],[2.2,1.5]], PRE_SINGLE = [[1.2,1.2],[1.6,1.6],[2.0,2.0],[2.5,2.5],[3.0,3.0],[0.8,0.8],[1.0,1.0],[1.5,1.5],[1.8,1.8],[2.4,2.4]], PRE_OVAL = [[1.8,1.2],[2.3,1.6],[3.0,2.0],[3.5,2.5],[2.4,1.7],[2.5,1.7],[3.3,2.2],[3.4,2.4],[2.2,1.5],[4.0,3.0]];
@@ -5788,7 +5788,7 @@ docAntikBullets: [
   }
   function getServiceShortLabel(svcId, fullName, lang){ var t = CS_I18N[lang || "de"] || CS_I18N.de; var hit = t.svcShort && t.svcShort[String(svcId || "").toLowerCase()]; return hit || String(fullName || svcId || "").split(/[\s&/]+/)[0].slice(0, 10); }
   function getBridge(idx){ var br = window.__cgV198CarpetBridge; var carpets = br ? br.getCarpets() : [{idx:0,rawTitle:"Maschinenteppich",title:"Maschinenteppich",basePrice:10},{idx:1,rawTitle:"Shaggy",title:"Shaggy",basePrice:12},{idx:2,rawTitle:"Wollteppich",title:"Wolle",basePrice:20},{idx:3,rawTitle:"Perser",title:"Perser",basePrice:25},{idx:4,rawTitle:"Seide",title:"Seide",basePrice:30}]; var tariff = br ? br.getTariff() : {id:"basic",name:"Basic",factor:1}, tariffs = br ? br.getTariffs() : [tariff], item = carpets[idx] || carpets[0]; return { carpets: carpets, tariff: tariff, tariffs: tariffs, item: item, unitPrice: Number(item.basePrice || 10) * Number(tariff.factor || 1) }; }
-  function getLogoImgUrl(){ return (CG_EMBEDDED_LOGO_URL && CG_EMBEDDED_LOGO_URL.indexOf("data:image/") === 0) ? CG_EMBEDDED_LOGO_URL : "./assets/logo.png?v=424"; }
+  function getLogoImgUrl(){ return (CG_EMBEDDED_LOGO_URL && CG_EMBEDDED_LOGO_URL.indexOf("data:image/") === 0) ? CG_EMBEDDED_LOGO_URL : "./assets/logo.png?v=427"; }
 
   /* 5) 360-GRAD DREHBARE 3D-PROJEKTIONS-ENGINE (6 FORMEN) */
   function buildOrbit3DSvg(kind, shape, lenM, widM, showGrid, yawDeg, pitchDeg, uid){
@@ -5996,7 +5996,7 @@ docAntikBullets: [
       maxCustAlert: "Maximal 10 parallele Kunden m\u00F6glich.", maxPosAlert: "Maximal 25 Positionen pro Kunde.",
       toastLocked: "\uD83D\uDD12 Gesperrt \u2013 zum \u00D6ffnen wieder 3\u00D7 L\u00F6we + PIN", toastPng: "\u2705 PNG gespeichert: ",
       filePfx: "CleanGo_Angebot_", telPfx: "Tel./WA:", extraTag: "Extra",
-      qFoot: "Clean&Go Berlin \u00B7 Inh. Nuri Ispirli \u00B7 Tel./WA 0176 64179293 \u00B7 www.cleanandgo-berlin.de"
+      qFoot: "Clean&Go Berlin \u00B7 Inh. Nuri Ispirli \u00B7 Tel. 0176 64179293 · WA 0176 87450322 \u00B7 www.cleanandgo-berlin.de"
     },
     tr: {
       kicker: "\uD83E\uDD81 PERSONEL & TELEFON TEKL\u0130F HESAPLAYICI", title: "\u00C7oklu Teklif Hesaplay\u0131c\u0131",
@@ -6030,7 +6030,7 @@ docAntikBullets: [
       maxCustAlert: "En fazla 10 paralel m\u00FC\u015Fteri a\u00E7\u0131labilir.", maxPosAlert: "M\u00FC\u015Fteri ba\u015F\u0131na en fazla 25 kalem eklenebilir.",
       toastLocked: "\uD83D\uDD12 Kilitlendi \u2013 a\u00E7mak i\u00E7in 3\u00D7 Aslan + PIN", toastPng: "\u2705 PNG kaydedildi: ",
       filePfx: "CleanGo_Teklif_", telPfx: "Tel./WA:", extraTag: "Ekstra",
-      qFoot: "Clean&Go Berlin \u00B7 Sahibi Nuri Ispirli \u00B7 Tel./WA 0176 64179293 \u00B7 www.cleanandgo-berlin.de"
+      qFoot: "Clean&Go Berlin \u00B7 Sahibi Nuri Ispirli \u00B7 Tel. 0176 64179293 · WA 0176 87450322 \u00B7 www.cleanandgo-berlin.de"
     },
     en: {
       kicker: "\uD83E\uDD81 STAFF & PHONE QUOTE CALCULATOR", title: "Multi-Quote Calculator",
@@ -6064,7 +6064,7 @@ docAntikBullets: [
       maxCustAlert: "Maximum 10 parallel customers allowed.", maxPosAlert: "Maximum 25 items per customer.",
       toastLocked: "\uD83D\uDD12 Locked \u2013 tap Lion 3\u00D7 + PIN to unlock", toastPng: "\u2705 PNG saved: ",
       filePfx: "CleanGo_Quote_", telPfx: "Tel./WA:", extraTag: "Extra",
-      qFoot: "Clean&Go Berlin \u00B7 Owner Nuri Ispirli \u00B7 Tel./WA 0176 64179293 \u00B7 www.cleanandgo-berlin.de"
+      qFoot: "Clean&Go Berlin \u00B7 Owner Nuri Ispirli \u00B7 Tel. 0176 64179293 · WA 0176 87450322 \u00B7 www.cleanandgo-berlin.de"
     }
   };
   function getWpLang(s){ var sess = s || curSess(); var l = (sess && sess.quoteLang && WP_UI_I18N[sess.quoteLang]) ? sess.quoteLang : getLang(); return WP_UI_I18N[l] ? l : "de"; }

@@ -564,17 +564,19 @@
 
     var root = document.documentElement;
     root.classList.remove('cg-lang-enter');
-    root.classList.add('cg-lang-switching');
-    switchTimer = setTimeout(function(){
-      commit();
-      requestAnimationFrame(function(){
-        root.classList.remove('cg-lang-switching');
-        root.classList.add('cg-lang-enter');
-        enterTimer = setTimeout(function(){
-          root.classList.remove('cg-lang-enter');
-        }, 240);
-      });
-    }, 70);
+    root.classList.add('cg-lang-switching');
+      switchTimer = setTimeout(function(){
+        commit();
+        requestAnimationFrame(function(){
+          requestAnimationFrame(function(){
+            root.classList.remove('cg-lang-switching');
+            root.classList.add('cg-lang-enter');
+            enterTimer = setTimeout(function(){
+              root.classList.remove('cg-lang-enter');
+            }, 260);
+          });
+        });
+      }, 95);
   }
 
   /* === V190_TICKER_AUTO_I18N_START === */

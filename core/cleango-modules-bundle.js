@@ -7143,10 +7143,7 @@ window.addEventListener("touchcancel", function(){ activeTouchIds.clear(); }, { 
 
   /* 1) Turbo-Sprachwechsel: Sofort umschalten ohne Traegheits-Delay */
   var switchClearTimer = null;
-  function triggerInstantLangSwap(){
-    document.documentElement.classList.add("cg-lang-switching");
-    clearTimeout(switchClearTimer);
-    switchClearTimer = setTimeout(function(){ document.documentElement.classList.remove("cg-lang-switching"); }, 85);
+  function triggerInstantLangSwap(){ /* cg-lang-switching wird exklusiv und flackerfrei von cleango-i18n.js gesteuert */ clearTimeout(switchClearTimer);
     if (typeof window.__cgV198SyncLang === "function") {
       try { window.__cgV198SyncLang(); } catch (_) {}
     }
@@ -9116,7 +9113,7 @@ window.addEventListener("touchcancel", function(){ activeTouchIds.clear(); }, { 
   }, true);
   document.addEventListener("focusout", hideTooltip, true);
   document.addEventListener("pointerdown", hideTooltip, true);
-  document.addEventListener("scroll", hideTooltip, true);
+  document.addEventListener("scroll", hideTooltip, { capture: true, passive: true });
   document.addEventListener("keydown", function(e){ if (e.key === "Escape") hideTooltip(); }, true);
 
   function bootV232(){

@@ -19811,3 +19811,33 @@ max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:el
   }
 }
 /* === /CG_V441_UNIVERSAL_MOBILE_FIT === */
+
+/* === CG_V443_SMOOTH_LANG_SCROLL === */
+/* Sanftes Ueberblenden beim Sprachwechsel: KEIN 2px-Zittern, kein Layout-Sprung */
+main, footer, #cgKitaPromoCard, #cgPartnerPromoCard {
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+html.cg-lang-switching main,
+html.cg-lang-switching footer,
+html.cg-lang-switching #cgKitaPromoCard,
+html.cg-lang-switching #cgPartnerPromoCard {
+  opacity: 0.84 !important;
+  transform: none !important;
+  pointer-events: none !important;
+  will-change: opacity;
+  transition: opacity 0.11s ease-out !important;
+}
+html.cg-lang-enter main,
+html.cg-lang-enter footer,
+html.cg-lang-enter #cgKitaPromoCard,
+html.cg-lang-enter #cgPartnerPromoCard {
+  opacity: 1 !important;
+  transform: none !important;
+  will-change: auto;
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+/* Sauberes Touch-Momentum ohne unnoetigen Overhead */
+html, body {
+  -webkit-overflow-scrolling: touch;
+}
+/* === /CG_V443_SMOOTH_LANG_SCROLL === */

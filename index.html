@@ -46,15 +46,15 @@
   <meta property="og:url" content="https://www.cleanandgo-berlin.de/">
   <meta property="og:title" content="Clean&amp;Go Berlin &middot; Inh. Nuri Ispirli">
   <meta property="og:description" content="Teppich-, Polster- &amp; Geb&auml;udereinigung in Berlin.">
-  <meta property="og:image" content="https://www.cleanandgo-berlin.de/share-card-v424.jpg">
-  <meta property="og:image:secure_url" content="https://www.cleanandgo-berlin.de/share-card-v424.jpg">
+  <meta property="og:image" content="https://www.cleanandgo-berlin.de/share-card-v428.jpg">
+  <meta property="og:image:secure_url" content="https://www.cleanandgo-berlin.de/share-card-v428.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Clean&amp;Go Berlin &middot; Inh. Nuri Ispirli">
   <meta name="twitter:description" content="Teppich-, Polster- &amp; Geb&auml;udereinigung in Berlin.">
-  <meta name="twitter:image" content="https://www.cleanandgo-berlin.de/share-card-v424.jpg">
+  <meta name="twitter:image" content="https://www.cleanandgo-berlin.de/share-card-v428.jpg">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -984,7 +984,7 @@ overflow:auto !important;
   <style id="cgV346CriticalSplashLock">html.cg-v346-splash-lock,html.cg-v346-splash-lock body{overflow:hidden!important;scrollbar-gutter:auto!important;scrollbar-width:none!important}html.cg-v346-splash-lock::-webkit-scrollbar,html.cg-v346-splash-lock body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}html.cg-v346-splash-lock body{padding-right:var(--cg-v346-sbw,0px)!important}html.cg-v346-splash-lock #cgAufbauSplash{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;margin:0!important;overflow:hidden!important;z-index:2147483600!important}</style>
   <script id="cgV346SplashLockBoot">(function(){try{if(document.documentElement.classList.contains("cg-v158-no-splash")||window.__cgSkipSplashReturn)return;var sbw=0,p=document.createElement("div");p.style.cssText="position:fixed;top:-9999px;left:-9999px;width:80px;height:80px;overflow-y:scroll;visibility:hidden;pointer-events:none;";document.documentElement.appendChild(p);sbw=Math.max(0,Math.min(30,p.offsetWidth-p.clientWidth));document.documentElement.removeChild(p);document.documentElement.style.setProperty("--cg-v346-sbw",sbw+"px");document.documentElement.classList.add("cg-v346-splash-lock");}catch(_){}})();</script>
   <meta name="application-name" content="C&Go Berlin">
-  <script src="./core/cleango-launch-gate.js?v=425" defer></script>
+  <script src="./core/cleango-launch-gate.js?v=428" defer></script>
     <style id="cgTapNoHighlight">html,body,*,*::before,*::after{-webkit-tap-highlight-color:transparent !important;} a:focus:not(:focus-visible),button:focus:not(:focus-visible),[role="button"]:focus{outline:none !important;}</style>
 </head>
 <body>
@@ -3033,6 +3033,7 @@ overflow:auto !important;
 
 
 
+
 <style id="cgServiceFooterCss">
   .cg-petrol-amp{color:#2CA4BE !important;-webkit-text-fill-color:#2CA4BE !important;}
   .cg-wa-num-inline{font-weight:700;color:#4ade80;margin-right:6px;white-space:nowrap;}
@@ -3041,18 +3042,18 @@ overflow:auto !important;
   .cg-calc-offer-wrap{margin:10px 0 12px;width:100%;}
   .cg-calc-offer-btn{
     width:100%;display:flex;align-items:center;justify-content:center;gap:9px;
-    padding:12px 16px;border-radius:12px;border:1px solid rgba(44,164,190,0.45);
-    background:linear-gradient(135deg,#0f5c78 0%,#157A96 55%,#1d95b0 100%);
-    color:#ffffff !important;font-size:14px;font-weight:700;letter-spacing:0.01em;
+    padding:12px 16px;border-radius:12px;border:1px solid rgba(44,164,190,0.52);
+    background:linear-gradient(135deg,#0c516b 0%,#157A96 55%,#229ab5 100%);
+    color:#ffffff !important;font-size:14.5px;font-weight:700;letter-spacing:0.01em;
     cursor:pointer;box-shadow:0 6px 18px rgba(10,66,94,0.28);
     transition:transform .15s ease,filter .15s ease;
     -webkit-tap-highlight-color:transparent;
   }
-  .cg-calc-offer-btn:hover{filter:brightness(1.07);transform:translateY(-1px);}
+  .cg-calc-offer-btn:hover{filter:brightness(1.08);transform:translateY(-1px);}
   .cg-calc-offer-btn:active{transform:scale(0.99);}
   .cg-calc-offer-btn svg{flex-shrink:0;}
 
-  /* Fix gegen Ueberlappung in der PNG-Modal Button-Leiste (Oeffnen / PNG speichern / Teilen / WhatsApp) */
+  /* Fix gegen Ueberlappung in der PNG-Modal Button-Leiste */
   .cg-kv-action-row{
     display:flex !important;flex-wrap:wrap !important;gap:8px !important;
     align-items:stretch !important;justify-content:center !important;
@@ -3073,7 +3074,13 @@ overflow:auto !important;
 (function(){
   var OLD_WA = /4917664179293/g;
   var NEW_WA = '4917687450322';
-  var scheduled = false;
+  var DETECTED_IDS = [];
+  var DETECTED_FNS = ["fixQuoteModalButtons","findOfferCardTrigger","ensureOfferCtaButton","buildPartnerCard","loadOfferAssets398","drawCleanyStandingOffer","renderQuotePngCard","renderApptPngCard","findOfferPngButton","enhanceQuotePngModalDirectOpen"];
+  var SUB_DARK   = '#5CC8DF';
+  var SUB_LIGHT  = '#0F6D87';
+  var RING_LIGHT = '#7DD3FC';
+  var RING_MAIN  = '#2CA4BE';
+  var scheduled  = false;
 
   function fixWaUrl(u){
     if (typeof u !== 'string') return u;
@@ -3092,44 +3099,62 @@ overflow:auto !important;
     };
   }
 
-  function replaceRedInCssStr(str){
+  function isOnLightSurface(el){
+    var cur = el;
+    while (cur && cur !== document.documentElement) {
+      var bg = window.getComputedStyle(cur).backgroundColor;
+      if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') {
+        var m = bg.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+        if (m) {
+          var lum = (0.299 * (+m[1]) + 0.587 * (+m[2]) + 0.114 * (+m[3]));
+          return lum > 155;
+        }
+      }
+      cur = cur.parentElement;
+    }
+    return false;
+  }
+
+  function recolorRingCss(str){
     if (!str) return str;
     return str
       .replace(/#(?:dc2626|ef4444|e11d48|c81e1e|b91c1c|ff2d2d|ff3b30|d92626|cc0000|e53935|f43f5e)/gi, '#157A96')
-      .replace(/rgba?\(\s*(?:220|239|225|200|185|255|217|229|244)\s*,\s*(?:38|68|29|30|28|45|59|57|63)\s*,\s*(?:38|68|72|30|28|45|48|53|94)(?:\s*,\s*[\d.]+)?\s*\)/gi, '#157A96');
+      .replace(/#(?:f5d78e|e8c474|f3d285|fde68a|d4af37|c9a227|b88620|eab308|facc15|fbbf24)/gi, RING_LIGHT)
+      .replace(/rgba?\(\s*(?:220|239|225|200|185|255|217|229|244)\s*,\s*(?:38|68|29|30|28|45|59|57|63)\s*,\s*(?:38|68|72|30|28|45|48|53|94)(?:\s*,\s*[\d.]+)?\s*\)/gi, '#157A96')
+      .replace(/rgba?\(\s*(?:232|245|212|250|251|234)\s*,\s*(?:196|215|175|204|191|179)\s*,\s*(?:116|142|55|21|36|8)(?:\s*,\s*[\d.]+)?\s*\)/gi, RING_MAIN);
   }
 
   function forceBlueLogosAndBrand(){
-    // 1) Mobil-Cache durchbrechen: Alle Logo-Bilder sicher auf ?v=427 laden
+    // 1) Mobil-Cache brechen: Alle Logo-Bilder auf ?v=428
     var logoImgs = document.querySelectorAll('img[src*="logo"]');
     for (var i = 0; i < logoImgs.length; i++) {
       var img = logoImgs[i];
       var src = img.getAttribute('src') || '';
       if (!src || /share-card/i.test(src)) continue;
-      if (/logo(?:-premium)?\.(?:png|webp)/i.test(src) && src.indexOf('v=427') === -1) {
+      if (/logo(?:-premium)?\.(?:png|webp)/i.test(src) && src.indexOf('v=428') === -1) {
         var base = src.replace(/logo(?:-premium)?\.webp/i, 'logo.png').split('?')[0];
-        img.setAttribute('src', base + '?v=427');
+        img.setAttribute('src', base + '?v=428');
       }
 
-      // 2) NUR den direkten Ring direkt ums Logo umfaerben (NIEMALS Header, Nav oder Fahnen-SVGs anfassen!)
+      // 2) Logo-Ring direkt um das Logo auf Petrol/Eis-Tuerkis (OHNE Header/Nav/Fahnen anzufassen!)
       var ring = img.parentElement;
-      if (ring && ring.getAttribute('data-cg-ring') !== '1') {
+      if (ring && ring.getAttribute('data-cg-ring') !== '428') {
         var tag = (ring.tagName || '').toLowerCase();
         if (tag !== 'header' && tag !== 'nav' && tag !== 'body' && tag !== 'main' && tag !== 'a') {
           var rect = ring.getBoundingClientRect ? ring.getBoundingClientRect() : null;
-          if (!rect || (rect.width <= 140 && rect.height <= 140)) {
+          if (!rect || (rect.width <= 145 && rect.height <= 145)) {
             var cs = window.getComputedStyle(ring);
             if (cs) {
               var bgImg = cs.backgroundImage || '';
-              var newBg = replaceRedInCssStr(bgImg);
+              var newBg = recolorRingCss(bgImg);
               if (newBg !== bgImg && /gradient/i.test(bgImg)) {
                 ring.style.setProperty('background-image', newBg, 'important');
-                ring.setAttribute('data-cg-ring', '1');
+                ring.setAttribute('data-cg-ring', '428');
               }
               var bc = cs.borderColor || '';
-              if (replaceRedInCssStr(bc) !== bc) {
-                ring.style.setProperty('border-color', '#2CA4BE', 'important');
-                ring.setAttribute('data-cg-ring', '1');
+              if (recolorRingCss(bc) !== bc) {
+                ring.style.setProperty('border-color', RING_MAIN, 'important');
+                ring.setAttribute('data-cg-ring', '428');
               }
             }
           }
@@ -3137,18 +3162,28 @@ overflow:auto !important;
       }
     }
 
-    // 3) Nur das '&' in CLEAN&GO / Clean&Go auf Petrol-Blau
-    var spans = document.querySelectorAll('span, em, b, strong, i');
-    for (var s = 0; s < spans.length; s++) {
-      var el = spans[s];
-      if (el.getAttribute('data-cg-petrol') === '1') continue;
-      if (el.children.length === 0 && el.textContent && el.textContent.trim() === '&') {
-        var par = el.parentElement;
-        var pt = par ? (par.textContent || '') : '';
+    // 3) '&' in Clean&Go + gelbes "DIENSTLEISTUNGEN" & "Inh. Nuri Ispirli" im Header/Footer anpassen
+    var nodes = document.querySelectorAll('header *, footer *, nav *');
+    for (var j = 0; j < nodes.length; j++) {
+      var el = nodes[j];
+      if (el.closest && el.closest('#cgLaunchGate')) continue;
+      if (el.children.length > 0) continue;
+      var txt = (el.textContent || '').trim();
+      if (!txt) continue;
+
+      if (txt === '&') {
+        var pt = el.parentElement ? (el.parentElement.textContent || '') : '';
         if (/clean\s*&\s*go/i.test(pt)) {
           el.classList.add('cg-petrol-amp');
-          el.setAttribute('data-cg-petrol', '1');
         }
+      } else if (/^DIENSTLEISTUNGEN$/i.test(txt)) {
+        var onLight = isOnLightSurface(el);
+        el.style.setProperty('color', onLight ? SUB_LIGHT : SUB_DARK, 'important');
+        el.style.setProperty('-webkit-text-fill-color', onLight ? SUB_LIGHT : SUB_DARK, 'important');
+      } else if (/^Inh\.\s*Nuri\s*Ispirli$/i.test(txt)) {
+        var onLight2 = isOnLightSurface(el);
+        el.style.setProperty('color', onLight2 ? '#334155' : '#CBD5E1', 'important');
+        el.style.setProperty('-webkit-text-fill-color', onLight2 ? '#334155' : '#CBD5E1', 'important');
       }
     }
   }
@@ -3198,7 +3233,6 @@ overflow:auto !important;
         var row = b.parentElement;
         if (row) row.classList.add('cg-kv-action-row');
         b.classList.add('cg-kv-wa-btn');
-        // Doppeltes Emoji entfernen, wenn schon ein WhatsApp-Icon im Button ist
         if (b.querySelector('svg, img')) {
           b.innerHTML = b.innerHTML.replace(/[\uD83D][\uDCE4\uDCF2\uDCE9\uDD17\uDDBC\uDCC4]|\uFE0F/g, '').replace(/\s{2,}/g, ' ');
         }
@@ -3207,23 +3241,38 @@ overflow:auto !important;
     }
   }
 
-  function findOfferCardTrigger(){
-    var btns = document.querySelectorAll('button, a');
-    for (var i = 0; i < btns.length; i++) {
-      var el = btns[i];
-      if (el.id === 'cgCalcSendOfferBtn' || el.closest('#cgLaunchGate')) continue;
-      var meta = (el.id || '') + ' ' + (el.className || '') + ' ' + (el.getAttribute('onclick') || '') + ' ' + (el.getAttribute('title') || '') + ' ' + (el.getAttribute('aria-label') || '');
-      var txt  = (el.textContent || '').trim();
-      if (/kvCard|offerCard|quoteCard|kostenvoranschlag|pngCard|renderQuote/i.test(meta)) return el;
-      if (/kostenvoranschlag|angebot.*png|png.*angebot|angebot.*karte/i.test(txt)) return el;
+  function triggerOfferCard(scopeEl){
+    // 1) Zuerst echte ausgelesene Button-IDs pruefen
+    for (var i = 0; i < DETECTED_IDS.length; i++) {
+      var byId = document.getElementById(DETECTED_IDS[i]);
+      if (byId && byId.id !== 'cgCalcSendOfferBtn') {
+        byId.click();
+        return true;
+      }
     }
+    // 2) Innerhalb des Preisrechners nach dem echten Angebots-/PNG-/KV-Button suchen (NIEMALS Google Maps "Karte laden"!)
+    var root = scopeEl || document;
+    var btns = root.querySelectorAll('button');
     for (var j = 0; j < btns.length; j++) {
-      var el2 = btns[j];
-      if (el2.id === 'cgCalcSendOfferBtn' || el2.closest('#cgLaunchGate')) continue;
-      var txt2 = (el2.textContent || '').trim();
-      if (/\bPNG\b/i.test(txt2) && !/speichern/i.test(txt2) && txt2.length < 36) return el2;
+      var b = btns[j];
+      if (b.id === 'cgCalcSendOfferBtn' || b.closest('#cgLaunchGate')) continue;
+      var txt  = (b.textContent || '').trim();
+      var meta = (b.id || '') + ' ' + (b.className || '') + ' ' + (b.getAttribute('onclick') || '') + ' ' + (b.getAttribute('title') || '');
+      if (/maps|route|karte laden|speichern|archiv|termin|kopieren|kunde|reset|basic|plus|express|24h/i.test(txt + ' ' + meta)) continue;
+      if (/kostenvoranschlag|angebot|kv|png|vorschau|offer|quote/i.test(txt + ' ' + meta)) {
+        b.click();
+        return true;
+      }
     }
-    return null;
+    // 3) Globale Funktion aufrufen, falls direkt definiert
+    for (var k = 0; k < DETECTED_FNS.length; k++) {
+      var fn = window[DETECTED_FNS[k]];
+      if (typeof fn === 'function') {
+        fn();
+        return true;
+      }
+    }
+    return false;
   }
 
   function ensureOfferCtaButton(){
@@ -3233,12 +3282,27 @@ overflow:auto !important;
     for (var i = 0; i < nodes.length; i++) {
       var d = nodes[i];
       if (d.closest('#cgLaunchGate')) continue;
+      // Modals/Overlays (wie die offene PNG-Vorschau selbst!) strikt ausschliessen
+      var cs = window.getComputedStyle(d);
+      if (cs && (cs.position === 'fixed' || cs.display === 'none')) continue;
+      var fixedParent = d.parentElement;
+      var inModal = false;
+      while (fixedParent && fixedParent !== document.body) {
+        var pcs = window.getComputedStyle(fixedParent);
+        if (pcs && pcs.position === 'fixed' && (fixedParent.textContent || '').indexOf('Kostenvoranschlag-Karte') !== -1) {
+          inModal = true; break;
+        }
+        fixedParent = fixedParent.parentElement;
+      }
+      if (inModal) continue;
+
       var txt = d.textContent || '';
-      if (txt.indexOf('GESAMTPREIS') !== -1 && (txt.indexOf('Positionen') !== -1 || txt.indexOf('Zwischensumme') !== -1) && txt.length < 480) {
-        var cs = window.getComputedStyle(d);
-        var isDark = cs && cs.backgroundColor && /rgb\(\s*(?:[0-3]\d?|[4][0-5])\s*,\s*(?:[0-3]\d?|[4][0-5])\s*,\s*(?:[0-5]\d?|[6][0-5])/.test(cs.backgroundColor);
-        if (isDark && (!best || txt.length < (best.textContent || '').length)) {
-          best = d;
+      if (txt.indexOf('GESAMTPREIS') !== -1 && (txt.indexOf('Zwischensumme') !== -1 || txt.indexOf('Positionen') !== -1) && txt.length < 480) {
+        var r = d.getBoundingClientRect ? d.getBoundingClientRect() : null;
+        if (r && r.width > 180 && r.height > 80 && r.height < 420) {
+          if (!best || txt.length < (best.textContent || '').length) {
+            best = d;
+          }
         }
       }
     }
@@ -3260,14 +3324,9 @@ overflow:auto !important;
 
     best.parentNode.insertBefore(wrap, best.nextSibling);
     wrap.querySelector('#cgCalcSendOfferBtn').addEventListener('click', function(){
-      var trig = findOfferCardTrigger();
-      if (trig) { trig.click(); return; }
-      var allBtns = document.querySelectorAll('button');
-      for (var k = 0; k < allBtns.length; k++) {
-        var b = allBtns[k];
-        if (b.id !== 'cgCalcSendOfferBtn' && /angebot|karte|kv/i.test((b.textContent || '') + ' ' + (b.id || ''))) {
-          b.click(); return;
-        }
+      var calcScope = best.closest('section, main, form') || best.parentElement.parentElement || document;
+      if (!triggerOfferCard(calcScope)) {
+        triggerOfferCard(document);
       }
     });
   }

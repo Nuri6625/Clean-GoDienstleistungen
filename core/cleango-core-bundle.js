@@ -309,7 +309,7 @@
       note:  (useTextOv && ov.note)  ? ov.note  : base.note,
       p1:    (useTextOv && ov.p1)    ? ov.p1    : base.p1,
       p2:    (useTextOv && ov.p2)    ? ov.p2    : base.p2,
-      img1:  (ov.img1 && ov.img1.trim()) ? ov.img1.trim() : "./assets/services/zebra_rollo.webp?v=269",
+      img1:  (ov.img1 && ov.img1.trim()) ? ov.img1.trim() : "./assets/services/zebra_rollo.webp?v=430",
       img2:  (ov.img2 && ov.img2.trim()) ? ov.img2.trim() : "./assets/services/jalousie_plissee.webp?v=269",
       perks: perks,
       calcTitle: (useTextOv && ov.calcTitle) ? ov.calcTitle : base.calcTitle,
@@ -526,7 +526,7 @@
           "<p class=\"cg-zb-sub\" id=\"cgZbSub\"></p>" +
           "<div class=\"cg-zb-stack\">" +
             "<div class=\"cg-zb-photos\">" +
-              "<figure class=\"cg-zb-fig\"><div class=\"cg-zb-imgbox\"><img id=\"cgZbImg1\" src=\"./assets/services/zebra_rollo.webp?v=269\" alt=\"Zebra-Rollo Reinigung Berlin\" loading=\"lazy\" decoding=\"async\"><div class=\"cg-zb-img-ph\"><span style=\"font-size:22px\">\ud83e\ude9f</span><span>Zebra-Rollos</span></div></div><figcaption class=\"cg-zb-figcap\" id=\"cgZbCap1\"></figcaption></figure>" +
+              "<figure class=\"cg-zb-fig\"><div class=\"cg-zb-imgbox\"><img id=\"cgZbImg1\" src=\"./assets/services/zebra_rollo.webp?v=430\" alt=\"Zebra-Rollo Reinigung Berlin\" loading=\"lazy\" decoding=\"async\"><div class=\"cg-zb-img-ph\"><span style=\"font-size:22px\">\ud83e\ude9f</span><span>Zebra-Rollos</span></div></div><figcaption class=\"cg-zb-figcap\" id=\"cgZbCap1\"></figcaption></figure>" +
               "<figure class=\"cg-zb-fig\"><div class=\"cg-zb-imgbox\"><img id=\"cgZbImg2\" src=\"./assets/services/jalousie_plissee.webp?v=269\" alt=\"Jalousien und Plissee Reinigung Berlin\" loading=\"lazy\" decoding=\"async\"><div class=\"cg-zb-img-ph\"><span style=\"font-size:22px\">\u2728</span><span>Jalousien &amp; Plissees</span></div></div><figcaption class=\"cg-zb-figcap\" id=\"cgZbCap2\"></figcaption></figure>" +
             "</div>" +
             "<div class=\"cg-zb-perks\" id=\"cgZbPerks\"></div>" +
@@ -789,7 +789,7 @@
   /* ================= A) 3 EINDEUTIGE HERO-VIDEOS VOR CORE-BOOT SYNCHRONISIEREN ================= */
   /* v288: Sofortiger Static- & Cache-Poster-Provider fuer Hero & Firmenvideos (laedt vor cleango-core.js!) */
   var V288_STATIC_POSTER_META = 
-{"./assets/weitere_leistungen_hero.mp4":{"duration":59,"poster":"./assets/posters/weitere_leistungen_poster.webp?v=288"},"./assets/polsterreinigung_hero.mp4":{"duration":60,"poster":"./assets/posters/polsterreinigung_poster.webp?v=288"},"./assets/teppichreinigung_hero.mp4":{"duration":58,"poster":"./assets/posters/teppichreinigung_poster.webp?v=288"}}
+{"./assets/weitere_leistungen_hero.mp4":{"duration":59,"poster":"./assets/posters/weitere_leistungen_poster.webp?v=430"},"./assets/polsterreinigung_hero.mp4":{"duration":60,"poster":"./assets/posters/polsterreinigung_poster.webp?v=430"},"./assets/teppichreinigung_hero.mp4":{"duration":58,"poster":"./assets/posters/teppichreinigung_poster.webp?v=288"}}
 ;
   window.__cgV288StaticPosterFor = function(rawSrc){
     var k = String(rawSrc || "").trim().split("#")[0].split("?")[0];
@@ -869,7 +869,7 @@
   var ZB_PHOTOS = [
     {
       num: "1",
-      src: "./assets/services/zebra_01_doppelrollo.webp?v=288",
+      src: "./assets/services/zebra_01_doppelrollo.webp?v=430",
       dlName: "CleanGo_01_Zebra_Doppelrollo.webp",
       t: { de: "Zebra- & Doppelrollos", tr: "Zebra & Stor Perdeler", en: "Zebra & Dual Blinds" },
       c: {
@@ -880,7 +880,7 @@
     },
     {
       num: "2",
-      src: "./assets/services/zebra_02_jalousie.webp?v=288",
+      src: "./assets/services/zebra_02_jalousie.webp?v=430",
       dlName: "CleanGo_02_Alu_Kuechenjalousien.webp",
       t: { de: "Alu- & K\u00fcchenjalousien", tr: "Al\u00fcminyum & Mutfak Jaluzi", en: "Alu & Kitchen Blinds" },
       c: {
@@ -891,7 +891,7 @@
     },
     {
       num: "3",
-      src: "./assets/services/zebra_03_plissee.webp?v=288",
+      src: "./assets/services/zebra_03_plissee.webp?v=430",
       dlName: "CleanGo_03_Plissees_Faltstores.webp",
       t: { de: "Plissees & Faltstores", tr: "Plise & Katlamal\u0131 Perde", en: "Plissees & Pleated Shades" },
       c: {
@@ -902,7 +902,7 @@
     },
     {
       num: "4",
-      src: "./assets/services/zebra_04_stoffrollo.webp?v=288",
+      src: "./assets/services/zebra_04_stoffrollo.webp?v=430",
       dlName: "CleanGo_04_Stoff_Verdunkelungsrollo.webp",
       t: { de: "Stoff- & Verdunkelungsrollos", tr: "Kuma\u015f & Karartma Stor", en: "Fabric & Blackout Blinds" },
       c: {
@@ -913,7 +913,7 @@
     },
     {
       num: "5",
-      src: "./assets/services/zebra_05_lamelle.webp?v=288",
+      src: "./assets/services/zebra_05_lamelle.webp?v=430",
       dlName: "CleanGo_05_Lamellenvorhang_Vertikal.webp",
       t: { de: "Lamellenvorh\u00e4nge (Vertikal)", tr: "Dikey Jaluzi & Perde", en: "Vertical Blinds" },
       c: {
@@ -924,7 +924,7 @@
     },
     {
       num: "6",
-      src: "./assets/services/zebra_06_raffrollo.webp?v=288",
+      src: "./assets/services/zebra_06_raffrollo.webp?v=430",
       dlName: "CleanGo_06_Raffrollos_Faltrollos.webp",
       t: { de: "Raffrollos & Faltrollos", tr: "Katlamal\u0131 & Keten Perde", en: "Roman & Linen Shades" },
       c: {

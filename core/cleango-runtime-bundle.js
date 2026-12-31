@@ -9014,7 +9014,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
         rows = Array.from(rows[0].children);
       }
 
-      rows.forEach(function(row){
+      rows.forEach(function(row){ if (document.getElementById("cgFlowStackMenu") && document.getElementById("cgFlowStackMenu").classList.contains("cg-fs447-pro")) return; 
         if (row.dataset.v341Done === "1") return;
         row.dataset.v341Done = "1";
         row.classList.remove("cg-v339-dock-row", "cg-v338-pop-row", "cg-v337-laid");

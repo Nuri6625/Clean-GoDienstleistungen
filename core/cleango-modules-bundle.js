@@ -6419,6 +6419,15 @@ docAntikBullets: [
     var curSvc = getSessionServiceInfo(cur, lg), curSym = getSessionSymbolMeta(cur, lg), svcsList = getAllServicesList();
     var todayKey = getDayKey446(0), yestKey = getDayKey446(-1);
 
+    function stripLegacyV341(){
+      var sm = document.getElementById("cgFlowStackMenu");
+      if (!sm) return;
+      sm.querySelectorAll(".cg-v341-st-dot").forEach(function(n){ n.remove(); });
+      sm.querySelectorAll(".cg-v341-dock-row, .cg-v341-row-l, .cg-v341-row-r").forEach(function(n){
+        n.classList.remove("cg-v341-dock-row", "cg-v341-row-l", "cg-v341-row-r");
+      });
+    }
+
     function buildStackParts446(){
       var cntToday = 0, cntYest = 0, cntAll = 0, cntArch = 0, cntPin = 0, todayOffers = 0, todayFix = 0, doneActive = 0;
       for (var k = 0; k < multi.sessions.length; k++) {
@@ -6444,7 +6453,6 @@ docAntikBullets: [
       var startIdx = dockUi446.page * DOCK_PAGE_SIZE;
       var pageIndices = filtered.slice(startIdx, startIdx + DOCK_PAGE_SIZE);
 
-      // Kompakter Titel: bei <= 10 klassisch "KUNDEN (2/10)", ab 11 "KUNDEN 12 · Block 2 (2/10)"
       var titleTxt;
       if (totalPages <= 1) {
         titleTxt = wt.custPlural + " (" + totalFiltered + "/" + DOCK_PAGE_SIZE + ")";
@@ -6452,35 +6460,31 @@ docAntikBullets: [
         titleTxt = wt.custPlural + " " + totalFiltered + " \u00B7 " + t446.blockLbl + " " + (dockUi446.page + 1) + " (" + pageIndices.length + "/" + DOCK_PAGE_SIZE + ")";
       }
 
-      // Tages-Leiste (Heute / Gestern / Alle / Archiv)
       var dayBarHtml =
-        "<button type=\"button\" class=\"cg-fs446-tab " + (dockUi446.day === "today" ? "is-on" : "") + "\" data-fs-day=\"today\">" + t446.today + " (" + cntToday + ")</button>" +
-        (cntYest > 0 ? "<button type=\"button\" class=\"cg-fs446-tab " + (dockUi446.day === "yesterday" ? "is-on" : "") + "\" data-fs-day=\"yesterday\">" + t446.yesterday + " (" + cntYest + ")</button>" : "") +
-        (cntAll > cntToday ? "<button type=\"button\" class=\"cg-fs446-tab " + (dockUi446.day === "all" ? "is-on" : "") + "\" data-fs-day=\"all\">" + t446.all + " (" + cntAll + ")</button>" : "") +
-        (cntArch > 0 ? "<button type=\"button\" class=\"cg-fs446-tab " + (dockUi446.day === "archive" ? "is-on" : "") + "\" data-fs-day=\"archive\">\uD83D\uDCE6 " + cntArch + "</button>" : "");
+        "<button type=\"button\" class=\"cg-fs447-tab " + (dockUi446.day === "today" ? "is-on" : "") + "\" data-fs-day=\"today\">" + t446.today + " (" + cntToday + ")</button>" +
+        (cntYest > 0 ? "<button type=\"button\" class=\"cg-fs447-tab " + (dockUi446.day === "yesterday" ? "is-on" : "") + "\" data-fs-day=\"yesterday\">" + t446.yesterday + " (" + cntYest + ")</button>" : "") +
+        (cntAll > cntToday ? "<button type=\"button\" class=\"cg-fs447-tab " + (dockUi446.day === "all" ? "is-on" : "") + "\" data-fs-day=\"all\">" + t446.all + " (" + cntAll + ")</button>" : "") +
+        (cntArch > 0 ? "<button type=\"button\" class=\"cg-fs447-tab " + (dockUi446.day === "archive" ? "is-on" : "") + "\" data-fs-day=\"archive\">\uD83D\uDCE6 " + cntArch + "</button>" : "");
 
-      // Abteilungs- & Pin-Filter-Chips
       var deptBarHtml =
-        "<button type=\"button\" class=\"cg-fs446-chip " + (dockUi446.dept === "all" ? "is-on" : "") + "\" data-fs-dept=\"all\">" + t446.deptAll + "</button>" +
-        "<button type=\"button\" class=\"cg-fs446-chip " + (dockUi446.dept === "teppich" ? "is-on" : "") + "\" data-fs-dept=\"teppich\">" + t446.deptTeppich + "</button>" +
-        "<button type=\"button\" class=\"cg-fs446-chip " + (dockUi446.dept === "polster" ? "is-on" : "") + "\" data-fs-dept=\"polster\">" + t446.deptPolster + "</button>" +
-        "<button type=\"button\" class=\"cg-fs446-chip " + (dockUi446.dept === "other" ? "is-on" : "") + "\" data-fs-dept=\"other\">" + t446.deptOther + "</button>" +
-        "<button type=\"button\" class=\"cg-fs446-chip is-pinchip " + (dockUi446.dept === "pin" ? "is-on" : "") + "\" data-fs-dept=\"pin\">\uD83D\uDCCC" + (cntPin > 0 ? (" " + cntPin) : "") + "</button>";
+        "<button type=\"button\" class=\"cg-fs447-chip " + (dockUi446.dept === "all" ? "is-on" : "") + "\" data-fs-dept=\"all\">" + t446.deptAll + "</button>" +
+        "<button type=\"button\" class=\"cg-fs447-chip " + (dockUi446.dept === "teppich" ? "is-on" : "") + "\" data-fs-dept=\"teppich\">" + t446.deptTeppich + "</button>" +
+        "<button type=\"button\" class=\"cg-fs447-chip " + (dockUi446.dept === "polster" ? "is-on" : "") + "\" data-fs-dept=\"polster\">" + t446.deptPolster + "</button>" +
+        "<button type=\"button\" class=\"cg-fs447-chip " + (dockUi446.dept === "other" ? "is-on" : "") + "\" data-fs-dept=\"other\">" + t446.deptOther + "</button>" +
+        "<button type=\"button\" class=\"cg-fs447-chip is-pinchip " + (dockUi446.dept === "pin" ? "is-on" : "") + "\" data-fs-dept=\"pin\">\uD83D\uDCCC" + (cntPin > 0 ? (" " + cntPin) : "") + "</button>";
 
-      // 10er-Etappen-Leiste (erscheint automatisch ab Kunde 11)
       var pagerHtml = "";
       if (totalPages > 1) {
         for (var p = 0; p < totalPages; p++) {
           var fromN = p * DOCK_PAGE_SIZE + 1;
           var toN = Math.min((p + 1) * DOCK_PAGE_SIZE, totalFiltered);
-          pagerHtml += "<button type=\"button\" class=\"cg-fs446-blk " + (p === dockUi446.page ? "is-on" : "") + "\" data-fs-page=\"" + p + "\">" + fromN + "\u2013" + toN + "</button>";
+          pagerHtml += "<button type=\"button\" class=\"cg-fs447-blk " + (p === dockUi446.page ? "is-on" : "") + "\" data-fs-page=\"" + p + "\">" + fromN + "\u2013" + toN + "</button>";
         }
       }
 
-      // Kunden-Zeilen im aktiven 10er-Block
       var rowsHtml = "";
       if (!pageIndices.length) {
-        rowsHtml = "<div class=\"cg-fs446-empty\">" + (dockUi446.day === "today" && !dockUi446.query && dockUi446.dept === "all" ? t446.emptyToday : t446.emptyFilter) + "</div>";
+        rowsHtml = "<div class=\"cg-fs447-empty\">" + (dockUi446.day === "today" && !dockUi446.query && dockUi446.dept === "all" ? t446.emptyToday : t446.emptyFilter) + "</div>";
       } else {
         rowsHtml = pageIndices.map(function(idx){
           var s = multi.sessions[idx];
@@ -6492,23 +6496,23 @@ docAntikBullets: [
           var stCls = s.status === "done" ? "is-done" : (s.status === "sent" ? "is-sent" : "is-open");
           var stTip = s.status === "done" ? t446.stDone : (s.status === "sent" ? t446.stSent : t446.stOpen);
           var badges = "";
-          if (s.sentPng) badges += "<span class=\"cg-fs446-bdg is-png\">\u2713PNG</span>";
-          if (s.sentWa)  badges += "<span class=\"cg-fs446-bdg is-wa\">\u2713WA</span>";
-          if (s.hasAppt) badges += "<span class=\"cg-fs446-bdg is-appt\">\uD83D\uDCC5</span>";
+          if (s.sentPng) badges += "<span class=\"cg-fs447-bdg is-png\">\u2713PNG</span>";
+          if (s.sentWa)  badges += "<span class=\"cg-fs447-bdg is-wa\">\u2713WA</span>";
+          if (s.hasAppt) badges += "<span class=\"cg-fs447-bdg is-appt\">\uD83D\uDCC5</span>";
 
           var rightCtrl = s.archived
-            ? ("<button type=\"button\" class=\"cg-fs446-unarch\" data-fs-unarch=\"" + idx + "\" title=\"" + t446.unarchTip + "\">\u21A9</button><button type=\"button\" class=\"cg-fs-idel\" data-fs-del=\"" + idx + "\">\u2715</button>")
-            : ("<button type=\"button\" class=\"cg-fs446-st " + stCls + "\" data-fs-status=\"" + idx + "\" title=\"" + stTip + "\" aria-label=\"" + stTip + "\"></button>" +
+            ? ("<button type=\"button\" class=\"cg-fs447-unarch\" data-fs-unarch=\"" + idx + "\" title=\"" + t446.unarchTip + "\">\u21A9</button><button type=\"button\" class=\"cg-fs-idel\" data-fs-del=\"" + idx + "\">\u2715</button>")
+            : ("<button type=\"button\" class=\"cg-fs447-st " + stCls + "\" data-fs-status=\"" + idx + "\" title=\"" + stTip + "\" aria-label=\"" + stTip + "\"></button>" +
                "<button type=\"button\" class=\"cg-fs-ipin " + (s.pinnedFav ? "is-pinned" : "") + "\" data-fs-pin=\"" + idx + "\" title=\"" + t446.pinFavTip + "\" aria-label=\"" + t446.pinFavTip + "\">\uD83D\uDCCC</button>" +
                "<button type=\"button\" class=\"cg-fs-idel\" data-fs-del=\"" + idx + "\">\u2715</button>");
 
-          return "<div class=\"cg-fs-item " + (isCur ? "is-cur" : "") + (s.pinnedFav ? " is-fav446" : "") + "\" style=\"--c-col:" + col + "\" data-fs-open=\"" + idx + "\">" +
+          return "<div class=\"cg-fs-item " + (isCur ? "is-cur" : "") + (s.pinnedFav ? " is-fav447" : "") + "\" style=\"--c-col:" + col + "\" data-fs-open=\"" + idx + "\">" +
             "<div class=\"cg-fs-imain\">" +
               "<span class=\"cg-fs-idot\"></span>" +
               "<span class=\"cg-fs-isym\">" + sSym.ico + "</span>" +
               "<div class=\"cg-fs-itxt\">" +
-                "<span class=\"cg-fs-iname\">" + name.replace(/</g,"&lt;") + "<span class=\"cg-fs-isvc\">" + sSvc.text.replace(/</g,"&lt;") + "</span></span>" +
-                "<span class=\"cg-fs-imeta\">" + meta.replace(/</g,"&lt;") + (badges ? (" " + badges) : "") + "</span>" +
+                "<span class=\"cg-fs-iname\"><span class=\"cg-fs447-nm\">" + name.replace(/</g,"&lt;") + "</span><span class=\"cg-fs-isvc\">" + sSvc.text.replace(/</g,"&lt;") + "</span></span>" +
+                "<span class=\"cg-fs-imeta\"><span class=\"cg-fs447-mtxt\">" + meta.replace(/</g,"&lt;") + "</span>" + badges + "</span>" +
               "</div>" +
             "</div>" +
             "<div class=\"cg-fs-iright\"><span class=\"cg-fs-iprice\">" + priceTxt + "</span>" + rightCtrl + "</div>" +
@@ -6516,10 +6520,9 @@ docAntikBullets: [
         }).join("");
       }
 
-      // Tages-Bilanz & Archiv-Button im Fuss
       var footHtml =
-        "<span class=\"cg-fs446-stat\">" + t446.today + ": <b>" + cntToday + "</b> \u00B7 " + todayOffers + " " + t446.sumOffers + " \u00B7 " + todayFix + " " + t446.sumFix + "</span>" +
-        (doneActive > 0 && dockUi446.day !== "archive" ? "<button type=\"button\" class=\"cg-fs446-archbtn\" id=\"cgFsArchDoneBtn\">\uD83D\uDCE6 " + t446.archDoneBtn + " (" + doneActive + ")</button>" : "");
+        "<span class=\"cg-fs447-stat\">" + t446.today + ": <b>" + cntToday + "</b> \u00B7 " + todayOffers + " " + t446.sumOffers + " \u00B7 " + todayFix + " " + t446.sumFix + "</span>" +
+        (doneActive > 0 && dockUi446.day !== "archive" ? "<button type=\"button\" class=\"cg-fs447-archbtn\" id=\"cgFsArchDoneBtn\">\uD83D\uDCE6 " + t446.archDoneBtn + " (" + doneActive + ")</button>" : "");
 
       return { titleTxt: titleTxt, dayBarHtml: dayBarHtml, deptBarHtml: deptBarHtml, pagerHtml: pagerHtml, rowsHtml: rowsHtml, footHtml: footHtml, cntAll: cntAll };
     }
@@ -6544,16 +6547,16 @@ docAntikBullets: [
     var showSearch = (multi.sessions.length >= 4 || !!dockUi446.query);
 
     dock.innerHTML =
-      "<div class=\"cg-flow-stack\" id=\"cgFlowStackMenu\">" +
+      "<div class=\"cg-flow-stack cg-fs447-pro\" id=\"cgFlowStackMenu\">" +
         "<div class=\"cg-fs-head\"><span class=\"cg-fs-title\" id=\"cgFsTitleTxt\">" + parts.titleTxt + "</span><div class=\"cg-fs-hacts\">" + (multi.sessions.length < MAX_CUSTOMERS ? "<button type=\"button\" class=\"cg-fs-add\" id=\"cgFsAddBtn\">" + wt.addNew + "</button>" : "") + "<button type=\"button\" class=\"cg-fs-lock\" id=\"cgFsLockBtn\">" + wt.lockBtn + "</button></div></div>" +
-        "<div class=\"cg-fs446-tools\">" +
-          "<div class=\"cg-fs446-daybar\" id=\"cgFsDayBar\">" + parts.dayBarHtml + "</div>" +
-          (showSearch ? "<div class=\"cg-fs446-searchwrap\"><span class=\"cg-fs446-sico\">\uD83D\uDD0D</span><input type=\"search\" class=\"cg-fs446-search\" id=\"cgFsSearchInp\" placeholder=\"" + t446.searchPh + "\" value=\"" + dockUi446.query.replace(/"/g, "&quot;") + "\" autocomplete=\"off\">" + (dockUi446.query ? "<button type=\"button\" class=\"cg-fs446-sclr\" id=\"cgFsSearchClr\">\u2715</button>" : "") + "</div>" : "") +
-          "<div class=\"cg-fs446-deptbar\" id=\"cgFsDeptBar\">" + parts.deptBarHtml + "</div>" +
-          "<div class=\"cg-fs446-pager" + (parts.pagerHtml ? " is-show" : "") + "\" id=\"cgFsPager\">" + parts.pagerHtml + "</div>" +
-        "</div>" +
+        "<section class=\"cg-fs447-tools\" id=\"cgFsTools447\">" +
+          "<nav class=\"cg-fs447-daybar\" id=\"cgFsDayBar\">" + parts.dayBarHtml + "</nav>" +
+          (showSearch ? "<div class=\"cg-fs447-searchwrap\"><span class=\"cg-fs447-sico\">\uD83D\uDD0D</span><input type=\"search\" class=\"cg-fs447-search\" id=\"cgFsSearchInp\" placeholder=\"" + t446.searchPh + "\" value=\"" + dockUi446.query.replace(/"/g, "&quot;") + "\" autocomplete=\"off\">" + (dockUi446.query ? "<button type=\"button\" class=\"cg-fs447-sclr\" id=\"cgFsSearchClr\">\u2715</button>" : "") + "</div>" : "") +
+          "<nav class=\"cg-fs447-deptbar\" id=\"cgFsDeptBar\">" + parts.deptBarHtml + "</nav>" +
+          "<nav class=\"cg-fs447-pager" + (parts.pagerHtml ? " is-show" : "") + "\" id=\"cgFsPager\">" + parts.pagerHtml + "</nav>" +
+        "</section>" +
         "<div class=\"cg-fs-list\" id=\"cgFsListBody\">" + parts.rowsHtml + "</div>" +
-        "<div class=\"cg-fs446-foot\" id=\"cgFsFootBar\">" + parts.footHtml + "</div>" +
+        "<footer class=\"cg-fs447-foot\" id=\"cgFsFootBar\">" + parts.footHtml + "</footer>" +
       "</div>" +
       "<div class=\"cg-sym-popover\" id=\"cgFlowSymMenu\"><div class=\"cg-sym-head\"><span>" + (SYM_HEAD_LBL[lg] || SYM_HEAD_LBL.de) + "</span><span>" + curSym.ico + "</span></div><div class=\"cg-sym-grid\">" + symOptsHtml + "</div></div>" +
       "<div class=\"cg-svc-popover\" id=\"cgFlowSvcMenu\"><div class=\"cg-sym-head\"><span>" + (SVC_HEAD_LBL[lg] || SVC_HEAD_LBL.de) + "</span><span>" + curSvc.svcIcon + "</span></div><div class=\"cg-svc-grid\">" + svcOptsHtml + "</div></div>" +
@@ -6583,6 +6586,7 @@ docAntikBullets: [
       dock.querySelectorAll("[data-fs-open]").forEach(function(row){ row.addEventListener("click", function(e){ if (e.target.closest("[data-fs-del], [data-fs-pin], [data-fs-status], [data-fs-unarch]")) return; dockStackOpen = false; dockSymOpen = false; dockSvcOpen = false; switchToCustomerSession(Number(row.getAttribute("data-fs-open") || 0)); openWorkerSafely(); }); });
       dock.querySelectorAll("[data-fs-del]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); deleteCustomerSession(Number(b.getAttribute("data-fs-del") || 0)); }); });
       document.getElementById("cgFsArchDoneBtn")?.addEventListener("click", function(e){ e.stopPropagation(); archiveDoneSessions446(); });
+      stripLegacyV341();
     }
 
     function refreshStackOnly446(){
@@ -6611,7 +6615,7 @@ docAntikBullets: [
       refreshStackOnly446();
     });
 
-    document.getElementById("cgFlowSelectBtn")?.addEventListener("click", function(e){ e.stopPropagation(); dockSymOpen = false; dockSvcOpen = false; dockStackOpen = !dockStackOpen; dock.classList.remove("is-sym-open", "is-svc-open"); dock.classList.toggle("is-stack-open", dockStackOpen); });
+    document.getElementById("cgFlowSelectBtn")?.addEventListener("click", function(e){ e.stopPropagation(); dockSymOpen = false; dockSvcOpen = false; dockStackOpen = !dockStackOpen; dock.classList.remove("is-sym-open", "is-svc-open"); dock.classList.toggle("is-stack-open", dockStackOpen); stripLegacyV341(); });
     document.getElementById("cgFlowSymBtn")?.addEventListener("click", function(e){ e.stopPropagation(); dockStackOpen = false; dockSvcOpen = false; dockSymOpen = !dockSymOpen; dock.classList.remove("is-stack-open", "is-svc-open"); dock.classList.toggle("is-sym-open", dockSymOpen); });
     document.getElementById("cgFlowSvcBtn")?.addEventListener("click", function(e){ e.stopPropagation(); dockStackOpen = false; dockSymOpen = false; dockSvcOpen = !dockSvcOpen; dock.classList.remove("is-stack-open", "is-sym-open"); dock.classList.toggle("is-svc-open", dockSvcOpen); });
     document.getElementById("cgFlowLogoOpen")?.addEventListener("click", function(e){ e.stopPropagation(); dockStackOpen = false; dockSymOpen = false; dockSvcOpen = false; openWorkerSafely(); });
@@ -6621,6 +6625,7 @@ docAntikBullets: [
     dock.querySelectorAll("[data-sym-pick]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); curSess().pinSymbol = b.getAttribute("data-sym-pick") || "auto"; dockSymOpen = false; persistMulti(); }); });
     dock.querySelectorAll("[data-pin-svc]").forEach(function(b){ b.addEventListener("click", function(e){ e.stopPropagation(); var nextSvc = b.getAttribute("data-pin-svc") || "teppich"; var s = curSess(); s.activeSvcId = nextSvc; uiState.editIdx = -1; uiState.previewIdx = -1; uiState.draft = makeBlankDraft(nextSvc); s.savedDraft = JSON.parse(JSON.stringify(uiState.draft)); dockSvcOpen = false; persistMulti(); }); });
     wireDynamicRows446();
+    requestAnimationFrame(stripLegacyV341);
   }
   function switchToCustomerSession(idx){ if (idx < 0 || idx >= multi.sessions.length) return; saveCurrentDraftIntoSession(); multi.activeSessionIdx = idx; multi.sessions[idx].minimized = false; uiState.editIdx = -1; uiState.previewIdx = -1; uiState.draft = restoreSessionDraft(multi.sessions[idx]); persistMulti(); if (document.getElementById("cgWorkerProModal")?.classList.contains("is-open")) renderWorkerModal(); }
   function createAndSwitchCustomerSession(){ var wt = wpT(); if (multi.sessions.length >= MAX_CUSTOMERS) { alert(wt.maxCustAlert); return; } saveCurrentDraftIntoSession(); var curLg = getWpLang(), used = multi.sessions.map(function(s){ return s.colorIdx; }), nextCol = multi.sessions.length % CUSTOMER_COLORS.length; for (var c = 0; c < CUSTOMER_COLORS.length; c++) { if (used.indexOf(c) === -1) { nextCol = c; break; } } var ns = makeNewCustomerSession(nextCol); ns.quoteLang = curLg; ns.pinSymbol = "auto"; multi.sessions.push(ns); dockUi446.day = "today"; dockUi446.dept = "all"; dockUi446.query = ""; syncDockPageToIdx446(multi.sessions.length - 1); switchToCustomerSession(multi.sessions.length - 1); }
@@ -6943,17 +6948,17 @@ docAntikBullets: [
     function buildModalMenuRows(qStr){
       var q = String(qStr || "").trim().toLowerCase();
       var list = activeIdx.filter(function(i){ return !q || sessionMatchesQuery446(multi.sessions[i], q); });
-      if (!list.length) return "<div class=\"cg-fs446-empty\">" + t446.emptyFilter + "</div>";
+      if (!list.length) return "<div class=\"cg-fs447-empty\">" + t446.emptyFilter + "</div>";
       return list.map(function(i){
         var s = multi.sessions[i];
         var col = CUSTOMER_COLORS[s.colorIdx % CUSTOMER_COLORS.length], sum = computeSessionSummary(s, lg, null);
         var name = (s.customerName || "").trim() || (wt.custPrefix + " #" + (i + 1));
         var meta = s.items.length ? (s.items.length + " " + wt.posShort + " \u00B7 " + fmtMoney(sum.grand, lg)) : wt.openLbl;
         var stCls = s.status === "done" ? "is-done" : (s.status === "sent" ? "is-sent" : "is-open");
-        var bdgs = (s.sentPng ? " <span class=\"cg-fs446-bdg is-png\">\u2713PNG</span>" : "") + (s.sentWa ? " <span class=\"cg-fs446-bdg is-wa\">\u2713WA</span>" : "") + (s.hasAppt ? " <span class=\"cg-fs446-bdg is-appt\">\uD83D\uDCC5</span>" : "");
-        return "<div class=\"cg-fs-item " + (i === multi.activeSessionIdx ? "is-cur" : "") + (s.pinnedFav ? " is-fav446" : "") + "\" style=\"--c-col:" + col + "\" data-csel-pick=\"" + i + "\">" +
+        var bdgs = (s.sentPng ? " <span class=\"cg-fs447-bdg is-png\">\u2713PNG</span>" : "") + (s.sentWa ? " <span class=\"cg-fs447-bdg is-wa\">\u2713WA</span>" : "") + (s.hasAppt ? " <span class=\"cg-fs447-bdg is-appt\">\uD83D\uDCC5</span>" : "");
+        return "<div class=\"cg-fs-item " + (i === multi.activeSessionIdx ? "is-cur" : "") + (s.pinnedFav ? " is-fav447" : "") + "\" style=\"--c-col:" + col + "\" data-csel-pick=\"" + i + "\">" +
           "<div class=\"cg-fs-imain\"><span class=\"cg-fs-idot\"></span><div class=\"cg-fs-itxt\"><span class=\"cg-fs-iname\">" + (s.pinnedFav ? "\uD83D\uDCCC " : "") + name.replace(/</g,"&lt;") + "</span><span class=\"cg-fs-imeta\">" + meta + bdgs + "</span></div></div>" +
-          "<div class=\"cg-fs-iright\"><button type=\"button\" class=\"cg-fs446-st " + stCls + "\" data-csel-st=\"" + i + "\"></button><button type=\"button\" class=\"cg-fs-ipin " + (s.pinnedFav ? "is-pinned" : "") + "\" data-csel-pin=\"" + i + "\">\uD83D\uDCCC</button><button type=\"button\" class=\"cg-fs-idel\" data-csel-del=\"" + i + "\">\u2715</button></div>" +
+          "<div class=\"cg-fs-iright\"><button type=\"button\" class=\"cg-fs447-st " + stCls + "\" data-csel-st=\"" + i + "\"></button><button type=\"button\" class=\"cg-fs-ipin " + (s.pinnedFav ? "is-pinned" : "") + "\" data-csel-pin=\"" + i + "\">\uD83D\uDCCC</button><button type=\"button\" class=\"cg-fs-idel\" data-csel-del=\"" + i + "\">\u2715</button></div>" +
         "</div>";
       }).join("");
     }
@@ -6983,9 +6988,9 @@ docAntikBullets: [
       "<div class=\"cg-wp-csel-wrap\">" +
         "<button type=\"button\" class=\"cg-wp-csel-btn\" id=\"cgWpCselBtn\">" + btnLbl + "</button>" +
         "<div class=\"cg-wp-csel-menu " + (modalCustMenuOpen ? "is-open" : "") + "\" id=\"cgWpCselMenu\">" +
-          (activeIdx.length >= 4 ? "<div class=\"cg-fs446-searchwrap is-modal\"><span class=\"cg-fs446-sico\">\uD83D\uDD0D</span><input type=\"search\" class=\"cg-fs446-search\" id=\"cgWpCselSearch\" placeholder=\"" + t446.searchPh + "\" value=\"" + dockUi446.modalQuery.replace(/"/g, "&quot;") + "\" autocomplete=\"off\"></div>" : "") +
+          (activeIdx.length >= 4 ? "<div class=\"cg-fs447-searchwrap is-modal\"><span class=\"cg-fs447-sico\">\uD83D\uDD0D</span><input type=\"search\" class=\"cg-fs447-search\" id=\"cgWpCselSearch\" placeholder=\"" + t446.searchPh + "\" value=\"" + dockUi446.modalQuery.replace(/"/g, "&quot;") + "\" autocomplete=\"off\"></div>" : "") +
           "<div id=\"cgWpCselRows\">" + buildModalMenuRows(dockUi446.modalQuery) + "</div>" +
-          (archCount > 0 ? "<div class=\"cg-fs446-archinfo\">\uD83D\uDCE6 " + archCount + " " + t446.archive + "</div>" : "") +
+          (archCount > 0 ? "<div class=\"cg-fs447-archinfo\">\uD83D\uDCE6 " + archCount + " " + t446.archive + "</div>" : "") +
         "</div>" +
       "</div>" +
       blockNavHtml +

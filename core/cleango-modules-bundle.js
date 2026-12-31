@@ -6289,6 +6289,49 @@ docAntikBullets: [
     return "CG-B 000-000-001";
   }
 /* === /V452_MOD_HELPERS === */
+/* === V453_LANG_HELPERS === */
+  function getUiLang453(){
+    try {
+      if (window.CG_I18N_V190 && typeof window.CG_I18N_V190.getLang === "function") {
+        var l0 = String(window.CG_I18N_V190.getLang() || "").toLowerCase().slice(0, 2);
+        if (l0 === "de" || l0 === "tr" || l0 === "en") return l0;
+      }
+    } catch (_) {}
+    var h = String(document.documentElement.getAttribute("lang") || "de").toLowerCase().slice(0, 2);
+    return (h === "tr" || h === "en") ? h : "de";
+  }
+  function getDockLabels453(lg){
+    if (lg === "tr") return {
+      dayLbl: "G\u00FCn / G\u00F6r\u00FCn\u00FCm", deptLbl: "B\u00F6l\u00FCm / Filtre",
+      pickDate: "Tarih se\u00E7...", offersShort: "Tek.", fixShort: "Onay", slotsLbl: "Randevu"
+    };
+    if (lg === "en") return {
+      dayLbl: "Day / View", deptLbl: "Area / Filter",
+      pickDate: "Pick date...", offersShort: "Quotes", fixShort: "Fixed", slotsLbl: "Slots"
+    };
+    return {
+      dayLbl: "Tag / Ansicht", deptLbl: "Bereich / Filter",
+      pickDate: "Datum w\u00E4hlen...", offersShort: "Ang.", fixShort: "Fix", slotsLbl: "Termine"
+    };
+  }
+  function ensureSiteLangSync453(){
+    if (window.__cgV453LangObsBound) return;
+    window.__cgV453LangObsBound = true;
+    var lastLg = getUiLang453();
+    try {
+      new MutationObserver(function(){
+        var curLg = getUiLang453();
+        if (curLg !== lastLg) {
+          lastLg = curLg;
+          setTimeout(function(){
+            try { renderMultiDock(); } catch (_) {}
+            try { if (document.getElementById("cgWorkerProModal")?.classList.contains("is-open")) renderCustTabs(); } catch (_) {}
+          }, 40);
+        }
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    } catch (_) {}
+  }
+/* === /V453_LANG_HELPERS === */
 /* === CG_V446_PRO_HELPERS_END === */
   function makeNewCustomerSession(colorIdx){ return normalizeSession446({ id: "c_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5), colorIdx: colorIdx % CUSTOMER_COLORS.length, minimized: false, customerName: "", customerPhone: "", customerNo: "", addrStreet: "", addrZip: "", addrCity: "", quoteLang: "de", discountLabel: "stamm", discountPct: 0, extraFee: 0, activeSvcId: "teppich", items: [], dayKey: getDayKey446(0), archived: false, pinnedFav: false, status: "open", sentWa: false, sentPng: false, hasAppt: false, createdAt: Date.now() }); }
   function loadMultiStore(){
@@ -6536,6 +6579,7 @@ docAntikBullets: [
     return d;
   }
   function renderMultiDock(){
+    ensureSiteLangSync453();
     var dock = ensureMultiDock(), modalOpen = !!document.getElementById("cgWorkerProModal")?.classList.contains("is-open");
     if (!isWorkerPersistedUnlocked() || modalOpen) {
       dockStackOpen = false; dockSymOpen = false; dockSvcOpen = false;
@@ -6543,7 +6587,8 @@ docAntikBullets: [
     }
     ensurePinClockTicker();
     multi.sessions.forEach(normalizeSession446);
-    var cur = curSess(), lg = getWpLang(cur), wt = wpT(lg), t446 = d446T(lg), logoSrc = getLogoImgUrl(), curCol = CUSTOMER_COLORS[cur.colorIdx % CUSTOMER_COLORS.length];
+    var cur = curSess(), lg = getUiLang453(), wt = wpT(lg), t446 = d446T(lg), lb453 = getDockLabels453(lg);
+    var logoSrc = getLogoImgUrl(), curCol = CUSTOMER_COLORS[cur.colorIdx % CUSTOMER_COLORS.length];
     var curSvc = getSessionServiceInfo(cur, lg), curSym = getSessionSymbolMeta(cur, lg), svcsList = getAllServicesList();
     var todayKey = getDayKey446(0), tomKey = getDayKey446(1), yestKey = getDayKey446(-1);
     if (!dockUi446.selectedDate) dockUi446.selectedDate = todayKey;
@@ -6576,31 +6621,28 @@ docAntikBullets: [
       var pageIndices = filtered.slice(startIdx, startIdx + DOCK_PAGE_SIZE);
 
       var dayLbl = dockUi446.viewMode === "all" ? t446.allShort : (dockUi446.viewMode === "archive" ? t446.archive : (dockUi446.selectedDate === todayKey ? t446.today : (dockUi446.selectedDate === tomKey ? t446.tomorrow : (dockUi446.selectedDate === yestKey ? t446.yesterday : formatDayMini450(dockUi446.selectedDate)))));
-      var titleTxt = (totalPages <= 1)
-        ? (dayLbl + " (" + totalFiltered + "/" + DAILY_SLOT_TARGET_449 + ")")
-        : (dayLbl + " " + totalFiltered + " \u00B7 B" + (dockUi446.page + 1));
+      var badgeTxt = (totalPages <= 1) ? (totalFiltered + "/" + DAILY_SLOT_TARGET_449) : (totalFiltered + " \u00B7 B" + (dockUi446.page + 1));
 
       var isDay = (dockUi446.viewMode === "day");
       var selDayVal = isDay
         ? (dockUi446.selectedDate === todayKey ? "today" : (dockUi446.selectedDate === tomKey ? "tomorrow" : (dockUi446.selectedDate === yestKey ? "yesterday" : "custom")))
         : dockUi446.viewMode;
 
-      var pickDateTxt = lg === "tr" ? "\uD83D\uDCC5 Tarih se\u00E7..." : (lg === "en" ? "\uD83D\uDCC5 Pick date..." : "\uD83D\uDCC5 Datum w\u00E4hlen...");
       var dayOptsHtml =
-        "<option value=\"today\"" + (selDayVal === "today" ? " selected" : "") + ">\uD83D\uDCC5 " + t446.today + " (" + formatDayMini450(todayKey) + ")</option>" +
-        "<option value=\"tomorrow\"" + (selDayVal === "tomorrow" ? " selected" : "") + ">\uD83D\uDCC5 " + t446.tomorrow + " (" + formatDayMini450(tomKey) + ")</option>" +
-        "<option value=\"yesterday\"" + (selDayVal === "yesterday" ? " selected" : "") + ">\uD83D\uDCC5 " + t446.yesterday + " (" + formatDayMini450(yestKey) + ")</option>" +
-        (selDayVal === "custom" ? ("<option value=\"custom\" selected>\uD83D\uDCC5 " + formatDayShort449(dockUi446.selectedDate, lg) + "</option>") : "") +
-        "<option value=\"pick\">" + pickDateTxt + "</option>" +
-        "<option value=\"all\"" + (selDayVal === "all" ? " selected" : "") + ">\uD83D\uDCCB " + t446.all + " (" + st.allActive + ")</option>" +
-        (st.archived > 0 ? ("<option value=\"archive\"" + (selDayVal === "archive" ? " selected" : "") + ">\uD83D\uDCE6 " + t446.archive + " (" + st.archived + ")</option>") : "");
+        "<option value=\"today\"" + (selDayVal === "today" ? " selected" : "") + ">" + t446.today + " \u00B7 " + formatDayMini450(todayKey) + "</option>" +
+        "<option value=\"tomorrow\"" + (selDayVal === "tomorrow" ? " selected" : "") + ">" + t446.tomorrow + " \u00B7 " + formatDayMini450(tomKey) + "</option>" +
+        "<option value=\"yesterday\"" + (selDayVal === "yesterday" ? " selected" : "") + ">" + t446.yesterday + " \u00B7 " + formatDayMini450(yestKey) + "</option>" +
+        (selDayVal === "custom" ? ("<option value=\"custom\" selected>" + formatDayShort449(dockUi446.selectedDate, lg) + "</option>") : "") +
+        "<option value=\"pick\">" + lb453.pickDate + "</option>" +
+        "<option value=\"all\"" + (selDayVal === "all" ? " selected" : "") + ">" + t446.all + " (" + st.allActive + ")</option>" +
+        (st.archived > 0 ? ("<option value=\"archive\"" + (selDayVal === "archive" ? " selected" : "") + ">" + t446.archive + " (" + st.archived + ")</option>") : "");
 
       var deptOptsHtml =
         "<option value=\"all\"" + (dockUi446.dept === "all" ? " selected" : "") + ">" + t446.deptAll + " (" + st.total + ")</option>" +
-        "<option value=\"teppich\"" + (dockUi446.dept === "teppich" ? " selected" : "") + ">\uD83E\uDDF6 " + t446.deptTeppich + " (" + st.teppich + ")</option>" +
-        "<option value=\"polster\"" + (dockUi446.dept === "polster" ? " selected" : "") + ">\uD83D\uDECB\uFE0F " + t446.deptPolster + " (" + st.polster + ")</option>" +
-        "<option value=\"other\"" + (dockUi446.dept === "other" ? " selected" : "") + ">\u2728 " + t446.deptOther + " (" + st.other + ")</option>" +
-        "<option value=\"pin\"" + (dockUi446.dept === "pin" ? " selected" : "") + ">\uD83D\uDCCC " + t446.deptPin + " (" + st.pin + ")</option>";
+        "<option value=\"teppich\"" + (dockUi446.dept === "teppich" ? " selected" : "") + ">" + t446.deptTeppich + " (" + st.teppich + ")</option>" +
+        "<option value=\"polster\"" + (dockUi446.dept === "polster" ? " selected" : "") + ">" + t446.deptPolster + " (" + st.polster + ")</option>" +
+        "<option value=\"other\"" + (dockUi446.dept === "other" ? " selected" : "") + ">" + t446.deptOther + " (" + st.other + ")</option>" +
+        "<option value=\"pin\"" + (dockUi446.dept === "pin" ? " selected" : "") + ">" + t446.deptPin + " (" + st.pin + ")</option>";
 
       var pagerHtml = "";
       if (totalPages > 1) {
@@ -6661,13 +6703,18 @@ docAntikBullets: [
 
       var capPct = Math.min(100, Math.round((st.total / DAILY_SLOT_TARGET_449) * 100));
       var capCls = st.total >= DAILY_SLOT_TARGET_449 ? "is-full" : (st.total >= 11 ? "is-warn" : "");
-      var offersShort = lg === "tr" ? "Tek." : (lg === "en" ? "Q." : "Ang.");
       var footHtml =
-        "<span class=\"cg-fs450-stat\"><b>" + st.total + "/" + DAILY_SLOT_TARGET_449 + "</b> \u00B7 " + st.offers + " " + offersShort + " \u00B7 " + st.fix + " " + t446.sumFix + "</span>" +
-        "<span class=\"cg-fs450-capbar " + capCls + "\"><i style=\"width:" + capPct + "%\"></i></span>" +
-        (st.doneActive > 0 && dockUi446.viewMode !== "archive" ? "<button type=\"button\" class=\"cg-fs450-archbtn\" id=\"cgFsArchDoneBtn\">\uD83D\uDCE6 " + st.doneActive + "</button>" : "");
+        "<div class=\"cg-fs453-fstats\">" +
+          "<span class=\"cg-fs453-fpill is-cap " + capCls + "\">" + st.total + "/" + DAILY_SLOT_TARGET_449 + "</span>" +
+          "<span class=\"cg-fs453-fpill is-ang\">" + st.offers + " " + lb453.offersShort + "</span>" +
+          "<span class=\"cg-fs453-fpill is-fix\">" + st.fix + " " + lb453.fixShort + "</span>" +
+        "</div>" +
+        "<div class=\"cg-fs453-fright\">" +
+          "<span class=\"cg-fs450-capbar " + capCls + "\"><i style=\"width:" + capPct + "%\"></i></span>" +
+          (st.doneActive > 0 && dockUi446.viewMode !== "archive" ? "<button type=\"button\" class=\"cg-fs450-archbtn\" id=\"cgFsArchDoneBtn\" title=\"" + t446.archDoneBtn + "\">\uD83D\uDCE6 " + st.doneActive + "</button>" : "") +
+        "</div>";
 
-      return { titleTxt: titleTxt, dayOptsHtml: dayOptsHtml, deptOptsHtml: deptOptsHtml, pagerHtml: pagerHtml, rowsHtml: rowsHtml, footHtml: footHtml, cntAll: st.allActive };
+      return { dayLbl: dayLbl, badgeTxt: badgeTxt, dayOptsHtml: dayOptsHtml, deptOptsHtml: deptOptsHtml, pagerHtml: pagerHtml, rowsHtml: rowsHtml, footHtml: footHtml, cntAll: st.allActive };
     }
 
     var parts = buildStackParts446();
@@ -6690,23 +6737,31 @@ docAntikBullets: [
     var showSearch = (multi.sessions.length >= 4 || !!dockUi446.query);
 
     dock.innerHTML =
-      "<div class=\"cg-flow-stack cg-fs447-pro cg-fs450-pro cg-fs452-pro\" id=\"cgFlowStackMenu\">" +
+      "<div class=\"cg-flow-stack cg-fs447-pro cg-fs450-pro cg-fs452-pro cg-fs453-pro\" id=\"cgFlowStackMenu\">" +
         "<input type=\"date\" class=\"cg-fs450-hidden-date\" id=\"cgFsDatePick\" value=\"" + dockUi446.selectedDate + "\" tabindex=\"-1\" aria-hidden=\"true\">" +
-        "<div class=\"cg-fs450-head\"><span class=\"cg-fs450-title\" id=\"cgFsTitleTxt\">" + CG_USERS_SVG_452 + " <span>" + parts.titleTxt + "</span></span><div class=\"cg-fs450-hacts\">" + (multi.sessions.length < MAX_CUSTOMERS ? "<button type=\"button\" class=\"cg-fs450-add\" id=\"cgFsAddBtn\">" + wt.addNew + "</button>" : "") + "<button type=\"button\" class=\"cg-fs-lock cg-fs450-lock\" id=\"cgFsLockBtn\" title=\"" + wt.lockBtn + "\" aria-label=\"" + wt.lockBtn + "\">\uD83D\uDD12</button></div></div>" +
-        "<section class=\"cg-fs450-tools cg-fs452-tools\" id=\"cgFsTools450\">" +
-          "<div class=\"cg-fs452-selgrid\">" +
-            "<div class=\"cg-fs452-dayctl\">" +
-              "<button type=\"button\" class=\"cg-fs452-step\" data-fs-shift=\"-1\" title=\"-1\">\u25C0</button>" +
-              "<select class=\"cg-fs452-sel\" id=\"cgFsDaySel\" aria-label=\"Tag\">" + parts.dayOptsHtml + "</select>" +
-              "<button type=\"button\" class=\"cg-fs452-step\" data-fs-shift=\"1\" title=\"+1\">\u25B6</button>" +
+        "<div class=\"cg-fs450-head\">" +
+          "<div class=\"cg-fs450-title\" id=\"cgFsTitleTxt\">" + CG_USERS_SVG_452 + "<span class=\"cg-fs453-hday\">" + parts.dayLbl + "</span><span class=\"cg-fs453-hcnt\">" + parts.badgeTxt + "</span></div>" +
+          "<div class=\"cg-fs450-hacts\">" + (multi.sessions.length < MAX_CUSTOMERS ? "<button type=\"button\" class=\"cg-fs450-add\" id=\"cgFsAddBtn\">" + wt.addNew + "</button>" : "") + "<button type=\"button\" class=\"cg-fs-lock cg-fs450-lock\" id=\"cgFsLockBtn\" title=\"" + wt.lockBtn + "\" aria-label=\"" + wt.lockBtn + "\">\uD83D\uDD12</button></div>" +
+        "</div>" +
+        "<section class=\"cg-fs450-tools cg-fs453-tools\" id=\"cgFsTools450\">" +
+          "<div class=\"cg-fs453-selgrid\">" +
+            "<div class=\"cg-fs453-field\">" +
+              "<div class=\"cg-fs453-flblrow\">" +
+                "<span class=\"cg-fs453-flbl\">" + lb453.dayLbl + "</span>" +
+                "<span class=\"cg-fs453-navpair\"><button type=\"button\" class=\"cg-fs453-step\" data-fs-shift=\"-1\" title=\"-1\">\u25C0</button><button type=\"button\" class=\"cg-fs453-step\" data-fs-shift=\"1\" title=\"+1\">\u25B6</button></span>" +
+              "</div>" +
+              "<select class=\"cg-fs453-sel\" id=\"cgFsDaySel\" aria-label=\"" + lb453.dayLbl + "\">" + parts.dayOptsHtml + "</select>" +
             "</div>" +
-            "<select class=\"cg-fs452-sel\" id=\"cgFsDeptSel\" aria-label=\"Abteilung\">" + parts.deptOptsHtml + "</select>" +
+            "<div class=\"cg-fs453-field\">" +
+              "<div class=\"cg-fs453-flblrow\"><span class=\"cg-fs453-flbl\">" + lb453.deptLbl + "</span></div>" +
+              "<select class=\"cg-fs453-sel\" id=\"cgFsDeptSel\" aria-label=\"" + lb453.deptLbl + "\">" + parts.deptOptsHtml + "</select>" +
+            "</div>" +
           "</div>" +
           (showSearch ? "<div class=\"cg-fs450-searchwrap\"><span class=\"cg-fs450-sico\">\uD83D\uDD0D</span><input type=\"search\" class=\"cg-fs450-search\" id=\"cgFsSearchInp\" placeholder=\"" + t446.searchPh + "\" value=\"" + dockUi446.query.replace(/"/g, "&quot;") + "\" autocomplete=\"off\">" + (dockUi446.query ? "<button type=\"button\" class=\"cg-fs450-sclr\" id=\"cgFsSearchClr\">\u2715</button>" : "") + "</div>" : "") +
           "<nav class=\"cg-fs450-pager" + (parts.pagerHtml ? " is-show" : "") + "\" id=\"cgFsPager\">" + parts.pagerHtml + "</nav>" +
         "</section>" +
         "<div class=\"cg-fs-list cg-fs450-list\" id=\"cgFsListBody\">" + parts.rowsHtml + "</div>" +
-        "<footer class=\"cg-fs450-foot\" id=\"cgFsFootBar\">" + parts.footHtml + "</footer>" +
+        "<footer class=\"cg-fs450-foot cg-fs453-foot\" id=\"cgFsFootBar\">" + parts.footHtml + "</footer>" +
       "</div>" +
       "<div class=\"cg-sym-popover\" id=\"cgFlowSymMenu\"><div class=\"cg-sym-head\"><span>" + (SYM_HEAD_LBL[lg] || SYM_HEAD_LBL.de) + "</span><span>" + curSym.ico + "</span></div><div class=\"cg-sym-grid\">" + symOptsHtml + "</div></div>" +
       "<div class=\"cg-svc-popover\" id=\"cgFlowSvcMenu\"><div class=\"cg-sym-head\"><span>" + (SVC_HEAD_LBL[lg] || SVC_HEAD_LBL.de) + "</span><span>" + curSvc.svcIcon + "</span></div><div class=\"cg-svc-grid\">" + svcOptsHtml + "</div></div>" +
@@ -6753,7 +6808,7 @@ docAntikBullets: [
 
     function refreshStackOnly446(){
       var p2 = buildStackParts446();
-      var elT = document.getElementById("cgFsTitleTxt"); if (elT) elT.innerHTML = CG_USERS_SVG_452 + " <span>" + p2.titleTxt + "</span>";
+      var elT = document.getElementById("cgFsTitleTxt"); if (elT) elT.innerHTML = CG_USERS_SVG_452 + "<span class=\"cg-fs453-hday\">" + p2.dayLbl + "</span><span class=\"cg-fs453-hcnt\">" + p2.badgeTxt + "</span>";
       var elDS = document.getElementById("cgFsDaySel");  if (elDS) elDS.innerHTML = p2.dayOptsHtml;
       var elDP = document.getElementById("cgFsDeptSel"); if (elDP) elDP.innerHTML = p2.deptOptsHtml;
       var elG = document.getElementById("cgFsPager");    if (elG) { elG.innerHTML = p2.pagerHtml; elG.classList.toggle("is-show", !!p2.pagerHtml); }
@@ -6779,11 +6834,7 @@ docAntikBullets: [
       daySel.addEventListener("change", function(e){
         e.stopPropagation();
         var v = e.target.value;
-        if (v === "pick") {
-          openNativeDateInput450(dpHidden, null);
-          refreshStackOnly446();
-          return;
-        }
+        if (v === "pick") { openNativeDateInput450(dpHidden, null); refreshStackOnly446(); return; }
         if (v === "today") { dockUi446.viewMode = "day"; dockUi446.selectedDate = getDayKey446(0); }
         else if (v === "tomorrow") { dockUi446.viewMode = "day"; dockUi446.selectedDate = getDayKey446(1); }
         else if (v === "yesterday") { dockUi446.viewMode = "day"; dockUi446.selectedDate = getDayKey446(-1); }
@@ -7158,9 +7209,10 @@ docAntikBullets: [
   }
   var modalCustMenuOpen = false;
   function renderCustTabs(){
+    ensureSiteLangSync453();
     var el = document.getElementById("cgWpCustTabs"); if (!el) return;
     multi.sessions.forEach(normalizeSession446);
-    var cur = curSess(), lg = getWpLang(cur), wt = wpT(lg), t446 = d446T(lg);
+    var cur = curSess(), lg = getUiLang453(), wt = wpT(lg), t446 = d446T(lg), lb453 = getDockLabels453(lg);
     var todayKey = getDayKey446(0), tomKey = getDayKey446(1), yestKey = getDayKey446(-1);
     if (!dockUi446.selectedDate) dockUi446.selectedDate = todayKey;
 
@@ -7200,23 +7252,22 @@ docAntikBullets: [
     var selDayVal = isDay
       ? (dockUi446.selectedDate === todayKey ? "today" : (dockUi446.selectedDate === tomKey ? "tomorrow" : (dockUi446.selectedDate === yestKey ? "yesterday" : "custom")))
       : dockUi446.viewMode;
-    var pickDateTxt = lg === "tr" ? "\uD83D\uDCC5 Tarih se\u00E7..." : (lg === "en" ? "\uD83D\uDCC5 Pick date..." : "\uD83D\uDCC5 Datum w\u00E4hlen...");
 
     var dayOpts =
-      "<option value=\"today\"" + (selDayVal === "today" ? " selected" : "") + ">\uD83D\uDCC5 " + t446.today + " (" + formatDayMini450(todayKey) + ")</option>" +
-      "<option value=\"tomorrow\"" + (selDayVal === "tomorrow" ? " selected" : "") + ">\uD83D\uDCC5 " + t446.tomorrow + " (" + formatDayMini450(tomKey) + ")</option>" +
-      "<option value=\"yesterday\"" + (selDayVal === "yesterday" ? " selected" : "") + ">\uD83D\uDCC5 " + t446.yesterday + " (" + formatDayMini450(yestKey) + ")</option>" +
-      (selDayVal === "custom" ? ("<option value=\"custom\" selected>\uD83D\uDCC5 " + formatDayShort449(dockUi446.selectedDate, lg) + "</option>") : "") +
-      "<option value=\"pick\">" + pickDateTxt + "</option>" +
-      "<option value=\"all\"" + (selDayVal === "all" ? " selected" : "") + ">\uD83D\uDCCB " + t446.all + " (" + st.allActive + ")</option>" +
-      (st.archived > 0 ? ("<option value=\"archive\"" + (selDayVal === "archive" ? " selected" : "") + ">\uD83D\uDCE6 " + t446.archive + " (" + st.archived + ")</option>") : "");
+      "<option value=\"today\"" + (selDayVal === "today" ? " selected" : "") + ">" + t446.today + " \u00B7 " + formatDayMini450(todayKey) + "</option>" +
+      "<option value=\"tomorrow\"" + (selDayVal === "tomorrow" ? " selected" : "") + ">" + t446.tomorrow + " \u00B7 " + formatDayMini450(tomKey) + "</option>" +
+      "<option value=\"yesterday\"" + (selDayVal === "yesterday" ? " selected" : "") + ">" + t446.yesterday + " \u00B7 " + formatDayMini450(yestKey) + "</option>" +
+      (selDayVal === "custom" ? ("<option value=\"custom\" selected>" + formatDayShort449(dockUi446.selectedDate, lg) + "</option>") : "") +
+      "<option value=\"pick\">" + lb453.pickDate + "</option>" +
+      "<option value=\"all\"" + (selDayVal === "all" ? " selected" : "") + ">" + t446.all + " (" + st.allActive + ")</option>" +
+      (st.archived > 0 ? ("<option value=\"archive\"" + (selDayVal === "archive" ? " selected" : "") + ">" + t446.archive + " (" + st.archived + ")</option>") : "");
 
     var deptOpts =
       "<option value=\"all\"" + (dockUi446.dept === "all" ? " selected" : "") + ">" + t446.deptAll + " (" + st.total + ")</option>" +
-      "<option value=\"teppich\"" + (dockUi446.dept === "teppich" ? " selected" : "") + ">\uD83E\uDDF6 " + t446.deptTeppich + " (" + st.teppich + ")</option>" +
-      "<option value=\"polster\"" + (dockUi446.dept === "polster" ? " selected" : "") + ">\uD83D\uDECB\uFE0F " + t446.deptPolster + " (" + st.polster + ")</option>" +
-      "<option value=\"other\"" + (dockUi446.dept === "other" ? " selected" : "") + ">\u2728 " + t446.deptOther + " (" + st.other + ")</option>" +
-      "<option value=\"pin\"" + (dockUi446.dept === "pin" ? " selected" : "") + ">\uD83D\uDCCC " + t446.deptPin + " (" + st.pin + ")</option>";
+      "<option value=\"teppich\"" + (dockUi446.dept === "teppich" ? " selected" : "") + ">" + t446.deptTeppich + " (" + st.teppich + ")</option>" +
+      "<option value=\"polster\"" + (dockUi446.dept === "polster" ? " selected" : "") + ">" + t446.deptPolster + " (" + st.polster + ")</option>" +
+      "<option value=\"other\"" + (dockUi446.dept === "other" ? " selected" : "") + ">" + t446.deptOther + " (" + st.other + ")</option>" +
+      "<option value=\"pin\"" + (dockUi446.dept === "pin" ? " selected" : "") + ">" + t446.deptPin + " (" + st.pin + ")</option>";
 
     var capPct = Math.min(100, Math.round((st.total / DAILY_SLOT_TARGET_449) * 100));
     var capCls = st.total >= DAILY_SLOT_TARGET_449 ? "is-full" : (st.total >= 11 ? "is-warn" : "");
@@ -7225,17 +7276,22 @@ docAntikBullets: [
     var row1Html =
       "<input type=\"date\" class=\"cg-fs450-hidden-date\" id=\"cgWpViewDatePick\" value=\"" + dockUi446.selectedDate + "\" tabindex=\"-1\" aria-hidden=\"true\">" +
       "<input type=\"date\" class=\"cg-fs450-hidden-date\" id=\"cgWpCustDateMove\" value=\"" + cur.dayKey + "\" tabindex=\"-1\" aria-hidden=\"true\">" +
-      "<div class=\"cg-wp452-cmdrow\">" +
-        "<div class=\"cg-wp452-selpair\">" +
-          "<div class=\"cg-fs452-dayctl\">" +
-            "<button type=\"button\" class=\"cg-fs452-step\" data-mday-shift=\"-1\" title=\"-1\">\u25C0</button>" +
-            "<select class=\"cg-fs452-sel\" id=\"cgWpDaySel\" aria-label=\"Tag\">" + dayOpts + "</select>" +
-            "<button type=\"button\" class=\"cg-fs452-step\" data-mday-shift=\"1\" title=\"+1\">\u25B6</button>" +
+      "<div class=\"cg-wp453-cmdrow\">" +
+        "<div class=\"cg-fs453-selgrid cg-wp453-selgrid\">" +
+          "<div class=\"cg-fs453-field\">" +
+            "<div class=\"cg-fs453-flblrow\">" +
+              "<span class=\"cg-fs453-flbl\">" + lb453.dayLbl + "</span>" +
+              "<span class=\"cg-fs453-navpair\"><button type=\"button\" class=\"cg-fs453-step\" data-mday-shift=\"-1\" title=\"-1\">\u25C0</button><button type=\"button\" class=\"cg-fs453-step\" data-mday-shift=\"1\" title=\"+1\">\u25B6</button></span>" +
+            "</div>" +
+            "<select class=\"cg-fs453-sel\" id=\"cgWpDaySel\" aria-label=\"" + lb453.dayLbl + "\">" + dayOpts + "</select>" +
           "</div>" +
-          "<select class=\"cg-fs452-sel\" id=\"cgWpDeptSel\" aria-label=\"Abteilung\">" + deptOpts + "</select>" +
+          "<div class=\"cg-fs453-field\">" +
+            "<div class=\"cg-fs453-flblrow\"><span class=\"cg-fs453-flbl\">" + lb453.deptLbl + "</span></div>" +
+            "<select class=\"cg-fs453-sel\" id=\"cgWpDeptSel\" aria-label=\"" + lb453.deptLbl + "\">" + deptOpts + "</select>" +
+          "</div>" +
         "</div>" +
         "<div class=\"cg-wp450-capgrp\">" +
-          "<span class=\"cg-wp450-capbadge " + capCls + "\" title=\"" + t446.dayPickTip + "\"><span>\uD83D\uDDD3\uFE0F " + capText + "</span><span class=\"cg-fs450-capbar " + capCls + "\"><i style=\"width:" + capPct + "%\"></i></span></span>" +
+          "<span class=\"cg-wp450-capbadge " + capCls + "\" title=\"" + t446.dayPickTip + "\"><span>" + capText + "</span><span class=\"cg-fs450-capbar " + capCls + "\"><i style=\"width:" + capPct + "%\"></i></span></span>" +
           "<label for=\"cgWpCustDateMove\" class=\"cg-wp450-custdate\" id=\"cgWpCustDateLbl\" title=\"" + t446.moveCustDayTip + "\">\u21C4 " + formatDayMini450(cur.dayKey) + "</label>" +
         "</div>" +
       "</div>";

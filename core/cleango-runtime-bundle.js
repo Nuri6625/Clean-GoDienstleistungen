@@ -9934,26 +9934,256 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     dlg.setAttribute("open", "");
   }
 
-  window.cgOpenCustomerPdfWindow = async function(customers, lang, queryText){
-    var list = Array.isArray(customers) ? customers : [];
-    if (!list.length && window.CG_STAFF_DB && typeof window.CG_STAFF_DB.listCustomers === "function") {
-      try { list = await window.CG_STAFF_DB.listCustomers(); } catch (_) {}
-    }
-    var lg = lang || (document.documentElement.getAttribute("lang") || "de").slice(0, 2).toLowerCase();
-    var win = null;
-    try {
-      win = window.open("", "cg_cust_pdf_v347", "width=1180,height=780,scrollbars=yes,resizable=yes");
-    } catch (_) { win = null; }
-    if (win && !win.closed) {
-      try {
-        win.document.open();
-        win.document.write(buildCustomerPdfHtml(list, lg, queryText || "", false));
-        win.document.close();
-        win.focus();
-        return;
-      } catch (_) {}
-    }
-    openFallbackPreview(buildCustomerPdfHtml(list, lg, queryText || "", true));
+  /* === CG_V453_XLS_START === */
+  window.cgExportCustomersExcel = async function(customers, lang){
+    var list = Array.isArray(customers) ? customers.slice() : [];
+    if (!list.length && window.CG_STAFF_DB && typeof window.CG_STAFF_DB.listCustomers === "function") {
+      try { list = await window.CG_STAFF_DB.listCustomers(); } catch (_) {}
+    }
+    if (window.__cgV452CustTools && list.length) window.__cgV452CustTools.ensureAllNumbers(list);
+    var lg = (lang || document.documentElement.getAttribute("lang") || "de").slice(0, 2).toLowerCase();
+    if (lg !== "tr" && lg !== "en") lg = "de";
+
+    var t = {
+      de: {
+        sheet: "Kundenliste", file: "CleanGo_Kundenliste_",
+        title: "Clean&Go Berlin \u2013 Firmen-Kundenliste",
+        cols: ["Kunden-Nr.", "Status", "Kunde", "Telefon", "WhatsApp", "Adresse", "Auftrag / Umfang", "Preis", "E-Mail", "Notiz"]
+      },
+      tr: {
+        sheet: "Musteri_Listesi", file: "CleanGo_Musteri_Listesi_",
+        title: "Clean&Go Berlin \u2013 Firma M\u00FC\u015Fteri Listesi",
+        cols: ["M\u00FC\u015Fteri No", "Durum", "M\u00FC\u015Fteri", "Telefon", "WhatsApp", "Adres", "\u0130\u015F / Kapsam", "Fiyat", "E-Posta", "Not"]
+      },
+      en: {
+        sheet: "Customers", file: "CleanGo_Customer_List_",
+        title: "Clean&Go Berlin \u2013 Company Customer List",
+        cols: ["Customer No.", "Status", "Customer", "Phone", "WhatsApp", "Address", "Order / Scope", "Price", "Email", "Note"]
+      }
+    }[lg];
+
+    function xEsc(s){
+      return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    var sorted = list.slice().sort(function(a, b){
+      var na = window.__cgV452CustTools ? window.__cgV452CustTools.parseSeq(a.customerNo) : 0;
+      var nb = window.__cgV452CustTools ? window.__cgV452CustTools.parseSeq(b.customerNo) : 0;
+      if (na && nb && na !== nb) return na - nb;
+      return String(a.customer || "").localeCompare(String(b.customer || ""));
+    });
+
+    var rowsHtml = sorted.map(function(c, idx){
+      var stMeta = window.__cgV452CustTools ? window.__cgV452CustTools.getStatusMeta(c.customerStatus, lg) : { id: "normal", label: "Standard" };
+      var isBl = (stMeta.id === "blacklist");
+      var bg = isBl ? "#fee2e2" : (idx % 2 === 1 ? "#f8fafc" : "#ffffff");
+      var stColor = isBl ? "#b91c1c" : (stMeta.id === "stamm" ? "#b45309" : (stMeta.id === "vip" ? "#7e22ce" : "#0f172a"));
+      var tel = String(c.phone || "").trim();
+      var wa  = String(c.whatsapp || "").trim();
+      if (wa && wa.replace(/\D/g, "") === tel.replace(/\D/g, "")) wa = "";
+      return '<tr style="background:' + bg + '">' +
+        '<td style="mso-number-format:\'\\@\';font-weight:bold;color:#0e7490;white-space:nowrap">' + xEsc(c.customerNo || "") + '</td>' +
+        '<td style="font-weight:bold;color:' + stColor + ';white-space:nowrap">' + xEsc(stMeta.label) + '</td>' +
+        '<td style="font-weight:bold;white-space:nowrap">' + xEsc(c.customer || "") + '</td>' +
+        '<td style="mso-number-format:\'\\@\';white-space:nowrap">' + xEsc(tel) + '</td>' +
+        '<td style="mso-number-format:\'\\@\';white-space:nowrap">' + xEsc(wa) + '</td>' +
+        '<td style="white-space:nowrap">' + xEsc(c.address || "") + '</td>' +
+        '<td style="white-space:nowrap">' + xEsc(c.lastScope || "") + '</td>' +
+        '<td style="text-align:right;font-weight:bold;white-space:nowrap">' + xEsc(c.lastPrice || "") + '</td>' +
+        '<td style="white-space:nowrap">' + xEsc(c.email || "") + '</td>' +
+        '<td style="white-space:nowrap">' + xEsc(c.note || "") + '</td>' +
+      '</tr>';
+    }).join("");
+
+    var xlsDoc =
+      '\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">' +
+      '<head><meta charset="utf-8"><style>' +
+      'table{border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:10.5pt}' +
+      'th,td{border:1px solid #cbd5e1;padding:5px 8px;white-space:nowrap;vertical-align:middle}' +
+      'th{background:#0e7490;color:#ffffff;font-weight:bold;text-align:left}' +
+      '</style></head><body>' +
+      '<table>' +
+        '<tr><td colspan="10" style="background:#0f172a;color:#ffffff;font-size:13pt;font-weight:bold;padding:8px 10px">' + xEsc(t.title) + ' (' + sorted.length + ')</td></tr>' +
+        '<tr>' + t.cols.map(function(col){ return '<th>' + xEsc(col) + '</th>'; }).join("") + '</tr>' +
+        rowsHtml +
+      '</table></body></html>';
+
+    var now = new Date();
+    var stamp = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    var blob = new Blob([xlsDoc], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = t.file + stamp + ".xls";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){
+      if (a.parentNode) a.remove();
+      try { URL.revokeObjectURL(url); } catch (_) {}
+    }, 600);
+    try { if (typeof window.showToast === "function") window.showToast("\uD83D\uDCCA Excel: " + a.download); } catch (_) {}
+  };
+/* === CG_V453_XLS_END === */
+
+  window.cgOpenCustomerPdfWindow = async function(customers, lang, queryText){
+    var list = Array.isArray(customers) ? customers.slice() : [];
+    if (!list.length && window.CG_STAFF_DB && typeof window.CG_STAFF_DB.listCustomers === "function") {
+      try { list = await window.CG_STAFF_DB.listCustomers(); } catch (_) {}
+    }
+    if (window.__cgV452CustTools && list.length) window.__cgV452CustTools.ensureAllNumbers(list);
+    var lg = (lang || document.documentElement.getAttribute("lang") || "de").slice(0, 2).toLowerCase();
+    if (lg !== "tr" && lg !== "en") lg = "de";
+
+    var tr = {
+      de: {
+        docTitle: "Clean&Go Berlin \u2013 Firmen-Kundenliste",
+        sub: "Inh. Nuri Ispirli \u00B7 Tel. 0176 64179293 \u00B7 WA 0176 87450322 \u00B7 Berlin (Interner Firmendruck)",
+        pvTag: "A4-Querformat \u00B7 Einzeilige Firmen-Kundenliste (inkl. Kunden-Nr. & Status)",
+        searchPh: "Kunden filtern (Name, CG-B Nr., Status, PLZ)...",
+        btnPrint: "\uD83D\uDDA8\uFE0F Drucken / PDF",
+        btnExcel: "\uD83D\uDCCA Excel",
+        btnClose: "\u2715 Schlie\u00DFen",
+        countLbl: "Kunden", createdLbl: "Stand",
+        foot: "Clean&Go Berlin \u00B7 www.cleanandgo-berlin.de \u00B7 Interne Firmen-Kundenliste",
+        cols: { cno: "Kunden-Nr.", st: "Status", name: "Kunde", tel: "Telefon / WA", addr: "Adresse", info: "Auftrag / Hinweis", price: "Preis" }
+      },
+      tr: {
+        docTitle: "Clean&Go Berlin \u2013 Firma M\u00FC\u015Fteri Listesi",
+        sub: "Sahibi Nuri Ispirli \u00B7 Tel. 0176 64179293 \u00B7 WA 0176 87450322 \u00B7 Berlin (Firma \u0130\u00E7i Bask\u0131)",
+        pvTag: "A4 Yatay \u00B7 Tek Sat\u0131r M\u00FC\u015Fteri Listesi (M\u00FC\u015Fteri No & Durum dahil)",
+        searchPh: "M\u00FC\u015Fteri filtrele (\u0130sim, CG-B No, Durum, PLZ)...",
+        btnPrint: "\uD83D\uDDA8\uFE0F Yazd\u0131r / PDF",
+        btnExcel: "\uD83D\uDCCA Excel",
+        btnClose: "\u2715 Kapat",
+        countLbl: "M\u00FC\u015Fteri", createdLbl: "Tarih",
+        foot: "Clean&Go Berlin \u00B7 www.cleanandgo-berlin.de \u00B7 Firma \u0130\u00E7i M\u00FC\u015Fteri Listesi",
+        cols: { cno: "M\u00FC\u015Fteri No", st: "Durum", name: "M\u00FC\u015Fteri", tel: "Telefon / WA", addr: "Adres", info: "\u0130\u015F / Not", price: "Fiyat" }
+      },
+      en: {
+        docTitle: "Clean&Go Berlin \u2013 Company Customer List",
+        sub: "Owner Nuri Ispirli \u00B7 Tel. 0176 64179293 \u00B7 WA 0176 87450322 \u00B7 Berlin (Internal Print)",
+        pvTag: "A4 Landscape \u00B7 Single-Line Customer List (incl. Customer No. & Status)",
+        searchPh: "Filter customers (Name, CG-B No., Status, ZIP)...",
+        btnPrint: "\uD83D\uDDA8\uFE0F Print / PDF",
+        btnExcel: "\uD83D\uDCCA Excel",
+        btnClose: "\u2715 Close",
+        countLbl: "Customers", createdLbl: "Generated",
+        foot: "Clean&Go Berlin \u00B7 www.cleanandgo-berlin.de \u00B7 Internal Customer List",
+        cols: { cno: "Customer No.", st: "Status", name: "Customer", tel: "Phone / WA", addr: "Address", info: "Order / Note", price: "Price" }
+      }
+    }[lg];
+
+    function pEsc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    var logoUrl = "";
+    try {
+      var im = document.querySelector("#cgAufbauSplash img, header img[src*='logo'], img.cg-logo-img");
+      logoUrl = (im && im.src) ? im.src : new URL("./assets/logo.png?v=427", window.location.href).href;
+    } catch (_) {}
+
+    var sorted = list.slice().sort(function(a, b){
+      var na = window.__cgV452CustTools ? window.__cgV452CustTools.parseSeq(a.customerNo) : 0;
+      var nb = window.__cgV452CustTools ? window.__cgV452CustTools.parseSeq(b.customerNo) : 0;
+      if (na && nb && na !== nb) return na - nb;
+      return String(a.customer || "").localeCompare(String(b.customer || ""));
+    });
+
+    var stamp = "";
+    try { stamp = new Date().toLocaleString(lg === "tr" ? "tr-TR" : (lg === "en" ? "en-GB" : "de-DE"), { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }); } catch (_) {}
+
+    var rowsHtml = sorted.map(function(c){
+      var stMeta = window.__cgV452CustTools ? window.__cgV452CustTools.getStatusMeta(c.customerStatus, lg) : { id: "normal", cls: "st-normal", label: "Standard" };
+      var tel = String(c.phone || "").trim();
+      var wa  = String(c.whatsapp || "").trim();
+      var phTxt = tel;
+      if (wa && wa.replace(/\D/g, "") !== tel.replace(/\D/g, "")) phTxt = tel ? (tel + " / WA " + wa) : ("WA " + wa);
+      var info = [c.lastScope, c.note].filter(Boolean).join(" \u00B7 ") || "\u2014";
+      var hay = [c.customerNo, stMeta.label, c.customer, phTxt, c.address, info, c.lastPrice].join(" ").toLowerCase();
+      return '<tr class="c-row' + (stMeta.id === "blacklist" ? " is-bl" : "") + '" data-hay="' + pEsc(hay) + '">' +
+        '<td class="c-no" title="' + pEsc(c.customerNo || "") + '">' + pEsc(c.customerNo || "\u2014") + '</td>' +
+        '<td class="c-st"><span class="st-pill ' + pEsc(stMeta.cls) + '">' + pEsc(stMeta.label) + '</span></td>' +
+        '<td class="c-nm" title="' + pEsc(c.customer || "") + '">' + pEsc(c.customer || "\u2014") + '</td>' +
+        '<td class="c-ph" title="' + pEsc(phTxt) + '">' + pEsc(phTxt || "\u2014") + '</td>' +
+        '<td class="c-ad" title="' + pEsc(c.address || "") + '">' + pEsc(c.address || "\u2014") + '</td>' +
+        '<td class="c-in" title="' + pEsc(info) + '">' + pEsc(info) + '</td>' +
+        '<td class="c-pr">' + pEsc(c.lastPrice || "\u2014") + '</td>' +
+      '</tr>';
+    }).join("");
+
+    function makeDoc(isFb){
+      var closeAct = isFb ? "try{window.parent.postMessage('cg_v344_close_pdf','*');}catch(_){}" : "window.close();";
+      var xlsAct   = isFb ? "try{window.parent.postMessage('cg_v453_export_cust_xls','*');}catch(_){}" : "try{if(window.opener&&window.opener.cgExportCustomersExcel)window.opener.cgExportCustomersExcel(null,'" + lg + "');}catch(_){}";
+      return '<!DOCTYPE html><html lang="' + lg + '" data-theme="light" style="color-scheme:light only"><head><meta charset="utf-8">' +
+        '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' + pEsc(tr.docTitle) + '</title><style>' +
+        '@page{size:A4 landscape;margin:7mm}' +
+        '*{box-sizing:border-box;margin:0;padding:0}' +
+        'html,body{background:#e2e8f0;color:#0f172a;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}' +
+        '.ctrl-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 14px;background:#ffffff;border-bottom:1.5px solid #cbd5e1}' +
+        '.ctrl-left{display:flex;align-items:center;gap:8px;flex:1 1 240px;min-width:0;flex-wrap:wrap}' +
+        '.pv-tag{padding:3px 9px;border-radius:999px;background:#e0f2fe;border:1px solid #2CA4BE;color:#0c4a6e;font-size:.70rem;font-weight:800;white-space:nowrap}' +
+        '.ctrl-left input{flex:1 1 150px;min-width:120px;max-width:270px;height:31px;padding:0 10px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:.77rem;outline:none}' +
+        '.ctrl-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}' +
+        '.btn{height:31px;padding:0 11px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;font-size:.74rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}' +
+        '.btn.is-xls{background:#15803d;color:#ffffff;border-color:#166534}' +
+        '.btn.is-pri{background:#0f172a;color:#ffffff;border-color:#0f172a}' +
+        '.desk{padding:16px 12px 26px;overflow-x:auto;display:flex;justify-content:center}' +
+        '.paper{width:281mm;min-width:860px;max-width:100%;min-height:178mm;background:#ffffff;border:1px solid #cbd5e1;border-radius:6px;box-shadow:0 12px 34px rgba(15,23,42,.15);display:flex;flex-direction:column;overflow:hidden}' +
+        '.p-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px 8px;background:#f8fafc;border-bottom:2px solid #2CA4BE}' +
+        '.brand{display:flex;align-items:center;gap:10px}.brand img{width:34px;height:34px;object-fit:contain;border-radius:50%;background:#ffffff;padding:2px;border:1.5px solid #2CA4BE}' +
+        '.brand h1{font-size:1.02rem;font-weight:900;color:#0f172a}.brand p{font-size:.70rem;color:#475569;font-weight:600;margin-top:1px}' +
+        '.chip{padding:3px 9px;border-radius:999px;background:#0f172a;color:#ffffff;font-size:.72rem;font-weight:800;white-space:nowrap}' +
+        '.p-body{flex:1 1 auto;padding:8px 10px 10px;background:#ffffff}' +
+        'table{width:100%;border-collapse:collapse;table-layout:fixed}' +
+        'th,td{padding:4.5px 5px;border-bottom:0.8px solid #e2e8f0;font-size:.69rem;line-height:1.15;text-align:left;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+        'th{font-size:.62rem;font-weight:900;text-transform:uppercase;letter-spacing:.03em;color:#0c4a6e;background:#f0f9ff;border-bottom:1.5px solid #2CA4BE}' +
+        'tr.c-row:nth-child(even){background:#f8fafc}' +
+        'tr.c-row.is-bl{background:#fee2e2}' +
+        'th.c-no,td.c-no{width:13%;font-weight:800;color:#0e7490}th.c-st,td.c-st{width:9%}' +
+        'th.c-nm,td.c-nm{width:15%;font-weight:800}th.c-ph,td.c-ph{width:15%}' +
+        'th.c-ad,td.c-ad{width:23%}th.c-in,td.c-in{width:18%}th.c-pr,td.c-pr{width:7%;text-align:right;font-weight:900}' +
+        '.st-pill{display:inline-block;padding:1px 5px;border-radius:999px;font-size:.62rem;font-weight:800;border:1px solid #cbd5e1;background:#f1f5f9;color:#334155}' +
+        '.st-pill.st-stamm{background:#fef3c7;border-color:#fcd34d;color:#92400e}' +
+        '.st-pill.st-vip{background:#f3e8ff;border-color:#d8b4fe;color:#6b21a8}' +
+        '.st-pill.st-gewerbe{background:#dbeafe;border-color:#93c5fd;color:#1e40af}' +
+        '.st-pill.st-kita{background:#d1fae5;border-color:#6ee7b7;color:#065f46}' +
+        '.st-pill.st-blacklist{background:#dc2626;border-color:#991b1b;color:#ffffff}' +
+        '.p-foot{padding:6px 14px;background:#f8fafc;border-top:1px solid #cbd5e1;display:flex;justify-content:space-between;font-size:.65rem;color:#475569;font-weight:700}' +
+        '@media print{html,body{background:#ffffff}.ctrl-bar{display:none}.desk{padding:0;display:block}.paper{width:100%;min-width:0;min-height:0;border:none;border-radius:0;box-shadow:none}thead{display:table-header-group}tr{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
+        '</style></head><body>' +
+        '<div class="ctrl-bar">' +
+          '<div class="ctrl-left"><span class="pv-tag">' + pEsc(tr.pvTag) + '</span><input id="cgCustFilt" type="search" placeholder="' + pEsc(tr.searchPh) + '" value="' + pEsc(queryText || "") + '"></div>' +
+          '<div class="ctrl-acts">' +
+            '<button type="button" class="btn is-xls" onclick="' + xlsAct + '">' + pEsc(tr.btnExcel) + '</button>' +
+            '<button type="button" class="btn is-pri" onclick="window.print()">' + pEsc(tr.btnPrint) + '</button>' +
+            '<button type="button" class="btn" onclick="' + closeAct + '">' + pEsc(tr.btnClose) + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<main class="desk"><section class="paper">' +
+          '<header class="p-head"><div class="brand">' + (logoUrl ? ('<img src="' + pEsc(logoUrl) + '" alt="Clean&amp;Go">') : '') + '<div><h1>' + pEsc(tr.docTitle) + '</h1><p>' + pEsc(tr.sub) + '</p></div></div><span class="chip" id="cntChip">' + sorted.length + ' ' + pEsc(tr.countLbl) + '</span></header>' +
+          '<div class="p-body"><table><thead><tr>' +
+            '<th class="c-no">' + pEsc(tr.cols.cno) + '</th><th class="c-st">' + pEsc(tr.cols.st) + '</th><th class="c-nm">' + pEsc(tr.cols.name) + '</th>' +
+            '<th class="c-ph">' + pEsc(tr.cols.tel) + '</th><th class="c-ad">' + pEsc(tr.cols.addr) + '</th><th class="c-in">' + pEsc(tr.cols.info) + '</th><th class="c-pr">' + pEsc(tr.cols.price) + '</th>' +
+          '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+          '<footer class="p-foot"><span>' + pEsc(tr.foot) + '</span><span>' + pEsc(tr.createdLbl) + ': ' + pEsc(stamp) + '</span></footer>' +
+        '</section></main>' +
+        '<script>(function(){var inp=document.getElementById("cgCustFilt"),rows=document.querySelectorAll("tr.c-row"),cnt=document.getElementById("cntChip");function run(){var q=String((inp&&inp.value)||"").trim().toLowerCase(),v=0;for(var i=0;i<rows.length;i++){var ok=!q||String(rows[i].getAttribute("data-hay")||"").indexOf(q)!==-1;rows[i].style.display=ok?"":"none";if(ok)v++;}if(cnt)cnt.textContent=v+" ' + pEsc(tr.countLbl) + '";}if(inp)inp.addEventListener("input",run);run();})();<\/script></body></html>';
+    }
+
+    if (!window.__cgV453XlsMsgBound) {
+      window.__cgV453XlsMsgBound = true;
+      window.addEventListener("message", function(ev){
+        if (ev && ev.data === "cg_v453_export_cust_xls" && typeof window.cgExportCustomersExcel === "function") {
+          window.cgExportCustomersExcel(null, (document.documentElement.getAttribute("lang") || "de").slice(0, 2));
+        }
+      });
+    }
+
+    var win = null;
+    try { win = window.open("", "cg_cust_pdf_v453", "width=1200,height=790,scrollbars=yes,resizable=yes"); } catch (_) { win = null; }
+    if (win && !win.closed) {
+      try { win.document.open(); win.document.write(makeDoc(false)); win.document.close(); win.focus(); return; } catch (_) {}
+    }
+    openFallbackPreview(makeDoc(true));
   };
 })();
 ;
@@ -11988,7 +12218,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
           prevZone = di.zone;
 
           rows += '<tr class="appt-row' + zoneSplitCls + '" data-day="' + esc(grp.key) + '" data-hay="' + esc(hay) + '">' +
-            '<td class="c-dist"><span class="dist-pill z-' + di.zone + '">' + esc(di.name) + '</span>' + (di.zip ? ('<div class="zip-sub">' + esc(di.zip) + '</div>') : '') + '</td>' +
+            '<td class="c-dist" title="' + esc(di.name + (di.zip ? (' ' + di.zip) : '')) + '"><span class="dist-pill z-' + di.zone + '">' + esc(di.name) + (di.zip ? (' \u00B7 ' + esc(di.zip)) : '') + '</span></td>' +
             '<td class="c-tm">' + esc(tm) + '</td>' +
             '<td class="c-nm">' + esc(nm) + '</td>' +
             '<td class="c-ph">' + esc(ph || "\u2014") + '</td>' +
@@ -12062,7 +12292,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
         '.route-strip strong{color:#0e7490;font-weight:900}' +
         '.p-body{flex:1 1 auto;padding:8px 12px 10px;background:#ffffff}' +
         'table{width:100%;border-collapse:collapse;table-layout:fixed}' +
-        'th,td{padding:5px 5.5px;border-bottom:0.8px solid #e2e8f0;font-size:.72rem;line-height:1.18;text-align:left;vertical-align:middle;color:#0f172a;word-break:break-word}' +
+        'th,td{padding:4.5px 5px;border-bottom:0.8px solid #e2e8f0;font-size:.69rem;line-height:1.15;text-align:left;vertical-align:middle;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
         'th{font-size:.64rem;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:#0c4a6e;background:#f0f9ff;border-bottom:1.5px solid #2CA4BE}' +
         'tr.appt-row:nth-child(even){background:#f8fafc}' +
         'tr.appt-row.is-zone-split td{border-top:2px solid #94a3b8}' +
@@ -14641,7 +14871,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     }
   }
 /* === /CG_V452_APPT_CUSTNO_CHK === */
-  function renderCustomersPane(){
+  function renderCustomersPane(){ var _hLg = String(document.documentElement.getAttribute("lang") || "").slice(0,2).toLowerCase(); if (_hLg === "de" || _hLg === "tr" || _hLg === "en") st.lang = _hLg;
     var m = document.getElementById("cgV323ApptModal");
     if (!m) return;
     var pane = m.querySelector("#cgV327CustPane");
@@ -14667,7 +14897,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
           "<button type=\"button\" class=\"cg-v326-mini\" id=\"cgV327ToggleNewCust\">" + escHtml(tr.custAddNewBtn) + "</button>" +
         "</div>" +
         "<div class=\"cg-v323-pills\">" +
-          "<button type=\"button\" class=\"cg-v326-mini cg-v344-pdf-btn\" id=\"cgV344CustPdfBtn\" title=\"PDF\">\uD83D\uDDA8\uFE0F PDF</button>" + "<button type=\"button\" class=\"cg-v326-mini\" id=\"cgV327CustRef\">" + escHtml(tr.dbRefreshBtn) + "</button>" +
+          "<button type=\"button\" class=\"cg-v326-mini cg-v344-pdf-btn\" id=\"cgV344CustPdfBtn\" title=\"PDF\">\uD83D\uDDA8\uFE0F PDF</button><button type=\"button\" class=\"cg-v326-mini cg-v453-xls-btn\" id=\"cgV453CustExcelBtn\" title=\"Excel\">\uD83D\uDCCA Excel</button>" + "<button type=\"button\" class=\"cg-v326-mini\" id=\"cgV327CustRef\">" + escHtml(tr.dbRefreshBtn) + "</button>" +
           "<button type=\"button\" class=\"cg-v326-mini\" id=\"cgV327CustOut\">" + escHtml(tr.dbLogoutBtn) + "</button>" +
         "</div>" +
       "</div>" +
@@ -14850,6 +15080,12 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       }
     });
     var pdfB = pane.querySelector("#cgV344CustPdfBtn");
+    var xlsB = pane.querySelector("#cgV453CustExcelBtn");
+    if (xlsB) xlsB.addEventListener("click", function(){
+      if (typeof window.cgExportCustomersExcel === "function") {
+        window.cgExportCustomersExcel(filtered.length ? filtered : st.dbCustomers, st.lang);
+      }
+    });
     if (pdfB) pdfB.addEventListener("click", function(){
       if (typeof window.cgOpenCustomerPdfWindow === "function") {
         window.cgOpenCustomerPdfWindow(filtered.length ? filtered : st.dbCustomers, st.lang, st.searchCust);

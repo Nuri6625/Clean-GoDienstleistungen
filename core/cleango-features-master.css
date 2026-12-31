@@ -3945,3 +3945,299 @@ html[data-theme="dark"] .cg-v360-citem.is-blacklist-452 {
   }
 }
 /* === /CG_V452_ULTRA_PRO_CSS === */
+
+/* === CG_V453_COMPACT_PRO_CSS === */
+/* 0x !important — kompakte beschriftete Selects (1 Pfeil), saubere Fusszeile, einzeilige Karten & Excel-Button */
+
+/* 1) PIN-DOCK KOPF: "HEUTE" + "2/15" Pill sauber ohne Ueberlappung */
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs453-pro .cg-fs450-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.cg-fs453-hday {
+  font-size: 11.4px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cg-fs453-hcnt {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 9.8px;
+  font-weight: 900;
+  background: rgba(14, 116, 144, 0.14);
+  color: #0e7490;
+  border: 1px solid rgba(14, 116, 144, 0.28);
+  line-height: 1.1;
+}
+html[data-theme="dark"] .cg-fs453-hcnt {
+  background: rgba(44, 164, 190, 0.22);
+  color: #7dd3fc;
+  border-color: rgba(92, 200, 223, 0.36);
+}
+
+/* 2) KOMPAKTE BESCHRIFTETE SELECT-FELDER (TAG ◀▶ / FILTER) — KEIN DOPPEL-PFEIL! */
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs453-pro .cg-fs453-tools {
+  padding: 5px 6px;
+  gap: 4px;
+}
+.cg-fs453-selgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 6px;
+  width: 100%;
+  align-items: end;
+}
+.cg-fs453-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5px;
+  min-width: 0;
+}
+.cg-fs453-flblrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 14px;
+  padding: 0 2px;
+}
+.cg-fs453-flbl {
+  font-size: 8.6px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-theme="dark"] .cg-fs453-flbl { color: #94a3b8; }
+
+.cg-fs453-navpair {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.cg-fs453-step {
+  width: 17px;
+  height: 14px;
+  padding: 0;
+  border-radius: 4px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: #ffffff;
+  color: #334155;
+  font-size: 7.5px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+html[data-theme="dark"] .cg-fs453-step {
+  background: rgba(30, 41, 59, 0.92);
+  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.28);
+}
+.cg-fs453-step:hover { border-color: #2CA4BE; color: #0e7490; }
+html[data-theme="dark"] .cg-fs453-step:hover { border-color: #5CC8DF; color: #7dd3fc; }
+
+select.cg-fs453-sel {
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  padding: 0 18px 0 7px;
+  border-radius: 7px;
+  border: 1px solid rgba(15, 23, 42, 0.15);
+  background-color: #ffffff;
+  color: #0f172a;
+  font-size: 10.4px;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  outline: none;
+  text-overflow: ellipsis;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%230e7490' stroke-width='2.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 5px center;
+  background-size: 10px 10px;
+}
+html[data-theme="dark"] select.cg-fs453-sel {
+  background-color: rgba(15, 23, 42, 0.92);
+  color: #f1f5f9;
+  border-color: rgba(92, 200, 223, 0.34);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%235CC8DF' stroke-width='2.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] select.cg-fs453-sel option {
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+/* Falls globaler Select-Enhancer ein .cg-sel-btn erzeugt: KEIN zweiter Hintergrund-Pfeil & volle Textbreite! */
+.cg-fs453-field .cg-sel-btn,
+.cg-fs453-field button.cg-fs453-sel {
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  min-height: 24px;
+  padding: 0 7px;
+  border-radius: 7px;
+  font-size: 10.4px;
+  font-weight: 800;
+  background-image: none;
+  gap: 4px;
+  justify-content: space-between;
+}
+.cg-fs453-field .cg-sel-btn .cg-sel-txt,
+.cg-fs453-field .cg-sel-btn > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 3) SCHMALE 4px SCROLLLEISTE NUR IN DER KUNDENLISTE (KEIN AUSSEN-BALKEN!) */
+html body #cgWpMultiDock.is-stack-open > #cgFlowStackMenu.cg-fs453-pro {
+  overflow: hidden;
+  overflow-y: hidden;
+}
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs453-pro .cg-fs450-list {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(44, 164, 190, 0.45) transparent;
+}
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs453-pro .cg-fs450-list::-webkit-scrollbar {
+  width: 4px;
+}
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs453-pro .cg-fs450-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs453-pro .cg-fs450-list::-webkit-scrollbar-thumb {
+  background: rgba(44, 164, 190, 0.48);
+  border-radius: 999px;
+}
+
+/* 4) SCHOENE, STRUKTURIERTE STATUS-FUSSZEILE IM PIN-DOCK */
+html body #cgWpMultiDock #cgFlowStackMenu.cg-fs453-pro .cg-fs453-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 7px;
+  border-radius: 10px;
+}
+.cg-fs453-fstats {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+.cg-fs453-fpill {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 9.4px;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.cg-fs453-fpill.is-cap { background: rgba(14, 116, 144, 0.14); color: #0e7490; }
+html[data-theme="dark"] .cg-fs453-fpill.is-cap { background: rgba(44, 164, 190, 0.22); color: #7dd3fc; }
+.cg-fs453-fpill.is-cap.is-warn { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+html[data-theme="dark"] .cg-fs453-fpill.is-cap.is-warn { color: #fde68a; }
+.cg-fs453-fpill.is-cap.is-full { background: rgba(34, 197, 94, 0.16); color: #15803d; }
+html[data-theme="dark"] .cg-fs453-fpill.is-cap.is-full { color: #86efac; }
+.cg-fs453-fpill.is-ang { background: rgba(100, 116, 139, 0.13); color: #475569; }
+html[data-theme="dark"] .cg-fs453-fpill.is-ang { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+.cg-fs453-fpill.is-fix { background: rgba(22, 163, 74, 0.14); color: #15803d; }
+html[data-theme="dark"] .cg-fs453-fpill.is-fix { background: rgba(34, 197, 94, 0.20); color: #86efac; }
+.cg-fs453-fright {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+/* 5) MITARBEITER-RECHNER HEADER */
+.cg-wp453-cmdrow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  flex-wrap: nowrap;
+}
+.cg-wp453-selgrid {
+  flex: 1 1 auto;
+  max-width: 390px;
+}
+
+/* 6) KUNDENLISTE: EXCEL-BUTTON & EINZEILIGE KARTEN */
+.cg-v453-xls-btn {
+  background: rgba(22, 163, 74, 0.14);
+  color: #15803d;
+  border-color: rgba(22, 163, 74, 0.38);
+  font-weight: 900;
+}
+.cg-v453-xls-btn:hover {
+  background: #15803d;
+  color: #ffffff;
+}
+html[data-theme="dark"] .cg-v453-xls-btn {
+  background: rgba(34, 197, 94, 0.20);
+  color: #86efac;
+  border-color: rgba(34, 197, 94, 0.44);
+}
+html[data-theme="dark"] .cg-v453-xls-btn:hover {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+#cgV323ApptModal .cg-v452-cname {
+  flex-wrap: nowrap;
+  overflow: hidden;
+  white-space: nowrap;
+}
+#cgV323ApptModal .cg-v452-cnm-txt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+#cgV323ApptModal .cg-v339-cno {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 10px;
+  opacity: 0.78;
+}
+#cgV323ApptModal .cg-v360-drow {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+#cgV323ApptModal .cg-v360-dval {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .cg-wp453-cmdrow { flex-wrap: wrap; align-items: center; gap: 5px; }
+  .cg-wp453-selgrid { max-width: none; width: 100%; }
+  .cg-fs453-selgrid { gap: 5px; }
+  select.cg-fs453-sel,
+  .cg-fs453-field .cg-sel-btn { height: 23px; min-height: 23px; font-size: 10px; }
+}
+/* === /CG_V453_COMPACT_PRO_CSS === */

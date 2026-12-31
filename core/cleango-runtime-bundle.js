@@ -8097,6 +8097,193 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
   };
 })();
 /* === CG_V452_CUST_TOOLS_END === */
+/* === CG_V455_CUST_HISTORY_START === */
+(function(){
+  if (window.__cgV455CustHistory) return;
+
+  function normPhoneTail(p){
+    var d = String(p || "").replace(/\D/g, "");
+    if (!d) return "";
+    if (d.indexOf("0049") === 0) d = d.slice(4);
+    else if (d.indexOf("49") === 0 && d.length > 9) d = d.slice(2);
+    if (d.indexOf("0") === 0) d = d.slice(1);
+    return d.length >= 7 ? d : "";
+  }
+  function normCno(s){
+    return String(s || "").toUpperCase().replace(/\s+/g, "").trim();
+  }
+  function normName(s){
+    return String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
+  }
+  function parseEuro(raw){
+    var s = String(raw || "").trim();
+    if (!s) return 0;
+    var m = s.match(/(\d[\d.,]*)/);
+    if (!m) return 0;
+    var num = m[1];
+    var lastComma = num.lastIndexOf(",");
+    var lastDot   = num.lastIndexOf(".");
+    if (lastComma > -1 && lastDot > -1) {
+      if (lastComma > lastDot) num = num.replace(/\./g, "").replace(",", ".");
+      else num = num.replace(/,/g, "");
+    } else if (lastComma > -1) {
+      num = num.replace(",", ".");
+    }
+    var v = parseFloat(num);
+    return (isFinite(v) && v > 0) ? v : 0;
+  }
+  function fmtEuro(val, lg){
+    var n = Number(val || 0);
+    var fixed = (isFinite(n) ? n : 0).toFixed(2);
+    return (lg === "en" ? fixed : fixed.replace(".", ",")) + " \u20AC";
+  }
+  function fmtDateShort(iso){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || "").trim());
+    return m ? (m[3] + "." + m[2] + "." + m[1]) : "";
+  }
+  function localizeScope(raw, lg){
+    var s = String(raw || "").trim();
+    if (!s) return "";
+    if (lg === "tr") {
+      return s.replace(/\bTeppiche\b/gi, "Hal\u0131").replace(/\bTeppich\b/gi, "Hal\u0131")
+              .replace(/\bCarpets\b/gi, "Hal\u0131").replace(/\bCarpet\b/gi, "Hal\u0131")
+              .replace(/\bPolster\b/gi, "Koltuk").replace(/\bUpholstery\b/gi, "Koltuk")
+              .replace(/\bPos\./gi, "Kalem").replace(/\bItems\b/gi, "Kalem");
+    }
+    if (lg === "en") {
+      return s.replace(/\bTeppiche\b/gi, "Carpets").replace(/\bTeppich\b/gi, "Carpet")
+              .replace(/\bHal\u0131lar\b/gi, "Carpets").replace(/\bHal\u0131\b/gi, "Carpet")
+              .replace(/\bPolster\b/gi, "Upholstery").replace(/\bKoltuk\b/gi, "Upholstery")
+              .replace(/\bPos\./gi, "Items").replace(/\bKalem\b/gi, "Items");
+    }
+    return s.replace(/\bHal\u0131lar\b/gi, "Teppiche").replace(/\bHal\u0131\b/gi, "Teppiche")
+            .replace(/\bCarpets\b/gi, "Teppiche").replace(/\bCarpet\b/gi, "Teppich")
+            .replace(/\bKoltuk\b/gi, "Polster").replace(/\bUpholstery\b/gi, "Polster");
+  }
+  function getLabels(lg){
+    if (lg === "tr") return {
+      toggleHist: "Y\u0131kama ge\u00E7mi\u015Fi ve has\u0131lat\u0131 g\u00F6ster",
+      btnShowOne: "Y\u0131kama ge\u00E7mi\u015Fi & has\u0131lat",
+      btnHideOne: "Ge\u00E7mi\u015Fi gizle",
+      kpiCount: "Toplam \u0130\u015Flem",
+      kpiRev: "Toplam Has\u0131lat",
+      kpiLast: "Son Tarih",
+      emptyHist: "Bu m\u00FC\u015Fteri i\u00E7in hen\u00FCz kay\u0131tl\u0131 randevu/y\u0131kama yok.",
+      colCnt: "Y\u0131kama",
+      colHist: "Tarihler & Kapsam",
+      colRev: "Has\u0131lat",
+      pdfToggle: "Toplam y\u0131kama ve has\u0131lat\u0131 yazd\u0131r",
+      sumTotalLbl: "GENEL TOPLAM",
+      ordersWord: "i\u015Flem"
+    };
+    if (lg === "en") return {
+      toggleHist: "Show wash history & total revenue",
+      btnShowOne: "Wash history & revenue",
+      btnHideOne: "Hide history",
+      kpiCount: "Total Orders",
+      kpiRev: "Total Revenue",
+      kpiLast: "Last Date",
+      emptyHist: "No recorded appointments or washes for this customer yet.",
+      colCnt: "Orders",
+      colHist: "Dates & Scope",
+      colRev: "Revenue",
+      pdfToggle: "Include total washes & revenue in print",
+      sumTotalLbl: "GRAND TOTAL",
+      ordersWord: "orders"
+    };
+    return {
+      toggleHist: "Wasch-Historie & Gesamt-Umsatz anzeigen",
+      btnShowOne: "Wasch-Historie & Umsatz",
+      btnHideOne: "Historie ausblenden",
+      kpiCount: "Gesamt-Auftr\u00E4ge",
+      kpiRev: "Gesamt-Umsatz",
+      kpiLast: "Letzter Termin",
+      emptyHist: "F\u00FCr diesen Kunden sind noch keine Termine/Waschungen hinterlegt.",
+      colCnt: "Auftr\u00E4ge",
+      colHist: "Termine & Umfang",
+      colRev: "Umsatz",
+      pdfToggle: "Gesamt-Waschungen & Umsatz mitdrucken",
+      sumTotalLbl: "GESAMTSUMME",
+      ordersWord: "Auftr\u00E4ge"
+    };
+  }
+
+  function matchAppointment(c, a){
+    if (!c || !a) return false;
+    var cNo = normCno(c.customerNo), aNo = normCno(a.customerNo);
+    if (cNo && aNo && cNo === aNo) return true;
+
+    var cP1 = normPhoneTail(c.phone), cP2 = normPhoneTail(c.whatsapp);
+    var aP1 = normPhoneTail(a.phone), aP2 = normPhoneTail(a.whatsapp);
+    if (cP1 && (cP1 === aP1 || cP1 === aP2)) return true;
+    if (cP2 && (cP2 === aP1 || cP2 === aP2)) return true;
+
+    var cNm = normName(c.customer), aNm = normName(a.customer);
+    if (cNm && aNm && cNm.length >= 3 && cNm === aNm) return true;
+    return false;
+  }
+
+  function computeForCustomer(c, appts, lg){
+    var list = Array.isArray(appts) ? appts : [];
+    var hits = [];
+    for (var i = 0; i < list.length; i++) {
+      if (matchAppointment(c, list[i])) hits.push(list[i]);
+    }
+    hits.sort(function(x, y){
+      var dx = String(x.dateIso || ""), dy = String(y.dateIso || "");
+      if (dx !== dy) return dx > dy ? -1 : 1;
+      return Number(y.updatedAt || y.createdAt || 0) - Number(x.updatedAt || x.createdAt || 0);
+    });
+
+    var revenue = 0;
+    var dates = [];
+    var scopes = [];
+    var entries = [];
+    for (var j = 0; j < hits.length; j++) {
+      var a = hits[j];
+      var pNum = parseEuro(a.priceStr);
+      revenue += pNum;
+      var dStr = fmtDateShort(a.dateIso);
+      if (!dStr && a.createdAt) {
+        try {
+          var dt = new Date(Number(a.createdAt));
+          if (!isNaN(dt.getTime())) {
+            dStr = String(dt.getDate()).padStart(2, "0") + "." + String(dt.getMonth() + 1).padStart(2, "0") + "." + dt.getFullYear();
+          }
+        } catch (_) {}
+      }
+      if (dStr && dates.indexOf(dStr) === -1) dates.push(dStr);
+      var sc = localizeScope(a.scopeText, lg);
+      if (sc) scopes.push(sc);
+      entries.push({
+        date: dStr || "\u2014",
+        scope: sc || "\u2014",
+        price: pNum > 0 ? fmtEuro(pNum, lg) : (String(a.priceStr || "").trim() || "\u2014"),
+        priceNum: pNum,
+        done: !!a.done
+      });
+    }
+
+    return {
+      count: entries.length,
+      revenue: revenue,
+      revenueStr: fmtEuro(revenue, lg),
+      dates: dates,
+      lastDate: dates.length ? dates[0] : "\u2014",
+      datesLine: dates.slice(0, 4).join(", ") + (dates.length > 4 ? (" (+" + (dates.length - 4) + ")") : ""),
+      scopesLine: scopes.slice(0, 3).join(" \u00B7 ") + (scopes.length > 3 ? (" (+" + (scopes.length - 3) + ")") : ""),
+      entries: entries
+    };
+  }
+
+  window.__cgV455CustHistory = {
+    parseEuro: parseEuro,
+    fmtEuro: fmtEuro,
+    getLabels: getLabels,
+    computeForCustomer: computeForCustomer
+  };
+})();
+/* === CG_V455_CUST_HISTORY_END === */
 /* === MODULE: cleango-v338-mega.js === */
 /* Clean&Go Berlin - v338 Mega-Update JS:
    1) EINZIGER kugelsicherer DB-Layer fuer Kundenliste & Alle Termine (RAM + localStorage + IndexedDB + Firebase-Sync)
@@ -9935,36 +10122,43 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
   }
 
   /* === CG_V453_XLS_START === */
-  window.cgExportCustomersExcel = async function(customers, lang){
+  window.cgExportCustomersExcel = async function(customers, lang, includeStats, appointments){
     var list = Array.isArray(customers) ? customers.slice() : [];
-    if (!list.length && window.CG_STAFF_DB && typeof window.CG_STAFF_DB.listCustomers === "function") {
-      try { list = await window.CG_STAFF_DB.listCustomers(); } catch (_) {}
+    var appts = Array.isArray(appointments) ? appointments.slice() : [];
+    if (window.CG_STAFF_DB) {
+      if (!list.length && typeof window.CG_STAFF_DB.listCustomers === "function") {
+        try { list = await window.CG_STAFF_DB.listCustomers(); } catch (_) {}
+      }
+      if (includeStats && !appts.length && typeof window.CG_STAFF_DB.listAppointments === "function") {
+        try { appts = await window.CG_STAFF_DB.listAppointments(); } catch (_) {}
+      }
     }
     if (window.__cgV452CustTools && list.length) window.__cgV452CustTools.ensureAllNumbers(list);
     var lg = (lang || document.documentElement.getAttribute("lang") || "de").slice(0, 2).toLowerCase();
     if (lg !== "tr" && lg !== "en") lg = "de";
+    var withStats = !!includeStats;
+    var hLbl = window.__cgV455CustHistory ? window.__cgV455CustHistory.getLabels(lg) : { colCnt: "Auftr\u00E4ge", colHist: "Termine & Umfang", colRev: "Umsatz", sumTotalLbl: "GESAMTSUMME" };
 
     var t = {
       de: {
-        sheet: "Kundenliste", file: "CleanGo_Kundenliste_",
+        file: withStats ? "CleanGo_Kunden_Umsatz_" : "CleanGo_Kundenliste_",
         title: "Clean&Go Berlin \u2013 Firmen-Kundenliste",
-        cols: ["Kunden-Nr.", "Status", "Kunde", "Telefon", "WhatsApp", "Adresse", "Auftrag / Umfang", "Preis", "E-Mail", "Notiz"]
+        baseCols: ["Kunden-Nr.", "Status", "Kunde", "Telefon", "WhatsApp", "Adresse", "E-Mail", "Notiz"]
       },
       tr: {
-        sheet: "Musteri_Listesi", file: "CleanGo_Musteri_Listesi_",
+        file: withStats ? "CleanGo_Musteri_Hasilat_" : "CleanGo_Musteri_Listesi_",
         title: "Clean&Go Berlin \u2013 Firma M\u00FC\u015Fteri Listesi",
-        cols: ["M\u00FC\u015Fteri No", "Durum", "M\u00FC\u015Fteri", "Telefon", "WhatsApp", "Adres", "\u0130\u015F / Kapsam", "Fiyat", "E-Posta", "Not"]
+        baseCols: ["M\u00FC\u015Fteri No", "Durum", "M\u00FC\u015Fteri", "Telefon", "WhatsApp", "Adres", "E-Posta", "Not"]
       },
       en: {
-        sheet: "Customers", file: "CleanGo_Customer_List_",
+        file: withStats ? "CleanGo_Customers_Revenue_" : "CleanGo_Customer_List_",
         title: "Clean&Go Berlin \u2013 Company Customer List",
-        cols: ["Customer No.", "Status", "Customer", "Phone", "WhatsApp", "Address", "Order / Scope", "Price", "Email", "Note"]
+        baseCols: ["Customer No.", "Status", "Customer", "Phone", "WhatsApp", "Address", "Email", "Note"]
       }
     }[lg];
 
-    function xEsc(s){
-      return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
+    var cols = withStats ? t.baseCols.concat([hLbl.colCnt, hLbl.colHist, hLbl.colRev]) : t.baseCols;
+    function xEsc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\x22/g, "&quot;"); }
 
     var sorted = list.slice().sort(function(a, b){
       var na = window.__cgV452CustTools ? window.__cgV452CustTools.parseSeq(a.customerNo) : 0;
@@ -9973,6 +10167,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       return String(a.customer || "").localeCompare(String(b.customer || ""));
     });
 
+    var totOrders = 0, totRev = 0;
     var rowsHtml = sorted.map(function(c, idx){
       var stMeta = window.__cgV452CustTools ? window.__cgV452CustTools.getStatusMeta(c.customerStatus, lg) : { id: "normal", label: "Standard" };
       var isBl = (stMeta.id === "blacklist");
@@ -9981,6 +10176,19 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       var tel = String(c.phone || "").trim();
       var wa  = String(c.whatsapp || "").trim();
       if (wa && wa.replace(/\D/g, "") === tel.replace(/\D/g, "")) wa = "";
+
+      var extraCells = "";
+      if (withStats) {
+        var h = window.__cgV455CustHistory ? window.__cgV455CustHistory.computeForCustomer(c, appts, lg) : { count: 0, revenue: 0, revenueStr: "0,00 \u20AC", datesLine: "", scopesLine: "" };
+        totOrders += h.count;
+        totRev += h.revenue;
+        var histInfo = [h.datesLine, h.scopesLine].filter(Boolean).join(" | ");
+        extraCells =
+          '<td style="text-align:center;font-weight:bold;white-space:nowrap">' + h.count + '</td>' +
+          '<td style="white-space:nowrap">' + xEsc(histInfo) + '</td>' +
+          '<td style="text-align:right;font-weight:bold;color:#0e7490;white-space:nowrap">' + xEsc(h.revenueStr) + '</td>';
+      }
+
       return '<tr style="background:' + bg + '">' +
         '<td style="mso-number-format:\'\\@\';font-weight:bold;color:#0e7490;white-space:nowrap">' + xEsc(c.customerNo || "") + '</td>' +
         '<td style="font-weight:bold;color:' + stColor + ';white-space:nowrap">' + xEsc(stMeta.label) + '</td>' +
@@ -9988,12 +10196,22 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
         '<td style="mso-number-format:\'\\@\';white-space:nowrap">' + xEsc(tel) + '</td>' +
         '<td style="mso-number-format:\'\\@\';white-space:nowrap">' + xEsc(wa) + '</td>' +
         '<td style="white-space:nowrap">' + xEsc(c.address || "") + '</td>' +
-        '<td style="white-space:nowrap">' + xEsc(c.lastScope || "") + '</td>' +
-        '<td style="text-align:right;font-weight:bold;white-space:nowrap">' + xEsc(c.lastPrice || "") + '</td>' +
         '<td style="white-space:nowrap">' + xEsc(c.email || "") + '</td>' +
         '<td style="white-space:nowrap">' + xEsc(c.note || "") + '</td>' +
+        extraCells +
       '</tr>';
     }).join("");
+
+    var sumRow = "";
+    if (withStats) {
+      var totRevStr = window.__cgV455CustHistory ? window.__cgV455CustHistory.fmtEuro(totRev, lg) : (totRev.toFixed(2) + " \u20AC");
+      sumRow = '<tr style="background:#e0f2fe;font-weight:bold">' +
+        '<td colspan="8" style="text-align:right">' + xEsc(hLbl.sumTotalLbl) + '</td>' +
+        '<td style="text-align:center">' + totOrders + '</td>' +
+        '<td></td>' +
+        '<td style="text-align:right;color:#0c4a6e">' + xEsc(totRevStr) + '</td>' +
+      '</tr>';
+    }
 
     var xlsDoc =
       '\uFEFF<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">' +
@@ -10003,9 +10221,9 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       'th{background:#0e7490;color:#ffffff;font-weight:bold;text-align:left}' +
       '</style></head><body>' +
       '<table>' +
-        '<tr><td colspan="10" style="background:#0f172a;color:#ffffff;font-size:13pt;font-weight:bold;padding:8px 10px">' + xEsc(t.title) + ' (' + sorted.length + ')</td></tr>' +
-        '<tr>' + t.cols.map(function(col){ return '<th>' + xEsc(col) + '</th>'; }).join("") + '</tr>' +
-        rowsHtml +
+        '<tr><td colspan="' + cols.length + '" style="background:#0f172a;color:#ffffff;font-size:13pt;font-weight:bold;padding:8px 10px">' + xEsc(t.title) + ' (' + sorted.length + ')</td></tr>' +
+        '<tr>' + cols.map(function(col){ return '<th>' + xEsc(col) + '</th>'; }).join("") + '</tr>' +
+        rowsHtml + sumRow +
       '</table></body></html>';
 
     var now = new Date();
@@ -10018,63 +10236,67 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     a.style.display = "none";
     document.body.appendChild(a);
     a.click();
-    setTimeout(function(){
-      if (a.parentNode) a.remove();
-      try { URL.revokeObjectURL(url); } catch (_) {}
-    }, 600);
+    setTimeout(function(){ if (a.parentNode) a.remove(); try { URL.revokeObjectURL(url); } catch (_) {} }, 600);
     try { if (typeof window.showToast === "function") window.showToast("\uD83D\uDCCA Excel: " + a.download); } catch (_) {}
   };
 /* === CG_V453_XLS_END === */
 
-  window.cgOpenCustomerPdfWindow = async function(customers, lang, queryText){
+  window.cgOpenCustomerPdfWindow = async function(customers, lang, queryText, appointments){
     var list = Array.isArray(customers) ? customers.slice() : [];
-    if (!list.length && window.CG_STAFF_DB && typeof window.CG_STAFF_DB.listCustomers === "function") {
-      try { list = await window.CG_STAFF_DB.listCustomers(); } catch (_) {}
+    var appts = Array.isArray(appointments) ? appointments.slice() : [];
+    if (window.CG_STAFF_DB) {
+      if (!list.length && typeof window.CG_STAFF_DB.listCustomers === "function") {
+        try { list = await window.CG_STAFF_DB.listCustomers(); } catch (_) {}
+      }
+      if (!appts.length && typeof window.CG_STAFF_DB.listAppointments === "function") {
+        try { appts = await window.CG_STAFF_DB.listAppointments(); } catch (_) {}
+      }
     }
     if (window.__cgV452CustTools && list.length) window.__cgV452CustTools.ensureAllNumbers(list);
     var lg = (lang || document.documentElement.getAttribute("lang") || "de").slice(0, 2).toLowerCase();
     if (lg !== "tr" && lg !== "en") lg = "de";
+    var hLbl = window.__cgV455CustHistory ? window.__cgV455CustHistory.getLabels(lg) : { colCnt: "Auftr\u00E4ge", colHist: "Termine & Umfang", colRev: "Umsatz", pdfToggle: "Gesamt-Waschungen & Umsatz mitdrucken", sumTotalLbl: "GESAMTSUMME", ordersWord: "Auftr\u00E4ge" };
 
     var tr = {
       de: {
         docTitle: "Clean&Go Berlin \u2013 Firmen-Kundenliste",
-        sub: "Inh. Nuri Ispirli \u00B7 Tel. 0176 64179293 \u00B7 WA 0176 87450322 \u00B7 Berlin (Interner Firmendruck)",
-        pvTag: "A4-Querformat \u00B7 Einzeilige Firmen-Kundenliste (inkl. Kunden-Nr. & Status)",
+        sub: "Inh. Nuri Ispirli \u00B7 Tel. 0176 64179293 \u00B7 WA 0176 87450322 \u00B7 Berlin (Stammdaten)",
+        pvTag: "A4-Querformat \u00B7 Kunden-Stammdaten",
         searchPh: "Kunden filtern (Name, CG-B Nr., Status, PLZ)...",
         btnPrint: "\uD83D\uDDA8\uFE0F Drucken / PDF",
         btnExcel: "\uD83D\uDCCA Excel",
         btnClose: "\u2715 Schlie\u00DFen",
         countLbl: "Kunden", createdLbl: "Stand",
         foot: "Clean&Go Berlin \u00B7 www.cleanandgo-berlin.de \u00B7 Interne Firmen-Kundenliste",
-        cols: { cno: "Kunden-Nr.", st: "Status", name: "Kunde", tel: "Telefon / WA", addr: "Adresse", info: "Auftrag / Hinweis", price: "Preis" }
+        cols: { cno: "Kunden-Nr.", st: "Status", name: "Kunde", tel: "Telefon / WA", addr: "Adresse", mail: "E-Mail", note: "Notiz" }
       },
       tr: {
         docTitle: "Clean&Go Berlin \u2013 Firma M\u00FC\u015Fteri Listesi",
-        sub: "Sahibi Nuri Ispirli \u00B7 Tel. 0176 64179293 \u00B7 WA 0176 87450322 \u00B7 Berlin (Firma \u0130\u00E7i Bask\u0131)",
-        pvTag: "A4 Yatay \u00B7 Tek Sat\u0131r M\u00FC\u015Fteri Listesi (M\u00FC\u015Fteri No & Durum dahil)",
+        sub: "Sahibi Nuri Ispirli \u00B7 Tel. 0176 64179293 \u00B7 WA 0176 87450322 \u00B7 Berlin (M\u00FC\u015Fteri Kay\u0131tlar\u0131)",
+        pvTag: "A4 Yatay \u00B7 M\u00FC\u015Fteri Listesi",
         searchPh: "M\u00FC\u015Fteri filtrele (\u0130sim, CG-B No, Durum, PLZ)...",
         btnPrint: "\uD83D\uDDA8\uFE0F Yazd\u0131r / PDF",
         btnExcel: "\uD83D\uDCCA Excel",
         btnClose: "\u2715 Kapat",
         countLbl: "M\u00FC\u015Fteri", createdLbl: "Tarih",
         foot: "Clean&Go Berlin \u00B7 www.cleanandgo-berlin.de \u00B7 Firma \u0130\u00E7i M\u00FC\u015Fteri Listesi",
-        cols: { cno: "M\u00FC\u015Fteri No", st: "Durum", name: "M\u00FC\u015Fteri", tel: "Telefon / WA", addr: "Adres", info: "\u0130\u015F / Not", price: "Fiyat" }
+        cols: { cno: "M\u00FC\u015Fteri No", st: "Durum", name: "M\u00FC\u015Fteri", tel: "Telefon / WA", addr: "Adres", mail: "E-Posta", note: "Not" }
       },
       en: {
         docTitle: "Clean&Go Berlin \u2013 Company Customer List",
-        sub: "Owner Nuri Ispirli \u00B7 Tel. 0176 64179293 \u00B7 WA 0176 87450322 \u00B7 Berlin (Internal Print)",
-        pvTag: "A4 Landscape \u00B7 Single-Line Customer List (incl. Customer No. & Status)",
+        sub: "Owner Nuri Ispirli \u00B7 Tel. 0176 64179293 \u00B7 WA 0176 87450322 \u00B7 Berlin (Master Data)",
+        pvTag: "A4 Landscape \u00B7 Customer Master List",
         searchPh: "Filter customers (Name, CG-B No., Status, ZIP)...",
         btnPrint: "\uD83D\uDDA8\uFE0F Print / PDF",
         btnExcel: "\uD83D\uDCCA Excel",
         btnClose: "\u2715 Close",
         countLbl: "Customers", createdLbl: "Generated",
         foot: "Clean&Go Berlin \u00B7 www.cleanandgo-berlin.de \u00B7 Internal Customer List",
-        cols: { cno: "Customer No.", st: "Status", name: "Customer", tel: "Phone / WA", addr: "Address", info: "Order / Note", price: "Price" }
+        cols: { cno: "Customer No.", st: "Status", name: "Customer", tel: "Phone / WA", addr: "Address", mail: "Email", note: "Note" }
       }
     }[lg];
 
-    function pEsc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function pEsc(s){ return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\x22/g, "&quot;"); }
     var logoUrl = "";
     try {
       var im = document.querySelector("#cgAufbauSplash img, header img[src*='logo'], img.cg-logo-img");
@@ -10093,35 +10315,47 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
 
     var rowsHtml = sorted.map(function(c){
       var stMeta = window.__cgV452CustTools ? window.__cgV452CustTools.getStatusMeta(c.customerStatus, lg) : { id: "normal", cls: "st-normal", label: "Standard" };
+      var h = window.__cgV455CustHistory ? window.__cgV455CustHistory.computeForCustomer(c, appts, lg) : { count: 0, revenue: 0, revenueStr: "0,00 \u20AC", datesLine: "", scopesLine: "" };
       var tel = String(c.phone || "").trim();
       var wa  = String(c.whatsapp || "").trim();
       var phTxt = tel;
       if (wa && wa.replace(/\D/g, "") !== tel.replace(/\D/g, "")) phTxt = tel ? (tel + " / WA " + wa) : ("WA " + wa);
-      var info = [c.lastScope, c.note].filter(Boolean).join(" \u00B7 ") || "\u2014";
-      var hay = [c.customerNo, stMeta.label, c.customer, phTxt, c.address, info, c.lastPrice].join(" ").toLowerCase();
-      return '<tr class="c-row' + (stMeta.id === "blacklist" ? " is-bl" : "") + '" data-hay="' + pEsc(hay) + '">' +
+      var histTxt = [h.datesLine, h.scopesLine].filter(Boolean).join(" \u00B7 ") || "\u2014";
+      var hay = [c.customerNo, stMeta.label, c.customer, phTxt, c.address, c.email, c.note].join(" ").toLowerCase();
+      return '<tr class="c-row' + (stMeta.id === "blacklist" ? " is-bl" : "") + '" data-hay="' + pEsc(hay) + '" data-cnt="' + h.count + '" data-rev="' + h.revenue.toFixed(2) + '">' +
         '<td class="c-no" title="' + pEsc(c.customerNo || "") + '">' + pEsc(c.customerNo || "\u2014") + '</td>' +
         '<td class="c-st"><span class="st-pill ' + pEsc(stMeta.cls) + '">' + pEsc(stMeta.label) + '</span></td>' +
         '<td class="c-nm" title="' + pEsc(c.customer || "") + '">' + pEsc(c.customer || "\u2014") + '</td>' +
         '<td class="c-ph" title="' + pEsc(phTxt) + '">' + pEsc(phTxt || "\u2014") + '</td>' +
         '<td class="c-ad" title="' + pEsc(c.address || "") + '">' + pEsc(c.address || "\u2014") + '</td>' +
-        '<td class="c-in" title="' + pEsc(info) + '">' + pEsc(info) + '</td>' +
-        '<td class="c-pr">' + pEsc(c.lastPrice || "\u2014") + '</td>' +
+        '<td class="c-em" title="' + pEsc(c.email || "") + '">' + pEsc(c.email || "\u2014") + '</td>' +
+        '<td class="c-nt" title="' + pEsc(c.note || "") + '">' + pEsc(c.note || "\u2014") + '</td>' +
+        '<td class="c-hcnt col-stat">' + h.count + '</td>' +
+        '<td class="c-hinf col-stat" title="' + pEsc(histTxt) + '">' + pEsc(histTxt) + '</td>' +
+        '<td class="c-hrev col-stat">' + pEsc(h.revenueStr) + '</td>' +
       '</tr>';
     }).join("");
 
+    window.__cgV455LastPdfCtx = { list: sorted, appts: appts, lg: lg };
+
     function makeDoc(isFb){
       var closeAct = isFb ? "try{window.parent.postMessage('cg_v344_close_pdf','*');}catch(_){}" : "window.close();";
-      var xlsAct   = isFb ? "try{window.parent.postMessage('cg_v453_export_cust_xls','*');}catch(_){}" : "try{if(window.opener&&window.opener.cgExportCustomersExcel)window.opener.cgExportCustomersExcel(null,'" + lg + "');}catch(_){}";
+      var xlsAct   = isFb
+        ? "try{window.parent.postMessage({type:'cg_v455_export_cust_xls',withStats:!!document.getElementById('cgPdfStatsChk').checked},'*');}catch(_){}"
+        : "try{var ck=!!document.getElementById('cgPdfStatsChk').checked;if(window.opener&&window.opener.cgExportCustomersExcel){var ctx=window.opener.__cgV455LastPdfCtx||{};window.opener.cgExportCustomersExcel(ctx.list||null,'" + lg + "',ck,ctx.appts||null);}}catch(_){}";
+      var decSep = (lg === "en") ? "." : ",";
+
       return '<!DOCTYPE html><html lang="' + lg + '" data-theme="light" style="color-scheme:light only"><head><meta charset="utf-8">' +
         '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' + pEsc(tr.docTitle) + '</title><style>' +
         '@page{size:A4 landscape;margin:7mm}' +
         '*{box-sizing:border-box;margin:0;padding:0}' +
         'html,body{background:#e2e8f0;color:#0f172a;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}' +
         '.ctrl-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 14px;background:#ffffff;border-bottom:1.5px solid #cbd5e1}' +
-        '.ctrl-left{display:flex;align-items:center;gap:8px;flex:1 1 240px;min-width:0;flex-wrap:wrap}' +
+        '.ctrl-left{display:flex;align-items:center;gap:8px;flex:1 1 280px;min-width:0;flex-wrap:wrap}' +
         '.pv-tag{padding:3px 9px;border-radius:999px;background:#e0f2fe;border:1px solid #2CA4BE;color:#0c4a6e;font-size:.70rem;font-weight:800;white-space:nowrap}' +
-        '.ctrl-left input{flex:1 1 150px;min-width:120px;max-width:270px;height:31px;padding:0 10px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:.77rem;outline:none}' +
+        '.ctrl-left input[type="search"]{flex:1 1 150px;min-width:120px;max-width:250px;height:31px;padding:0 10px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-size:.77rem;outline:none}' +
+        '.stat-tog{display:inline-flex;align-items:center;gap:6px;height:31px;padding:0 10px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;font-size:.74rem;font-weight:800;color:#0f172a;cursor:pointer;user-select:none;white-space:nowrap}' +
+        '.stat-tog input{width:14px;height:14px;accent-color:#0e7490;cursor:pointer}' +
         '.ctrl-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}' +
         '.btn{height:31px;padding:0 11px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;font-size:.74rem;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}' +
         '.btn.is-xls{background:#15803d;color:#ffffff;border-color:#166534}' +
@@ -10131,17 +10365,30 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
         '.p-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px 8px;background:#f8fafc;border-bottom:2px solid #2CA4BE}' +
         '.brand{display:flex;align-items:center;gap:10px}.brand img{width:34px;height:34px;object-fit:contain;border-radius:50%;background:#ffffff;padding:2px;border:1.5px solid #2CA4BE}' +
         '.brand h1{font-size:1.02rem;font-weight:900;color:#0f172a}.brand p{font-size:.70rem;color:#475569;font-weight:600;margin-top:1px}' +
+        '.meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}' +
         '.chip{padding:3px 9px;border-radius:999px;background:#0f172a;color:#ffffff;font-size:.72rem;font-weight:800;white-space:nowrap}' +
+        '.chip.is-rev{background:#0e7490;display:none}' +
         '.p-body{flex:1 1 auto;padding:8px 10px 10px;background:#ffffff}' +
         'table{width:100%;border-collapse:collapse;table-layout:fixed}' +
-        'th,td{padding:4.5px 5px;border-bottom:0.8px solid #e2e8f0;font-size:.69rem;line-height:1.15;text-align:left;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
-        'th{font-size:.62rem;font-weight:900;text-transform:uppercase;letter-spacing:.03em;color:#0c4a6e;background:#f0f9ff;border-bottom:1.5px solid #2CA4BE}' +
+        'th,td{padding:4.5px 5px;border-bottom:0.8px solid #e2e8f0;font-size:.68rem;line-height:1.15;text-align:left;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+        'th{font-size:.61rem;font-weight:900;text-transform:uppercase;letter-spacing:.03em;color:#0c4a6e;background:#f0f9ff;border-bottom:1.5px solid #2CA4BE}' +
         'tr.c-row:nth-child(even){background:#f8fafc}' +
         'tr.c-row.is-bl{background:#fee2e2}' +
+        '.col-stat{display:none}' +
+        'body.with-stats .col-stat{display:table-cell}' +
+        'body.with-stats .chip.is-rev{display:inline-block}' +
+        'body.with-stats .c-em,body.with-stats .c-nt{display:none}' +
         'th.c-no,td.c-no{width:13%;font-weight:800;color:#0e7490}th.c-st,td.c-st{width:9%}' +
-        'th.c-nm,td.c-nm{width:15%;font-weight:800}th.c-ph,td.c-ph{width:15%}' +
-        'th.c-ad,td.c-ad{width:23%}th.c-in,td.c-in{width:18%}th.c-pr,td.c-pr{width:7%;text-align:right;font-weight:900}' +
-        '.st-pill{display:inline-block;padding:1px 5px;border-radius:999px;font-size:.62rem;font-weight:800;border:1px solid #cbd5e1;background:#f1f5f9;color:#334155}' +
+        'th.c-nm,td.c-nm{width:15%;font-weight:800}th.c-ph,td.c-ph{width:16%}' +
+        'th.c-ad,td.c-ad{width:23%}th.c-em,td.c-em{width:12%}th.c-nt,td.c-nt{width:12%}' +
+        'body.with-stats th.c-no,body.with-stats td.c-no{width:12%}body.with-stats th.c-st,body.with-stats td.c-st{width:8%}' +
+        'body.with-stats th.c-nm,body.with-stats td.c-nm{width:14%}body.with-stats th.c-ph,body.with-stats td.c-ph{width:14%}body.with-stats th.c-ad,body.with-stats td.c-ad{width:21%}' +
+        'th.c-hcnt,td.c-hcnt{width:6%;text-align:center;font-weight:900}' +
+        'th.c-hinf,td.c-hinf{width:16%}' +
+        'th.c-hrev,td.c-hrev{width:9%;text-align:right;font-weight:900;color:#0e7490}' +
+        'tfoot{display:none}body.with-stats tfoot{display:table-footer-group}' +
+        'tfoot td{background:#f0f9ff;border-top:1.5px solid #2CA4BE;font-weight:900;color:#0c4a6e;padding:5.5px 5px}' +
+        '.st-pill{display:inline-block;padding:1px 5px;border-radius:999px;font-size:.61rem;font-weight:800;border:1px solid #cbd5e1;background:#f1f5f9;color:#334155}' +
         '.st-pill.st-stamm{background:#fef3c7;border-color:#fcd34d;color:#92400e}' +
         '.st-pill.st-vip{background:#f3e8ff;border-color:#d8b4fe;color:#6b21a8}' +
         '.st-pill.st-gewerbe{background:#dbeafe;border-color:#93c5fd;color:#1e40af}' +
@@ -10151,7 +10398,11 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
         '@media print{html,body{background:#ffffff}.ctrl-bar{display:none}.desk{padding:0;display:block}.paper{width:100%;min-width:0;min-height:0;border:none;border-radius:0;box-shadow:none}thead{display:table-header-group}tr{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
         '</style></head><body>' +
         '<div class="ctrl-bar">' +
-          '<div class="ctrl-left"><span class="pv-tag">' + pEsc(tr.pvTag) + '</span><input id="cgCustFilt" type="search" placeholder="' + pEsc(tr.searchPh) + '" value="' + pEsc(queryText || "") + '"></div>' +
+          '<div class="ctrl-left">' +
+            '<span class="pv-tag">' + pEsc(tr.pvTag) + '</span>' +
+            '<input id="cgCustFilt" type="search" placeholder="' + pEsc(tr.searchPh) + '" value="' + pEsc(queryText || "") + '">' +
+            '<label class="stat-tog"><input type="checkbox" id="cgPdfStatsChk"><span>\uD83D\uDCCA ' + pEsc(hLbl.pdfToggle) + '</span></label>' +
+          '</div>' +
           '<div class="ctrl-acts">' +
             '<button type="button" class="btn is-xls" onclick="' + xlsAct + '">' + pEsc(tr.btnExcel) + '</button>' +
             '<button type="button" class="btn is-pri" onclick="window.print()">' + pEsc(tr.btnPrint) + '</button>' +
@@ -10159,27 +10410,54 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
           '</div>' +
         '</div>' +
         '<main class="desk"><section class="paper">' +
-          '<header class="p-head"><div class="brand">' + (logoUrl ? ('<img src="' + pEsc(logoUrl) + '" alt="Clean&amp;Go">') : '') + '<div><h1>' + pEsc(tr.docTitle) + '</h1><p>' + pEsc(tr.sub) + '</p></div></div><span class="chip" id="cntChip">' + sorted.length + ' ' + pEsc(tr.countLbl) + '</span></header>' +
+          '<header class="p-head">' +
+            '<div class="brand">' + (logoUrl ? ('<img src="' + pEsc(logoUrl) + '" alt="Clean&amp;Go">') : '') + '<div><h1>' + pEsc(tr.docTitle) + '</h1><p>' + pEsc(tr.sub) + '</p></div></div>' +
+            '<div class="meta"><span class="chip" id="cntChip">' + sorted.length + ' ' + pEsc(tr.countLbl) + '</span><span class="chip is-rev" id="revChip"></span></div>' +
+          '</header>' +
           '<div class="p-body"><table><thead><tr>' +
             '<th class="c-no">' + pEsc(tr.cols.cno) + '</th><th class="c-st">' + pEsc(tr.cols.st) + '</th><th class="c-nm">' + pEsc(tr.cols.name) + '</th>' +
-            '<th class="c-ph">' + pEsc(tr.cols.tel) + '</th><th class="c-ad">' + pEsc(tr.cols.addr) + '</th><th class="c-in">' + pEsc(tr.cols.info) + '</th><th class="c-pr">' + pEsc(tr.cols.price) + '</th>' +
-          '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+            '<th class="c-ph">' + pEsc(tr.cols.tel) + '</th><th class="c-ad">' + pEsc(tr.cols.addr) + '</th>' +
+            '<th class="c-em">' + pEsc(tr.cols.mail) + '</th><th class="c-nt">' + pEsc(tr.cols.note) + '</th>' +
+            '<th class="c-hcnt col-stat">' + pEsc(hLbl.colCnt) + '</th><th class="c-hinf col-stat">' + pEsc(hLbl.colHist) + '</th><th class="c-hrev col-stat">' + pEsc(hLbl.colRev) + '</th>' +
+          '</tr></thead><tbody>' + rowsHtml + '</tbody>' +
+          '<tfoot><tr><td colspan="5" style="text-align:right">' + pEsc(hLbl.sumTotalLbl) + '</td><td class="c-hcnt col-stat" id="sumCntCell">0</td><td class="c-hinf col-stat"></td><td class="c-hrev col-stat" id="sumRevCell">0,00 \u20AC</td></tr></tfoot>' +
+          '</table></div>' +
           '<footer class="p-foot"><span>' + pEsc(tr.foot) + '</span><span>' + pEsc(tr.createdLbl) + ': ' + pEsc(stamp) + '</span></footer>' +
         '</section></main>' +
-        '<script>(function(){var inp=document.getElementById("cgCustFilt"),rows=document.querySelectorAll("tr.c-row"),cnt=document.getElementById("cntChip");function run(){var q=String((inp&&inp.value)||"").trim().toLowerCase(),v=0;for(var i=0;i<rows.length;i++){var ok=!q||String(rows[i].getAttribute("data-hay")||"").indexOf(q)!==-1;rows[i].style.display=ok?"":"none";if(ok)v++;}if(cnt)cnt.textContent=v+" ' + pEsc(tr.countLbl) + '";}if(inp)inp.addEventListener("input",run);run();})();<\/script></body></html>';
+        '<script>(function(){' +
+          'var inp=document.getElementById("cgCustFilt"),chk=document.getElementById("cgPdfStatsChk"),rows=document.querySelectorAll("tr.c-row");' +
+          'var cntEl=document.getElementById("cntChip"),revEl=document.getElementById("revChip"),scEl=document.getElementById("sumCntCell"),srEl=document.getElementById("sumRevCell");' +
+          'function fmtE(n){return n.toFixed(2).replace(".", "' + decSep + '")+" \u20AC";}' +
+          'function run(){' +
+            'var q=String((inp&&inp.value)||"").trim().toLowerCase(),vis=0,totC=0,totR=0;' +
+            'for(var i=0;i<rows.length;i++){' +
+              'var ok=!q||String(rows[i].getAttribute("data-hay")||"").indexOf(q)!==-1;' +
+              'rows[i].style.display=ok?"":"none";' +
+              'if(ok){vis++;totC+=parseInt(rows[i].getAttribute("data-cnt")||"0",10)||0;totR+=parseFloat(rows[i].getAttribute("data-rev")||"0")||0;}' +
+            '}' +
+            'if(cntEl)cntEl.textContent=vis+" ' + pEsc(tr.countLbl) + '";' +
+            'if(scEl)scEl.textContent=String(totC);' +
+            'if(srEl)srEl.textContent=fmtE(totR);' +
+            'if(revEl)revEl.textContent=totC+" ' + pEsc(hLbl.ordersWord) + ' \u00B7 "+fmtE(totR);' +
+          '}' +
+          'if(chk)chk.addEventListener("change",function(){document.body.classList.toggle("with-stats",!!chk.checked);});' +
+          'if(inp)inp.addEventListener("input",run);' +
+          'run();' +
+        '})();<\/script></body></html>';
     }
 
-    if (!window.__cgV453XlsMsgBound) {
-      window.__cgV453XlsMsgBound = true;
+    if (!window.__cgV455XlsMsgBound) {
+      window.__cgV455XlsMsgBound = true;
       window.addEventListener("message", function(ev){
-        if (ev && ev.data === "cg_v453_export_cust_xls" && typeof window.cgExportCustomersExcel === "function") {
-          window.cgExportCustomersExcel(null, (document.documentElement.getAttribute("lang") || "de").slice(0, 2));
+        if (ev && ev.data && ev.data.type === "cg_v455_export_cust_xls" && typeof window.cgExportCustomersExcel === "function") {
+          var ctx = window.__cgV455LastPdfCtx || {};
+          window.cgExportCustomersExcel(ctx.list || null, ctx.lg || (document.documentElement.getAttribute("lang") || "de").slice(0, 2), !!ev.data.withStats, ctx.appts || null);
         }
       });
     }
 
     var win = null;
-    try { win = window.open("", "cg_cust_pdf_v453", "width=1200,height=790,scrollbars=yes,resizable=yes"); } catch (_) { win = null; }
+    try { win = window.open("", "cg_cust_pdf_v455", "width=1220,height=790,scrollbars=yes,resizable=yes"); } catch (_) { win = null; }
     if (win && !win.closed) {
       try { win.document.open(); win.document.write(makeDoc(false)); win.document.close(); win.focus(); return; } catch (_) {}
     }
@@ -14973,7 +15251,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
           "<button type=\"button\" class=\"cg-v326-mini\" id=\"cgV327CustOut\">" + escHtml(tr.dbLogoutBtn) + "</button>" +
         "</div>" +
       "</div>" +
-      "<div class=\"cg-v452-csearch-row\"><input type=\"search\" class=\"cg-v323-in\" id=\"cgV327CustSearch\" value=\"" + escHtml(st.searchCust) + "\" placeholder=\"" + escHtml(tr.dbSearchCustPh) + "\"><select class=\"cg-v323-in cg-v452-cstatus-filt\" id=\"cgV327CustStatusFilter\">" + (window.__cgV452CustTools ? window.__cgV452CustTools.buildStatusOptions(st.custStatusFilter || "all", st.lang, true) : "") + "</select></div>";
+      "<div class=\"cg-v452-csearch-row\"><input type=\"search\" class=\"cg-v323-in\" id=\"cgV327CustSearch\" value=\"" + escHtml(st.searchCust) + "\" placeholder=\"" + escHtml(tr.dbSearchCustPh) + "\"><select class=\"cg-v323-in cg-v452-cstatus-filt\" id=\"cgV327CustStatusFilter\">" + (window.__cgV452CustTools ? window.__cgV452CustTools.buildStatusOptions(st.custStatusFilter || "all", st.lang, true) : "") + "</select></div>" + "<label class=\"cg-v455-hist-bar\"><input type=\"checkbox\" id=\"cgV455ShowCustStatsChk\"" + (st.showCustStats ? " checked" : "") + "><span>\uD83D\uDCCA " + escHtml(window.__cgV455CustHistory ? window.__cgV455CustHistory.getLabels(st.lang).toggleHist : "Wasch-Historie & Umsatz anzeigen") + "</span></label>";
 
     if (st.showNewCustForm) {
       var ncL = st.lang === "tr"
@@ -15056,9 +15334,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       if (c.address) {
         detRows += "<div class=\"cg-v360-drow is-full\"><span class=\"cg-v360-dlbl\">\uD83D\uDCCD " + escHtml(v360Lbl.addr) + "</span><span class=\"cg-v360-dval\">" + escHtml(c.address) + "</span></div>";
       }
-      if (c.lastScope) {
-        detRows += "<div class=\"cg-v360-drow is-full\"><span class=\"cg-v360-dlbl\">\uD83E\uDDF6 " + escHtml(v360Lbl.scope) + "</span><span class=\"cg-v360-dval\">" + escHtml(localizeScopeDisplay454(c.lastScope, st.lang)) + "</span></div>";
-      }
+      
       if (c.customerNo) {
         detRows += "<div class=\"cg-v360-drow\"><span class=\"cg-v360-dlbl\">\uD83C\uDD94 " + escHtml(v360Lbl.cno) + "</span><span class=\"cg-v360-dval\">" + escHtml(c.customerNo) + "</span></div>";
       }
@@ -15071,23 +15347,47 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       if (!detRows) {
         detRows = "<div class=\"cg-v360-dempty\">" + escHtml(v360Lbl.emptyDet) + "</div>";
       }
+      var cHist455 = window.__cgV455CustHistory ? window.__cgV455CustHistory.computeForCustomer(c, st.dbAppointments, st.lang) : { count: 0, revenue: 0, revenueStr: "0,00 \u20AC", lastDate: "\u2014", entries: [] };
+      var hLbl455 = window.__cgV455CustHistory ? window.__cgV455CustHistory.getLabels(st.lang) : { btnShowOne: "Historie", btnHideOne: "Ausblenden", kpiCount: "Auftr\u00E4ge", kpiRev: "Umsatz", kpiLast: "Letzter", emptyHist: "\u2014" };
+      var oneHistMap455 = st.openCustHistIds || (st.openCustHistIds = {});
+      var showThisHist455 = !!(st.showCustStats || oneHistMap455[c.id]);
+      var histBoxHtml455 = "";
+      if (showThisHist455) {
+        var eRows455 = cHist455.entries.length
+          ? cHist455.entries.map(function(en){
+              return "<div class=\"cg-v455-hrow" + (en.done ? " is-done" : "") + "\"><span class=\"cg-v455-hdate\">" + escHtml(en.date) + "</span><span class=\"cg-v455-hscope\" title=\"" + escHtml(en.scope) + "\">" + escHtml(en.scope) + "</span><span class=\"cg-v455-hprice\">" + escHtml(en.price) + "</span></div>";
+            }).join("")
+          : ("<div class=\"cg-v455-hempty\">" + escHtml(hLbl455.emptyHist) + "</div>");
+        histBoxHtml455 =
+          "<div class=\"cg-v455-hbox\">" +
+            "<div class=\"cg-v455-hkpis\">" +
+              "<div class=\"cg-v455-hkpi\"><span>" + escHtml(hLbl455.kpiCount) + "</span><strong>" + cHist455.count + "</strong></div>" +
+              "<div class=\"cg-v455-hkpi is-rev\"><span>" + escHtml(hLbl455.kpiRev) + "</span><strong>" + escHtml(cHist455.revenueStr) + "</strong></div>" +
+              "<div class=\"cg-v455-hkpi\"><span>" + escHtml(hLbl455.kpiLast) + "</span><strong>" + escHtml(cHist455.lastDate) + "</strong></div>" +
+            "</div>" +
+            "<div class=\"cg-v455-hlist\">" + eRows455 + "</div>" +
+          "</div>";
+      }
+      var histToggleBtn455 = !st.showCustStats
+        ? ("<div class=\"cg-v455-hbtn-row\"><button type=\"button\" class=\"cg-v455-hbtn" + (oneHistMap455[c.id] ? " is-on" : "") + "\" data-chist-id=\"" + escHtml(c.id) + "\">\uD83D\uDCCA " + escHtml(oneHistMap455[c.id] ? hLbl455.btnHideOne : (hLbl455.btnShowOne + " (" + cHist455.count + ")")) + "</button></div>")
+        : "";
       var cSt452 = window.__cgV452CustTools ? window.__cgV452CustTools.getStatusMeta(c.customerStatus, st.lang) : { id: "normal", ico: "", cls: "st-normal", label: "" }; var cAv452 = window.__cgV452CustTools ? window.__cgV452CustTools.avatarSvg(c.customerStatus) : ""; var cBdg452 = (cSt452.id !== "normal") ? (" <span class=\"cg-v452-stbdg " + cSt452.cls + "\">" + cSt452.ico + " " + escHtml(cSt452.label) + "</span>") : ""; var stEditLbl452 = st.lang === "tr" ? "M\u00FC\u015Fteri Durumu" : (st.lang === "en" ? "Customer Status" : "Kunden-Status"); detRows += "<div class=\"cg-v360-drow is-full\"><span class=\"cg-v360-dlbl\">\uD83C\uDFF7\uFE0F " + escHtml(stEditLbl452) + "</span><span class=\"cg-v360-dval\"><select class=\"cg-v452-cstatus-sel\" data-cstatus-id=\"" + escHtml(c.id) + "\">" + (window.__cgV452CustTools ? window.__cgV452CustTools.buildStatusOptions(cSt452.id, st.lang, false) : "") + "</select></span></div>"; html += "<div class=\"cg-v326-fb-item cg-v339-citem cg-v360-citem" + (isExp ? " is-exp" : "") + (cSt452.id === "blacklist" ? " is-blacklist-452" : "") + "\" data-cid=\"" + escHtml(c.id) + "\">" +
           "<div class=\"cg-v339-cmain cg-v360-chead\" role=\"button\" tabindex=\"0\" aria-expanded=\"" + (isExp ? "true" : "false") + "\">" +
             "<div class=\"cg-v339-cinfo cg-v360-cinfo\">" +
               "<span class=\"cg-v360-chev\" aria-hidden=\"true\">\u25B8</span>" +
               "<div class=\"cg-v360-ctext\">" +
                 "<div class=\"cg-v339-cname cg-v452-cname\">" + cAv452 + "<span class=\"cg-v452-cnm-txt\">" + escHtml(c.customer || "\u2014") + "</span>" + cBdg452 + (c.customerNo ? (" <span class=\"cg-v339-cno\">" + escHtml(c.customerNo) + "</span>") : "") + "</div>" +
-                (c.lastScope ? ("<div class=\"cg-v360-cscope\">\uD83E\uDDF6 " + escHtml(localizeScopeDisplay454(c.lastScope, st.lang)) + "</div>") : "") +
+                
               "</div>" +
             "</div>" +
             "<div class=\"cg-v339-cright\">" +
-              (c.lastPrice ? ("<span class=\"cg-v326-badge cg-v339-cprice\">" + escHtml(c.lastPrice) + "</span>") : "") +
+              (st.showCustStats && cHist455 && cHist455.count > 0 ? ("<span class=\"cg-v326-badge cg-v455-hbadge\">" + cHist455.count + "\u00D7 \u00B7 " + escHtml(cHist455.revenueStr) + "</span>") : "") +
               "<button type=\"button\" class=\"cg-v326-mini is-pri cg-v339-cbtn\" data-cact=\"appt\">" + escHtml(tr.custActAppt) + "</button>" +
               ((waRaw346 || waPh346.formatted || ph.formatted) ? ("<button type=\"button\" class=\"cg-v326-mini cg-v339-cbtn cg-v339-cico cg-v347-cwa-btn" + (waRaw346.replace(/\D/g, "").length < 8 ? " is-incomplete" : "") + "\" data-cact=\"wa\" title=\"WhatsApp\" aria-label=\"WhatsApp\">" + v360WaSvg + "</button>") : "") +
               "<button type=\"button\" class=\"cg-v326-mini is-del cg-v339-cbtn cg-v339-cico\" data-cact=\"del\" title=\"" + escHtml(tr.dbActDel || "L\u00F6schen") + "\">" + escHtml(tr.dbActDel) + "</button>" +
             "</div>" +
           "</div>" +
-          "<div class=\"cg-v360-cdetails\">" + detRows + "</div>" +
+          "<div class=\"cg-v360-cdetails\">" + detRows + histToggleBtn455 + histBoxHtml455 + "</div>" +
         "</div>";
     });
     html += "</div>";
@@ -15155,12 +15455,12 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     var xlsB = pane.querySelector("#cgV453CustExcelBtn");
     if (xlsB) xlsB.addEventListener("click", function(){
       if (typeof window.cgExportCustomersExcel === "function") {
-        window.cgExportCustomersExcel(filtered.length ? filtered : st.dbCustomers, st.lang);
+        window.cgExportCustomersExcel(filtered.length ? filtered : st.dbCustomers, st.lang, !!st.showCustStats, st.dbAppointments);
       }
     });
     if (pdfB) pdfB.addEventListener("click", function(){
       if (typeof window.cgOpenCustomerPdfWindow === "function") {
-        window.cgOpenCustomerPdfWindow(filtered.length ? filtered : st.dbCustomers, st.lang, st.searchCust);
+        window.cgOpenCustomerPdfWindow(filtered.length ? filtered : st.dbCustomers, st.lang, st.searchCust, st.dbAppointments);
       }
     });
     var refB = pane.querySelector("#cgV327CustRef");
@@ -15214,6 +15514,23 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       });
     });
   
+    var hsChk455 = pane.querySelector("#cgV455ShowCustStatsChk");
+    if (hsChk455) {
+      hsChk455.addEventListener("change", function(){
+        st.showCustStats = !!hsChk455.checked;
+        renderCustomersPane();
+      });
+    }
+    pane.querySelectorAll("[data-chist-id]").forEach(function(btn){
+      btn.addEventListener("click", function(e){
+        e.stopPropagation();
+        var cidH = btn.getAttribute("data-chist-id") || "";
+        st.openCustHistIds = st.openCustHistIds || {};
+        if (st.openCustHistIds[cidH]) delete st.openCustHistIds[cidH];
+        else st.openCustHistIds[cidH] = true;
+        renderCustomersPane();
+      });
+    });
     var sf452 = pane.querySelector("#cgV327CustStatusFilter");
     if (sf452) {
       sf452.addEventListener("change", function(){

@@ -518,6 +518,8 @@
   }
   /* === V196_PRO_CONTRACT_CSS_END === */
 </style>
+
+<style id="cgPartnerRubin429">.cg-rubin-owner{color:#9F1239 !important;font-weight:700 !important;} hr,.header-line,.divider{border-color:#157A96 !important;background-color:#157A96 !important;}</style>
 </head>
 <body>
   <div class="toolbar">
@@ -573,7 +575,7 @@ Kooperation Antik &amp; Perser (20 %+)
       <div class="party-box">
         <h2>1. Partner A (Teppichw&auml;scherei)</h2>
         <strong>Clean&amp;Go Berlin</strong><br>
-        Inhaber: Nuri Ispirli<br>
+        <span class="cg-rubin-owner">Inhaber: Nuri Ispirli</span><br>
         Potsdamer Stra&szlig;e 37, 14943 Luckenwalde<br>
         Service-Tel.: 0176 64179293<br>WhatsApp: 0176 87450322<br>
         E-Mail: info@cleanandgo-berlin.de
@@ -939,7 +941,7 @@ Kooperation Antik &amp; Perser (20 %+)
         return dd + "." + mm + "." + yyyy;
       }
       var todayStr = "Berlin, " + formatGermanDate(new Date());
-      var LEGAL_SIG_NOTE = "Nur mit Unterschrift g\u00FCltig nach deutschem Gesetz (\u00A7 126 BGB): Dieser Vertrag wird erst durch beiderseitige eigenh\u00E4ndige Unterschrift (einschlie\u00DFlich Gegenzeichnung durch Clean&Go Berlin, Inh. Nuri Ispirli) rechtsverbindlich.";
+      var LEGAL_SIG_NOTE = "Nur mit Unterschrift g\u00FCltig nach deutschem Gesetz (\u00A7 126 BGB): Dieser Vertrag wird erst durch beiderseitige eigenh\u00E4ndige Unterschrift (einschlie\u00DFlich Gegenzeichnung durch Clean&Go Berlin, <span class="cg-rubin-owner">Inh. Nuri Ispirli</span>) rechtsverbindlich.";
 
       /* 1) Saubere interaktive Unterschriftenfelder (ohne vorab aufgedruckten Stempel) + Automatisches Tagesdatum */
       function initSigPad(canvas, wrapEl){
@@ -1032,7 +1034,7 @@ Kooperation Antik &amp; Perser (20 %+)
         if (oldNote) oldNote.remove();
         var noteEl = document.createElement("div");
         noteEl.className = "cg-sig-validity-note";
-        noteEl.innerHTML = "<strong>Nur mit Unterschrift g\u00FCltig nach deutschem Gesetz (\u00A7 126 BGB):</strong> Dieser Vertrag wird erst durch beiderseitige eigenh\u00E4ndige Unterschrift (einschlie\u00DFlich Gegenzeichnung durch Clean&amp;Go Berlin, Inh. Nuri Ispirli) rechtsverbindlich.";
+        noteEl.innerHTML = "<strong>Nur mit Unterschrift g\u00FCltig nach deutschem Gesetz (\u00A7 126 BGB):</strong> Dieser Vertrag wird erst durch beiderseitige eigenh\u00E4ndige Unterschrift (einschlie\u00DFlich Gegenzeichnung durch Clean&amp;Go Berlin, <span class="cg-rubin-owner">Inh. Nuri Ispirli</span>) rechtsverbindlich.";
         grid.insertAdjacentElement("afterend", noteEl);
 
         initSigPad(document.getElementById("cgSigCanvasPartner"), document.getElementById("cgSigWrapPartner"));
@@ -1138,7 +1140,7 @@ Kooperation Antik &amp; Perser (20 %+)
         ctx.fillStyle = "#0f172a"; ctx.font = "900 28px \"Segoe UI\", Arial, sans-serif";
         ctx.fillText("Clean&Go Berlin", hx, y + 30);
         ctx.fillStyle = "#475569"; ctx.font = "500 15.5px \"Segoe UI\", Arial, sans-serif";
-        ctx.fillText("Inh. Nuri Ispirli \u00b7 Potsdamer Stra\u00DFe 37, 14943 Luckenwalde", hx, y + 55);
+        ctx.fillText("<span class="cg-rubin-owner">Inh. Nuri Ispirli</span> \u00b7 Potsdamer Stra\u00DFe 37, 14943 Luckenwalde", hx, y + 55);
         ctx.fillText("Tel. / WhatsApp: 0176 87450322 \u00b7 E-Mail: info@cleanandgo-berlin.de", hx, y + 76);
 
         var pillTxt = (sheet.querySelector(".doc-badge .pill")?.textContent || "B2B-VERTRAG").trim();
@@ -1340,7 +1342,7 @@ Kooperation Antik &amp; Perser (20 %+)
           var dLeft  = (document.getElementById("cgDatePartner")?.value || todayStr).trim();
           var dRight = (document.getElementById("cgDateCleanGo")?.value || todayStr).trim();
           var rLeft  = document.querySelector("#cgDatePartner + span")?.textContent.trim() || "Partnerbetrieb";
-          var rRight = document.querySelector("#cgDateCleanGo + span")?.textContent.trim() || "Clean&Go Berlin \u00b7 Inh. Nuri Ispirli";
+          var rRight = document.querySelector("#cgDateCleanGo + span")?.textContent.trim() || "Clean&Go Berlin \u00b7 <span class="cg-rubin-owner">Inh. Nuri Ispirli</span>";
           ctx.fillStyle = "#0f172a"; ctx.font = "700 13.8px \"Segoe UI\", Arial, sans-serif";
           ctx.fillText(dLeft, leftX, lineY + 21);
           ctx.fillText(dRight, rightX, lineY + 21);

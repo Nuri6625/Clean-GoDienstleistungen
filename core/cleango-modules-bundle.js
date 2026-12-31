@@ -1776,8 +1776,8 @@ docAntikBullets: [
       './assets/partner/partner-4.webp?v=161',
       './assets/partner/partner-5.webp?v=161'
     ];
-    var CONTRACT_STD   = './assets/partner/CleanGo_Kooperationsvertrag_20Prozent.html';
-    var CONTRACT_ANTIK = './assets/partner/CleanGo_Gegenseitige_Kooperation_Antik_Perser.html';
+    var CONTRACT_STD   = './assets/partner/CleanGo_Kooperationsvertrag_20Prozent.html?v=426';
+    var CONTRACT_ANTIK = './assets/partner/CleanGo_Gegenseitige_Kooperation_Antik_Perser.html?v=426';
     var P_COUNT = PARTNER_SRCS.length;
     var moreOpen = false;
     var antikMoreOpen = false;
@@ -1892,7 +1892,7 @@ docAntikBullets: [
               '<div class="cg-pt-doc-head"><img class="cg-logo-img" src="./assets/logo.png?v=424" alt="Clean&Go Logo" onerror="this.style.display=\'none\'"><div><strong id="cgPtDocHeadTxt"></strong><span id="cgPtDocMetaTxt" style="font-size:11px;opacity:0.78"></span></div></div>' +
               '<div class="cg-pt-doc-list" id="cgPtDocBullets"></div>' +
             '</div>' +
-            '<div class="cg-pt-dactions"><a id="cgPtDocOpenLink" class="cg-pt-btn-pri" href="' + CONTRACT_STD + '"></a><a id="cgPtDocDlLink" class="cg-pt-btn-doc" href="' + CONTRACT_STD + '" download="CleanGo_Kooperationsvertrag_20Prozent.html"></a></div>' +
+            '<div class="cg-pt-dactions"><a id="cgPtDocOpenLink" class="cg-pt-btn-pri" href="' + CONTRACT_STD + '"></a><a id="cgPtDocDlLink" class="cg-pt-btn-doc" href="' + CONTRACT_STD + '" download="CleanGo_Kooperationsvertrag_20Prozent.html?v=426"></a></div>' +
             '<div class="cg-pt-close-bar"><button type="button" class="cg-pt-close-link" id="cgPtDocClose2"></button></div>' +
           '</div>';
         document.body.appendChild(m2);
@@ -1950,7 +1950,7 @@ docAntikBullets: [
       if (dlLink) {
         dlLink.textContent = t.docDownload;
         dlLink.href = isAntik ? CONTRACT_ANTIK : CONTRACT_STD;
-        dlLink.setAttribute('download', isAntik ? 'CleanGo_Gegenseitige_Kooperation_Antik_Perser.html' : 'CleanGo_Kooperationsvertrag_20Prozent.html');
+        dlLink.setAttribute('download', isAntik ? 'CleanGo_Gegenseitige_Kooperation_Antik_Perser.html?v=426' : 'CleanGo_Kooperationsvertrag_20Prozent.html?v=426');
       }
     }
 

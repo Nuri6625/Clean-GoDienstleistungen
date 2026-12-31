@@ -14871,7 +14871,79 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     }
   }
 /* === /CG_V452_APPT_CUSTNO_CHK === */
-  function renderCustomersPane(){ var _hLg = String(document.documentElement.getAttribute("lang") || "").slice(0,2).toLowerCase(); if (_hLg === "de" || _hLg === "tr" || _hLg === "en") st.lang = _hLg;
+  /* === CG_V454_APPT_I18N_SYNC === */
+  function readLiveSiteLang454(){
+    try {
+      if (window.CG_I18N_V190 && typeof window.CG_I18N_V190.getLang === "function") {
+        var l0 = String(window.CG_I18N_V190.getLang() || "").toLowerCase().slice(0, 2);
+        if (I18N[l0]) return l0;
+      }
+    } catch (_) {}
+    var h = String(document.documentElement.getAttribute("lang") || "de").toLowerCase().slice(0, 2);
+    return I18N[h] ? h : "de";
+  }
+  function localizeScopeDisplay454(raw, lg){
+    var s = String(raw || "").trim();
+    if (!s) return "";
+    if (lg === "tr") {
+      s = s.replace(/\bTeppiche\b/gi, "Hal\u0131")
+           .replace(/\bTeppich\b/gi, "Hal\u0131")
+           .replace(/\bCarpets\b/gi, "Hal\u0131")
+           .replace(/\bCarpet\b/gi, "Hal\u0131")
+           .replace(/\bPolster\b/gi, "Koltuk")
+           .replace(/\bUpholstery\b/gi, "Koltuk")
+           .replace(/\bPos\./gi, "Kalem")
+           .replace(/\bItems\b/gi, "Kalem")
+           .replace(/\bStk\./gi, "Adet")
+           .replace(/\bpcs\b/gi, "Adet");
+    } else if (lg === "en") {
+      s = s.replace(/\bTeppiche\b/gi, "Carpets")
+           .replace(/\bTeppich\b/gi, "Carpet")
+           .replace(/\bHal\u0131lar\b/gi, "Carpets")
+           .replace(/\bHal\u0131\b/gi, "Carpet")
+           .replace(/\bPolster\b/gi, "Upholstery")
+           .replace(/\bKoltuk\b/gi, "Upholstery")
+           .replace(/\bPos\./gi, "Items")
+           .replace(/\bKalem\b/gi, "Items")
+           .replace(/\bStk\./gi, "pcs")
+           .replace(/\bAdet\b/gi, "pcs");
+    } else {
+      s = s.replace(/\bHal\u0131lar\b/gi, "Teppiche")
+           .replace(/\bHal\u0131\b/gi, "Teppiche")
+           .replace(/\bCarpets\b/gi, "Teppiche")
+           .replace(/\bCarpet\b/gi, "Teppich")
+           .replace(/\bKoltuk\b/gi, "Polster")
+           .replace(/\bUpholstery\b/gi, "Polster");
+    }
+    return s;
+  }
+  function ensureApptSiteLangObserver454(){
+    if (window.__cgV454ApptLangObs) return;
+    window.__cgV454ApptLangObs = true;
+    var lastHtmlLg = readLiveSiteLang454();
+    try {
+      new MutationObserver(function(){
+        var nextLg = readLiveSiteLang454();
+        if (nextLg !== lastHtmlLg) {
+          lastHtmlLg = nextLg;
+          st.lang = nextLg;
+          try {
+            var m = document.getElementById("cgV323ApptModal");
+            if (m && m.classList.contains("is-open")) {
+              if (typeof renderModalShell === "function") renderModalShell();
+              else {
+                if (typeof renderCustomersPane === "function") renderCustomersPane();
+                if (typeof renderFormPane === "function") renderFormPane();
+                if (typeof renderAppointmentsPane === "function") renderAppointmentsPane();
+              }
+            }
+          } catch (_) {}
+        }
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+    } catch (_) {}
+  }
+/* === /CG_V454_APPT_I18N_SYNC === */
+  function renderCustomersPane(){ ensureApptSiteLangObserver454();
     var m = document.getElementById("cgV323ApptModal");
     if (!m) return;
     var pane = m.querySelector("#cgV327CustPane");
@@ -14942,7 +15014,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
 
     if (st.dbError) html += "<div class=\"cg-v326-err\">" + escHtml(st.dbError) + "</div>";
     if (st.dbLoading) {
-      html += "<div class=\"cg-v323-sec\" style=\"text-align:center;font-weight:800;font-size:12px\">\u23F3 Lade Kundenliste...</div>";
+      html += "<div class=\"cg-v323-sec\" style=\"text-align:center;font-weight:800;font-size:12px\">\u23F3 " + (st.lang === "tr" ? "M\u00FC\u015Fteri listesi y\u00FCkleniyor..." : (st.lang === "en" ? "Loading customer list..." : "Lade Kundenliste...")) + "</div>";
     } else if (!filtered.length) {
       html += "<div class=\"cg-v323-sec\" style=\"text-align:center;color:#64748b;font-weight:700;font-size:12px\">" + escHtml(tr.custEmpty) + "</div>";
     } else {
@@ -14985,7 +15057,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
         detRows += "<div class=\"cg-v360-drow is-full\"><span class=\"cg-v360-dlbl\">\uD83D\uDCCD " + escHtml(v360Lbl.addr) + "</span><span class=\"cg-v360-dval\">" + escHtml(c.address) + "</span></div>";
       }
       if (c.lastScope) {
-        detRows += "<div class=\"cg-v360-drow is-full\"><span class=\"cg-v360-dlbl\">\uD83E\uDDF6 " + escHtml(v360Lbl.scope) + "</span><span class=\"cg-v360-dval\">" + escHtml(c.lastScope) + "</span></div>";
+        detRows += "<div class=\"cg-v360-drow is-full\"><span class=\"cg-v360-dlbl\">\uD83E\uDDF6 " + escHtml(v360Lbl.scope) + "</span><span class=\"cg-v360-dval\">" + escHtml(localizeScopeDisplay454(c.lastScope, st.lang)) + "</span></div>";
       }
       if (c.customerNo) {
         detRows += "<div class=\"cg-v360-drow\"><span class=\"cg-v360-dlbl\">\uD83C\uDD94 " + escHtml(v360Lbl.cno) + "</span><span class=\"cg-v360-dval\">" + escHtml(c.customerNo) + "</span></div>";
@@ -15005,7 +15077,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
               "<span class=\"cg-v360-chev\" aria-hidden=\"true\">\u25B8</span>" +
               "<div class=\"cg-v360-ctext\">" +
                 "<div class=\"cg-v339-cname cg-v452-cname\">" + cAv452 + "<span class=\"cg-v452-cnm-txt\">" + escHtml(c.customer || "\u2014") + "</span>" + cBdg452 + (c.customerNo ? (" <span class=\"cg-v339-cno\">" + escHtml(c.customerNo) + "</span>") : "") + "</div>" +
-                (c.lastScope ? ("<div class=\"cg-v360-cscope\">\uD83E\uDDF6 " + escHtml(c.lastScope) + "</div>") : "") +
+                (c.lastScope ? ("<div class=\"cg-v360-cscope\">\uD83E\uDDF6 " + escHtml(localizeScopeDisplay454(c.lastScope, st.lang)) + "</div>") : "") +
               "</div>" +
             "</div>" +
             "<div class=\"cg-v339-cright\">" +

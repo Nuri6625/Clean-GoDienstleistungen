@@ -6290,7 +6290,7 @@ docAntikBullets: [
   }
 /* === /V452_MOD_HELPERS === */
 /* === V453_LANG_HELPERS === */
-  function getUiLang453(){
+  function getSiteLang454(){
     try {
       if (window.CG_I18N_V190 && typeof window.CG_I18N_V190.getLang === "function") {
         var l0 = String(window.CG_I18N_V190.getLang() || "").toLowerCase().slice(0, 2);
@@ -6299,6 +6299,12 @@ docAntikBullets: [
     } catch (_) {}
     var h = String(document.documentElement.getAttribute("lang") || "de").toLowerCase().slice(0, 2);
     return (h === "tr" || h === "en") ? h : "de";
+  }
+  function getUiLang453(){
+    var s = curSess();
+    var q = (s && s.quoteLang) ? String(s.quoteLang).toLowerCase().slice(0, 2) : "";
+    if (q === "de" || q === "tr" || q === "en") return q;
+    return getSiteLang454();
   }
   function getDockLabels453(lg){
     if (lg === "tr") return {
@@ -6317,16 +6323,21 @@ docAntikBullets: [
   function ensureSiteLangSync453(){
     if (window.__cgV453LangObsBound) return;
     window.__cgV453LangObsBound = true;
-    var lastLg = getUiLang453();
+    var lastLg = getSiteLang454();
     try {
       new MutationObserver(function(){
-        var curLg = getUiLang453();
+        var curLg = getSiteLang454();
         if (curLg !== lastLg) {
           lastLg = curLg;
+          try {
+            var s = curSess();
+            if (s) s.quoteLang = curLg;
+            persistMulti();
+          } catch (_) {}
           setTimeout(function(){
             try { renderMultiDock(); } catch (_) {}
-            try { if (document.getElementById("cgWorkerProModal")?.classList.contains("is-open")) renderCustTabs(); } catch (_) {}
-          }, 40);
+            try { if (document.getElementById("cgWorkerProModal")?.classList.contains("is-open")) renderWorkerModal(); } catch (_) {}
+          }, 30);
         }
       }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
     } catch (_) {}

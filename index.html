@@ -800,9 +800,9 @@
 </script>
 
   <!-- EINZIGES HOCHWERTIGES STYLESHEET v62 ULTRA -->
-  <link rel="preload" as="style" href="./core/cleango-base-bundle.css?v=441">
+  <link rel="preload" as="style" href="./core/cleango-base-bundle.css?v=443">
   <link rel="preload" as="style" href="./core/cleango-features-master.css?v=416">
-  <link id="cg-core-css" rel="stylesheet" href="./core/cleango-base-bundle.css?v=441">
+  <link id="cg-core-css" rel="stylesheet" href="./core/cleango-base-bundle.css?v=443">
 
 <!-- CG_V161_EARLY_HEAD_START -->
 <style>
@@ -921,7 +921,7 @@ overflow:auto !important;
 </script>
 <!-- V217_DEFAULT_DE_PREINIT_END -->
 <!-- V190_I18N_CORE_START -->
-<script id="cgI18nV190Core" src="./core/cleango-i18n.js?v=416"></script>
+<script id="cgI18nV190Core" src="./core/cleango-i18n.js?v=443"></script>
 <!-- V190_I18N_CORE_END -->
 
 <!-- V231_EARLY_PREFS_START -->
@@ -2986,7 +2986,7 @@ overflow:auto !important;
   </div>
 </aside>
 
-<script src="./core/cleango-modules-bundle.js?v=440"></script>
+<script src="./core/cleango-modules-bundle.js?v=443"></script>
 <script src="./firebase-config.js"></script>
 <script src="./core/cleango-runtime-bundle.js?v=440"></script>
 
@@ -3340,238 +3340,6 @@ overflow:auto !important;
   .cg-rubin-dark{color:#FB7185 !important;-webkit-text-fill-color:#FB7185 !important;background-image:none !important;font-weight:700 !important;}
   .cg-rubin-light{color:#9F1239 !important;-webkit-text-fill-color:#9F1239 !important;background-image:none !important;font-weight:700 !important;}
 </style>
-<script id="cgRubinRingJs432">
-(function(){
-  function isLightBg(el){
-    var cur = el;
-    while (cur && cur !== document.documentElement) {
-      var bg = window.getComputedStyle(cur).backgroundColor;
-      if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') {
-        var m = bg.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
-        if (m) return (0.299*(+m[1]) + 0.587*(+m[2]) + 0.114*(+m[3])) > 155;
-      }
-      cur = cur.parentElement;
-    }
-    return false;
-  }
-  function applyRubin(){
-    var all = document.querySelectorAll('span, div, p, small, strong, b, em, a');
-    for (var i = 0; i < all.length; i++) {
-      var el = all[i];
-      if (el.children.length > 0) continue;
-      if (el.closest && el.closest('#cgLaunchGate')) continue;
-      var txt = (el.textContent || '').replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim();
-      if (txt.length >= 12 && txt.length <= 36 && /nuri\s+ispirli/i.test(txt)) {
-        var light = isLightBg(el);
-        el.classList.remove(light ? 'cg-rubin-dark' : 'cg-rubin-light');
-        el.classList.add(light ? 'cg-rubin-light' : 'cg-rubin-dark');
-      }
-    }
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', applyRubin);
-  else applyRubin();
-  setTimeout(applyRubin, 400);
-  setTimeout(applyRubin, 1200);
-  try { new MutationObserver(function(){ setTimeout(applyRubin, 150); }).observe(document.documentElement, { childList: true, subtree: true }); } catch(e) {}
-})();
-</script>
-
-
-<script id="cgMobileAutoFit441">
-(function(){
-  var timer = null;
-  var isFitting = false;
-
-  function isExcluded(el){
-    if (!el || !el.closest) return true;
-    return !!el.closest('#cgLaunchGate, #cgWorkerProModal, #cgCarpetSketchModal, .cg-modal, table, input, textarea, select, [contenteditable="true"]');
-  }
-
-  function hasOverflow(el, vw){
-    var rect = el.getBoundingClientRect();
-    if (!rect || rect.width < 10 || rect.height < 6) return false;
-    if (el.scrollWidth > el.clientWidth + 1) return true;
-    if (rect.right > vw - 4) return true;
-    var p = el.parentElement;
-    if (p && (p.tagName === 'BUTTON' || p.classList.contains('cg-v441-vidbtn'))) {
-      if (p.scrollWidth > p.clientWidth + 1) return true;
-    }
-    return false;
-  }
-
-  function shrinkToFit(el, minPx, maxTightPad){
-    if (!el || el.offsetParent === null || isExcluded(el)) return;
-    var vw = window.innerWidth || document.documentElement.clientWidth || 390;
-
-    // Vorherige Auto-Fit-Werte zuruecksetzen (z.B. nach Drehung oder Sprachwechsel)
-    if (el.getAttribute('data-cg-fit441') === '1') {
-      el.style.removeProperty('font-size');
-      el.style.removeProperty('letter-spacing');
-      el.style.removeProperty('padding-left');
-      el.style.removeProperty('padding-right');
-      el.style.removeProperty('white-space');
-      el.removeAttribute('data-cg-fit441');
-    }
-
-    if (!hasOverflow(el, vw)) return;
-
-    el.setAttribute('data-cg-fit441', '1');
-    if (maxTightPad) {
-      el.style.setProperty('padding-left', maxTightPad + 'px', 'important');
-      el.style.setProperty('padding-right', maxTightPad + 'px', 'important');
-      if (!hasOverflow(el, vw)) return;
-    }
-
-    el.style.setProperty('letter-spacing', '-0.025em', 'important');
-    if (!hasOverflow(el, vw)) return;
-
-    var cur = parseFloat(window.getComputedStyle(el).fontSize) || 13;
-    var guard = 0;
-    while (cur > minPx && guard < 24) {
-      cur = Math.max(minPx, +(cur - 0.5).toFixed(2));
-      el.style.setProperty('font-size', cur + 'px', 'important');
-      if (!hasOverflow(el, vw)) break;
-      guard++;
-    }
-
-    // Sicherheitsnetz fuer extrem schmale Displays bei langen Einzeilern
-    if (el.classList.contains('cg-v212-one-liner') && hasOverflow(el, vw)) {
-      el.style.setProperty('white-space', 'normal', 'important');
-      el.style.setProperty('border-radius', '12px', 'important');
-    }
-  }
-
-  function tagSpecialMobileElements(){
-    // 1) Video-Auswahlbuttons markieren (Teppichreinigung / Weitere Leistungen / Polsterreinigung)
-    var hvNames = document.querySelectorAll('.cg-v283-hvb-name');
-    for (var i = 0; i < hvNames.length; i++) {
-      var btn = hvNames[i].closest('button, a');
-      if (btn) btn.classList.add('cg-v441-vidbtn');
-    }
-
-    // 2) 3er-Info-Pills (z.B. "Dampf & Tiefenwaesche" | "Vor Ort Berlin" | "Bio & Hygienisch") markieren
-    var allNodes = document.querySelectorAll('span, div, button, a');
-    for (var j = 0; j < allNodes.length; j++) {
-      var el = allNodes[j];
-      if (el.children.length > 1 || isExcluded(el)) continue;
-      var txt = (el.textContent || '').trim();
-      if (!txt || txt.length > 42) continue;
-
-      if (/Dampf\s*&\s*Tiefenw|Vor\s+Ort\s+Berlin|Bio\s*&\s*Hygienisch/i.test(txt)) {
-        el.classList.add('cg-v441-pill');
-        var row = el.parentElement;
-        if (row && row.children.length >= 2 && row.children.length <= 4) {
-          row.classList.add('cg-v441-pill-row');
-          for (var c = 0; c < row.children.length; c++) {
-            row.children[c].classList.add('cg-v441-pill');
-          }
-        }
-      }
-
-      // 3) Schritt-Ueberschriften (z.B. neben "Schritt 5" / "Schritt 6" -> kein "Erge / bnis")
-      if (/^Schritt\s+\d+$/i.test(txt) && el.parentElement) {
-        var sibs = el.parentElement.children;
-        for (var s = 0; s < sibs.length; s++) {
-          if (sibs[s] !== el) sibs[s].classList.add('cg-v441-step-title');
-        }
-      }
-    }
-  }
-
-  function fitGenericClippedControls(){
-    var vw = window.innerWidth || document.documentElement.clientWidth || 390;
-    // Genereller Check fuer alle kompakten Buttons, Tabs, Badges, Chips & Ueberschriften auf Handys
-    var candidates = document.querySelectorAll(
-      'main button, main .cat-tab, main .cg-v441-pill, main [class*="badge"], main [class*="pill"], main [class*="chip"], main [class*="tag"], .cg-v283-hvb-name, .cg-v212-one-liner, .sec-title, .plz-title, .cg-fp-card-title'
-    );
-    for (var i = 0; i < candidates.length; i++) {
-      var el = candidates[i];
-      if (el.offsetParent === null || isExcluded(el)) continue;
-      // Elemente in absichtlich horizontal scrollbaren Leisten nicht anfassen
-      var cs = window.getComputedStyle(el);
-      if (cs.overflowX === 'auto' || cs.overflowX === 'scroll') continue;
-
-      var isTitle = el.classList.contains('sec-title');
-      var isVid   = el.classList.contains('cg-v283-hvb-name');
-      var isPill  = el.classList.contains('cg-v441-pill');
-
-      // Nur einzeilige / abgeschnittene oder ueberstehende Elemente pruefen
-      var clipsText = (cs.whiteSpace === 'nowrap' || cs.textOverflow === 'ellipsis' || isVid || isPill || isTitle);
-      if (!clipsText) continue;
-
-      var minPx = isTitle ? 17 : (isVid ? 8.5 : (isPill ? 8.5 : 9.5));
-      var pad   = isPill ? 5 : (isVid ? 0 : 0);
-      shrinkToFit(el, minPx, pad);
-    }
-
-    // Schritt-Titel pruefen: falls ein langes Einzelwort (wie "Schmutzwasser" / "Tiefenabsaugung") breiter als die Box ist
-    var stepTitles = document.querySelectorAll('.cg-v441-step-title');
-    for (var k = 0; k < stepTitles.length; k++) {
-      var st = stepTitles[k];
-      if (st.offsetParent === null || isExcluded(st)) continue;
-      var cur = parseFloat(window.getComputedStyle(st).fontSize) || 13;
-      var g = 0;
-      while ((st.scrollWidth > st.clientWidth + 1 || st.getBoundingClientRect().right > vw - 6) && cur > 10.5 && g < 12) {
-        cur = Math.max(10.5, +(cur - 0.5).toFixed(2));
-        st.style.setProperty('font-size', cur + 'px', 'important');
-        g++;
-      }
-    }
-  }
-
-  function runAllFit(){
-    timer = null;
-    if ((window.innerWidth || 999) > 768) return;
-    if (isFitting) return;
-    isFitting = true;
-    try {
-      tagSpecialMobileElements();
-      fitGenericClippedControls();
-    } finally {
-      isFitting = false;
-    }
-  }
-
-  function sched(ms){
-    if (isFitting) return;
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(runAllFit, ms || 120);
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ sched(120); });
-  else sched(120);
-
-  window.addEventListener('load', function(){ sched(180); });
-  window.addEventListener('resize', function(){ sched(140); });
-  window.addEventListener('orientationchange', function(){ sched(220); });
-
-  // Extrem wichtig fuer iPhone Safari: direkt nach dem Nachladen der Webfonts erneut pruefen!
-  if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function(){ sched(80); });
-  }
-
-  setTimeout(runAllFit, 700);
-  setTimeout(runAllFit, 1800);
-
-  // Dynamisch geoeffnete Bereiche (z. B. Polsterreinigung, Galerie, Sprachwechsel) sofort mitanpassen
-  try {
-    new MutationObserver(function(muts){
-      if (isFitting) return;
-      for (var i = 0; i < muts.length; i++) {
-        if (muts[i].type === 'childList' && muts[i].addedNodes && muts[i].addedNodes.length > 0) {
-          sched(160);
-          return;
-        }
-        if (muts[i].type === 'attributes') {
-          sched(160);
-          return;
-        }
-      }
-    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['lang', 'class', 'style'] });
-  } catch(e) {}
-})();
-</script>
-
 <style id="cgImgRescueCss442">
   /* Verhindert, dass geladene Bilder oder aktive Karussell-Slides auf opacity:0 haengen bleiben */
   img.cg-v284-smooth-img.is-loaded,
@@ -3678,6 +3446,243 @@ overflow:auto !important;
   }
   window.addEventListener('load', function(){ setTimeout(function(){ rescueAllImages(false); }, 1200); });
   setTimeout(function(){ rescueAllImages(false); }, 3000);
+})();
+</script>
+
+<script id="cgRubinRingJs432">
+(function(){
+  var rTimer = null;
+  function isLightBg(el){
+    var cur = el;
+    while (cur && cur !== document.documentElement) {
+      var bg = window.getComputedStyle(cur).backgroundColor;
+      if (bg && bg !== 'transparent' && bg !== 'rgba(0, 0, 0, 0)') {
+        var m = bg.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+        if (m) return (0.299*(+m[1]) + 0.587*(+m[2]) + 0.114*(+m[3])) > 155;
+      }
+      cur = cur.parentElement;
+    }
+    return false;
+  }
+  function applyRubin(){
+    rTimer = null;
+    if (window.__cgScrolling443) { schedRubin(260); return; }
+    var all = document.querySelectorAll('span, div, p, small, strong, b, em, a');
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.children.length > 0) continue;
+      if (el.closest && el.closest('#cgLaunchGate')) continue;
+      var txt = (el.textContent || '').replace(/\u00A0/g, ' ').replace(/\s+/g, ' ').trim();
+      if (txt.length >= 12 && txt.length <= 36 && /nuri\s+ispirli/i.test(txt)) {
+        var light = isLightBg(el);
+        el.classList.remove(light ? 'cg-rubin-dark' : 'cg-rubin-light');
+        el.classList.add(light ? 'cg-rubin-light' : 'cg-rubin-dark');
+      }
+    }
+  }
+  function schedRubin(ms){
+    if (rTimer) clearTimeout(rTimer);
+    rTimer = setTimeout(applyRubin, ms || 220);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ schedRubin(120); });
+  else schedRubin(120);
+  setTimeout(applyRubin, 500);
+  setTimeout(applyRubin, 1400);
+  try {
+    new MutationObserver(function(muts){
+      if (window.__cgScrolling443) return;
+      for (var i = 0; i < muts.length; i++) {
+        if (muts[i].addedNodes && muts[i].addedNodes.length > 0) { schedRubin(260); return; }
+      }
+    }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+  } catch(e) {}
+})();
+</script>
+<script id="cgMobileAutoFit443">
+(function(){
+  var timer = null;
+  var scrollEndTimer = null;
+  var isFitting = false;
+  window.__cgScrolling443 = false;
+
+  // Passiver Scroll-Waechter: waehrend aktivem Scrollen laufen KEINE schweren DOM-Scans!
+  window.addEventListener('scroll', function(){
+    window.__cgScrolling443 = true;
+    if (scrollEndTimer) clearTimeout(scrollEndTimer);
+    scrollEndTimer = setTimeout(function(){ window.__cgScrolling443 = false; }, 220);
+  }, { passive: true });
+
+  function isExcluded(el){
+    if (!el || !el.closest) return true;
+    return !!el.closest('#cgLaunchGate, #cgWorkerProModal, #cgCarpetSketchModal, .cg-modal, table, input, textarea, select, [contenteditable="true"]');
+  }
+
+  function hasOverflow(el, vw){
+    var rect = el.getBoundingClientRect();
+    if (!rect || rect.width < 10 || rect.height < 6) return false;
+    if (el.scrollWidth > el.clientWidth + 1) return true;
+    if (rect.right > vw - 4) return true;
+    var p = el.parentElement;
+    if (p && (p.tagName === 'BUTTON' || p.classList.contains('cg-v441-vidbtn'))) {
+      if (p.scrollWidth > p.clientWidth + 1) return true;
+    }
+    return false;
+  }
+
+  function shrinkToFit(el, minPx, maxTightPad){
+    if (!el || el.offsetParent === null || isExcluded(el)) return;
+    var vw = window.innerWidth || document.documentElement.clientWidth || 390;
+
+    if (el.getAttribute('data-cg-fit441') === '1') {
+      el.style.removeProperty('font-size');
+      el.style.removeProperty('letter-spacing');
+      el.style.removeProperty('padding-left');
+      el.style.removeProperty('padding-right');
+      el.style.removeProperty('white-space');
+      el.removeAttribute('data-cg-fit441');
+    }
+
+    if (!hasOverflow(el, vw)) return;
+
+    el.setAttribute('data-cg-fit441', '1');
+    if (maxTightPad) {
+      el.style.setProperty('padding-left', maxTightPad + 'px', 'important');
+      el.style.setProperty('padding-right', maxTightPad + 'px', 'important');
+      if (!hasOverflow(el, vw)) return;
+    }
+
+    el.style.setProperty('letter-spacing', '-0.025em', 'important');
+    if (!hasOverflow(el, vw)) return;
+
+    var cur = parseFloat(window.getComputedStyle(el).fontSize) || 13;
+    var guard = 0;
+    while (cur > minPx && guard < 24) {
+      cur = Math.max(minPx, +(cur - 0.5).toFixed(2));
+      el.style.setProperty('font-size', cur + 'px', 'important');
+      if (!hasOverflow(el, vw)) break;
+      guard++;
+    }
+
+    if (el.classList.contains('cg-v212-one-liner') && hasOverflow(el, vw)) {
+      el.style.setProperty('white-space', 'normal', 'important');
+      el.style.setProperty('border-radius', '12px', 'important');
+    }
+  }
+
+  function tagSpecialMobileElements(){
+    var hvNames = document.querySelectorAll('.cg-v283-hvb-name');
+    for (var i = 0; i < hvNames.length; i++) {
+      var btn = hvNames[i].closest('button, a');
+      if (btn) btn.classList.add('cg-v441-vidbtn');
+    }
+
+    var allNodes = document.querySelectorAll('main span, main div, main button, main a');
+    for (var j = 0; j < allNodes.length; j++) {
+      var el = allNodes[j];
+      if (el.children.length > 1 || isExcluded(el)) continue;
+      var txt = (el.textContent || '').trim();
+      if (!txt || txt.length > 42) continue;
+
+      if (/Dampf\s*&\s*Tiefenw|Vor\s+Ort\s+Berlin|Bio\s*&\s*Hygienisch/i.test(txt)) {
+        el.classList.add('cg-v441-pill');
+        var row = el.parentElement;
+        if (row && row.children.length >= 2 && row.children.length <= 4) {
+          row.classList.add('cg-v441-pill-row');
+          for (var c = 0; c < row.children.length; c++) row.children[c].classList.add('cg-v441-pill');
+        }
+      }
+
+      if (/^Schritt\s+\d+$/i.test(txt) && el.parentElement) {
+        var sibs = el.parentElement.children;
+        for (var s = 0; s < sibs.length; s++) {
+          if (sibs[s] !== el) sibs[s].classList.add('cg-v441-step-title');
+        }
+      }
+    }
+  }
+
+  function fitGenericClippedControls(){
+    var vw = window.innerWidth || document.documentElement.clientWidth || 390;
+    var candidates = document.querySelectorAll(
+      'main button, main .cat-tab, main .cg-v441-pill, main [class*="badge"], main [class*="pill"], main [class*="chip"], main [class*="tag"], .cg-v283-hvb-name, .cg-v212-one-liner, .sec-title, .plz-title, .cg-fp-card-title'
+    );
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (el.offsetParent === null || isExcluded(el)) continue;
+      var cs = window.getComputedStyle(el);
+      if (cs.overflowX === 'auto' || cs.overflowX === 'scroll') continue;
+
+      var isTitle = el.classList.contains('sec-title');
+      var isVid   = el.classList.contains('cg-v283-hvb-name');
+      var isPill  = el.classList.contains('cg-v441-pill');
+
+      var clipsText = (cs.whiteSpace === 'nowrap' || cs.textOverflow === 'ellipsis' || isVid || isPill || isTitle);
+      if (!clipsText) continue;
+
+      var minPx = isTitle ? 17 : (isVid ? 8.5 : (isPill ? 8.5 : 9.5));
+      var pad   = isPill ? 5 : 0;
+      shrinkToFit(el, minPx, pad);
+    }
+
+    var stepTitles = document.querySelectorAll('.cg-v441-step-title');
+    for (var k = 0; k < stepTitles.length; k++) {
+      var st = stepTitles[k];
+      if (st.offsetParent === null || isExcluded(st)) continue;
+      var cur = parseFloat(window.getComputedStyle(st).fontSize) || 13;
+      var g = 0;
+      while ((st.scrollWidth > st.clientWidth + 1 || st.getBoundingClientRect().right > vw - 6) && cur > 10.5 && g < 12) {
+        cur = Math.max(10.5, +(cur - 0.5).toFixed(2));
+        st.style.setProperty('font-size', cur + 'px', 'important');
+        g++;
+      }
+    }
+  }
+
+  function runAllFit(){
+    timer = null;
+    if ((window.innerWidth || 999) > 768) return;
+    if (isFitting) return;
+    if (window.__cgScrolling443 || document.documentElement.classList.contains('cg-lang-switching')) {
+      sched(260);
+      return;
+    }
+    isFitting = true;
+    try {
+      tagSpecialMobileElements();
+      fitGenericClippedControls();
+    } finally {
+      isFitting = false;
+    }
+  }
+
+  function sched(ms){
+    if (isFitting) return;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(runAllFit, ms || 160);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ sched(150); });
+  else sched(150);
+
+  window.addEventListener('load', function(){ sched(200); });
+  window.addEventListener('resize', function(){ sched(180); });
+  window.addEventListener('orientationchange', function(){ sched(260); });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function(){ sched(100); });
+  }
+  setTimeout(runAllFit, 850);
+  setTimeout(runAllFit, 2000);
+
+  // NUR Sprachwechsel beobachten (verzoegert nach weichem Fade) & echte neue Elemente (KEINE style/class-Events!)
+  try {
+    new MutationObserver(function(){ sched(260); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    new MutationObserver(function(muts){
+      if (isFitting || window.__cgScrolling443) return;
+      for (var i = 0; i < muts.length; i++) {
+        if (muts[i].addedNodes && muts[i].addedNodes.length > 0) { sched(240); return; }
+      }
+    }).observe(document.body || document.documentElement, { childList: true, subtree: true });
+  } catch(e) {}
 })();
 </script>
 </body>

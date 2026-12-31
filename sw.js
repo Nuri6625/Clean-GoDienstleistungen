@@ -1,7 +1,7 @@
 /* Clean&Go Berlin - Stabiler PWA Service Worker (v442 - Persistenter Bild-Cache + Retry) */
-const SHELL_CACHE   = "cleanandgo-shell-v443";
+const SHELL_CACHE   = "cleanandgo-shell-v445";
 const IMAGE_CACHE   = "cleanandgo-images-v1";
-const RUNTIME_CACHE = "cleanandgo-runtime-v443";
+const RUNTIME_CACHE = "cleanandgo-runtime-v445";
 const SHELL_ASSETS  = [
   "./",
   "./index.html",
@@ -90,7 +90,7 @@ self.addEventListener("fetch", (event) => {
   if (VID_EXT_RE.test(url.pathname)) return;
 
   // 1) Navigation / HTML / Config -> Network-First mit sauberem Cache-Fallback
-  if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/") || url.pathname.endsWith("firebase-config.js")) {
+  if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/") || url.pathname.endsWith("firebase-config.js") || url.pathname.endsWith("manifest.json")) {
     event.respondWith(
       fetch(req)
         .then((res) => {

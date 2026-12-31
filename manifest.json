@@ -40,14 +40,60 @@
               ],
     "shortcuts":  [
                       {
-                          "name":  "Preise \u0026 Tarifrechner",
+                          "name":  "Preise \u0026 Rechner",
                           "short_name":  "Preise",
-                          "url":  "./#preise"
+                          "description":  "Preisliste und Live-Tarifrechner direkt oeffnen",
+                          "url":  "./?shortcut=preise#preise",
+                          "icons":  [
+                                        {
+                                            "src":  "./assets/icons/shortcut-preise.png?v=445",
+                                            "sizes":  "192x192",
+                                            "type":  "image/png",
+                                            "purpose":  "any"
+                                        }
+                                    ]
                       },
                       {
-                          "name":  "Direktanfrage \u0026 Abholung",
+                          "name":  "Firmenvideos",
+                          "short_name":  "Videos",
+                          "description":  "Clean\u0026Go Berlin Firmenvideos direkt abspielen",
+                          "url":  "./?shortcut=videos#ergebnisse",
+                          "icons":  [
+                                        {
+                                            "src":  "./assets/icons/shortcut-videos.png?v=445",
+                                            "sizes":  "192x192",
+                                            "type":  "image/png",
+                                            "purpose":  "any"
+                                        }
+                                    ]
+                      },
+                      {
+                          "name":  "Termine",
+                          "short_name":  "Termine",
+                          "description":  "Abhol- und Reinigungstermin schnell vereinbaren",
+                          "url":  "./?shortcut=termine#kontakt",
+                          "icons":  [
+                                        {
+                                            "src":  "./assets/icons/shortcut-termine.png?v=445",
+                                            "sizes":  "192x192",
+                                            "type":  "image/png",
+                                            "purpose":  "any"
+                                        }
+                                    ]
+                      },
+                      {
+                          "name":  "Direkt-Anfrage",
                           "short_name":  "Anfrage",
-                          "url":  "./#kontakt"
+                          "description":  "Schnell per WhatsApp oder Telefon anfragen",
+                          "url":  "./?shortcut=anfrage#kontakt",
+                          "icons":  [
+                                        {
+                                            "src":  "./assets/icons/shortcut-anfrage.png?v=445",
+                                            "sizes":  "192x192",
+                                            "type":  "image/png",
+                                            "purpose":  "any"
+                                        }
+                                    ]
                       }
                   ]
 }

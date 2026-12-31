@@ -944,7 +944,7 @@ overflow:auto !important;
 </script>
 <!-- V231_EARLY_PREFS_END -->
 <!-- V238_PWA_HEAD_START -->
-<link rel="manifest" href="./manifest.json?v=424">
+<link rel="manifest" href="./manifest.json?v=445">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <!-- V238_PWA_HEAD_END -->
 <!-- V239_DSGVO_MAP_HEAD_START -->
@@ -3683,6 +3683,129 @@ overflow:auto !important;
       }
     }).observe(document.body || document.documentElement, { childList: true, subtree: true });
   } catch(e) {}
+})();
+</script>
+
+
+<script id="cgAppShortcutJump445">
+(function(){
+  function getShortcutKey(){
+    try {
+      var sp = new URLSearchParams(window.location.search || '');
+      var s = (sp.get('shortcut') || '').toLowerCase().trim();
+      if (s) return s;
+    } catch (_) {}
+    return '';
+  }
+
+  function scrollToEl(el){
+    if (!el) return;
+    var hdr = document.getElementById('cgHeader') || document.querySelector('header');
+    var offset = (hdr && hdr.getBoundingClientRect) ? Math.ceil(hdr.getBoundingClientRect().height) + 12 : 84;
+    var top = Math.max(0, window.pageYOffset + el.getBoundingClientRect().top - offset);
+    try { window.scrollTo({ top: top, behavior: 'smooth' }); } catch (_) { window.scrollTo(0, top); }
+  }
+
+  function isSplashBlocking(){
+    var sp = document.getElementById('cgSplash');
+    if (!sp) return false;
+    var cs = window.getComputedStyle(sp);
+    if (!cs || cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.15) return false;
+    return true;
+  }
+
+  function clickTabMatching(container, regex){
+    if (!container) return false;
+    var btns = container.querySelectorAll('button, a, [role="tab"]');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (b.offsetParent === null) continue;
+      var txt = (b.textContent || '').trim();
+      if (regex.test(txt)) {
+        try { b.click(); } catch (_) {}
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function openAndJump(key){
+    if (key === 'preise') {
+      var secP = document.getElementById('preise');
+      if (secP) {
+        var togP = secP.querySelector('.pa-toggle-btn, [aria-expanded="false"]');
+        var priceList = document.getElementById('cgPriceList');
+        var isClosed = (togP && togP.getAttribute('aria-expanded') === 'false') || (priceList && priceList.offsetHeight < 30);
+        if (togP && isClosed) { try { togP.click(); } catch (_) {} }
+        setTimeout(function(){ scrollToEl(secP); }, 180);
+      }
+    } else if (key === 'videos') {
+      var secV = document.getElementById('ergebnisse');
+      if (secV) {
+        var togV = secV.querySelector('.gal-acc-btn');
+        var vidGrid = document.getElementById('cgVidLibGrid');
+        if (togV && (!vidGrid || vidGrid.offsetHeight < 30)) {
+          try { togV.click(); } catch (_) {}
+        }
+        setTimeout(function(){
+          var hit = clickTabMatching(secV, /firmenvideos|videos?/i);
+          setTimeout(function(){
+            var vg = document.getElementById('cgVidLibGrid');
+            var hv = document.getElementById('hvVideo');
+            if (vg && vg.offsetHeight > 40) scrollToEl(vg);
+            else if (hit) scrollToEl(secV);
+            else if (hv) scrollToEl(hv.closest('section, .hero-video-card, div') || hv);
+            else scrollToEl(secV);
+          }, 200);
+        }, 200);
+      }
+    } else if (key === 'termine') {
+      // Direkt zum oeffentlichen Termin-/Anfrageformular oder Terminbereich (nie Mitarbeiter-Modal!)
+      var secT = document.getElementById('termine') || document.getElementById('termin');
+      var qf   = document.getElementById('qfService') || document.querySelector('#kontakt form, main form');
+      var formBox = qf ? (qf.closest('form, .card, .contact-card, .panel-box') || qf) : null;
+      var targetT = secT || formBox || document.getElementById('kontakt') || document.querySelector('[id*="kontakt" i]');
+      if (targetT) {
+        scrollToEl(targetT);
+        setTimeout(function(){
+          var firstField = targetT.querySelector('input:not([type="hidden"]), select, textarea');
+          if (firstField && firstField.offsetParent !== null) {
+            try { firstField.focus({ preventScroll: true }); } catch (_) {}
+          }
+        }, 550);
+      }
+    } else if (key === 'anfrage') {
+      var secK = document.getElementById('kontakt') || document.querySelector('[id*="kontakt" i], footer');
+      if (secK) scrollToEl(secK);
+    } else if (key === 'fotos') {
+      var secE = document.getElementById('ergebnisse');
+      if (secE) scrollToEl(secE);
+    }
+
+    try {
+      var u = new URL(window.location.href);
+      u.searchParams.delete('shortcut');
+      window.history.replaceState({}, '', u.pathname + u.search + u.hash);
+    } catch (_) {}
+  }
+
+  function runShortcut(){
+    var key = getShortcutKey();
+    if (!key) return;
+    var tries = 0;
+    function poll(){
+      tries++;
+      if (isSplashBlocking() && tries < 24) {
+        setTimeout(poll, 220);
+        return;
+      }
+      setTimeout(function(){ openAndJump(key); }, 240);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function(){ setTimeout(poll, 250); });
+    else setTimeout(poll, 250);
+  }
+
+  runShortcut();
 })();
 </script>
 </body>

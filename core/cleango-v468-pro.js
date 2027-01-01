@@ -921,7 +921,7 @@
   function schedRefresh(){
     if (isMutatingDom) return;
     clearTimeout(refTmr);
-    refTmr = setTimeout(refreshAllHooks, 120);
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(refreshAllHooks); else refreshAllHooks();
   }
 
   function isOwnMutation(mut){
@@ -966,12 +966,12 @@
         var m = muts[i];
         if (isOwnMutation(m)) continue;
         var t = m.target;
-        if (t && t.closest && t.closest("#cgWpMultiDock, #cgWorkerProModal, #cgV323ApptModal") && !t.closest(".cg-v468-obar, .cg-v468-wpstrip")) {
+        if (t && (t.id === "cgWorkerProModal" || t.id === "cgV323ApptModal" || (t.closest && t.closest("#cgWpMultiDock, #cgWorkerProModal, #cgV323ApptModal") && !t.closest(".cg-v468-obar, .cg-v468-wpstrip")))) { if (m.type === "attributes" && t.classList && t.classList.contains("is-open")) { refreshAllHooks(); break; }
           schedRefresh();
           break;
         }
       }
-    }).observe(document.documentElement, { childList: true, subtree: true });
+    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
   } catch (_) {}
 
   function boot(){

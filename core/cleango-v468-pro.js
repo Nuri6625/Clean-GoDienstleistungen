@@ -24,7 +24,7 @@
     "cg_v346_wa_by_cust_v1",
     "cg_v347_phones_by_cust_v1",
     "cg_v352_phones_v1",
-    "cg_v452_cust_seq_v1", "cg_v474_sup_perms_v1", "cg_v471_routes_v1",
+    "cg_v452_cust_seq_v1", "cg_v474_sup_perms_v1", "cg_v475_demo_state_v1", "cg_v471_routes_v1",
     META_KEY
   ];
 
@@ -977,7 +977,7 @@
   function boot(){
     // Evtl. alte manuelle Config bereinigen
     try { localStorage.removeItem("cg_v468_sync_cfg_v1"); } catch (_) {}
-    setTimeout(function(){ pullFromCloud(false); }, 750);
+    window.cgV470PushNow = function(){ clearTimeout(syncPushTimer); syncInFlight = false; return pushToCloud(false); }; setTimeout(function(){ pullFromCloud(false).finally(function(){ window.__cgV470FirstSyncDone = true; try { window.dispatchEvent(new CustomEvent("cg-v470-initial-sync-done")); } catch (_) {} }); }, 550);
     setInterval(function(){
       if (navigator.onLine && isStaffActive() && !document.hidden) {
         pullFromCloud(false);

@@ -1690,7 +1690,7 @@
   document.addEventListener("keydown", function(e){ if (e.key === "Escape") closePop(); });
 
   function boot(){
-    try { if (!localStorage.getItem(DEMO_FLAG_KEY)) seedDemoAppointments(false); } catch (_) {}
+    /* v475: Demo-Seeding laeuft zentral & sync-sicher inkl. Kundennummern in cleango-v474-perms.js */
     injectButtonsNow();
     setTimeout(injectButtonsNow, 350);
   }

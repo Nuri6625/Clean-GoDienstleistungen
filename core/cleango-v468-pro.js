@@ -1,16 +1,17 @@
-/* Clean&Go Berlin - v468 Mitarbeiter-Pro-Suite (DE / TR / EN · Hell & Dunkel · 3 Schichten)
+/* Clean&Go Berlin - v469 Mitarbeiter-Pro-Suite (Fix: 0 DOM-Rebuild-Schleife, 100% stabile Klicks)
    1) 1-Klick-Navigation (Google Maps / Apple Maps) in Pin-Dock, Terminliste & Rechner
    2) 4-Stufen-Auftragsstatus (Abholung -> In Waesche -> Lieferbereit -> Geliefert & Bezahlt)
    3) Interne Schadens- & Vorher-Notiz mit Beweisfotos (max. 3 komprimierte Fotos/Auftrag)
    4) Kostenloser Echtzeit-Cloud-Sync (Firebase Realtime DB Spark 0 EUR + 1-Klick-Geraete-Link) */
 (function(){
   "use strict";
-  if (window.__cgV468ProSuiteInit) return;
+  if (window.__cgV469ProSuiteInit) return;
+  window.__cgV469ProSuiteInit = true;
   window.__cgV468ProSuiteInit = true;
 
-  var META_KEY      = "cg_v468_order_meta_v1";
-  var SYNC_CFG_KEY  = "cg_v468_sync_cfg_v1";
-  var SYNC_TS_KEY   = "cg_v468_sync_ts_v1";
+  var META_KEY     = "cg_v468_order_meta_v1";
+  var SYNC_CFG_KEY = "cg_v468_sync_cfg_v1";
+  var SYNC_TS_KEY  = "cg_v468_sync_ts_v1";
   var SYNC_KEYS = [
     "cg_v208_worker_multi_v1",
     "cg_v336_local_appointments_v1",
@@ -43,7 +44,7 @@
       dmgTags: ["Brandfleck", "Fransenriss / Kante", "Urinfleck / Geruch", "Farbbluten / Ausbleichung", "Motten / Riss", "Wasserschaden"],
       dmgNoteLbl: "Interne Schadens- / Vorher-Notiz",
       dmgNotePh: "z.B. Alter Rotweinfleck vorne rechts, Fransen an linker Kante bereits lose...",
-      dmgPhotoLbl: "Beweisfotos (max. 3 · automatisch komprimiert)",
+      dmgPhotoLbl: "Beweisfotos (max. 3 \u00B7 automatisch komprimiert)",
       dmgCamBtn: "\uD83D\uDCF7 Foto aufnehmen",
       dmgGalBtn: "\uD83D\uDDBC\uFE0F Galerie",
       dmgEmpty: "Noch keine Beweisfotos gespeichert.",
@@ -94,7 +95,7 @@
       dmgTags: ["Yan\u0131k lekesi", "Sa\u00E7ak / kenar y\u0131rt\u0131\u011F\u0131", "\u0130drar lekesi / koku", "Renk akmas\u0131 / solma", "G\u00FCve / y\u0131rt\u0131k", "Su hasar\u0131"],
       dmgNoteLbl: "\u0130\u00E7 Hasar / \u00D6nceki Durum Notu",
       dmgNotePh: "\u00D6rn. Sa\u011F \u00F6nde eski leke, sol kenar sa\u00E7aklar\u0131 gev\u015Fek...",
-      dmgPhotoLbl: "Kan\u0131t Foto\u011Fraflar\u0131 (maks. 3 · otomatik s\u0131k\u0131\u015Ft\u0131r\u0131l\u0131r)",
+      dmgPhotoLbl: "Kan\u0131t Foto\u011Fraflar\u0131 (maks. 3 \u00B7 otomatik s\u0131k\u0131\u015Ft\u0131r\u0131l\u0131r)",
       dmgCamBtn: "\uD83D\uDCF7 Foto\u011Fraf \u00C7ek",
       dmgGalBtn: "\uD83D\uDDBC\uFE0F Galeri",
       dmgEmpty: "Hen\u00FCz kan\u0131t foto\u011Fraf\u0131 eklenmedi.",
@@ -145,7 +146,7 @@
       dmgTags: ["Burn mark", "Fringe / edge tear", "Urine stain / odor", "Color bleed / fade", "Moth / tear", "Water damage"],
       dmgNoteLbl: "Internal Damage / Pre-Condition Note",
       dmgNotePh: "e.g. Old wine stain front right, fringes loose on left side...",
-      dmgPhotoLbl: "Evidence photos (max 3 · auto-compressed)",
+      dmgPhotoLbl: "Evidence photos (max 3 \u00B7 auto-compressed)",
       dmgCamBtn: "\uD83D\uDCF7 Take Photo",
       dmgGalBtn: "\uD83D\uDDBC\uFE0F Gallery",
       dmgEmpty: "No evidence photos saved yet.",
@@ -216,7 +217,7 @@
     box.__tmr = setTimeout(function(){ box.classList.remove("is-on"); }, actionLabel ? 9000 : 3200);
   }
 
-  /* ================= 2) ORDER-META SPEICHER (4-STUFEN-STATUS + SCHADEN/FOTOS) ================= */
+  /* ================= 2) ORDER-META SPEICHER ================= */
   function readMetaMap(){
     try {
       var raw = localStorage.getItem(META_KEY);
@@ -248,7 +249,7 @@
     return cur;
   }
 
-  /* ================= 3) 1-KLICK-NAVIGATION (APPLE MAPS AUF IOS / GOOGLE MAPS SONST) ================= */
+  /* ================= 3) 1-KLICK-NAVIGATION ================= */
   function cleanAddr(a){
     var s = String(a || "").replace(/\s+/g, " ").trim();
     if (!s || s === "\u2014" || s === "-" || s.length < 3) return "";
@@ -265,7 +266,7 @@
     try { window.open(url, "_blank", "noopener"); } catch (_) { location.href = url; }
   }
 
-  /* ================= 4) PIN-SESSIONS & TERMINE AUS LOCALSTORAGE LESEN ================= */
+  /* ================= 4) PIN-SESSIONS & TERMINE ================= */
   function getPinSessions(){
     try {
       var raw = localStorage.getItem("cg_v208_worker_multi_v1");
@@ -314,12 +315,18 @@
     return out;
   }
 
-  /* ================= 5) 4-STUFEN-STATUS POPOVER ================= */
+  /* ================= 5) 4-STUFEN-STATUS POPOVER (MIT SAUBEREM TOGGLE) ================= */
   var stagePop = null;
+  var stageAnchorEl = null;
   function closeStagePop(){
     if (stagePop) stagePop.classList.remove("is-open");
+    stageAnchorEl = null;
   }
   function openStagePicker(anchorEl, orderKey, onChange){
+    if (stagePop && stagePop.classList.contains("is-open") && stageAnchorEl === anchorEl) {
+      closeStagePop();
+      return;
+    }
     if (!stagePop || !document.body.contains(stagePop)) {
       stagePop = document.createElement("div");
       stagePop.id = "cgV468StagePop";
@@ -328,6 +335,7 @@
       stagePop.addEventListener("click", function(e){ e.stopPropagation(); }, false);
       document.body.appendChild(stagePop);
     }
+    stageAnchorEl = anchorEl;
     var tr = T();
     var cur = getOrderMeta(orderKey).stage || "pickup";
     stagePop.innerHTML = "";
@@ -366,7 +374,7 @@
     return list[0];
   }
 
-  /* ================= 6) SCHADENS- & VORHER-NOTIZ MODAL MIT FOTO-KOMPRESSION ================= */
+  /* ================= 6) SCHADENS- & VORHER-NOTIZ MODAL ================= */
   function compressImageFile(file, cb){
     var reader = new FileReader();
     reader.onload = function(){
@@ -384,8 +392,7 @@
           cv.width = w; cv.height = h;
           var ctx = cv.getContext("2d");
           ctx.drawImage(img, 0, 0, w, h);
-          var dataUrl = cv.toDataURL("image/jpeg", 0.68);
-          cb(dataUrl);
+          cb(cv.toDataURL("image/jpeg", 0.68));
         } catch (_) { cb(null); }
       };
       img.onerror = function(){ cb(null); };
@@ -410,6 +417,7 @@
   }
 
   function openDamageModal(orderKey, orderTitle){
+    closeStagePop();
     var tr = T();
     var meta = getOrderMeta(orderKey);
     var workPhotos = Array.isArray(meta.photos) ? meta.photos.slice(0, 3) : [];
@@ -448,6 +456,9 @@
       '</div>';
 
     document.body.appendChild(ov);
+    var dlg = ov.querySelector(".cg-v468-dlg");
+    if (dlg) dlg.addEventListener("click", function(e){ e.stopPropagation(); });
+
     var ta = ov.querySelector("#cgV468DmgNote");
     ta.value = meta.note || "";
 
@@ -516,10 +527,9 @@
   }
 
   /* ================= 7) KOSTENLOSER ECHTZEIT-CLOUD-SYNC (FIREBASE SPARK 0 EUR) ================= */
-  var syncState = "off"; // off | ok | wait | err
+  var syncState = "off";
   var syncPushTimer = 0;
   var syncInFlight = false;
-  var lastRemoteSnapshotHash = "";
 
   function readSyncCfg(){
     try {
@@ -543,7 +553,6 @@
     return true;
   }
   function hashKey(str){
-    // Deterministischer kompakter Pfad-Hash aus dem Team-Code (url-sicher)
     var h1 = 0x811c9dc5, h2 = 0x1000193;
     for (var i = 0; i < str.length; i++) {
       var c = str.charCodeAt(i);
@@ -566,7 +575,7 @@
       } catch (_) {}
     }
     var ts = parseInt(localStorage.getItem(SYNC_TS_KEY) || "0", 10) || Date.now();
-    return { v: 468, ts: ts, data: data };
+    return { v: 469, ts: ts, data: data };
   }
   function computePayloadSig(payload){
     try { return JSON.stringify(payload && payload.data ? payload.data : {}); } catch (_) { return ""; }
@@ -581,7 +590,9 @@
   function updateSyncDots(){
     var btns = document.querySelectorAll(".cg-v468-syncbtn");
     for (var i = 0; i < btns.length; i++) {
-      btns[i].setAttribute("data-sync", syncState);
+      if (btns[i].getAttribute("data-sync") !== syncState) {
+        btns[i].setAttribute("data-sync", syncState);
+      }
     }
   }
   function markLocalDirty(){
@@ -618,7 +629,6 @@
       syncInFlight = false;
       if (!res.ok) throw new Error("HTTP " + res.status);
       syncState = "ok";
-      lastRemoteSnapshotHash = computePayloadSig(payload);
       updateSyncDots();
       if (showDoneToast) toast(T().syncPushed);
       return true;
@@ -649,7 +659,6 @@
         updateSyncDots();
         var localTs = parseInt(localStorage.getItem(SYNC_TS_KEY) || "0", 10) || 0;
         if (!remote || !remote.data || typeof remote.data !== "object") {
-          // Remote noch leer -> lokale Daten hochspielen
           return pushToCloud(isManual);
         }
         var remoteTs = parseInt(remote.ts || "0", 10) || 0;
@@ -666,7 +675,6 @@
             }
           }
           localStorage.setItem(SYNC_TS_KEY, String(remoteTs));
-          lastRemoteSnapshotHash = remoteSig;
           refreshAllHooks();
           if (changedCritical) {
             var ae = document.activeElement;
@@ -700,7 +708,6 @@
       });
   }
 
-  /* 1-Klick-Geraete-Link beim Seitenstart automatisch einlesen (#cgsync=BASE64) */
   function checkAutoLinkHash(){
     try {
       var h = String(location.hash || "");
@@ -719,6 +726,7 @@
   }
 
   function openSyncModal(){
+    closeStagePop();
     var tr = T();
     var cfg = readSyncCfg();
     var ov = document.getElementById("cgV468SyncModal");
@@ -755,6 +763,9 @@
       '</div>';
 
     document.body.appendChild(ov);
+    var dlg = ov.querySelector(".cg-v468-dlg");
+    if (dlg) dlg.addEventListener("click", function(e){ e.stopPropagation(); });
+
     ov.querySelector(".cg-v468-x").addEventListener("click", function(){ ov.remove(); });
 
     ov.querySelector('[data-sact="save"]').addEventListener("click", function(){
@@ -821,13 +832,13 @@
     });
   }
 
-  /* ================= 8) LOCALSTORAGE WRITE-HOOK (AUTO-PUSH BEI JEDER AENDERUNG) ================= */
+  /* ================= 8) LOCALSTORAGE WRITE-HOOK ================= */
   try {
     var origSetItem = Storage.prototype.setItem;
     Storage.prototype.setItem = function(k, v){
       var prev = null;
       var isWatched = (this === localStorage) && (SYNC_KEYS.indexOf(k) !== -1);
-      if (isWatched) { try { prev = origSetItem ? localStorage.getItem(k) : null; } catch (_) {} }
+      if (isWatched) { try { prev = localStorage.getItem(k); } catch (_) {} }
       origSetItem.apply(this, arguments);
       if (isWatched && prev !== String(v)) {
         markLocalDirty();
@@ -835,14 +846,15 @@
     };
   } catch (_) {}
 
-  /* ================= 9) DOM-EINBINDUNG: PIN-DOCK, TERMINLISTE & MITARBEITER-RECHNER ================= */
-  function buildOrderBar(orderKey, orderTitle, addrText, compact){
+  /* ================= 9) STABILE DOM-EINBINDUNG (0 UNNOETIGE REBUILDS!) ================= */
+  function buildOrderBar(orderKey, orderTitle, addrOrGetter, compact, alwaysShowRoute){
     var tr = T();
     var meta = getOrderMeta(orderKey);
     var st = stageInfo(meta.stage);
     var pCnt = Array.isArray(meta.photos) ? meta.photos.length : 0;
     var hasNote = !!(meta.note && meta.note.trim());
-    var hasAddr = !!cleanAddr(addrText);
+    var getAddr = (typeof addrOrGetter === "function") ? addrOrGetter : function(){ return addrOrGetter; };
+    var addrPreview = cleanAddr(getAddr());
 
     var bar = document.createElement("div");
     bar.className = "cg-v468-obar" + (compact ? " is-compact" : "");
@@ -870,15 +882,15 @@
     });
     bar.appendChild(dmgBtn);
 
-    if (hasAddr) {
+    if (alwaysShowRoute || addrPreview) {
       var navBtn = document.createElement("button");
       navBtn.type = "button";
       navBtn.className = "cg-v468-chip is-nav";
-      navBtn.title = tr.routeTip + ": " + addrText;
+      navBtn.title = tr.routeTip + (addrPreview ? (": " + addrPreview) : "");
       navBtn.innerHTML = '\uD83D\uDDFA\uFE0F' + (compact ? '' : (' ' + esc(tr.routeBtn)));
       navBtn.addEventListener("click", function(e){
         e.preventDefault(); e.stopPropagation();
-        openNavigation(addrText);
+        openNavigation(getAddr());
       });
       bar.appendChild(navBtn);
     }
@@ -901,7 +913,6 @@
     var menu = document.getElementById("cgFlowStackMenu");
     if (!menu) return;
 
-    // 1) Sync-Button im Pin-Dock Kopf
     var head = menu.querySelector(".cg-fs450-head");
     if (head && !head.querySelector(".cg-v468-syncbtn")) {
       var addBtn = head.querySelector(".cg-fs450-add");
@@ -910,8 +921,8 @@
       else head.appendChild(sb);
     }
 
-    // 2) Jede Pin-Karte erweitern (4-Stufen-Status + Schaden/Foto + 1-Klick-Route)
     var pinData = getPinSessions();
+    var lg = getLang();
     var cards = menu.querySelectorAll(".cg-fs450-card");
     for (var i = 0; i < cards.length; i++) {
       var card = cards[i];
@@ -922,10 +933,17 @@
       var nmEl = card.querySelector(".cg-fs450-nm");
       var title = nmEl ? nmEl.textContent.trim() : ("Pin #" + (idx + 1));
       var addr = extractPinAddr(s);
+      var meta = getOrderMeta(key);
+      var pCnt = Array.isArray(meta.photos) ? meta.photos.length : 0;
+      var hasNote = !!(meta.note && meta.note.trim());
+      var sig = [lg, key, meta.stage || "pickup", pCnt, hasNote ? 1 : 0, addr].join("|");
 
       var old = card.querySelector(".cg-v468-obar");
+      if (old && old.getAttribute("data-cg-v468-sig") === sig) continue;
       if (old) old.remove();
-      card.appendChild(buildOrderBar(key, title, addr, true));
+      var bar = buildOrderBar(key, title, addr, true, false);
+      bar.setAttribute("data-cg-v468-sig", sig);
+      card.appendChild(bar);
     }
   }
 
@@ -933,7 +951,6 @@
     var modal = document.getElementById("cgWorkerProModal");
     if (!modal || !modal.classList.contains("is-open")) return;
 
-    // 1) 1-Klick-Route direkt am Adressfeld im Mitarbeiter-Rechner
     var addrInp = modal.querySelector('#cgWpAddr, input[id*="Addr" i], input[name*="addr" i], input[placeholder*="Adresse" i], input[placeholder*="Adres" i]');
     if (addrInp && addrInp.parentElement && !addrInp.parentElement.querySelector(".cg-v468-addrnav")) {
       var nb = document.createElement("button");
@@ -949,22 +966,36 @@
       addrInp.parentElement.appendChild(nb);
     }
 
-    // 2) Workflow-Leiste (4-Stufen-Status + Schadensfotos + Cloud-Sync) fuer den aktiven Auftrag
     var pinData = getPinSessions();
     var actIdx = Math.max(0, Math.min(pinData.active || 0, Math.max(0, pinData.list.length - 1)));
     var actS = pinData.list[actIdx] || null;
     var actKey = extractPinKey(actS, actIdx);
-    var actAddr = (addrInp && addrInp.value) ? addrInp.value : extractPinAddr(actS);
     var nameInp = modal.querySelector('#cgWpCustName, input[id*="Name" i]');
     var actTitle = (nameInp && nameInp.value) ? nameInp.value : (actS && (actS.name || actS.customerName) || "Auftrag");
+    var meta = getOrderMeta(actKey);
+    var pCnt = Array.isArray(meta.photos) ? meta.photos.length : 0;
+    var hasNote = !!(meta.note && meta.note.trim());
+    var sig = [getLang(), actKey, meta.stage || "pickup", pCnt, hasNote ? 1 : 0].join("|");
 
     var anchor = modal.querySelector(".cg-modal-fixed-top, .modal-head, .wp-head") || modal.firstElementChild;
     if (anchor) {
       var oldBar = modal.querySelector(".cg-v468-wpstrip");
+      if (oldBar && oldBar.getAttribute("data-cg-v468-sig") === sig) return;
       if (oldBar) oldBar.remove();
+
       var strip = document.createElement("div");
       strip.className = "cg-v468-wpstrip";
-      strip.appendChild(buildOrderBar(actKey, actTitle, actAddr, false));
+      strip.setAttribute("data-cg-v468-sig", sig);
+      strip.appendChild(buildOrderBar(
+        actKey,
+        actTitle,
+        function(){
+          var liveInp = modal.querySelector('#cgWpAddr, input[id*="Addr" i], input[name*="addr" i], input[placeholder*="Adresse" i], input[placeholder*="Adres" i]');
+          return (liveInp && liveInp.value) ? liveInp.value : extractPinAddr(actS);
+        },
+        false,
+        true
+      ));
       strip.appendChild(makeSyncBtn(false));
       anchor.appendChild(strip);
     }
@@ -974,15 +1005,14 @@
     var modal = document.getElementById("cgV323ApptModal");
     if (!modal || !modal.classList.contains("is-open")) return;
 
-    // 1) Sync-Button im Termin-Modal Kopf
     var hd = modal.querySelector(".cg-v323-head, .modal-head, header") || modal.firstElementChild;
     if (hd && !hd.querySelector(".cg-v468-syncbtn")) {
       hd.appendChild(makeSyncBtn(false));
     }
 
-    // 2) Jeder Termin-Zeile 4-Stufen-Status + Schaden/Foto + 1-Klick-Route anhaengen
     var appts = getStoredAppointments();
     if (!appts.length) return;
+    var lg = getLang();
 
     var cards = modal.querySelectorAll('[data-appt-id], [data-id], .cg-v323-card, .cg-v323-row, .cg-appt-card, .cg-appt-item');
     for (var i = 0; i < cards.length; i++) {
@@ -1003,29 +1033,63 @@
       if (!match) continue;
 
       var oKey = "appt:" + String(match.id || ((match.dateIso || "") + "_" + (match.customer || "")));
+      var meta = getOrderMeta(oKey);
+      var pCnt = Array.isArray(meta.photos) ? meta.photos.length : 0;
+      var hasNote = !!(meta.note && meta.note.trim());
+      var sig = [lg, oKey, meta.stage || "pickup", pCnt, hasNote ? 1 : 0, match.address || ""].join("|");
+
       var old = el.querySelector(".cg-v468-obar");
+      if (old && old.getAttribute("data-cg-v468-sig") === sig) continue;
       if (old) old.remove();
-      el.appendChild(buildOrderBar(oKey, match.customer || "Termin", match.address || "", false));
+      var bar = buildOrderBar(oKey, match.customer || "Termin", match.address || "", false, false);
+      bar.setAttribute("data-cg-v468-sig", sig);
+      el.appendChild(bar);
     }
   }
 
+  var isMutatingDom = false;
   var refTmr = 0;
+
   function refreshAllHooks(){
+    if (isMutatingDom) return;
+    isMutatingDom = true;
     try { enhancePinDock(); } catch (_) {}
     try { enhanceWorkerModal(); } catch (_) {}
     try { enhanceApptModal(); } catch (_) {}
-    updateSyncDots();
+    try { updateSyncDots(); } catch (_) {}
+    setTimeout(function(){ isMutatingDom = false; }, 0);
   }
   function schedRefresh(){
+    if (isMutatingDom) return;
     clearTimeout(refTmr);
-    refTmr = setTimeout(refreshAllHooks, 110);
+    refTmr = setTimeout(refreshAllHooks, 120);
+  }
+
+  function isOwnMutation(mut){
+    var nodes = [];
+    if (mut.addedNodes) for (var a = 0; a < mut.addedNodes.length; a++) nodes.push(mut.addedNodes[a]);
+    if (mut.removedNodes) for (var r = 0; r < mut.removedNodes.length; r++) nodes.push(mut.removedNodes[r]);
+    if (!nodes.length) return false;
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (!n || n.nodeType !== 1) return false;
+      var cls = String(n.className || "");
+      var id  = String(n.id || "");
+      if (cls.indexOf("cg-v468-") === -1 && id.indexOf("cgV468") === -1) return false;
+    }
+    return true;
   }
 
   document.addEventListener("click", function(e){
+    var trg = e.target;
     if (stagePop && stagePop.classList.contains("is-open")) {
-      if (!e.target || !e.target.closest || !e.target.closest("#cgV468StagePop, .cg-v468-chip.is-st")) closeStagePop();
+      if (!trg || !trg.closest || !trg.closest("#cgV468StagePop, .cg-v468-chip.is-st")) closeStagePop();
     }
-    if (e.target && e.target.closest && e.target.closest("#cgWpMultiDock, #cgWorkerProModal, #cgV323ApptModal, #cgV250MiniPinOrb")) {
+    // Eigene Pro-Suite-Klicks loesen KEINEN DOM-Rebuild aus!
+    if (trg && trg.closest && trg.closest(".cg-v468-obar, .cg-v468-wpstrip, .cg-v468-syncbtn, .cg-v468-addrnav, #cgV468StagePop, #cgV468DamageModal, #cgV468SyncModal")) {
+      return;
+    }
+    if (trg && trg.closest && trg.closest("#cgWpMultiDock, #cgWorkerProModal, #cgV323ApptModal, #cgV250MiniPinOrb")) {
       schedRefresh();
     }
   }, { passive: true, capture: true });
@@ -1036,8 +1100,11 @@
 
   try {
     new MutationObserver(function(muts){
+      if (isMutatingDom) return;
       for (var i = 0; i < muts.length; i++) {
-        var t = muts[i].target;
+        var m = muts[i];
+        if (isOwnMutation(m)) continue;
+        var t = m.target;
         if (t && t.closest && t.closest("#cgWpMultiDock, #cgWorkerProModal, #cgV323ApptModal") && !t.closest(".cg-v468-obar, .cg-v468-wpstrip")) {
           schedRefresh();
           break;

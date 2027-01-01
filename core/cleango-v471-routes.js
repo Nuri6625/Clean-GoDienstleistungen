@@ -1,11 +1,13 @@
-/* Clean&Go Berlin - v483 Tourenplan Pro (Sauberer Gesamtstand ohne Altlasten)
-   - Live-Wagenname (z.B. "Renault Traffic") aktualisiert sofort alle Verschiebe-Buttons, WA & PDF
-   - Separate Start-/Endzeit & eigener Speicher-Button pro Wagen + Ungespeichert-Anzeige
-   - 1-6 Wagen (2x2 Raster), Zeitraum & Stoppzeit (ETA), 1 Tour = 1 bluetenweisse PDF-Seite
+/* Clean&Go Berlin - v484 Tourenplan Pro + Vektor-Routen-Skizze (Live & PDF)
+   - Kompakte Kopfzeile + einklappbare Optionen + Live Tages-KPI-Leiste (Wagen, Stopps, km, Umsatz)
+   - Maßstabsoptimierte SVG-Routenskizze mit Strassennamen, Etappen-km/-Min. & Strassen-Kette
+   - Waehlbar im PDF (A4 Querformat & Mobil Hochformat) — jede Tour garantiert auf exakt 1 weissen Seite!
+   - Stopp-Abhaken, Direkt-Anruf, 1-Klick Wagen-Optimierung, Live-Wagennamen & Cloud-Sync
    - DE / TR / EN · Hell & Dunkel · Desktop/Laptop, S26 Ultra/neue iPhones & iPhone 13 Pro */
 (function(){
   "use strict";
-  if (window.__cgV483RoutesInit) return;
+  if (window.__cgV484RoutesInit) return;
+  window.__cgV484RoutesInit    = true;
   window.__cgV483RoutesInit    = true;
   window.__cgV473RoutesBigInit = true;
   window.__cgV472RoutesInit    = true;
@@ -15,26 +17,24 @@
   var DEFAULT_END   = "Potsdamer Stra\u00DFe 37, 14943 Luckenwalde";
   var DEFAULT_WA_NO = "0176 64379293";
 
-  /* ================= 1) I18N (DE / TR / EN) ================= */
+  /* ================= 1) MEHRSPRACHIGKEIT (DE / TR / EN) ================= */
   var I18N = {
     de: {
       openBtn: "\uD83D\uDE90 Tourenplan",
       title: "\uD83D\uDE90 Tourenplan",
-      sub: "Automatische Gebiets-Aufteilung (1\u20134 Wagen, max. 6) \u00B7 ETA & 1-Seiten-PDF",
+      sub: "Kompakt-Planer (1\u20136 Wagen) \u00B7 Live-ETA, Stra\u00DFen-Etappen & 1-Seiten-PDF mit Skizze",
       tabPickup: "\uD83D\uDE90 Abholung",
       tabDelivery: "\uD83D\uDCE6 Lieferung",
+      optsOpen: "\u2699\uFE0F Optionen \u25BE",
+      optsClose: "\u2699\uFE0F Kompakt \u25B4",
       routeNameLbl: "Routenname",
       routeNamePh: "z.B. Montag Abhol-Tour Berlin",
       dayLbl: "Tour-Datum",
       vansLbl: "Fahrzeuge",
       vanOpts: [
         { v: "auto", l: "Auto (1\u20134 Wagen)" },
-        { v: "1", l: "1 Wagen" },
-        { v: "2", l: "2 Wagen" },
-        { v: "3", l: "3 Wagen" },
-        { v: "4", l: "4 Wagen (2 oben / 2 unten)" },
-        { v: "5", l: "5 Wagen (max. 6)" },
-        { v: "6", l: "6 Wagen (max. 6)" }
+        { v: "1", l: "1 Wagen" }, { v: "2", l: "2 Wagen" }, { v: "3", l: "3 Wagen" },
+        { v: "4", l: "4 Wagen (2 oben / 2 unten)" }, { v: "5", l: "5 Wagen (max. 6)" }, { v: "6", l: "6 Wagen (max. 6)" }
       ],
       timeStartLbl: "Zeitraum Start",
       timeEndLbl: "Zeitraum Ende",
@@ -46,27 +46,35 @@
       endPh: DEFAULT_END,
       swapSeBtn: "\u21C4 Start & Ziel tauschen",
       incPinsLbl: "Offene Pin-Entw\u00FCrfe mit Adresse einbeziehen",
-      calcBtn: "\u26A1 Route berechnen",
+      pdfMapLbl: "\uD83D\uDDFA\uFE0F Routen-Skizze & Stra\u00DFenverlauf im PDF anzeigen",
+      calcBtn: "\u26A1 Berechnen",
       saveBtn: "\uD83D\uDCBE Speichern",
       vanSaveBtn: "\uD83D\uDCBE Speichern",
+      vanOptBtn: "\u26A1 Optimieren",
+      vanOptToast: "\u26A1 Wagen-Reihenfolge & Stra\u00DFen optimiert!",
       dirtyBadge: "\u25CF Ungespeichert",
       savedBadge: "\u2713 Gespeichert",
-      pdfAllBtn: "\uD83D\uDCC4 Alle als PDF",
-      waAllBtn: "\uD83D\uDCAC Alle per WhatsApp",
-      togAllOpen: "\u25BC Alle aufklappen",
-      togAllClose: "\u25B2 Alle einklappen",
+      pdfAllBtn: "\uD83D\uDCC4 Alle PDF",
+      waAllBtn: "\uD83D\uDCAC Alle WA",
+      togAllOpen: "\u25BC Alle auf",
+      togAllClose: "\u25B2 Alle zu",
       vanWord: "Wagen",
       driverPh: "Fahrername eingeben...",
       vanTitlePh: "Wagen- / Tour-Name...",
       driverWaPh: "Fahrer-WA (leer = Standard)",
       stopsUnit: "Stopps",
+      doneShort: "erl.",
       mapsBtn: "\uD83D\uDDFA\uFE0F Maps",
-      waBtn: "\uD83D\uDCAC WhatsApp",
+      sketchBtn: "\uD83E\uDDED Skizze",
+      waBtn: "\uD83D\uDCAC WA",
       pdfVanBtn: "\uD83D\uDCC4 PDF",
       addStopBtn: "+ Stopp",
       etaWarn: "\u26A0\uFE0F Tour endet nach dem Zeitlimit \u2013 ggf. +1 Wagen w\u00E4hlen!",
+      sketchTitle: "\uD83E\uDDED Routen-Skizze & Stra\u00DFen-Etappen",
+      sketchLegend: "Norden oben \u00B7 Gr\u00FCn = Start \u00B7 Nummern = Stopps \u00B7 Flagge = Ziel",
+      finalLegLbl: "Anfahrt Ziel",
       editStopTitle: "Stopp bearbeiten",
-      fldCust: "Kunde", fldAddr: "Adresse", fldPhone: "Telefon", fldSlot: "Zeitfenster", fldScope: "Auftrag / Umfang", fldPrice: "Preis",
+      fldCust: "Kunde", fldAddr: "Stra\u00DFe, Hausnr., PLZ & Ort", fldPhone: "Telefon", fldSlot: "Zeitfenster", fldScope: "Auftrag / Umfang", fldPrice: "Preis",
       applyBtn: "\u2705 \u00DCbernehmen", cancelBtn: "Abbrechen", delStopBtn: "\uD83D\uDDD1\uFE0F Entfernen",
       omwBtn: "\uD83D\uDCAC Gleich da",
       omwMsg: "Hallo {name}, Clean&Go Berlin ist in ca. 15\u201320 Minuten bei Ihnen. Bis gleich!",
@@ -78,7 +86,7 @@
       copySameBtn: "\uD83D\uDD01 Als Lieferung (1:1)",
       savedToast: "\u2705 Tourenplan & Fahrzeugnamen gespeichert!",
       copiedToast: "\uD83D\uDCE6 Als Liefer-Tour \u00FCbernommen!",
-      calcedToast: "\u26A1 Touren & Zeitplan berechnet!",
+      calcedToast: "\u26A1 Touren, Stra\u00DFen & Zeitplan berechnet!",
       demoLoadBtn: "\uD83E\uDDEA Test-Termine Mo/Di laden",
       demoClearBtn: "\uD83D\uDDD1\uFE0F Test-Termine entfernen",
       startPresets: [
@@ -94,18 +102,22 @@
       calToday: "Heute",
       pdfDocTitle: "Clean&Go Berlin \u2013 Tourenplan",
       pdfSub: "Inh. Nuri Ispirli \u00B7 Tel. 0176 64179293 \u00B7 WA 0176 87450322",
-      pdfCols: { chk: "OK", no: "#", eta: "ETA", dist: "Bezirk / PLZ", cust: "Kunde", phone: "Telefon", addr: "Adresse", scope: "Auftrag / Preis" },
+      pdfCols: { chk: "OK", no: "#", eta: "ETA / Fahrt", dist: "Bezirk / PLZ", cust: "Kunde", phone: "Telefon", addr: "Stra\u00DFe & Adresse", scope: "Auftrag / Preis" },
       pdfPrint: "\uD83D\uDDA8\uFE0F Drucken / PDF",
       pdfClose: "\u2715 Schlie\u00DFen",
       pdfA4: "\uD83D\uDCC4 A4 Quer",
-      pdfMob: "\uD83D\uDCF1 Mobil Hoch"
+      pdfMob: "\uD83D\uDCF1 Mobil Hoch",
+      pdfMapOn: "\uD83E\uDDED Skizze: EIN",
+      pdfMapOff: "\uD83E\uDDED Skizze: AUS"
     },
     tr: {
       openBtn: "\uD83D\uDE90 Rota Plan\u0131",
       title: "\uD83D\uDE90 Rota Plan\u0131",
-      sub: "Otomatik b\u00F6lge da\u011F\u0131t\u0131m\u0131 (1\u20134 Ara\u00E7, maks. 6) \u00B7 ETA & 1 Sayfa PDF",
+      sub: "Kompakt Planlay\u0131c\u0131 (1\u20136 Ara\u00E7) \u00B7 Canl\u0131 ETA, Sokak Rotalar\u0131 & Krokili 1 Sayfa PDF",
       tabPickup: "\uD83D\uDE90 Al\u0131m",
       tabDelivery: "\uD83D\uDCE6 Teslimat",
+      optsOpen: "\u2699\uFE0F Ayarlar \u25BE",
+      optsClose: "\u2699\uFE0F Kompakt \u25B4",
       routeNameLbl: "Rota Ad\u0131",
       routeNamePh: "\u00D6rn. Pazartesi Berlin Turu",
       dayLbl: "Tur Tarihi",
@@ -125,13 +137,16 @@
       endPh: DEFAULT_END,
       swapSeBtn: "\u21C4 Ba\u015Flang\u0131\u00E7 & Biti\u015F De\u011Fi\u015Ftir",
       incPinsLbl: "Adresli a\u00E7\u0131k Pin taslaklar\u0131n\u0131 dahil et",
-      calcBtn: "\u26A1 Rotay\u0131 Hesapla",
+      pdfMapLbl: "\uD83D\uDDFA\uFE0F PDF i\u00E7inde Rota Krokisi & Sokak Zinciri g\u00F6ster",
+      calcBtn: "\u26A1 Hesapla",
       saveBtn: "\uD83D\uDCBE Kaydet",
       vanSaveBtn: "\uD83D\uDCBE Kaydet",
+      vanOptBtn: "\u26A1 Optimize Et",
+      vanOptToast: "\u26A1 Ara\u00E7 s\u0131ras\u0131 & sokaklar optimize edildi!",
       dirtyBadge: "\u25CF Kaydedilmedi",
       savedBadge: "\u2713 Kaydedildi",
       pdfAllBtn: "\uD83D\uDCC4 T\u00FCm\u00FC PDF",
-      waAllBtn: "\uD83D\uDCAC T\u00FCm\u00FC WhatsApp",
+      waAllBtn: "\uD83D\uDCAC T\u00FCm\u00FC WA",
       togAllOpen: "\u25BC T\u00FCm\u00FCn\u00FC A\u00E7",
       togAllClose: "\u25B2 T\u00FCm\u00FCn\u00FC Kapat",
       vanWord: "Ara\u00E7",
@@ -139,13 +154,18 @@
       vanTitlePh: "Ara\u00E7 / Tur ad\u0131...",
       driverWaPh: "\u015Eof\u00F6r WA (bo\u015F = Standart)",
       stopsUnit: "Durak",
+      doneShort: "tam.",
       mapsBtn: "\uD83D\uDDFA\uFE0F Maps",
-      waBtn: "\uD83D\uDCAC WhatsApp",
+      sketchBtn: "\uD83E\uDDED Kroki",
+      waBtn: "\uD83D\uDCAC WA",
       pdfVanBtn: "\uD83D\uDCC4 PDF",
       addStopBtn: "+ Durak",
       etaWarn: "\u26A0\uFE0F Tur s\u00FCreden uzun \u2013 +1 ara\u00E7 se\u00E7in!",
+      sketchTitle: "\uD83E\uDDED Rota Krokisi & Sokak Etaplar\u0131",
+      sketchLegend: "Kuzey yukar\u0131 \u00B7 Ye\u015Fil = Ba\u015Flang\u0131\u00E7 \u00B7 Numaralar = Duraklar \u00B7 Bayrak = Biti\u015F",
+      finalLegLbl: "Biti\u015Fe Gidi\u015F",
       editStopTitle: "Dura\u011F\u0131 D\u00FCzenle",
-      fldCust: "M\u00FC\u015Fteri", fldAddr: "Adres", fldPhone: "Telefon", fldSlot: "Saat", fldScope: "Sipari\u015F", fldPrice: "Fiyat",
+      fldCust: "M\u00FC\u015Fteri", fldAddr: "Sokak, Kap\u0131 No, PLZ & Semt", fldPhone: "Telefon", fldSlot: "Saat", fldScope: "Sipari\u015F", fldPrice: "Fiyat",
       applyBtn: "\u2705 Uygula", cancelBtn: "\u0130ptal", delStopBtn: "\uD83D\uDDD1\uFE0F Sil",
       omwBtn: "\uD83D\uDCAC Yolday\u0131z",
       omwMsg: "Merhaba {name}, Clean&Go Berlin yakla\u015F\u0131k 15\u201320 dakika i\u00E7inde adresinizde olacakt\u0131r.",
@@ -157,7 +177,7 @@
       copySameBtn: "\uD83D\uDD01 Teslimat (1:1)",
       savedToast: "\u2705 Rota plan\u0131 & ara\u00E7 adlar\u0131 kaydedildi!",
       copiedToast: "\uD83D\uDCE6 Teslimat turuna aktar\u0131ld\u0131!",
-      calcedToast: "\u26A1 Rotalar ve saatler hesapland\u0131!",
+      calcedToast: "\u26A1 Rotalar, sokaklar ve saatler hesapland\u0131!",
       demoLoadBtn: "\uD83E\uDDEA Test Randevular\u0131 Y\u00FCkle",
       demoClearBtn: "\uD83D\uDDD1\uFE0F Testleri Sil",
       startPresets: [
@@ -173,18 +193,22 @@
       calToday: "Bug\u00FCn",
       pdfDocTitle: "Clean&Go Berlin \u2013 Rota Plan\u0131",
       pdfSub: "Inh. Nuri Ispirli \u00B7 Tel. 0176 64179293 \u00B7 WA 0176 87450322",
-      pdfCols: { chk: "OK", no: "#", eta: "Saat", dist: "B\u00F6lge / PLZ", cust: "M\u00FC\u015Fteri", phone: "Telefon", addr: "Adres", scope: "Sipari\u015F / Fiyat" },
+      pdfCols: { chk: "OK", no: "#", eta: "Saat / S\u00FCre", dist: "B\u00F6lge / PLZ", cust: "M\u00FC\u015Fteri", phone: "Telefon", addr: "Sokak & Adres", scope: "Sipari\u015F / Fiyat" },
       pdfPrint: "\uD83D\uDDA8\uFE0F Yazd\u0131r / PDF",
       pdfClose: "\u2715 Kapat",
       pdfA4: "\uD83D\uDCC4 A4 Yatay",
-      pdfMob: "\uD83D\uDCF1 Mobil Dikey"
+      pdfMob: "\uD83D\uDCF1 Mobil Dikey",
+      pdfMapOn: "\uD83E\uDDED Kroki: A\u00C7IK",
+      pdfMapOff: "\uD83E\uDDED Kroki: KAPALI"
     },
     en: {
       openBtn: "\uD83D\uDE90 Route Plan",
       title: "\uD83D\uDE90 Route Plan",
-      sub: "Automatic zone split (1\u20134 vans, max 6) \u00B7 Live ETA & 1-Page-per-Tour PDF",
+      sub: "Compact Planner (1\u20136 vans) \u00B7 Live ETA, Street Legs & 1-Page PDF with Route Sketch",
       tabPickup: "\uD83D\uDE90 Pickup",
       tabDelivery: "\uD83D\uDCE6 Delivery",
+      optsOpen: "\u2699\uFE0F Options \u25BE",
+      optsClose: "\u2699\uFE0F Compact \u25B4",
       routeNameLbl: "Route Name",
       routeNamePh: "e.g. Monday Pickup Berlin",
       dayLbl: "Tour Date",
@@ -204,27 +228,35 @@
       endPh: DEFAULT_END,
       swapSeBtn: "\u21C4 Swap Start & End",
       incPinsLbl: "Include open Pin drafts with address",
-      calcBtn: "\u26A1 Calculate Routes",
+      pdfMapLbl: "\uD83D\uDDFA\uFE0F Include Route Map Sketch & Street Chain in PDF",
+      calcBtn: "\u26A1 Calculate",
       saveBtn: "\uD83D\uDCBE Save",
       vanSaveBtn: "\uD83D\uDCBE Save",
+      vanOptBtn: "\u26A1 Optimize",
+      vanOptToast: "\u26A1 Van stop order & streets optimized!",
       dirtyBadge: "\u25CF Unsaved",
       savedBadge: "\u2713 Saved",
       pdfAllBtn: "\uD83D\uDCC4 All PDF",
-      waAllBtn: "\uD83D\uDCAC All WhatsApp",
-      togAllOpen: "\u25BC Expand All",
-      togAllClose: "\u25B2 Collapse All",
+      waAllBtn: "\uD83D\uDCAC All WA",
+      togAllOpen: "\u25BC Expand all",
+      togAllClose: "\u25B2 Collapse all",
       vanWord: "Van",
       driverPh: "Driver name...",
       vanTitlePh: "Van / Tour name...",
       driverWaPh: "Driver WA (empty = Default)",
       stopsUnit: "Stops",
+      doneShort: "done",
       mapsBtn: "\uD83D\uDDFA\uFE0F Maps",
-      waBtn: "\uD83D\uDCAC WhatsApp",
+      sketchBtn: "\uD83E\uDDED Sketch",
+      waBtn: "\uD83D\uDCAC WA",
       pdfVanBtn: "\uD83D\uDCC4 PDF",
       addStopBtn: "+ Stop",
       etaWarn: "\u26A0\uFE0F Tour exceeds time window \u2013 add +1 van!",
+      sketchTitle: "\uD83E\uDDED Route Map Sketch & Street Legs",
+      sketchLegend: "North up \u00B7 Green = Start \u00B7 Numbers = Stops \u00B7 Flag = End",
+      finalLegLbl: "To Destination",
       editStopTitle: "Edit Stop",
-      fldCust: "Customer", fldAddr: "Address", fldPhone: "Phone", fldSlot: "Time Slot", fldScope: "Order / Scope", fldPrice: "Price",
+      fldCust: "Customer", fldAddr: "Street, No., ZIP & City", fldPhone: "Phone", fldSlot: "Time Slot", fldScope: "Order / Scope", fldPrice: "Price",
       applyBtn: "\u2705 Apply", cancelBtn: "Cancel", delStopBtn: "\uD83D\uDDD1\uFE0F Delete",
       omwBtn: "\uD83D\uDCAC On the way",
       omwMsg: "Hello {name}, Clean&Go Berlin will arrive in approx. 15\u201320 minutes. See you soon!",
@@ -236,7 +268,7 @@
       copySameBtn: "\uD83D\uDD01 Copy Delivery (1:1)",
       savedToast: "\u2705 Route plan & vehicle names saved!",
       copiedToast: "\uD83D\uDCE6 Copied to Delivery!",
-      calcedToast: "\u26A1 Routes & ETAs calculated!",
+      calcedToast: "\u26A1 Routes, streets & ETAs calculated!",
       demoLoadBtn: "\uD83E\uDDEA Load Mon/Tue Test Data",
       demoClearBtn: "\uD83D\uDDD1\uFE0F Remove Test Data",
       startPresets: [
@@ -252,11 +284,13 @@
       calToday: "Today",
       pdfDocTitle: "Clean&Go Berlin \u2013 Route Plan",
       pdfSub: "Inh. Nuri Ispirli \u00B7 Tel. 0176 64179293 \u00B7 WA 0176 87450322",
-      pdfCols: { chk: "OK", no: "#", eta: "ETA", dist: "District / ZIP", cust: "Customer", phone: "Phone", addr: "Address", scope: "Order / Price" },
+      pdfCols: { chk: "OK", no: "#", eta: "ETA / Leg", dist: "District / ZIP", cust: "Customer", phone: "Phone", addr: "Street & Address", scope: "Order / Price" },
       pdfPrint: "\uD83D\uDDA8\uFE0F Print / PDF",
       pdfClose: "\u2715 Close",
       pdfA4: "\uD83D\uDCC4 A4 Landscape",
-      pdfMob: "\uD83D\uDCF1 Mobile Portrait"
+      pdfMob: "\uD83D\uDCF1 Mobile Portrait",
+      pdfMapOn: "\uD83E\uDDED Sketch: ON",
+      pdfMapOff: "\uD83E\uDDED Sketch: OFF"
     }
   };
 
@@ -286,7 +320,7 @@
     box.__tmr = setTimeout(function(){ box.classList.remove("is-on"); }, 3000);
   }
 
-  /* ================= 2) BERLIN GEO-ENGINE & K-WAGEN-CLUSTERING (1..6) ================= */
+  /* ================= 2) BERLIN GEO-ENGINE, STRASSEN-FORMAT & K-WAGEN-CLUSTERING ================= */
   var ZIP3_GEO = {
     "101": { n: "Mitte", lat: 52.5200, lon: 13.4050 }, "102": { n: "Friedrichshain", lat: 52.5158, lon: 13.4543 },
     "103": { n: "Lichtenberg", lat: 52.5130, lon: 13.4995 }, "104": { n: "Prenzlauer Berg", lat: 52.5388, lon: 13.4244 },
@@ -317,11 +351,36 @@
     [/potsdam/i, "Potsdam", 52.3906, 13.0645], [/teltow/i, "Teltow", 52.3980, 13.2620]
   ];
 
+  function extractStreet(addr){
+    var s = String(addr || "").trim();
+    if (!s) return "\u2014";
+    var part = s.split(",")[0].replace(/\b\d{5}\b.*$/, "").trim();
+    return part || s;
+  }
+  function extractStreetShort(addr){
+    var st = extractStreet(addr)
+      .replace(/stra\u00DFe/gi, "str.")
+      .replace(/strasse/gi, "str.")
+      .replace(/Landstr\./gi, "Landstr.")
+      .replace(/\s+/g, " ").trim();
+    return st.length > 22 ? (st.slice(0, 21) + "\u2026") : st;
+  }
+  function extractRestAddr(addr){
+    var s = String(addr || "").trim(), idx = s.indexOf(",");
+    return idx >= 0 ? s.slice(idx + 1).trim() : "";
+  }
+
   function geoFromAddress(addr){
     var s = String(addr || "").trim(), m = s.match(/\b(\d{5})\b/);
     if (m && ZIP3_GEO[m[1].slice(0, 3)]) {
       var hit = ZIP3_GEO[m[1].slice(0, 3)], sub = parseInt(m[1].slice(3), 10) || 0;
-      return { zip: m[1], district: hit.n, lat: hit.lat + ((sub % 10) - 4.5) * 0.0020, lon: hit.lon + (Math.floor(sub / 10) - 4.5) * 0.0028 };
+      // Deterministischer feiner Strassen-Offset, damit 2 Kunden in gleicher PLZ auf der Skizze nicht uebereinanderliegen
+      var h = 0; for (var j = 0; j < s.length; j++) h = ((h << 5) - h + s.charCodeAt(j)) | 0;
+      return {
+        zip: m[1], district: hit.n,
+        lat: hit.lat + ((sub % 10) - 4.5) * 0.0022 + ((Math.abs(h) % 9) - 4) * 0.0014,
+        lon: hit.lon + (Math.floor(sub / 10) - 4.5) * 0.0030 + ((Math.abs(h >> 4) % 9) - 4) * 0.0020
+      };
     }
     for (var i = 0; i < NAME_GEO.length; i++) if (NAME_GEO[i][0].test(s)) return { zip: m ? m[1] : "", district: NAME_GEO[i][1], lat: NAME_GEO[i][2], lon: NAME_GEO[i][3] };
     return { zip: m ? m[1] : "", district: "Berlin", lat: 52.5050, lon: 13.3900 };
@@ -329,6 +388,7 @@
   function distKm(a, b){ var dLat = (a[0] - b[0]) * 111.0, dLon = (a[1] - b[1]) * 67.6; return Math.sqrt(dLat * dLat + dLon * dLon); }
   function roadKm(a, b){ return distKm(a, b) * 1.26; }
   function travelMins(km){ return km <= 14 ? Math.max(4, Math.round((km / 24) * 60)) : Math.round((14 / 24) * 60 + ((km - 14) / 58) * 60); }
+  function fmtKm(km){ return km < 10 ? km.toFixed(1).replace(".", ",") : String(Math.round(km)); }
 
   function optimizeVanStops(stops, startCoord, endCoord){
     if (stops.length <= 1) return stops.slice();
@@ -414,7 +474,7 @@
     return groups;
   }
 
-  /* ================= 3) ZEITRAUM, ETA, UMSATZ & SPEICHER ================= */
+  /* ================= 3) ZEITRAUM, DETAILLIERTE ETAPPEN (KM/MIN) & SPEICHER ================= */
   function parseTimeMin(hm){ var m = String(hm || "08:30").match(/(\d{1,2}):(\d{2})/); return m ? Math.min(1439, Math.max(0, parseInt(m[1], 10) * 60 + parseInt(m[2], 10))) : 510; }
   function fmtTimeMin(totalMin){ var m = ((Math.round(totalMin) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
   function parseEuro(priceStr){ var n = parseFloat(String(priceStr || "").replace(/[^\d,.-]/g, "").replace(/\.(?=\d{3})/g, "").replace(",", ".")); return isNaN(n) ? 0 : n; }
@@ -427,14 +487,8 @@
     else if (d.indexOf("0") === 0) d = "49" + d.slice(1);
     return d;
   }
-  function vanDisplayName(van, idx){
-    var t = van && van.title ? String(van.title).trim() : "";
-    return t || (T().vanWord + " " + (idx + 1));
-  }
-  function vanMoveLabel(van, idx){
-    var full = vanDisplayName(van, idx);
-    return full.length > 15 ? (full.slice(0, 14) + "\u2026") : full;
-  }
+  function vanDisplayName(van, idx){ var t = van && van.title ? String(van.title).trim() : ""; return t || (T().vanWord + " " + (idx + 1)); }
+  function vanMoveLabel(van, idx){ var full = vanDisplayName(van, idx); return full.length > 15 ? (full.slice(0, 14) + "\u2026") : full; }
 
   function computeVanSchedule(van, state){
     var startMin = parseTimeMin((van && van.timeStart) || state.timeStart || "08:30");
@@ -442,33 +496,234 @@
     var stopMin  = Math.max(1, Math.min(90, parseInt(state.stopMin, 10) || 8));
     var sStr = cleanAddr(van.startAddr || state.startAddr);
     var eStr = cleanAddr(van.endAddr   || state.endAddr) || DEFAULT_END;
-    var sCoord = sStr ? [geoFromAddress(sStr).lat, geoFromAddress(sStr).lon] : null;
-    var eCoord = [geoFromAddress(eStr).lat, geoFromAddress(eStr).lon];
+    var sGeo = sStr ? geoFromAddress(sStr) : null;
+    var eGeo = geoFromAddress(eStr);
+    var sCoord = sGeo ? [sGeo.lat, sGeo.lon] : null;
+    var eCoord = [eGeo.lat, eGeo.lon];
 
-    var curMin = startMin, totalKm = 0, totalEuro = 0, stopEtas = [];
+    var curMin = startMin, totalKm = 0, totalEuro = 0, doneCount = 0, stopEtas = [];
     for (var i = 0; i < van.stops.length; i++) {
-      var st = van.stops[i], pt = [st.lat, st.lon];
-      if (i === 0) { if (sCoord) { var k0 = roadKm(sCoord, pt); totalKm += k0; curMin += travelMins(k0); } }
-      else { var ki = roadKm([van.stops[i - 1].lat, van.stops[i - 1].lon], pt); totalKm += ki; curMin += travelMins(ki); }
+      var st = van.stops[i], pt = [st.lat, st.lon], legKm = 0, legMin = 0;
+      if (i === 0) {
+        if (sCoord) { legKm = roadKm(sCoord, pt); legMin = travelMins(legKm); totalKm += legKm; curMin += legMin; }
+      } else {
+        legKm = roadKm([van.stops[i - 1].lat, van.stops[i - 1].lon], pt);
+        legMin = travelMins(legKm);
+        totalKm += legKm; curMin += legMin;
+      }
       var arrMin = curMin, depMin = arrMin + stopMin;
       curMin = depMin;
-      stopEtas.push({ arr: fmtTimeMin(arrMin), dep: fmtTimeMin(depMin) });
+      if (st.done) doneCount++;
+      stopEtas.push({ arr: fmtTimeMin(arrMin), dep: fmtTimeMin(depMin), legKm: legKm, legMin: legMin });
       totalEuro += parseEuro(st.price);
     }
-    var endArrMin = curMin;
+
+    var endArrMin = curMin, endLegKm = 0, endLegMin = 0;
     if (van.stops.length) {
-      var kEnd = roadKm([van.stops[van.stops.length - 1].lat, van.stops[van.stops.length - 1].lon], eCoord);
-      totalKm += kEnd; endArrMin = curMin + travelMins(kEnd);
+      endLegKm = roadKm([van.stops[van.stops.length - 1].lat, van.stops[van.stops.length - 1].lon], eCoord);
+      endLegMin = travelMins(endLegKm);
+      totalKm += endLegKm; endArrMin = curMin + endLegMin;
     }
+
     return {
-      km: Math.round(totalKm), euro: totalEuro, startTime: fmtTimeMin(startMin), endTime: fmtTimeMin(endArrMin),
-      overLimit: van.stops.length > 0 && endArrMin > limitMin, stopEtas: stopEtas,
-      effectiveStart: sStr || (van.stops.length ? (van.stops[0].address + " (1. Stopp)") : "\u2014"), effectiveEnd: eStr
+      km: Math.round(totalKm), euro: totalEuro, doneCount: doneCount,
+      startTime: fmtTimeMin(startMin), endTime: fmtTimeMin(endArrMin),
+      overLimit: van.stops.length > 0 && endArrMin > limitMin,
+      stopEtas: stopEtas, endLegKm: endLegKm, endLegMin: endLegMin,
+      startCoord: sCoord, endCoord: eCoord,
+      hasCustomStart: !!sStr,
+      effectiveStart: sStr || (van.stops.length ? (van.stops[0].address + " (1. Stopp)") : "\u2014"),
+      effectiveEnd: eStr
     };
   }
 
+  /* ================= 4) VEKTOR-ROUTEN-SKIZZE (SVG) + STRASSEN-ETAPPEN-KETTE =================
+     - Intelligente Anti-Quetsch-Projektion: Berlin-Stopps nutzen 78% der Karte voll aus;
+       ein weiter suedlicher Depot-Punkt (z.B. Luckenwalde) wird sauber im Sued-Streifen angebunden!
+     - Kollisionsvermeidung fuer Strassen-Labels + Nordpfeil + Distanz/Fahrzeit pro Etappe
+     - Identisch gestochen scharf in der Live-Vorschau UND im weissen A4-/Mobil-PDF! */
+  var VAN_COLORS = ["#0e7490", "#7c3aed", "#d97706", "#16a34a", "#db2777", "#2563eb"];
+
+  function buildRouteSketchBlock(van, idx, state, forPrint){
+    var tr = T(), sch = computeVanSchedule(van, state);
+    if (!van.stops.length) return "";
+    var accent = VAN_COLORS[idx % VAN_COLORS.length];
+    var W = forPrint ? 760 : 620, H = forPrint ? 218 : 206;
+
+    // 1) Berlin-Cluster-Punkte bestimmen (alle Stopps + ggf. Start/Ziel falls innerhalb ~22 km vom Cluster)
+    var avgLat = van.stops.reduce(function(s, x){ return s + x.lat; }, 0) / van.stops.length;
+    var avgLon = van.stops.reduce(function(s, x){ return s + x.lon; }, 0) / van.stops.length;
+    var clusterCenter = [avgLat, avgLon];
+
+    var startFar = !!(sch.hasCustomStart && sch.startCoord && distKm(sch.startCoord, clusterCenter) > 22);
+    var endFar   = !!(sch.endCoord && distKm(sch.endCoord, clusterCenter) > 22);
+
+    var innerPts = van.stops.map(function(s){ return [s.lat, s.lon]; });
+    if (sch.hasCustomStart && sch.startCoord && !startFar) innerPts.push(sch.startCoord);
+    if (sch.endCoord && !endFar) innerPts.push(sch.endCoord);
+
+    var minLat = 99, maxLat = -99, minLon = 99, maxLon = -99;
+    innerPts.forEach(function(p){
+      if (p[0] < minLat) minLat = p[0]; if (p[0] > maxLat) maxLat = p[0];
+      if (p[1] < minLon) minLon = p[1]; if (p[1] > maxLon) maxLon = p[1];
+    });
+    if (maxLat - minLat < 0.025) { var mLat = (minLat + maxLat) / 2; minLat = mLat - 0.014; maxLat = mLat + 0.014; }
+    if (maxLon - minLon < 0.040) { var mLon = (minLon + maxLon) / 2; minLon = mLon - 0.022; maxLon = mLon + 0.022; }
+
+    var padL = 78, padR = 78, padT = 26, padB = (startFar || endFar) ? 58 : 28;
+    var drawW = W - padL - padR, drawH = H - padT - padB;
+
+    function projInner(lat, lon){
+      var x = padL + ((lon - minLon) / (maxLon - minLon)) * drawW;
+      var y = padT + ((maxLat - lat) / (maxLat - minLat)) * drawH;
+      return [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
+    }
+
+    // Alle Knoten aufbauen (Start -> Stopp 1..N -> Ziel)
+    var nodes = [];
+    if (sch.hasCustomStart && sch.startCoord) {
+      var sp = startFar ? [padL + 36, H - 22] : projInner(sch.startCoord[0], sch.startCoord[1]);
+      nodes.push({ kind: "start", num: "S", x: sp[0], y: sp[1], street: extractStreetShort(sch.effectiveStart), sub: tr.startTag, isFar: startFar });
+    }
+    van.stops.forEach(function(st, i){
+      var pt = projInner(st.lat, st.lon);
+      nodes.push({ kind: "stop", num: String(i + 1), x: pt[0], y: pt[1], street: extractStreetShort(st.address), sub: st.zip || st.district || "", eta: sch.stopEtas[i].arr, legKm: sch.stopEtas[i].legKm, legMin: sch.stopEtas[i].legMin, done: !!st.done });
+    });
+    if (sch.endCoord) {
+      var sameAsStart = sch.hasCustomStart && cleanAddr(sch.effectiveStart).toLowerCase() === cleanAddr(sch.effectiveEnd).toLowerCase();
+      var ep = endFar ? [sameAsStart ? (W - padR - 36) : (W * 0.56), H - 22] : projInner(sch.endCoord[0], sch.endCoord[1]);
+      nodes.push({ kind: "end", num: "Z", x: ep[0], y: ep[1], street: extractStreetShort(sch.effectiveEnd), sub: tr.endTag, legKm: sch.endLegKm, legMin: sch.endLegMin, isFar: endFar });
+    }
+
+    // Feine Kollisions-Entzerrung, falls 2 Stopps fast am selben Pixel sitzen
+    for (var pass = 0; pass < 6; pass++) {
+      for (var a = 0; a < nodes.length; a++) {
+        for (var b = a + 1; b < nodes.length; b++) {
+          if (nodes[a].isFar || nodes[b].isFar) continue;
+          var dx = nodes[b].x - nodes[a].x, dy = nodes[b].y - nodes[a].y, d = Math.sqrt(dx * dx + dy * dy);
+          if (d < 34) {
+            var push = (34 - d) * 0.55;
+            var ang = d < 0.5 ? (a * 1.1 + b * 0.7) : Math.atan2(dy, dx);
+            nodes[a].x = Math.max(padL - 20, Math.min(W - padR + 20, nodes[a].x - Math.cos(ang) * push));
+            nodes[a].y = Math.max(padT, Math.min(H - padB, nodes[a].y - Math.sin(ang) * push));
+            nodes[b].x = Math.max(padL - 20, Math.min(W - padR + 20, nodes[b].x + Math.cos(ang) * push));
+            nodes[b].y = Math.max(padT, Math.min(H - padB, nodes[b].y + Math.sin(ang) * push));
+          }
+        }
+      }
+    }
+
+    // SVG-Grid, Kompass & Sued-Trennlinie (falls Luckenwalde weit suedlich)
+    var gridSvg = "";
+    for (var gx = 1; gx <= 5; gx++) {
+      var xLine = Math.round((W / 6) * gx);
+      gridSvg += '<line x1="' + xLine + '" y1="8" x2="' + xLine + '" y2="' + (H - 8) + '" stroke="#e2e8f0" stroke-width="0.8" stroke-dasharray="3,4"/>';
+    }
+    for (var gy = 1; gy <= 3; gy++) {
+      var yLine = Math.round((H / 4) * gy);
+      gridSvg += '<line x1="8" y1="' + yLine + '" x2="' + (W - 8) + '" y2="' + yLine + '" stroke="#e2e8f0" stroke-width="0.8" stroke-dasharray="3,4"/>';
+    }
+    if (startFar || endFar) {
+      gridSvg += '<line x1="12" y1="' + (H - 44) + '" x2="' + (W - 12) + '" y2="' + (H - 44) + '" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="6,4"/>' +
+                 '<text x="16" y="' + (H - 48) + '" fill="#64748b" font-size="8.5" font-weight="800">BERLIN</text>' +
+                 '<text x="16" y="' + (H - 31) + '" fill="#64748b" font-size="8.5" font-weight="800">B101 / A115 \u2192 UMLAND</text>';
+    }
+
+    // Verbindungslinien mit Pfeil & Etappen-km
+    var midId = "cgArr" + idx + (forPrint ? "p" : "l");
+    var edgesSvg = "";
+    for (var e = 0; e < nodes.length - 1; e++) {
+      var n1 = nodes[e], n2 = nodes[e + 1];
+      var isDashed = n1.isFar || n2.isFar;
+      var mx = (n1.x + n2.x) / 2, my = (n1.y + n2.y) / 2;
+      // Leichte Kurve fuer bessere Lesbarkeit bei Hin- und Rueckwegen
+      var cDx = n2.x - n1.x, cDy = n2.y - n1.y, len = Math.sqrt(cDx * cDx + cDy * cDy) || 1;
+      var curve = isDashed ? 16 : (len > 90 ? 10 : 5);
+      var cx = mx - (cDy / len) * curve, cy = my + (cDx / len) * curve;
+
+      edgesSvg += '<path d="M ' + n1.x.toFixed(1) + ' ' + n1.y.toFixed(1) + ' Q ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + n2.x.toFixed(1) + ' ' + n2.y.toFixed(1) + '" fill="none" stroke="' + (isDashed ? "#64748b" : accent) + '" stroke-width="' + (isDashed ? "1.8" : "2.4") + '"' + (isDashed ? ' stroke-dasharray="5,4"' : '') + ' marker-end="url(#' + midId + ')" opacity="0.88"/>';
+
+      if (n2.legKm && n2.legKm >= 0.4 && len > 46) {
+        var lblTxt = fmtKm(n2.legKm) + " km";
+        var lx = (mx + cx) / 2, ly = (my + cy) / 2;
+        edgesSvg += '<g transform="translate(' + lx.toFixed(1) + ',' + ly.toFixed(1) + ')"><rect x="-18" y="-7.5" width="36" height="14" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/><text x="0" y="2.8" text-anchor="middle" fill="#334155" font-size="8.2" font-weight="800">' + esc(lblTxt) + '</text></g>';
+      }
+    }
+
+    // Knoten + kollisionsarme Strassen-Labels
+    var nodesSvg = "";
+    var placedBoxes = [];
+    nodes.forEach(function(nd, ni){
+      var fill = nd.kind === "start" ? "#16a34a" : (nd.kind === "end" ? "#0f172a" : (nd.done ? "#16a34a" : accent));
+      var r = nd.kind === "stop" ? 10.5 : 10;
+      nodesSvg += '<circle cx="' + nd.x.toFixed(1) + '" cy="' + nd.y.toFixed(1) + '" r="' + r + '" fill="' + fill + '" stroke="#ffffff" stroke-width="2"/>';
+      nodesSvg += '<text x="' + nd.x.toFixed(1) + '" y="' + (nd.y + 3.6).toFixed(1) + '" text-anchor="middle" fill="#ffffff" font-size="9.6" font-weight="900">' + esc(nd.kind === "end" ? "\u2691" : nd.num) + '</text>';
+
+      // Label-Position testen (rechts, links, oben, unten) -> keine Ueberlappung!
+      var lblW = Math.min(124, Math.max(66, nd.street.length * 5.2 + 12));
+      var lblH = 22;
+      var cands = nd.isFar
+        ? [[nd.x + 14, nd.y - 10], [nd.x - lblW - 14, nd.y - 10]]
+        : [[nd.x + 14, nd.y - 11], [nd.x - lblW - 14, nd.y - 11], [nd.x - lblW / 2, nd.y - 34], [nd.x - lblW / 2, nd.y + 14]];
+      var best = cands[0], bestPen = 1e9;
+      for (var c = 0; c < cands.length; c++) {
+        var bx = Math.max(6, Math.min(W - lblW - 6, cands[c][0]));
+        var by = Math.max(6, Math.min(H - lblH - 5, cands[c][1]));
+        var pen = 0;
+        for (var pb = 0; pb < placedBoxes.length; pb++) {
+          var o = placedBoxes[pb];
+          if (bx < o.x + o.w + 3 && bx + lblW + 3 > o.x && by < o.y + o.h + 2 && by + lblH + 2 > o.y) pen += 100;
+        }
+        for (var on = 0; on < nodes.length; on++) {
+          if (on === ni) continue;
+          if (nodes[on].x > bx - 10 && nodes[on].x < bx + lblW + 10 && nodes[on].y > by - 10 && nodes[on].y < by + lblH + 10) pen += 50;
+        }
+        if (pen < bestPen) { bestPen = pen; best = [bx, by]; }
+      }
+      placedBoxes.push({ x: best[0], y: best[1], w: lblW, h: lblH });
+
+      var subLine = (nd.eta ? (nd.eta + (nd.sub ? (" \u00B7 " + nd.sub) : "")) : nd.sub);
+      nodesSvg +=
+        '<g transform="translate(' + best[0].toFixed(1) + ',' + best[1].toFixed(1) + ')">' +
+          '<rect x="0" y="0" width="' + lblW.toFixed(0) + '" height="' + lblH + '" rx="5" fill="rgba(255,255,255,0.95)" stroke="' + (nd.kind === "stop" ? "#cbd5e1" : fill) + '" stroke-width="0.9"/>' +
+          '<text x="5" y="9.5" fill="#0f172a" font-size="8.4" font-weight="800">' + esc(nd.street) + '</text>' +
+          '<text x="5" y="18.2" fill="#475569" font-size="7.4" font-weight="700">' + esc(subLine) + '</text>' +
+        '</g>';
+    });
+
+    // Kompass oben rechts
+    var compassSvg = '<g transform="translate(' + (W - 22) + ',20)"><circle cx="0" cy="0" r="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/><text x="0" y="-2" text-anchor="middle" fill="#0e7490" font-size="7.5" font-weight="900">N</text><path d="M 0 6 L 0 0 M -2.5 2.5 L 0 0 L 2.5 2.5" stroke="#0e7490" stroke-width="1.3" fill="none"/></g>';
+
+    var svgHtml =
+      '<svg class="cg-v484-svg" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Routen-Skizze">' +
+        '<defs><marker id="' + midId + '" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="' + accent + '"/></marker></defs>' +
+        '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>' +
+        gridSvg + edgesSvg + nodesSvg + compassSvg +
+      '</svg>';
+
+    // Strassen- & Etappen-Kette direkt unter der Skizze (100% voll lesbar auf A4 & Handy!)
+    var chainParts = [];
+    if (sch.hasCustomStart) {
+      chainParts.push('<span class="cg-v484-leg is-st"><b>S</b> ' + esc(extractStreet(sch.effectiveStart)) + '</span>');
+    }
+    van.stops.forEach(function(st, i){
+      var eta = sch.stopEtas[i];
+      var legMeta = eta.legKm > 0.3 ? (' <small>(+' + fmtKm(eta.legKm) + ' km \u00B7 ' + eta.legMin + 'm)</small>') : '';
+      chainParts.push('<span class="cg-v484-leg"><b>' + (i + 1) + '</b> ' + esc(extractStreet(st.address)) + (st.zip ? (' <em>' + esc(st.zip) + '</em>') : '') + legMeta + '</span>');
+    });
+    var endMeta = sch.endLegKm > 0.3 ? (' <small>(+' + fmtKm(sch.endLegKm) + ' km \u00B7 ' + sch.endLegMin + 'm)</small>') : '';
+    chainParts.push('<span class="cg-v484-leg is-end"><b>\uD83C\uDFC1</b> ' + esc(extractStreet(sch.effectiveEnd)) + endMeta + '</span>');
+
+    return '<div class="cg-v484-sketchbox">' +
+      '<div class="cg-v484-skhd"><strong>' + esc(tr.sketchTitle) + '</strong><span>' + esc(tr.sketchLegend) + '</span></div>' +
+      svgHtml +
+      '<div class="cg-v484-chain">' + chainParts.join('<i class="cg-v484-arr">\u2192</i>') + '</div>' +
+    '</div>';
+  }
+
+  /* ================= 5) SPEICHER & TERMINE ================= */
   function readStore(){
-    var def = { startAddr: "", endAddr: DEFAULT_END, vanMode: "auto", timeStart: "08:30", timeEnd: "17:00", stopMin: 8, waNumber: DEFAULT_WA_NO, vanNames: [], drivers: [], driverPhones: [], routes: [] };
+    var def = { startAddr: "", endAddr: DEFAULT_END, vanMode: "auto", timeStart: "08:30", timeEnd: "17:00", stopMin: 8, waNumber: DEFAULT_WA_NO, includePdfMap: true, vanNames: [], drivers: [], driverPhones: [], routes: [] };
     try {
       var raw = localStorage.getItem(STORE_KEY);
       if (!raw) return def;
@@ -477,7 +732,7 @@
       return {
         startAddr: o.startAddr || "", endAddr: o.endAddr || DEFAULT_END, vanMode: o.vanMode || "auto",
         timeStart: o.timeStart || "08:30", timeEnd: o.timeEnd || "17:00", stopMin: parseInt(o.stopMin, 10) || 8,
-        waNumber: o.waNumber || DEFAULT_WA_NO,
+        waNumber: o.waNumber || DEFAULT_WA_NO, includePdfMap: o.includePdfMap !== false,
         vanNames: Array.isArray(o.vanNames) ? o.vanNames : [],
         drivers: Array.isArray(o.drivers) ? o.drivers : [],
         driverPhones: Array.isArray(o.driverPhones) ? o.driverPhones : [],
@@ -520,7 +775,7 @@
         var addr = cleanAddr(s.address || s.addr || s.customerAddress || (s.order && s.order.address) || "");
         if (!addr) continue;
         var g = geoFromAddress(addr);
-        out.push({ id: "pin_" + (s.id || i), customer: String(s.name || s.customerName || ("Pin #" + (i + 1))).trim(), phone: String(s.phone || s.whatsapp || "").trim(), address: addr, slot: "", scope: String(s.scopeText || s.service || "Pin").trim(), price: String(s.priceStr || "").trim(), zip: g.zip, district: g.district, lat: g.lat, lon: g.lon });
+        out.push({ id: "pin_" + (s.id || i), customer: String(s.name || s.customerName || ("Pin #" + (i + 1))).trim(), phone: String(s.phone || s.whatsapp || "").trim(), address: addr, slot: "", scope: String(s.scopeText || s.service || "Pin").trim(), price: String(s.priceStr || "").trim(), done: false, zip: g.zip, district: g.district, lat: g.lat, lon: g.lon });
       }
     } catch (_) {}
     return out;
@@ -533,7 +788,7 @@
       var addr = cleanAddr(a.address); if (!addr) continue;
       var g = geoFromAddress(addr), sig = (String(a.customer || "") + "|" + addr).toLowerCase();
       if (seen[sig]) continue; seen[sig] = true;
-      out.push({ id: String(a.id || ("ap_" + i)), customer: String(a.customer || "Kunde").trim(), phone: String(a.phone || a.whatsapp || "").trim(), address: addr, slot: String(a.slot || "").trim(), scope: [a.apptType, a.scopeText].filter(Boolean).join(" \u00B7 "), price: String(a.priceStr || "").trim(), zip: g.zip, district: g.district, lat: g.lat, lon: g.lon });
+      out.push({ id: String(a.id || ("ap_" + i)), customer: String(a.customer || "Kunde").trim(), phone: String(a.phone || a.whatsapp || "").trim(), address: addr, slot: String(a.slot || "").trim(), scope: [a.apptType, a.scopeText].filter(Boolean).join(" \u00B7 "), price: String(a.priceStr || "").trim(), done: !!a.done, zip: g.zip, district: g.district, lat: g.lat, lon: g.lon });
     }
     if (includePins) readPinDraftStops().forEach(function(p){ var ps = (p.customer + "|" + p.address).toLowerCase(); if (!seen[ps]) { seen[ps] = true; out.push(p); } });
     return out;
@@ -547,7 +802,7 @@
     return map;
   }
 
-  /* ================= 4) MAPS, WHATSAPP & 1-SEITEN-PDF ================= */
+  /* ================= 6) MAPS, WHATSAPP & BLUETENWEISSES 1-SEITEN-PDF MIT SKIZZE ================= */
   function formatFullAddr(a){ var s = cleanAddr(a); return !s ? "" : (/berlin|luckenwalde|potsdam|teltow|\b\d{5}\b/i.test(s) ? s : (s + ", Berlin")); }
   function buildMapsUrl(van, state){
     if (!van.stops.length) return "";
@@ -579,11 +834,12 @@
     ];
     for (var i = 0; i < van.stops.length; i++) {
       var st = van.stops[i], eta = sch.stopEtas[i];
-      lines.push((i + 1) + ". [" + eta.arr + "] *" + st.customer + "*" + (st.slot ? (" (" + st.slot + ")") : ""));
+      var leg = eta.legKm > 0.3 ? (" (+" + fmtKm(eta.legKm) + " km / " + eta.legMin + "m)") : "";
+      lines.push((i + 1) + ". [" + eta.arr + "] *" + extractStreet(st.address) + "*" + leg + " \u2013 " + st.customer);
       lines.push("   " + st.address + (st.phone ? (" \u00B7 Tel: " + st.phone) : ""));
-      if (st.scope || st.price) lines.push("   " + [st.scope, st.price].filter(Boolean).join(" \u00B7 "));
+      if (st.scope || st.price) lines.push("   " + [st.slot, st.scope, st.price].filter(Boolean).join(" \u00B7 "));
     }
-    lines.push("", "\uD83C\uDFC1 " + tr.endTag + ": " + sch.effectiveEnd, "Maps: " + buildMapsUrl(van, state));
+    lines.push("", "\uD83C\uDFC1 " + tr.endTag + ": " + sch.effectiveEnd + (sch.endLegKm > 0.3 ? (" (+" + fmtKm(sch.endLegKm) + " km / " + sch.endLegMin + "m)") : ""), "Maps: " + buildMapsUrl(van, state));
     return lines.join("\n");
   }
   function sendVanWhatsApp(van, idx, state){
@@ -604,7 +860,7 @@
     if (!dlg) {
       dlg = document.createElement("dialog");
       dlg.id = "cgV472PdfDlg";
-      dlg.style.cssText = "padding:0;border:none;border-radius:12px;width:min(96vw,1240px);height:min(92vh,860px);max-width:none;max-height:none;background:#ffffff;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)";
+      dlg.style.cssText = "padding:0;border:none;border-radius:12px;width:min(96vw,1240px);height:min(92vh,880px);max-width:none;max-height:none;background:#ffffff;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)";
       dlg.innerHTML = '<iframe id="cgV472PdfFrame" style="width:100%;height:100%;border:0;display:block;background:#fff"></iframe>';
       document.body.appendChild(dlg);
       window.addEventListener("message", function(ev){ if (ev && ev.data === "cg_v472_close_pdf") { try { if (dlg.open) dlg.close(); } catch (_) {} dlg.removeAttribute("open"); } });
@@ -620,46 +876,115 @@
     for (var i = 0; i < state.vans.length; i++) if ((onlyIdx === null || onlyIdx === i) && state.vans[i].stops.length) list.push({ van: state.vans[i], idx: i });
     if (!list.length) return;
 
+    var initMapOn = state.includePdfMap !== false;
+
     var sheetsHtml = list.map(function(entry, sIdx){
       var v = entry.van, sch = computeVanSchedule(v, state), title = vanDisplayName(v, entry.idx), dists = [];
       v.stops.forEach(function(s){ if (s.district && dists.indexOf(s.district) === -1) dists.push(s.district); });
-      var denseCls = v.stops.length >= 16 ? " is-xdense" : (v.stops.length >= 10 ? " is-dense" : "");
+      var denseCls = v.stops.length >= 14 ? " is-xdense" : (v.stops.length >= 8 ? " is-dense" : "");
       var rows = v.stops.map(function(st, i){
         var eta = sch.stopEtas[i];
-        return '<tr><td data-mlbl="' + esc(tr.pdfCols.chk) + '"><span class="chk-box"></span></td><td data-mlbl="' + esc(tr.pdfCols.no) + '"><b>' + (i + 1) + '</b></td><td data-mlbl="' + esc(tr.pdfCols.eta) + '"><b>' + esc(eta.arr) + '</b>' + (st.slot ? ('<br><small>' + esc(st.slot) + '</small>') : '') + '</td><td data-mlbl="' + esc(tr.pdfCols.dist) + '"><span class="dpill">' + esc(st.district + (st.zip ? (' \u00B7 ' + st.zip) : '')) + '</span></td><td data-mlbl="' + esc(tr.pdfCols.cust) + '"><b>' + esc(st.customer) + '</b></td><td data-mlbl="' + esc(tr.pdfCols.phone) + '">' + esc(st.phone || "\u2014") + '</td><td data-mlbl="' + esc(tr.pdfCols.addr) + '">' + esc(st.address) + '</td><td data-mlbl="' + esc(tr.pdfCols.scope) + '">' + esc([st.scope, st.price].filter(Boolean).join(" \u00B7 ") || "\u2014") + '</td></tr>';
+        var legTxt = eta.legKm > 0.3 ? ('<br><small class="leg-t">+' + fmtKm(eta.legKm) + ' km \u00B7 ' + eta.legMin + 'm</small>') : '';
+        var str = extractStreet(st.address), rest = extractRestAddr(st.address);
+        return '<tr>' +
+          '<td data-mlbl="' + esc(tr.pdfCols.chk) + '"><span class="chk-box' + (st.done ? ' is-dn' : '') + '">' + (st.done ? '\u2713' : '') + '</span></td>' +
+          '<td data-mlbl="' + esc(tr.pdfCols.no) + '"><b>' + (i + 1) + '</b></td>' +
+          '<td data-mlbl="' + esc(tr.pdfCols.eta) + '"><b>' + esc(eta.arr) + '</b>' + legTxt + '</td>' +
+          '<td data-mlbl="' + esc(tr.pdfCols.dist) + '"><span class="dpill">' + esc(st.district + (st.zip ? (' \u00B7 ' + st.zip) : '')) + '</span></td>' +
+          '<td data-mlbl="' + esc(tr.pdfCols.cust) + '"><b>' + esc(st.customer) + '</b>' + (st.slot ? ('<br><small>' + esc(st.slot) + '</small>') : '') + '</td>' +
+          '<td data-mlbl="' + esc(tr.pdfCols.phone) + '">' + esc(st.phone || "\u2014") + '</td>' +
+          '<td data-mlbl="' + esc(tr.pdfCols.addr) + '"><b>' + esc(str) + '</b>' + (rest ? ('<br><small>' + esc(rest) + '</small>') : '') + '</td>' +
+          '<td data-mlbl="' + esc(tr.pdfCols.scope) + '">' + esc([st.scope, st.price].filter(Boolean).join(" \u00B7 ") || "\u2014") + '</td>' +
+        '</tr>';
       }).join("");
-      return '<section class="paper van-page' + denseCls + (sIdx > 0 ? ' has-break' : '') + '"><div class="van-inner"><header class="p-head"><div class="brand"><h1>' + esc(title) + (v.driver ? (' \u00B7 \uD83D\uDC64 ' + esc(v.driver)) : '') + (state.routeName ? (' \u2013 ' + esc(state.routeName)) : '') + '</h1><p>' + esc(tr.pdfSub) + '</p></div><div class="meta"><span class="chip is-day">' + esc(modeTxt) + ' \u00B7 ' + esc(fmtDateDe(state.dateIso)) + '</span><span class="chip">\u23F0 ' + esc(sch.startTime) + ' \u2013 ' + esc(sch.endTime) + ' (' + state.stopMin + 'm/Stopp)</span><span class="chip">' + v.stops.length + ' ' + esc(tr.stopsUnit) + ' \u00B7 ~' + sch.km + ' km' + (sch.euro ? (' \u00B7 ' + esc(fmtEuro(sch.euro))) : '') + '</span></div></header><div class="route-info"><div><b>' + esc(tr.startTag) + ':</b> ' + esc(sch.effectiveStart) + '</div><div><b>Tour:</b> ' + esc(dists.join(" \u2192 ")) + '</div></div><div class="p-body"><table><thead><tr><th>' + esc(tr.pdfCols.chk) + '</th><th>' + esc(tr.pdfCols.no) + '</th><th>' + esc(tr.pdfCols.eta) + '</th><th>' + esc(tr.pdfCols.dist) + '</th><th>' + esc(tr.pdfCols.cust) + '</th><th>' + esc(tr.pdfCols.phone) + '</th><th>' + esc(tr.pdfCols.addr) + '</th><th>' + esc(tr.pdfCols.scope) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div><footer class="p-foot"><div>\uD83C\uDFC1 <b>' + esc(tr.endTag) + ':</b> ' + esc(sch.effectiveEnd) + '</div><div class="stand">Seite ' + (sIdx + 1) + ' / ' + list.length + ' \u00B7 Clean&amp;Go Berlin</div></footer></div></section>';
+
+      var sketchHtml = buildRouteSketchBlock(v, entry.idx, state, true);
+
+      return '<section class="paper van-page' + denseCls + (sIdx > 0 ? ' has-break' : '') + '">' +
+        '<div class="van-inner">' +
+          '<header class="p-head">' +
+            '<div class="brand"><h1>' + esc(title) + (v.driver ? (' \u00B7 \uD83D\uDC64 ' + esc(v.driver)) : '') + (state.routeName ? (' \u2013 ' + esc(state.routeName)) : '') + '</h1><p>' + esc(tr.pdfSub) + '</p></div>' +
+            '<div class="meta">' +
+              '<span class="chip is-day">' + esc(modeTxt) + ' \u00B7 ' + esc(fmtDateDe(state.dateIso)) + '</span>' +
+              '<span class="chip">\u23F0 ' + esc(sch.startTime) + ' \u2013 ' + esc(sch.endTime) + ' (' + state.stopMin + 'm/Stopp)</span>' +
+              '<span class="chip">' + v.stops.length + ' ' + esc(tr.stopsUnit) + ' \u00B7 ~' + sch.km + ' km' + (sch.euro ? (' \u00B7 ' + esc(fmtEuro(sch.euro))) : '') + '</span>' +
+            '</div>' +
+          '</header>' +
+          '<div class="route-info"><div><b>' + esc(tr.startTag) + ':</b> ' + esc(sch.effectiveStart) + '</div><div><b>Bezirke:</b> ' + esc(dists.join(" \u2192 ")) + '</div></div>' +
+          '<div class="p-body">' +
+            '<table><thead><tr><th>' + esc(tr.pdfCols.chk) + '</th><th>' + esc(tr.pdfCols.no) + '</th><th>' + esc(tr.pdfCols.eta) + '</th><th>' + esc(tr.pdfCols.dist) + '</th><th>' + esc(tr.pdfCols.cust) + '</th><th>' + esc(tr.pdfCols.phone) + '</th><th>' + esc(tr.pdfCols.addr) + '</th><th>' + esc(tr.pdfCols.scope) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+            '<div class="pdf-map-wrap">' + sketchHtml + '</div>' +
+          '</div>' +
+          '<footer class="p-foot">' +
+            '<div>\uD83C\uDFC1 <b>' + esc(tr.endTag) + ':</b> ' + esc(sch.effectiveEnd) + (sch.endLegKm > 0.3 ? (' <small>(+' + fmtKm(sch.endLegKm) + ' km \u00B7 ~' + sch.endLegMin + ' Min.)</small>') : '') + '</div>' +
+            '<div class="stand">Seite ' + (sIdx + 1) + ' / ' + list.length + ' \u00B7 Clean&amp;Go Berlin</div>' +
+          '</footer>' +
+        '</div>' +
+      '</section>';
     }).join("");
 
     var htmlDoc = '<!doctype html><html lang="' + getLang() + '" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(tr.pdfDocTitle) + '</title><style>' +
       '*{box-sizing:border-box;margin:0;padding:0}:root,html,body{background:#e2e8f0;color:#0f172a;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
       '.ctrl-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;background:#fff;border-bottom:1.5px solid #cbd5e1}' +
       '.pv-tag{padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #2CA4BE;color:#0c4a6e;font-size:.72rem;font-weight:800}.ctrl-acts{display:flex;gap:6px;flex-wrap:wrap}' +
-      '.btn{height:32px;padding:0 12px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:.76rem;font-weight:800;cursor:pointer}.btn.is-pri{background:#0e7490;border-color:#0e7490;color:#fff}.btn.is-tog{background:#e0f2fe;border-color:#2CA4BE;color:#0c4a6e}' +
+      '.btn{height:32px;padding:0 11px;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:.75rem;font-weight:800;cursor:pointer}.btn.is-pri{background:#0e7490;border-color:#0e7490;color:#fff}.btn.is-tog{background:#e0f2fe;border-color:#2CA4BE;color:#0c4a6e}.btn.is-mapon{background:#dcfce7;border-color:#16a34a;color:#166534}' +
       '.desk{padding:12px 10px 24px;overflow-x:auto}.paper{width:281mm;max-width:100%;margin:0 auto 14px auto;background:#fff;border-radius:10px;border:1px solid #cbd5e1;box-shadow:0 8px 24px rgba(15,23,42,.10);overflow:hidden}' +
-      '.p-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 13px;border-bottom:2px solid #2CA4BE}.brand h1{font-size:15px;font-weight:900}.brand p{font-size:10px;color:#475569;margin-top:2px}' +
-      '.meta{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.chip{padding:2.5px 8px;border-radius:999px;background:#f1f5f9;border:1px solid #cbd5e1;font-size:10px;font-weight:800;white-space:nowrap}.chip.is-day{background:#0f172a;border-color:#0f172a;color:#fff}' +
-      '.route-info{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:6px 13px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-size:10.6px;color:#334155}' +
-      '.p-body{padding:8px 13px}table{width:100%;border-collapse:collapse;font-size:11px}th{padding:5px;background:#f1f5f9;color:#0c4a6e;font-size:9.4px;text-transform:uppercase;text-align:left;border-bottom:1.5px solid #2CA4BE}td{padding:5.5px 5px;border-bottom:1px solid #e2e8f0;vertical-align:top}' +
-      '.paper.is-dense table{font-size:9.8px}.paper.is-dense td{padding:3.5px 4px}.paper.is-xdense table{font-size:8.6px}.paper.is-xdense td{padding:2.2px 3.5px}' +
-      '.chk-box{display:inline-block;width:13px;height:13px;border:1.5px solid #0e7490;border-radius:3px}.dpill{display:inline-block;padding:1.5px 6px;border-radius:999px;background:#e0f2fe;color:#0c4a6e;font-size:9.5px;font-weight:800;white-space:nowrap}' +
-      '.p-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:7px 13px;background:#f0fdf4;border-top:1.5px solid #86efac;font-size:10.8px;color:#166534}.stand{font-size:9.8px;color:#64748b}' +
+      '.p-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 13px;border-bottom:2px solid #2CA4BE}.brand h1{font-size:14.5px;font-weight:900}.brand p{font-size:9.8px;color:#475569;margin-top:2px}' +
+      '.meta{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.chip{padding:2.5px 8px;border-radius:999px;background:#f1f5f9;border:1px solid #cbd5e1;font-size:9.8px;font-weight:800;white-space:nowrap}.chip.is-day{background:#0f172a;border-color:#0f172a;color:#fff}' +
+      '.route-info{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:5.5px 13px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-size:10.4px;color:#334155}' +
+      '.p-body{padding:8px 13px}table{width:100%;border-collapse:collapse;font-size:10.6px}th{padding:4.5px 5px;background:#f1f5f9;color:#0c4a6e;font-size:9.2px;text-transform:uppercase;text-align:left;border-bottom:1.5px solid #2CA4BE}td{padding:4.8px 5px;border-bottom:1px solid #e2e8f0;vertical-align:top}' +
+      '.leg-t{color:#0e7490;font-weight:700;font-size:8.8px}' +
+      '.paper.is-dense table{font-size:9.5px}.paper.is-dense td{padding:3.2px 4px}.paper.is-xdense table{font-size:8.4px}.paper.is-xdense td{padding:2px 3.5px}' +
+      '.chk-box{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border:1.5px solid #0e7490;border-radius:3px;font-size:9px;font-weight:900;color:#16a34a}.chk-box.is-dn{background:#dcfce7;border-color:#16a34a}' +
+      '.dpill{display:inline-block;padding:1.5px 6px;border-radius:999px;background:#e0f2fe;color:#0c4a6e;font-size:9.2px;font-weight:800;white-space:nowrap}' +
+      /* ROUTEN-SKIZZE IM PDF */
+      '.pdf-map-wrap{margin-top:9px;break-inside:avoid;page-break-inside:avoid}' +
+      'body.no-map-sketch .pdf-map-wrap{display:none!important}' +
+      '.cg-v484-sketchbox{padding:7px 9px;border-radius:9px;border:1.2px solid #cbd5e1;background:#ffffff}' +
+      '.cg-v484-skhd{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:5px;font-size:10.4px;color:#0f172a}.cg-v484-skhd span{font-size:8.8px;color:#64748b;font-weight:700}' +
+      '.cg-v484-svg{width:100%;height:auto;max-height:190px;display:block}' +
+      '.cg-v484-chain{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px;padding-top:5px;border-top:1px dashed #cbd5e1;font-size:9.4px;line-height:1.35}' +
+      '.cg-v484-leg{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:6px;background:#f1f5f9;color:#0f172a;font-weight:700}' +
+      '.cg-v484-leg b{display:inline-flex;align-items:center;justify-content:center;min-width:14px;height:14px;padding:0 3px;border-radius:999px;background:#0e7490;color:#fff;font-size:8.4px}' +
+      '.cg-v484-leg.is-st b{background:#16a34a}.cg-v484-leg.is-end{background:#f0fdf4;color:#166534}.cg-v484-leg.is-end b{background:transparent;color:#166534}' +
+      '.cg-v484-leg em{font-style:normal;color:#0e7490;font-weight:800}.cg-v484-leg small{color:#475569;font-weight:700}.cg-v484-arr{font-style:normal;color:#64748b;font-weight:900}' +
+      '.p-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:6.5px 13px;background:#f0fdf4;border-top:1.5px solid #86efac;font-size:10.5px;color:#166534}.stand{font-size:9.6px;color:#64748b}' +
+      /* MOBIL HOCHFORMAT (AUCH MIT SKIZZE!) */
       'body.is-mob .paper{width:100%;max-width:720px}body.is-mob .p-head{flex-direction:column}body.is-mob table,body.is-mob tbody{display:block;width:100%}body.is-mob thead{display:none}' +
-      'body.is-mob tbody tr{display:flex;flex-direction:column;gap:1.5px;padding:7px 9px;margin-bottom:7px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;break-inside:avoid}' +
-      'body.is-mob tbody td{display:flex;justify-content:space-between;gap:8px;padding:2.5px 0;border-bottom:1px dashed #e2e8f0;text-align:right;font-size:11px}body.is-mob tbody td:last-child{border-bottom:none}' +
-      'body.is-mob tbody td::before{content:attr(data-mlbl);font-weight:800;font-size:9.5px;text-transform:uppercase;color:#0c4a6e;text-align:left;flex:0 0 auto}' +
-      '@media print{:root,html,body,.desk,.paper{background:#fff!important;box-shadow:none!important}.ctrl-bar{display:none!important}.desk{padding:0!important;overflow:visible!important}.paper{width:100%!important;max-width:none!important;border:none!important;border-radius:0!important;margin:0!important;break-inside:avoid!important;page-break-inside:avoid!important;break-after:page!important;page-break-after:always!important}.paper:last-child{break-after:auto!important;page-break-after:auto!important}}' +
-      '</style><style id="cgV472PageRule"></style></head><body>' +
-      '<div class="ctrl-bar"><span class="pv-tag" id="cgV472PvTag"></span><div class="ctrl-acts"><button type="button" class="btn is-tog" id="cgV472ModeBtn"></button><button type="button" class="btn is-pri" id="cgV472DoPrint">' + esc(tr.pdfPrint) + '</button><button type="button" class="btn" onclick="try{window.parent.postMessage(\'cg_v472_close_pdf\',\'*\')}catch(_){}try{window.close()}catch(_){}">' + esc(tr.pdfClose) + '</button></div></div>' +
+      'body.is-mob tbody tr{display:flex;flex-direction:column;gap:1.5px;padding:6px 9px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;break-inside:avoid}' +
+      'body.is-mob tbody td{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px dashed #e2e8f0;text-align:right;font-size:10.6px}body.is-mob tbody td:last-child{border-bottom:none}' +
+      'body.is-mob tbody td::before{content:attr(data-mlbl);font-weight:800;font-size:9.2px;text-transform:uppercase;color:#0c4a6e;text-align:left;flex:0 0 auto}' +
+      'body.is-mob .cg-v484-svg{max-height:175px}' +
+      /* BLUETENWEISSER 1-SEITEN-DRUCK */
+      '@media print{:root,html,body,.desk,.paper{background:#fff!important;background-color:#fff!important;box-shadow:none!important}.ctrl-bar{display:none!important}.desk{padding:0!important;overflow:visible!important}.paper{width:100%!important;max-width:none!important;border:none!important;border-radius:0!important;margin:0!important;break-inside:avoid!important;page-break-inside:avoid!important;break-after:page!important;page-break-after:always!important}.paper:last-child{break-after:auto!important;page-break-after:auto!important}}' +
+      '</style><style id="cgV472PageRule"></style></head><body class="' + (initMapOn ? '' : 'no-map-sketch') + '">' +
+      '<div class="ctrl-bar"><span class="pv-tag" id="cgV472PvTag"></span><div class="ctrl-acts">' +
+        '<button type="button" class="btn is-tog" id="cgV472ModeBtn"></button>' +
+        '<button type="button" class="btn" id="cgV484MapBtn"></button>' +
+        '<button type="button" class="btn is-pri" id="cgV472DoPrint">' + esc(tr.pdfPrint) + '</button>' +
+        '<button type="button" class="btn" onclick="try{window.parent.postMessage(\'cg_v472_close_pdf\',\'*\')}catch(_){}try{window.close()}catch(_){}">' + esc(tr.pdfClose) + '</button>' +
+      '</div></div>' +
       '<div class="desk">' + sheetsHtml + '</div>' +
-      '<script>(function(){var pr=document.getElementById("cgV472PageRule"),btn=document.getElementById("cgV472ModeBtn"),tag=document.getElementById("cgV472PvTag"),lA4=' + JSON.stringify(tr.pdfA4) + ',lMob=' + JSON.stringify(tr.pdfMob) + ';function fit(){var m=document.body.classList.contains("is-mob"),mh=m?980:695;document.querySelectorAll(".van-page .van-inner").forEach(function(el){el.style.zoom="";var h=el.scrollHeight;if(h>mh)el.style.zoom=Math.max(0.54,mh/h).toFixed(3);});}function setM(m){document.body.classList.toggle("is-mob",!!m);pr.textContent=m?"@page{size:A4 portrait;margin:6mm}":"@page{size:A4 landscape;margin:6mm}";btn.textContent=m?lA4:lMob;tag.textContent=(m?lMob:lA4)+" \u00B7 1 Tour = 1 Seite";}btn.addEventListener("click",function(){setM(!document.body.classList.contains("is-mob"));});document.getElementById("cgV472DoPrint").addEventListener("click",function(){fit();setTimeout(function(){window.print();},60);});window.addEventListener("beforeprint",fit);window.addEventListener("afterprint",function(){document.querySelectorAll(".van-page .van-inner").forEach(function(el){el.style.zoom="";});});setM((window.innerWidth||1024)<=860);})();<' + '/script></body></html>';
+      '<script>(function(){' +
+        'var pr=document.getElementById("cgV472PageRule"),btn=document.getElementById("cgV472ModeBtn"),mbtn=document.getElementById("cgV484MapBtn"),tag=document.getElementById("cgV472PvTag");' +
+        'var lA4=' + JSON.stringify(tr.pdfA4) + ',lMob=' + JSON.stringify(tr.pdfMob) + ',lMOn=' + JSON.stringify(tr.pdfMapOn) + ',lMOff=' + JSON.stringify(tr.pdfMapOff) + ';' +
+        'function fit(){var m=document.body.classList.contains("is-mob"),mh=m?980:695;document.querySelectorAll(".van-page .van-inner").forEach(function(el){el.style.zoom="";var h=el.scrollHeight;if(h>mh)el.style.zoom=Math.max(0.50,mh/h).toFixed(3);});}' +
+        'function syncMapBtn(){var on=!document.body.classList.contains("no-map-sketch");mbtn.textContent=on?lMOn:lMOff;mbtn.classList.toggle("is-mapon",on);}' +
+        'function setM(m){document.body.classList.toggle("is-mob",!!m);pr.textContent=m?"@page{size:A4 portrait;margin:6mm}":"@page{size:A4 landscape;margin:6mm}";btn.textContent=m?lA4:lMob;tag.textContent=(m?lMob:lA4)+" \u00B7 1 Tour = 1 Seite";}' +
+        'btn.addEventListener("click",function(){setM(!document.body.classList.contains("is-mob"));});' +
+        'mbtn.addEventListener("click",function(){document.body.classList.toggle("no-map-sketch");syncMapBtn();});' +
+        'document.getElementById("cgV472DoPrint").addEventListener("click",function(){fit();setTimeout(function(){window.print();},60);});' +
+        'window.addEventListener("beforeprint",fit);' +
+        'window.addEventListener("afterprint",function(){document.querySelectorAll(".van-page .van-inner").forEach(function(el){el.style.zoom="";});});' +
+        'syncMapBtn(); setM((window.innerWidth||1024)<=860);' +
+      '})();<' + '/script></body></html>';
 
     var w = null; try { w = window.open("", "_blank"); } catch (_) {}
     if (w && w.document) { w.document.open(); w.document.write(htmlDoc); w.document.close(); }
     else openPdfFallbackDialog(htmlDoc);
   }
 
-  /* ================= 5) CLEAN&GO KALENDER & FAHRZEUG-SELECT POPOVERS ================= */
+  /* ================= 7) KALENDER & FAHRZEUG-SELECT POPOVERS + STOPP-EDITOR ================= */
   var activePop = null;
   function closePop(){ if (activePop) { activePop.remove(); activePop = null; } }
   function mountPopNear(anchor, pop, widthPx){
@@ -702,11 +1027,10 @@
     mountPopNear(anchor, pop, 224);
   }
 
-  /* ================= 6) STOPP-EDITOR MODAL ================= */
   function openStopEditor(vanIdx, stopIdx){
     var tr = T(), van = curState.vans[vanIdx]; if (!van) return;
     var isNew = (stopIdx === null || stopIdx === undefined);
-    var st = isNew ? { id: "custom_" + Date.now(), customer: "", phone: "", address: "", slot: "", scope: "", price: "" } : van.stops[stopIdx];
+    var st = isNew ? { id: "custom_" + Date.now(), customer: "", phone: "", address: "", slot: "", scope: "", price: "", done: false } : van.stops[stopIdx];
     var ov = document.createElement("div"); ov.className = "cg-v473-subov";
     ov.addEventListener("click", function(e){ if (e.target === ov) ov.remove(); });
     ov.innerHTML =
@@ -729,65 +1053,47 @@
     if (delB) delB.addEventListener("click", function(){ van.stops.splice(stopIdx, 1); routeDirty = true; ov.remove(); renderRouteModal(); });
     ov.querySelector("#cgS_ok").addEventListener("click", function(){
       var addr = ov.querySelector("#cgS_a").value.trim(), g = geoFromAddress(addr);
-      var updated = { id: st.id || ("st_" + Date.now()), customer: ov.querySelector("#cgS_c").value.trim() || "Kunde", address: addr || "Berlin", phone: ov.querySelector("#cgS_p").value.trim(), slot: ov.querySelector("#cgS_t").value.trim(), scope: ov.querySelector("#cgS_s").value.trim(), price: ov.querySelector("#cgS_e").value.trim(), zip: g.zip, district: g.district, lat: g.lat, lon: g.lon };
+      var updated = { id: st.id || ("st_" + Date.now()), customer: ov.querySelector("#cgS_c").value.trim() || "Kunde", address: addr || "Berlin", phone: ov.querySelector("#cgS_p").value.trim(), slot: ov.querySelector("#cgS_t").value.trim(), scope: ov.querySelector("#cgS_s").value.trim(), price: ov.querySelector("#cgS_e").value.trim(), done: !!st.done, zip: g.zip, district: g.district, lat: g.lat, lon: g.lon };
       if (isNew) van.stops.push(updated); else van.stops[stopIdx] = updated;
       routeDirty = true; ov.remove(); renderRouteModal();
     });
   }
 
-  /* ================= 7) HAUPT-ZUSTAND, LIVE-SYNC DER WAGENNAMEN & MODAL ================= */
-  var curState = null;
-  var routeDirty = false;
+  /* ================= 8) HAUPT-ZUSTAND & KOMPAKTES MODAL ================= */
+  var curState = null, routeDirty = false, optsExpanded = false;
 
   function markRouteDirty(vanIdx){
     routeDirty = true;
-    var ov = document.getElementById("cgV471RouteModal");
-    if (!ov) return;
+    var ov = document.getElementById("cgV471RouteModal"); if (!ov) return;
     var sb = ov.querySelector("#cgV471SaveBtn"); if (sb) sb.classList.add("is-dirty");
     var db = ov.querySelector("#cgV482DirtyTag");
     if (db) { db.textContent = T().dirtyBadge; db.className = "cg-v482-dtag is-dirty"; }
-    if (typeof vanIdx === "number") {
-      ov.querySelectorAll('[data-act="savevan"][data-van="' + vanIdx + '"]').forEach(function(b){ b.classList.add("is-dirty"); });
-    }
+    if (typeof vanIdx === "number") ov.querySelectorAll('[data-act="savevan"][data-van="' + vanIdx + '"]').forEach(function(b){ b.classList.add("is-dirty"); });
   }
 
-  /* Live-Aktualisierung der Wagennamen & Fahrer auf ALLEN Karten + Verschiebe-Buttons (ohne Fokus-Verlust!) */
   function syncLiveVanLabelsInDom(ov, vi){
     if (!ov || !curState || !curState.vans[vi]) return;
-    var v = curState.vans[vi];
-    var full = vanDisplayName(v, vi);
-    var shortMove = vanMoveLabel(v, vi);
-
-    // 1) Kopfzeile der eigenen Wagen-Karte live updaten
-    var titleEl = ov.querySelector('[data-vtitle="' + vi + '"]');
-    if (titleEl) titleEl.textContent = full;
-
+    var v = curState.vans[vi], full = vanDisplayName(v, vi), shortMove = vanMoveLabel(v, vi);
+    var titleEl = ov.querySelector('[data-vtitle="' + vi + '"]'); if (titleEl) titleEl.textContent = full;
     var drvEl = ov.querySelector('[data-vdrv="' + vi + '"]');
     if (drvEl) {
       if (v.driver && v.driver.trim()) { drvEl.textContent = "\uD83D\uDC64 " + v.driver.trim(); drvEl.style.display = ""; }
       else { drvEl.textContent = ""; drvEl.style.display = "none"; }
     }
-
-    // 2) ALLE Verschiebe-Buttons ("-> Renault Traffic") auf allen anderen Wagen sofort live aktualisieren!
-    ov.querySelectorAll('button[data-act="move"][data-to="' + vi + '"]').forEach(function(btn){
-      btn.textContent = "\u2192 " + shortMove;
-      btn.title = full;
-    });
+    ov.querySelectorAll('button[data-act="move"][data-to="' + vi + '"]').forEach(function(btn){ btn.textContent = "\u2192 " + shortMove; btn.title = full; });
   }
 
   function makeVanObj(idx, stops, prevVan, store){
-    var defTitle = (prevVan && prevVan.title) || (store && store.vanNames && store.vanNames[idx]) || (T().vanWord + " " + (idx + 1));
-    var defDrv   = (prevVan && prevVan.driver !== undefined) ? prevVan.driver : ((store && store.drivers && store.drivers[idx]) || "");
-    var defPh    = (prevVan && prevVan.driverPhone !== undefined) ? prevVan.driverPhone : ((store && store.driverPhones && store.driverPhones[idx]) || "");
     return {
-      title: defTitle,
-      driver: defDrv,
-      driverPhone: defPh,
+      title: (prevVan && prevVan.title) || (store && store.vanNames && store.vanNames[idx]) || (T().vanWord + " " + (idx + 1)),
+      driver: (prevVan && prevVan.driver !== undefined) ? prevVan.driver : ((store && store.drivers && store.drivers[idx]) || ""),
+      driverPhone: (prevVan && prevVan.driverPhone !== undefined) ? prevVan.driverPhone : ((store && store.driverPhones && store.driverPhones[idx]) || ""),
       startAddr: (prevVan && prevVan.startAddr) ? prevVan.startAddr : "",
       endAddr: (prevVan && prevVan.endAddr) ? prevVan.endAddr : "",
       timeStart: (prevVan && prevVan.timeStart) ? prevVan.timeStart : "",
       timeEnd: (prevVan && prevVan.timeEnd) ? prevVan.timeEnd : "",
       expanded: false,
+      showSketch: false,
       stops: stops || []
     };
   }
@@ -800,8 +1106,7 @@
 
   function closeRouteModal(){
     closePop();
-    var ov = document.getElementById("cgV471RouteModal");
-    if (ov) ov.remove();
+    var ov = document.getElementById("cgV471RouteModal"); if (ov) ov.remove();
     document.documentElement.classList.remove("cg-v481-modal-open");
   }
 
@@ -810,11 +1115,12 @@
     closePop();
     var st = readStore(), cmap = getDateCountMap(), dates = Object.keys(cmap).sort();
     var initDate = cmap["2027-01-04"] ? "2027-01-04" : (dates.length ? dates[0] : todayIso());
+    optsExpanded = false; // Kompakt starten!
     curState = {
       mode: "pickup", dateIso: initDate, routeName: "", vanMode: st.vanMode || "auto",
       timeStart: st.timeStart || "08:30", timeEnd: st.timeEnd || "17:00", stopMin: st.stopMin || 8,
       waNumber: st.waNumber || DEFAULT_WA_NO, startAddr: st.startAddr || "", endAddr: st.endAddr || DEFAULT_END,
-      includePins: false, vans: []
+      includePins: false, includePdfMap: st.includePdfMap !== false, vans: []
     };
     routeDirty = false;
     loadSavedOrCalc(false);
@@ -830,15 +1136,15 @@
           curState.routeName = r.routeName || ""; curState.startAddr = r.startAddr || ""; curState.endAddr = r.endAddr || DEFAULT_END;
           curState.timeStart = r.timeStart || curState.timeStart; curState.timeEnd = r.timeEnd || curState.timeEnd;
           curState.stopMin = r.stopMin || curState.stopMin; curState.waNumber = r.waNumber || curState.waNumber;
+          if (typeof r.includePdfMap === "boolean") curState.includePdfMap = r.includePdfMap;
           if (Array.isArray(r.vans) && r.vans.length) {
             curState.vans = r.vans.map(function(v, idx){
               var cp = JSON.parse(JSON.stringify(v));
-              cp.expanded = false;
+              cp.expanded = false; cp.showSketch = false;
               if (!cp.title) cp.title = (st.vanNames && st.vanNames[idx]) || (T().vanWord + " " + (idx + 1));
               return cp;
             });
-            routeDirty = false;
-            return;
+            routeDirty = false; return;
           }
         }
       }
@@ -856,12 +1162,13 @@
     for (var i = 0; i < k; i++) {
       var zStops = zones[i] ? optimizeVanStops(zones[i], sCoord, eCoord) : [];
       var v = makeVanObj(i, zStops, prevVans[i], st);
-      v.expanded = false;
+      v.expanded = false; v.showSketch = false;
       vans.push(v);
     }
     curState.vans = vans;
     st.startAddr = curState.startAddr; st.endAddr = curState.endAddr || DEFAULT_END; st.vanMode = curState.vanMode;
-    st.timeStart = curState.timeStart; st.timeEnd = curState.timeEnd; st.stopMin = curState.stopMin; st.waNumber = curState.waNumber || DEFAULT_WA_NO;
+    st.timeStart = curState.timeStart; st.timeEnd = curState.timeEnd; st.stopMin = curState.stopMin;
+    st.waNumber = curState.waNumber || DEFAULT_WA_NO; st.includePdfMap = curState.includePdfMap !== false;
     writeStore(st);
     routeDirty = rawStops.length > 0;
     if (showToastMsg && rawStops.length) toast(T().calcedToast);
@@ -870,7 +1177,8 @@
   function saveCurrentRoute(){
     var st = readStore();
     st.startAddr = curState.startAddr; st.endAddr = curState.endAddr || DEFAULT_END; st.vanMode = curState.vanMode;
-    st.timeStart = curState.timeStart; st.timeEnd = curState.timeEnd; st.stopMin = curState.stopMin; st.waNumber = curState.waNumber || DEFAULT_WA_NO;
+    st.timeStart = curState.timeStart; st.timeEnd = curState.timeEnd; st.stopMin = curState.stopMin;
+    st.waNumber = curState.waNumber || DEFAULT_WA_NO; st.includePdfMap = curState.includePdfMap !== false;
     st.vanNames     = curState.vans.map(function(v, i){ return vanDisplayName(v, i); });
     st.drivers      = curState.vans.map(function(v){ return v.driver || ""; });
     st.driverPhones = curState.vans.map(function(v){ return v.driverPhone || ""; });
@@ -878,7 +1186,7 @@
     var rec = {
       id: curState.dateIso + "_" + curState.mode, dateIso: curState.dateIso, mode: curState.mode, routeName: curState.routeName || "",
       startAddr: curState.startAddr, endAddr: curState.endAddr || DEFAULT_END, timeStart: curState.timeStart, timeEnd: curState.timeEnd,
-      stopMin: curState.stopMin, waNumber: curState.waNumber || DEFAULT_WA_NO,
+      stopMin: curState.stopMin, waNumber: curState.waNumber || DEFAULT_WA_NO, includePdfMap: curState.includePdfMap !== false,
       vans: curState.vans.map(function(v, i){
         return { title: vanDisplayName(v, i), driver: v.driver || "", driverPhone: v.driverPhone || "", startAddr: v.startAddr || "", endAddr: v.endAddr || "", timeStart: v.timeStart || "", timeEnd: v.timeEnd || "", stops: v.stops };
       }),
@@ -898,8 +1206,7 @@
   function renderVanCardHtml(v, idx){
     var tr = T(), sch = computeVanSchedule(v, curState), dists = [];
     v.stops.forEach(function(s){ if (s.district && dists.indexOf(s.district) === -1) dists.push(s.district); });
-    var vanCount = curState.vans.length;
-    var dispTitle = vanDisplayName(v, idx);
+    var vanCount = curState.vans.length, dispTitle = vanDisplayName(v, idx);
 
     var stopsHtml = "";
     if (v.expanded) {
@@ -907,69 +1214,77 @@
         var st = v.stops[i], eta = sch.stopEtas[i], moveOpts = "";
         for (var mv = 0; mv < vanCount; mv++) {
           if (mv === idx) continue;
-          var targetFull = vanDisplayName(curState.vans[mv], mv);
-          var targetLbl  = vanMoveLabel(curState.vans[mv], mv);
-          moveOpts += '<button type="button" class="cg-v471-mini is-sw" data-act="move" data-van="' + idx + '" data-idx="' + i + '" data-to="' + mv + '" title="' + esc(targetFull) + '">\u2192 ' + esc(targetLbl) + "</button>";
+          moveOpts += '<button type="button" class="cg-v471-mini is-sw" data-act="move" data-van="' + idx + '" data-idx="' + i + '" data-to="' + mv + '" title="' + esc(vanDisplayName(curState.vans[mv], mv)) + '">\u2192 ' + esc(vanMoveLabel(curState.vans[mv], mv)) + "</button>";
         }
+        var legBadge = eta.legKm > 0.3 ? ('<span class="cg-v484-legb">+' + fmtKm(eta.legKm) + ' km \u00B7 ' + eta.legMin + 'm</span>') : '';
+        var streetTxt = extractStreet(st.address), restTxt = extractRestAddr(st.address);
+        var telClean = String(st.phone || "").replace(/[^\d+]/g, "");
+
         stopsHtml +=
-          '<div class="cg-v471-stop">' +
-            '<span class="cg-v471-snum">' + (i + 1) + '</span>' +
+          '<div class="cg-v471-stop' + (st.done ? ' is-done' : '') + '">' +
+            '<button type="button" class="cg-v471-snum' + (st.done ? ' is-dn' : '') + '" data-act="done" data-van="' + idx + '" data-idx="' + i + '" title="Erledigt">' + (st.done ? '\u2713' : (i + 1)) + '</button>' +
             '<div class="cg-v471-sinfo">' +
-              '<div class="cg-v471-stop-r1"><span class="cg-v473-eta">' + esc(eta.arr) + "</span><strong>" + esc(st.customer) + '</strong><span class="cg-v471-dist">' + esc(st.district + (st.zip ? (" \u00B7 " + st.zip) : "")) + "</span></div>" +
-              '<div class="cg-v471-saddr">' + esc(st.address) + (st.phone ? (" \u00B7 " + esc(st.phone)) : "") + "</div>" +
-              ((st.scope || st.price || st.slot) ? ('<div class="cg-v471-smeta">' + esc([st.slot, st.scope, st.price].filter(Boolean).join(" \u00B7 ")) + "</div>") : "") +
+              '<div class="cg-v471-stop-r1"><span class="cg-v473-eta">' + esc(eta.arr) + '</span>' + legBadge + '<strong>' + esc(st.customer) + '</strong><span class="cg-v471-dist">' + esc(st.district + (st.zip ? (' \u00B7 ' + st.zip) : '')) + '</span></div>' +
+              '<div class="cg-v471-saddr"><b>' + esc(streetTxt) + '</b>' + (restTxt ? (', ' + esc(restTxt)) : '') + (st.phone ? (' \u00B7 ' + esc(st.phone)) : '') + '</div>' +
+              ((st.scope || st.price || st.slot) ? ('<div class="cg-v471-smeta">' + esc([st.slot, st.scope, st.price].filter(Boolean).join(" \u00B7 ")) + '</div>') : '') +
               '<div class="cg-v473-strow">' +
                 '<button type="button" class="cg-v471-mini" data-act="editstop" data-van="' + idx + '" data-idx="' + i + '">\u270F\uFE0F</button>' +
+                (telClean ? ('<a class="cg-v471-mini is-call" href="tel:' + esc(telClean) + '" onclick="event.stopPropagation()">\uD83D\uDCDE</a>') : '') +
                 '<button type="button" class="cg-v471-mini" data-act="go1" data-van="' + idx + '" data-idx="' + i + '">\uD83D\uDDFA\uFE0F</button>' +
-                (st.phone ? ('<button type="button" class="cg-v471-mini is-omw" data-act="omw" data-van="' + idx + '" data-idx="' + i + '">' + esc(tr.omwBtn) + "</button>") : "") +
+                (st.phone ? ('<button type="button" class="cg-v471-mini is-omw" data-act="omw" data-van="' + idx + '" data-idx="' + i + '">' + esc(tr.omwBtn) + '</button>') : '') +
                 '<button type="button" class="cg-v471-mini" data-act="up" data-van="' + idx + '" data-idx="' + i + '">\u25B2</button>' +
                 '<button type="button" class="cg-v471-mini" data-act="dn" data-van="' + idx + '" data-idx="' + i + '">\u25BC</button>' +
                 moveOpts +
-              "</div>" +
-            "</div>" +
-          "</div>";
+              '</div>' +
+            '</div>' +
+          '</div>';
       }
     }
 
-    return '<section class="cg-v471-van is-v' + ((idx % 4) + 1) + (v.expanded ? " is-open" : " is-folded") + '">' +
+    var liveSketchHtml = (v.showSketch && v.stops.length) ? ('<div class="cg-v484-livesk">' + buildRouteSketchBlock(v, idx, curState, false) + '</div>') : '';
+
+    return '<section class="cg-v471-van is-v' + ((idx % 4) + 1) + (v.expanded ? ' is-open' : ' is-folded') + '">' +
       '<div class="cg-v473-vsum" data-act="toggle" data-van="' + idx + '">' +
         '<div class="cg-v473-vsum-l">' +
-          '<div class="cg-v473-vsum-top"><span class="cg-v473-vico">\uD83D\uDE90</span><strong data-vtitle="' + idx + '">' + esc(dispTitle) + '</strong><span class="cg-v473-drv" data-vdrv="' + idx + '"' + (v.driver ? "" : ' style="display:none"') + '>' + (v.driver ? ("\uD83D\uDC64 " + esc(v.driver)) : "") + "</span></div>" +
-          '<div class="cg-v471-vroute">' + esc(dists.length ? dists.join(" \u2192 ") : "\u2014") + "</div>" +
-        "</div>" +
+          '<div class="cg-v473-vsum-top"><span class="cg-v473-vico">\uD83D\uDE90</span><strong data-vtitle="' + idx + '">' + esc(dispTitle) + '</strong><span class="cg-v473-drv" data-vdrv="' + idx + '"' + (v.driver ? '' : ' style="display:none"') + '>' + (v.driver ? ('\uD83D\uDC64 ' + esc(v.driver)) : '') + '</span></div>' +
+          '<div class="cg-v471-vroute">' + esc(dists.length ? dists.join(" \u2192 ") : "\u2014") + '</div>' +
+        '</div>' +
         '<div class="cg-v473-vsum-r">' +
-          '<span class="cg-v471-pill">' + v.stops.length + " " + esc(tr.stopsUnit) + "</span>" +
-          (v.stops.length ? ('<span class="cg-v471-pill is-tm">\u23F0 ' + esc(sch.startTime) + "\u2013" + esc(sch.endTime) + "</span>") : "") +
-          (sch.km ? ('<span class="cg-v471-pill">~' + sch.km + " km</span>") : "") +
-          (sch.euro > 0 ? ('<span class="cg-v471-pill is-eur">' + esc(fmtEuro(sch.euro)) + "</span>") : "") +
-          '<span class="cg-v473-chev">' + (v.expanded ? "\u25B2" : "\u25BC") + "</span>" +
-        "</div>" +
-      "</div>" +
-      (sch.overLimit ? ('<div class="cg-v473-warn">' + esc(tr.etaWarn) + "</div>") : "") +
+          '<span class="cg-v471-pill">' + (sch.doneCount > 0 ? (sch.doneCount + '/' + v.stops.length + ' ' + esc(tr.doneShort)) : (v.stops.length + ' ' + esc(tr.stopsUnit))) + '</span>' +
+          (v.stops.length ? ('<span class="cg-v471-pill is-tm">\u23F0 ' + esc(sch.startTime) + '\u2013' + esc(sch.endTime) + '</span>') : '') +
+          (sch.km ? ('<span class="cg-v471-pill">~' + sch.km + ' km</span>') : '') +
+          (sch.euro > 0 ? ('<span class="cg-v471-pill is-eur">' + esc(fmtEuro(sch.euro)) + '</span>') : '') +
+          '<span class="cg-v473-chev">' + (v.expanded ? '\u25B2' : '\u25BC') + '</span>' +
+        '</div>' +
+      '</div>' +
+      (sch.overLimit ? ('<div class="cg-v473-warn">' + esc(tr.etaWarn) + '</div>') : '') +
       '<div class="cg-v473-vquick">' +
-        '<button type="button" class="cg-v471-btn is-sm is-pri" data-act="maps" data-van="' + idx + '"' + (!v.stops.length ? " disabled" : "") + ">" + esc(tr.mapsBtn) + "</button>" +
-        '<button type="button" class="cg-v471-btn is-sm is-wamsg" data-act="wa" data-van="' + idx + '"' + (!v.stops.length ? " disabled" : "") + ">" + esc(tr.waBtn) + "</button>" +
-        '<button type="button" class="cg-v471-btn is-sm is-pdf" data-act="pdf1" data-van="' + idx + '"' + (!v.stops.length ? " disabled" : "") + ">" + esc(tr.pdfVanBtn) + "</button>" +
-        '<button type="button" class="cg-v471-btn is-sm" data-act="addstop" data-van="' + idx + '">' + esc(tr.addStopBtn) + "</button>" +
-      "</div>" +
+        '<button type="button" class="cg-v471-btn is-sm is-pri" data-act="maps" data-van="' + idx + '"' + (!v.stops.length ? ' disabled' : '') + '>' + esc(tr.mapsBtn) + '</button>' +
+        '<button type="button" class="cg-v471-btn is-sm is-sk' + (v.showSketch ? ' is-on' : '') + '" data-act="sketch" data-van="' + idx + '"' + (!v.stops.length ? ' disabled' : '') + '>' + esc(tr.sketchBtn) + '</button>' +
+        '<button type="button" class="cg-v471-btn is-sm is-wamsg" data-act="wa" data-van="' + idx + '"' + (!v.stops.length ? ' disabled' : '') + '>' + esc(tr.waBtn) + '</button>' +
+        '<button type="button" class="cg-v471-btn is-sm is-pdf" data-act="pdf1" data-van="' + idx + '"' + (!v.stops.length ? ' disabled' : '') + '>' + esc(tr.pdfVanBtn) + '</button>' +
+        '<button type="button" class="cg-v471-btn is-sm" data-act="addstop" data-van="' + idx + '">' + esc(tr.addStopBtn) + '</button>' +
+      '</div>' +
+      liveSketchHtml +
       (v.expanded ? (
         '<div class="cg-v473-vbody">' +
           '<div class="cg-v473-vedit">' +
             '<input type="text" class="cg-v473-minp" data-vfld="title" data-van="' + idx + '" placeholder="' + esc(tr.vanTitlePh) + '" value="' + esc(dispTitle) + '">' +
             '<input type="text" class="cg-v473-minp" data-vfld="driver" data-van="' + idx + '" placeholder="' + esc(tr.driverPh) + '" value="' + esc(v.driver) + '">' +
             '<input type="tel" class="cg-v473-minp" data-vfld="driverPhone" data-van="' + idx + '" placeholder="' + esc(tr.driverWaPh) + '" value="' + esc(v.driverPhone) + '">' +
-          "</div>" +
+          '</div>' +
           '<div class="cg-v481-vtime">' +
             '<label><span>\u23F0 ' + esc(tr.startTag) + '</span><input type="time" class="cg-v473-minp" data-vfld="timeStart" data-van="' + idx + '" value="' + esc(v.timeStart || curState.timeStart) + '"></label>' +
             '<label><span>\uD83C\uDFC1 ' + esc(tr.endTag) + '</span><input type="time" class="cg-v473-minp" data-vfld="timeEnd" data-van="' + idx + '" value="' + esc(v.timeEnd || curState.timeEnd) + '"></label>' +
-            '<button type="button" class="cg-v471-btn is-sm is-ok cg-v482-vsave' + (routeDirty ? " is-dirty" : "") + '" data-act="savevan" data-van="' + idx + '">' + esc(tr.vanSaveBtn) + "</button>" +
-          "</div>" +
-          '<div class="cg-v471-ep"><b>' + esc(tr.startTag) + ":</b> " + esc(sch.effectiveStart) + "</div>" +
-          '<div class="cg-v471-slist">' + (stopsHtml || '<div class="cg-v471-empty">\u2014</div>') + "</div>" +
-          '<div class="cg-v471-ep is-end">\uD83C\uDFC1 <b>' + esc(tr.endTag) + ":</b> " + esc(sch.effectiveEnd) + "</div>" +
-        "</div>"
-      ) : "") +
-    "</section>";
+            '<button type="button" class="cg-v471-btn is-sm" data-act="optvan" data-van="' + idx + '"' + (v.stops.length < 2 ? ' disabled' : '') + '>' + esc(tr.vanOptBtn) + '</button>' +
+            '<button type="button" class="cg-v471-btn is-sm is-ok cg-v482-vsave' + (routeDirty ? ' is-dirty' : '') + '" data-act="savevan" data-van="' + idx + '">' + esc(tr.vanSaveBtn) + '</button>' +
+          '</div>' +
+          '<div class="cg-v471-ep"><b>' + esc(tr.startTag) + ':</b> ' + esc(sch.effectiveStart) + '</div>' +
+          '<div class="cg-v471-slist">' + (stopsHtml || '<div class="cg-v471-empty">\u2014</div>') + '</div>' +
+          '<div class="cg-v471-ep is-end">\uD83C\uDFC1 <b>' + esc(tr.endTag) + ':</b> ' + esc(sch.effectiveEnd) + (sch.endLegKm > 0.3 ? (' \u00B7 <em>+' + fmtKm(sch.endLegKm) + ' km / ~' + sch.endLegMin + ' Min.</em>') : '') + '</div>' +
+        '</div>'
+      ) : '') +
+    '</section>';
   }
 
   function renderRouteModal(){
@@ -991,87 +1306,114 @@
     var curVanLbl = tr.vanOpts[0].l;
     for (var vo = 0; vo < tr.vanOpts.length; vo++) if (String(tr.vanOpts[vo].v) === String(curState.vanMode)) curVanLbl = tr.vanOpts[vo].l;
 
-    var totalStops = curState.vans.reduce(function(s, v){ return s + v.stops.length; }, 0);
+    // Tages-KPIs ueber alle Wagen berechnen
+    var totalStops = 0, totalDone = 0, totalKm = 0, totalEuro = 0, activeVans = 0;
+    curState.vans.forEach(function(v){
+      if (!v.stops.length) return;
+      activeVans++;
+      var s = computeVanSchedule(v, curState);
+      totalStops += v.stops.length; totalDone += s.doneCount; totalKm += s.km; totalEuro += s.euro;
+    });
     var anyExpanded = curState.vans.some(function(v){ return v.expanded; });
 
     var presetChips = tr.startPresets.map(function(pr){
       var isOn = cleanAddr(curState.startAddr) === cleanAddr(pr.addr);
-      return '<button type="button" class="cg-v471-pchip' + (isOn ? " is-cur" : "") + '" data-preset="' + esc(pr.addr) + '">' + esc(pr.lbl) + "</button>";
+      return '<button type="button" class="cg-v471-pchip' + (isOn ? ' is-cur' : '') + '" data-preset="' + esc(pr.addr) + '">' + esc(pr.lbl) + '</button>';
     }).join("");
 
-    var savedHtml = !st.routes.length ? ('<div class="cg-v471-empty">' + esc(tr.savedNone) + "</div>") : st.routes.map(function(r){
+    var savedHtml = !st.routes.length ? ('<div class="cg-v471-empty">' + esc(tr.savedNone) + '</div>') : st.routes.map(function(r){
       var vansArr = Array.isArray(r.vans) ? r.vans : [], cnt = vansArr.reduce(function(s, v){ return s + (v.stops ? v.stops.length : 0); }, 0);
       var mLbl = r.mode === "delivery" ? tr.tabDelivery : tr.tabPickup;
       var vNames = vansArr.map(function(v, i){ return (v && v.title) || (tr.vanWord + " " + (i + 1)); }).join(" \u00B7 ");
       return '<div class="cg-v471-srow">' +
-        '<div class="cg-v471-srow-l"><strong>' + esc(fmtDateDe(r.dateIso)) + " \u00B7 " + esc(mLbl) + (r.routeName ? (" \u00B7 " + esc(r.routeName)) : "") + "</strong><span>" + esc(vNames || (vansArr.length + " " + tr.vanWord)) + " (" + cnt + " " + esc(tr.stopsUnit) + ")</span></div>" +
+        '<div class="cg-v471-srow-l"><strong>' + esc(fmtDateDe(r.dateIso)) + ' \u00B7 ' + esc(mLbl) + (r.routeName ? (' \u00B7 ' + esc(r.routeName)) : '') + '</strong><span>' + esc(vNames || (vansArr.length + " " + tr.vanWord)) + ' (' + cnt + ' ' + esc(tr.stopsUnit) + ')</span></div>' +
         '<div class="cg-v471-srow-r">' +
-          '<button type="button" class="cg-v471-btn is-sm" data-sload="' + esc(r.id) + '">' + esc(tr.loadBtn) + "</button>" +
-          (r.mode === "pickup" ? ('<button type="button" class="cg-v471-btn is-sm is-pri" data-scopyrev="' + esc(r.id) + '">' + esc(tr.copyDelivBtn) + '</button><button type="button" class="cg-v471-btn is-sm" data-scopy="' + esc(r.id) + '">' + esc(tr.copySameBtn) + "</button>") : "") +
+          '<button type="button" class="cg-v471-btn is-sm" data-sload="' + esc(r.id) + '">' + esc(tr.loadBtn) + '</button>' +
+          (r.mode === "pickup" ? ('<button type="button" class="cg-v471-btn is-sm is-pri" data-scopyrev="' + esc(r.id) + '">' + esc(tr.copyDelivBtn) + '</button><button type="button" class="cg-v471-btn is-sm" data-scopy="' + esc(r.id) + '">' + esc(tr.copySameBtn) + '</button>') : '') +
           '<button type="button" class="cg-v471-btn is-sm is-dan" data-sdel="' + esc(r.id) + '">\u2715</button>' +
-        "</div></div>";
+        '</div></div>';
     }).join("");
 
     ov.innerHTML =
       '<div class="cg-v471-dlg" role="dialog" aria-modal="true">' +
-        '<div class="cg-v471-hd"><div><h3>' + esc(tr.title) + "</h3><p>" + esc(tr.sub) + '</p></div><button type="button" class="cg-v471-x" aria-label="Close">\u2715</button></div>' +
+        '<div class="cg-v471-hd"><div><h3>' + esc(tr.title) + '</h3><p>' + esc(tr.sub) + '</p></div><button type="button" class="cg-v471-x" aria-label="Close">\u2715</button></div>' +
         '<div class="cg-v471-bd">' +
           '<div class="cg-v471-tabs">' +
-            '<button type="button" class="cg-v471-tab' + (curState.mode === "pickup" ? " is-on" : "") + '" data-mode="pickup">' + esc(tr.tabPickup) + "</button>" +
-            '<button type="button" class="cg-v471-tab' + (curState.mode === "delivery" ? " is-on" : "") + '" data-mode="delivery">' + esc(tr.tabDelivery) + "</button>" +
-          "</div>" +
+            '<button type="button" class="cg-v471-tab' + (curState.mode === "pickup" ? ' is-on' : '') + '" data-mode="pickup">' + esc(tr.tabPickup) + '</button>' +
+            '<button type="button" class="cg-v471-tab' + (curState.mode === "delivery" ? ' is-on' : '') + '" data-mode="delivery">' + esc(tr.tabDelivery) + '</button>' +
+          '</div>' +
+
+          (totalStops ? (
+            '<div class="cg-v484-kpi">' +
+              '<span>\uD83D\uDE90 <b>' + activeVans + '</b> ' + esc(tr.vanWord) + '</span>' +
+              '<span>\uD83D\uDCCD <b>' + totalStops + '</b> ' + esc(tr.stopsUnit) + (totalDone ? (' (' + totalDone + ' ' + esc(tr.doneShort) + ')') : '') + '</span>' +
+              '<span>\uD83D\uDEE3\uFE0F <b>~' + totalKm + ' km</b></span>' +
+              (totalEuro > 0 ? ('<span class="is-eur">\uD83D\uDCB6 <b>' + esc(fmtEuro(totalEuro)) + '</b></span>') : '') +
+              '<span>\uD83C\uDFC1 ' + esc(extractStreetShort(curState.endAddr || DEFAULT_END)) + '</span>' +
+            '</div>'
+          ) : '') +
+
           '<div class="cg-v471-cfg">' +
-            '<div class="cg-v473-row3">' +
-              '<label class="cg-v471-fld"><span>' + esc(tr.routeNameLbl) + '</span><input type="text" id="cgV473RName" placeholder="' + esc(tr.routeNamePh) + '" value="' + esc(curState.routeName) + '"></label>' +
-              '<div class="cg-v471-fld"><span>' + esc(tr.dayLbl) + '</span><button type="button" class="cg-v473-cbtn" id="cgV473DateBtn"><span>\uD83D\uDCC5 ' + esc(fmtDateDe(curState.dateIso)) + "</span><i>\u25BE</i></button></div>" +
-              '<div class="cg-v471-fld"><span>' + esc(tr.vansLbl) + '</span><button type="button" class="cg-v473-cbtn" id="cgV473VanBtn"><span>\uD83D\uDE90 ' + esc(curVanLbl) + "</span><i>\u25BE</i></button></div>" +
-            "</div>" +
-            '<div class="cg-v473-row4">' +
-              '<label class="cg-v471-fld"><span>' + esc(tr.timeStartLbl) + '</span><input type="time" id="cgV473TStart" value="' + esc(curState.timeStart) + '"></label>' +
-              '<label class="cg-v471-fld"><span>' + esc(tr.timeEndLbl) + '</span><input type="time" id="cgV473TEnd" value="' + esc(curState.timeEnd) + '"></label>' +
-              '<label class="cg-v471-fld"><span>' + esc(tr.stopMinLbl) + '</span><div class="cg-v473-smin"><input type="number" min="1" max="90" id="cgV473StopMin" value="' + esc(curState.stopMin) + '"><button type="button" data-smin="5">5</button><button type="button" data-smin="8">8</button><button type="button" data-smin="10">10</button></div></label>' +
-              '<label class="cg-v471-fld"><span>' + esc(tr.waGlobalLbl) + '</span><input type="tel" id="cgV473WaNo" value="' + esc(curState.waNumber) + '" placeholder="' + esc(DEFAULT_WA_NO) + '"></label>' +
-            "</div>" +
-            '<div class="cg-v473-segrid">' +
-              '<label class="cg-v471-fld"><span>' + esc(tr.startLbl) + '</span><input type="text" id="cgV473Start" placeholder="' + esc(tr.startPh) + '" value="' + esc(curState.startAddr) + '"></label>' +
-              '<label class="cg-v471-fld"><span>' + esc(tr.endLbl) + '</span><input type="text" id="cgV473End" placeholder="' + esc(tr.endPh) + '" value="' + esc(curState.endAddr) + '"></label>' +
-            "</div>" +
-            '<div class="cg-v471-chips">' + presetChips + '<button type="button" class="cg-v471-pchip is-swap" id="cgV473SwapSE">' + esc(tr.swapSeBtn) + '</button><button type="button" class="cg-v471-dchip is-demo" id="cgV472DemoBtn">' + esc(demoActive ? tr.demoClearBtn : tr.demoLoadBtn) + "</button></div>" +
-            '<label class="cg-v471-chk"><input type="checkbox" id="cgV471IncPins"' + (curState.includePins ? " checked" : "") + "><span>" + esc(tr.incPinsLbl) + "</span></label>" +
-            '<div class="cg-v471-actbar">' +
-              '<button type="button" class="cg-v471-btn is-pri" id="cgV471CalcBtn">' + esc(tr.calcBtn) + "</button>" +
-              '<button type="button" class="cg-v471-btn is-ok' + (routeDirty ? " is-dirty" : "") + '" id="cgV471SaveBtn"' + (!totalStops ? " disabled" : "") + ">" + esc(tr.saveBtn) + "</button>" +
-              '<span id="cgV482DirtyTag" class="cg-v482-dtag' + (routeDirty ? " is-dirty" : " is-saved") + '">' + esc(routeDirty ? tr.dirtyBadge : tr.savedBadge) + "</span>" +
-              '<button type="button" class="cg-v471-btn is-pdf" id="cgV471PrintBtn"' + (!totalStops ? " disabled" : "") + ">" + esc(tr.pdfAllBtn) + "</button>" +
-              '<button type="button" class="cg-v471-btn is-wamsg" id="cgV473WaAllBtn"' + (!totalStops ? " disabled" : "") + ">" + esc(tr.waAllBtn) + "</button>" +
-              (curState.vans.length ? ('<button type="button" class="cg-v471-btn" id="cgV473TogAllBtn">' + esc(anyExpanded ? tr.togAllClose : tr.togAllOpen) + "</button>") : "") +
-            "</div>" +
-          "</div>" +
-          (curState.vans.length ? ('<div class="cg-v473-vangrid">' + curState.vans.map(function(v, i){ return renderVanCardHtml(v, i); }).join("") + "</div>") : ('<div class="cg-v471-empty">' + esc(tr.emptyDay) + "</div>")) +
-          '<div class="cg-v471-saved"><h4>\uD83D\uDCC2 ' + esc(tr.savedListTitle) + "</h4>" + savedHtml + "</div>" +
-        "</div>" +
-      "</div>";
+            '<div class="cg-v484-quickbar">' +
+              '<button type="button" class="cg-v473-cbtn is-q" id="cgV473DateBtn"><span>\uD83D\uDCC5 ' + esc(fmtDateDe(curState.dateIso)) + '</span><i>\u25BE</i></button>' +
+              '<button type="button" class="cg-v473-cbtn is-q" id="cgV473VanBtn"><span>\uD83D\uDE90 ' + esc(curVanLbl) + '</span><i>\u25BE</i></button>' +
+              '<button type="button" class="cg-v471-btn is-pri" id="cgV471CalcBtn">' + esc(tr.calcBtn) + '</button>' +
+              '<button type="button" class="cg-v471-btn is-ok' + (routeDirty ? ' is-dirty' : '') + '" id="cgV471SaveBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.saveBtn) + '</button>' +
+              '<span id="cgV482DirtyTag" class="cg-v482-dtag' + (routeDirty ? ' is-dirty' : ' is-saved') + '">' + esc(routeDirty ? tr.dirtyBadge : tr.savedBadge) + '</span>' +
+              '<button type="button" class="cg-v471-btn is-pdf" id="cgV471PrintBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.pdfAllBtn) + '</button>' +
+              '<button type="button" class="cg-v471-btn is-wamsg" id="cgV473WaAllBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.waAllBtn) + '</button>' +
+              (curState.vans.length ? ('<button type="button" class="cg-v471-btn" id="cgV473TogAllBtn">' + esc(anyExpanded ? tr.togAllClose : tr.togAllOpen) + '</button>') : '') +
+              '<button type="button" class="cg-v471-btn is-opt' + (optsExpanded ? ' is-on' : '') + '" id="cgV484OptsBtn">' + esc(optsExpanded ? tr.optsClose : tr.optsOpen) + '</button>' +
+            '</div>' +
+
+            '<div class="cg-v484-optbox' + (optsExpanded ? ' is-open' : '') + '">' +
+              '<div class="cg-v473-row4">' +
+                '<label class="cg-v471-fld"><span>' + esc(tr.routeNameLbl) + '</span><input type="text" id="cgV473RName" placeholder="' + esc(tr.routeNamePh) + '" value="' + esc(curState.routeName) + '"></label>' +
+                '<label class="cg-v471-fld"><span>' + esc(tr.timeStartLbl) + '</span><input type="time" id="cgV473TStart" value="' + esc(curState.timeStart) + '"></label>' +
+                '<label class="cg-v471-fld"><span>' + esc(tr.timeEndLbl) + '</span><input type="time" id="cgV473TEnd" value="' + esc(curState.timeEnd) + '"></label>' +
+                '<label class="cg-v471-fld"><span>' + esc(tr.stopMinLbl) + '</span><div class="cg-v473-smin"><input type="number" min="1" max="90" id="cgV473StopMin" value="' + esc(curState.stopMin) + '"><button type="button" data-smin="5">5</button><button type="button" data-smin="8">8</button><button type="button" data-smin="10">10</button></div></label>' +
+              '</div>' +
+              '<div class="cg-v473-row3">' +
+                '<label class="cg-v471-fld"><span>' + esc(tr.startLbl) + '</span><input type="text" id="cgV473Start" placeholder="' + esc(tr.startPh) + '" value="' + esc(curState.startAddr) + '"></label>' +
+                '<label class="cg-v471-fld"><span>' + esc(tr.endLbl) + '</span><input type="text" id="cgV473End" placeholder="' + esc(tr.endPh) + '" value="' + esc(curState.endAddr) + '"></label>' +
+                '<label class="cg-v471-fld"><span>' + esc(tr.waGlobalLbl) + '</span><input type="tel" id="cgV473WaNo" value="' + esc(curState.waNumber) + '" placeholder="' + esc(DEFAULT_WA_NO) + '"></label>' +
+              '</div>' +
+              '<div class="cg-v471-chips">' + presetChips + '<button type="button" class="cg-v471-pchip is-swap" id="cgV473SwapSE">' + esc(tr.swapSeBtn) + '</button><button type="button" class="cg-v471-dchip is-demo" id="cgV472DemoBtn">' + esc(demoActive ? tr.demoClearBtn : tr.demoLoadBtn) + '</button></div>' +
+              '<div class="cg-v484-chkrow">' +
+                '<label class="cg-v471-chk"><input type="checkbox" id="cgV484PdfMapChk"' + (curState.includePdfMap !== false ? ' checked' : '') + '><span>' + esc(tr.pdfMapLbl) + '</span></label>' +
+                '<label class="cg-v471-chk"><input type="checkbox" id="cgV471IncPins"' + (curState.includePins ? ' checked' : '') + '><span>' + esc(tr.incPinsLbl) + '</span></label>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+
+          (curState.vans.length ? ('<div class="cg-v473-vangrid">' + curState.vans.map(function(v, i){ return renderVanCardHtml(v, i); }).join("") + '</div>') : ('<div class="cg-v471-empty">' + esc(tr.emptyDay) + '</div>')) +
+          '<div class="cg-v471-saved"><h4>\uD83D\uDCC2 ' + esc(tr.savedListTitle) + '</h4>' + savedHtml + '</div>' +
+        '</div>' +
+      '</div>';
 
     var newBd = ov.querySelector(".cg-v471-bd"); if (newBd && prevScroll) newBd.scrollTop = prevScroll;
     ov.querySelector(".cg-v471-dlg").addEventListener("click", function(e){ e.stopPropagation(); closePop(); });
     ov.querySelector(".cg-v471-x").addEventListener("click", closeRouteModal);
 
     function syncInputs(){
-      curState.routeName   = ov.querySelector("#cgV473RName").value.trim();
-      curState.timeStart   = ov.querySelector("#cgV473TStart").value || "08:30";
-      curState.timeEnd     = ov.querySelector("#cgV473TEnd").value || "17:00";
-      curState.stopMin     = Math.max(1, parseInt(ov.querySelector("#cgV473StopMin").value, 10) || 8);
-      curState.waNumber    = ov.querySelector("#cgV473WaNo").value.trim() || DEFAULT_WA_NO;
-      curState.startAddr   = ov.querySelector("#cgV473Start").value.trim();
-      curState.endAddr     = ov.querySelector("#cgV473End").value.trim() || DEFAULT_END;
-      curState.includePins = !!ov.querySelector("#cgV471IncPins").checked;
+      var rn = ov.querySelector("#cgV473RName"); if (rn) curState.routeName = rn.value.trim();
+      var ts = ov.querySelector("#cgV473TStart"); if (ts) curState.timeStart = ts.value || "08:30";
+      var te = ov.querySelector("#cgV473TEnd"); if (te) curState.timeEnd = te.value || "17:00";
+      var sm = ov.querySelector("#cgV473StopMin"); if (sm) curState.stopMin = Math.max(1, parseInt(sm.value, 10) || 8);
+      var wa = ov.querySelector("#cgV473WaNo"); if (wa) curState.waNumber = wa.value.trim() || DEFAULT_WA_NO;
+      var sa = ov.querySelector("#cgV473Start"); if (sa) curState.startAddr = sa.value.trim();
+      var ea = ov.querySelector("#cgV473End"); if (ea) curState.endAddr = ea.value.trim() || DEFAULT_END;
+      var ip = ov.querySelector("#cgV471IncPins"); if (ip) curState.includePins = !!ip.checked;
+      var pm = ov.querySelector("#cgV484PdfMapChk"); if (pm) curState.includePdfMap = !!pm.checked;
     }
 
+    ov.querySelector("#cgV484OptsBtn").addEventListener("click", function(){ syncInputs(); optsExpanded = !optsExpanded; renderRouteModal(); });
     ov.querySelector("#cgV473DateBtn").addEventListener("click", function(e){ e.stopPropagation(); syncInputs(); openDateCalPop(this); });
     ov.querySelector("#cgV473VanBtn").addEventListener("click", function(e){ e.stopPropagation(); syncInputs(); openVanSelectPop(this); });
     ["#cgV473TStart", "#cgV473TEnd", "#cgV473StopMin"].forEach(function(sel){ ov.querySelector(sel).addEventListener("change", function(){ syncInputs(); routeDirty = true; renderRouteModal(); }); });
     ["#cgV473RName", "#cgV473WaNo", "#cgV473Start", "#cgV473End"].forEach(function(sel){ ov.querySelector(sel).addEventListener("input", function(){ syncInputs(); markRouteDirty(); }); });
     ov.querySelectorAll("[data-smin]").forEach(function(b){ b.addEventListener("click", function(){ syncInputs(); curState.stopMin = parseInt(b.getAttribute("data-smin"), 10) || 8; routeDirty = true; renderRouteModal(); }); });
+    ov.querySelector("#cgV484PdfMapChk").addEventListener("change", function(){ syncInputs(); var s = readStore(); s.includePdfMap = curState.includePdfMap; writeStore(s); });
     ov.querySelector("#cgV473SwapSE").addEventListener("click", function(){
       syncInputs();
       var tmp = curState.startAddr; curState.startAddr = curState.endAddr || DEFAULT_END; curState.endAddr = tmp || DEFAULT_END;
@@ -1096,7 +1438,6 @@
     var togBtn = ov.querySelector("#cgV473TogAllBtn");
     if (togBtn) togBtn.addEventListener("click", function(){ syncInputs(); var open = !curState.vans.some(function(v){ return v.expanded; }); curState.vans.forEach(function(v){ v.expanded = open; }); renderRouteModal(); });
 
-    /* Live-Edit fuer Wagenname, Fahrer, Fahrer-WA, Start- & Endzeit (aktualisiert sofort alle Buttons!) */
     ov.querySelectorAll("[data-vfld]").forEach(function(inp){
       inp.addEventListener("input", function(){
         var vi = parseInt(inp.getAttribute("data-van"), 10), f = inp.getAttribute("data-vfld");
@@ -1120,6 +1461,13 @@
         if (!v) return;
         if (act === "savevan")  { saveCurrentRoute(); return; }
         if (act === "toggle")   { v.expanded = !v.expanded; renderRouteModal(); return; }
+        if (act === "sketch")   { v.showSketch = !v.showSketch; renderRouteModal(); return; }
+        if (act === "optvan")   {
+          var sStr = cleanAddr(v.startAddr || curState.startAddr), eStr = cleanAddr(v.endAddr || curState.endAddr) || DEFAULT_END;
+          var sC = sStr ? [geoFromAddress(sStr).lat, geoFromAddress(sStr).lon] : null, eC = [geoFromAddress(eStr).lat, geoFromAddress(eStr).lon];
+          v.stops = optimizeVanStops(v.stops, sC, eC); routeDirty = true; toast(tr.vanOptToast); renderRouteModal(); return;
+        }
+        if (act === "done" && v.stops[si]) { v.stops[si].done = !v.stops[si].done; routeDirty = true; renderRouteModal(); return; }
         if (act === "maps")     { openVanMaps(v, curState); return; }
         if (act === "wa")       { sendVanWhatsApp(v, vi, curState); return; }
         if (act === "pdf1")     { openRoutePdf(curState, vi); return; }
@@ -1145,7 +1493,8 @@
           curState.startAddr = r.startAddr || ""; curState.endAddr = r.endAddr || DEFAULT_END;
           curState.timeStart = r.timeStart || curState.timeStart; curState.timeEnd = r.timeEnd || curState.timeEnd;
           curState.stopMin = r.stopMin || curState.stopMin; curState.waNumber = r.waNumber || curState.waNumber;
-          curState.vans = (r.vans || []).map(function(x){ var cp = JSON.parse(JSON.stringify(x)); cp.expanded = false; return cp; });
+          if (typeof r.includePdfMap === "boolean") curState.includePdfMap = r.includePdfMap;
+          curState.vans = (r.vans || []).map(function(x){ var cp = JSON.parse(JSON.stringify(x)); cp.expanded = false; cp.showSketch = false; return cp; });
           routeDirty = false; renderRouteModal(); break;
         }
       });
@@ -1159,7 +1508,7 @@
           curState.routeName = r.routeName ? (r.routeName + " (Lieferung)") : "";
           curState.startAddr = isRev ? (r.endAddr || DEFAULT_END) : (r.startAddr || "");
           curState.endAddr   = isRev ? (r.startAddr || DEFAULT_END) : (r.endAddr || DEFAULT_END);
-          curState.vans = (r.vans || []).map(function(x){ var cp = JSON.parse(JSON.stringify(x)); if (isRev && Array.isArray(cp.stops)) cp.stops.reverse(); cp.expanded = false; return cp; });
+          curState.vans = (r.vans || []).map(function(x){ var cp = JSON.parse(JSON.stringify(x)); if (isRev && Array.isArray(cp.stops)) cp.stops.reverse(); cp.expanded = false; cp.showSketch = false; return cp; });
           saveCurrentRoute(); toast(tr.copiedToast); break;
         }
       });
@@ -1175,7 +1524,7 @@
 
   window.cgOpenTwoVanRoutePlanner = openRouteModal;
 
-  /* ================= 8) CRASH-FREIE BUTTON-INJEKTION (TAKE-RECORDS + DEBOUNCE) ================= */
+  /* ================= 9) CRASH-FREIE BUTTON-INJEKTION (TAKE-RECORDS + DEBOUNCE) ================= */
   var rObs = null, rTmr = 0, mutating = false;
 
   function injectButtonsNow(){

@@ -254,3 +254,82 @@ html.cg-iphone-13-pro .cg-v471-hd h3 { font-size: 14px; }
 html.cg-iphone-13-pro .cg-v471-btn { height: 31px; font-size: 10.6px; padding: 0 8px; }
 html.cg-iphone-13-pro .cg-v471-launch { height: 28px; font-size: 10.6px; padding: 0 9px; }
 html.cg-iphone-13-pro .cg-v471-launch.is-wpfull { height: 35px; font-size: 11.6px; }
+
+/* === CG_V484_PRO_SKETCH === */
+/* 1) LIVE TAGES-KPI-LEISTE */
+.cg-v484-kpi {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 6px 10px; border-radius: 11px;
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.09), rgba(44, 164, 190, 0.06));
+  border: 1px solid rgba(14, 116, 144, 0.24);
+  font-size: 11px; font-weight: 700; color: #0f172a;
+}
+.cg-v484-kpi span { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(148, 163, 184, 0.26); white-space: nowrap; }
+.cg-v484-kpi span.is-eur { background: rgba(22, 163, 74, 0.12); border-color: rgba(22, 163, 74, 0.34); color: #166534; }
+html[data-theme="dark"] .cg-v484-kpi { background: rgba(15, 23, 42, 0.72); border-color: rgba(92, 200, 223, 0.28); color: #f1f5f9; }
+html[data-theme="dark"] .cg-v484-kpi span { background: rgba(30, 41, 59, 0.90); border-color: rgba(148, 163, 184, 0.28); color: #e2e8f0; }
+html[data-theme="dark"] .cg-v484-kpi span.is-eur { background: rgba(34, 197, 94, 0.20); color: #bbf7d0; }
+
+/* 2) KOMPAKTE PRIMAERLEISTE + EINKLAPPBARE OPTIONEN */
+.cg-v484-quickbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cg-v473-cbtn.is-q { width: auto; flex: 0 1 auto; min-width: 124px; height: 33px; padding: 0 10px; font-size: 11.2px; }
+.cg-v471-btn.is-opt { margin-left: auto; background: rgba(14, 116, 144, 0.08); border-color: rgba(14, 116, 144, 0.32); color: #0e7490; }
+.cg-v471-btn.is-opt.is-on { background: #0e7490; border-color: #0e7490; color: #ffffff; }
+html[data-theme="dark"] .cg-v471-btn.is-opt { background: rgba(44, 164, 190, 0.16); color: #7dd3fc; border-color: rgba(92, 200, 223, 0.38); }
+html[data-theme="dark"] .cg-v471-btn.is-opt.is-on { background: #2CA4BE; color: #0b1122; }
+
+.cg-v484-optbox { display: none; flex-direction: column; gap: 7px; padding-top: 8px; margin-top: 2px; border-top: 1px dashed rgba(148, 163, 184, 0.35); }
+.cg-v484-optbox.is-open { display: flex; }
+.cg-v484-chkrow { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 2px; }
+
+/* 3) LIVE ROUTEN-SKIZZE + STRASSEN-ETAPPEN-KETTE */
+.cg-v471-btn.is-sk { background: rgba(124, 58, 237, 0.10); border-color: rgba(124, 58, 237, 0.36); color: #6d28d9; }
+.cg-v471-btn.is-sk.is-on { background: #7c3aed; border-color: #7c3aed; color: #ffffff; }
+html[data-theme="dark"] .cg-v471-btn.is-sk { background: rgba(139, 92, 246, 0.22); color: #ddd6fe; border-color: rgba(167, 139, 250, 0.42); }
+html[data-theme="dark"] .cg-v471-btn.is-sk.is-on { background: #8b5cf6; color: #ffffff; }
+
+.cg-v484-livesk { margin-top: 2px; }
+.cg-v484-sketchbox {
+  display: flex; flex-direction: column; gap: 6px; padding: 8px 9px; border-radius: 11px;
+  background: #ffffff; border: 1px solid rgba(148, 163, 184, 0.38); color: #0f172a;
+}
+html[data-theme="dark"] .cg-v484-sketchbox { background: rgba(15, 23, 42, 0.90); border-color: rgba(92, 200, 223, 0.32); color: #f1f5f9; }
+.cg-v484-skhd { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 11px; }
+.cg-v484-skhd span { font-size: 9.4px; color: #64748b; font-weight: 700; }
+html[data-theme="dark"] .cg-v484-skhd span { color: #94a3b8; }
+.cg-v484-svg { width: 100%; height: auto; display: block; border-radius: 8px; }
+.cg-v484-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding-top: 5px; border-top: 1px dashed rgba(148, 163, 184, 0.35); font-size: 10px; line-height: 1.3; }
+.cg-v484-leg { display: inline-flex; align-items: center; gap: 3.5px; padding: 2px 6px; border-radius: 6px; background: #f1f5f9; color: #0f172a; font-weight: 700; }
+.cg-v484-leg b { display: inline-flex; align-items: center; justify-content: center; min-width: 15px; height: 15px; padding: 0 3px; border-radius: 999px; background: #0e7490; color: #fff; font-size: 8.6px; }
+.cg-v484-leg.is-st b { background: #16a34a; }
+.cg-v484-leg.is-end { background: rgba(22, 163, 74, 0.12); color: #166534; }
+.cg-v484-leg.is-end b { background: transparent; color: #166534; }
+.cg-v484-leg em { font-style: normal; color: #0e7490; font-weight: 800; }
+.cg-v484-leg small { color: #475569; font-weight: 700; }
+.cg-v484-arr { font-style: normal; color: #64748b; font-weight: 900; }
+html[data-theme="dark"] .cg-v484-leg { background: rgba(30, 41, 59, 0.92); color: #e2e8f0; }
+html[data-theme="dark"] .cg-v484-leg em { color: #7dd3fc; }
+html[data-theme="dark"] .cg-v484-leg small { color: #94a3b8; }
+html[data-theme="dark"] .cg-v484-leg.is-end { background: rgba(34, 197, 94, 0.18); color: #bbf7d0; }
+
+/* 4) DETAILLIERTE STOPPS (ETAPPE, ABHAKEN, ANRUFEN & 4-SPALTEN WAGEN-ZEITZEILE) */
+.cg-v481-vtime { grid-template-columns: 1fr 1fr auto auto; }
+.cg-v471-snum { border: none; cursor: pointer; padding: 0; font-family: inherit; transition: transform 0.12s ease; }
+.cg-v471-snum:active { transform: scale(0.92); }
+.cg-v471-snum.is-dn { background: #16a34a !important; }
+.cg-v471-stop.is-done { opacity: 0.72; background: rgba(22, 163, 74, 0.06); border-color: rgba(22, 163, 74, 0.30); }
+.cg-v484-legb { padding: 1px 5.5px; border-radius: 5px; background: rgba(14, 116, 144, 0.12); color: #0e7490; font-size: 9.4px; font-weight: 800; white-space: nowrap; }
+html[data-theme="dark"] .cg-v484-legb { background: rgba(44, 164, 190, 0.22); color: #7dd3fc; }
+.cg-v471-mini.is-call { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; background: rgba(14, 165, 233, 0.12); border-color: rgba(14, 165, 233, 0.34); color: #0369a1; }
+html[data-theme="dark"] .cg-v471-mini.is-call { background: rgba(14, 165, 233, 0.22); color: #bae6fd; }
+
+@media (max-width: 768px) {
+  .cg-v484-kpi { gap: 4px; padding: 5px 7px; font-size: 10.2px; }
+  .cg-v484-quickbar { gap: 5px; }
+  .cg-v473-cbtn.is-q { flex: 1 1 46%; min-width: 0; }
+  .cg-v471-btn.is-opt { margin-left: 0; flex: 1 1 auto; }
+  .cg-v481-vtime { grid-template-columns: 1fr 1fr; }
+}
+html.cg-iphone-13-pro .cg-v484-kpi { font-size: 9.6px; }
+html.cg-iphone-13-pro .cg-v484-leg { font-size: 9.2px; padding: 1.5px 5px; }
+/* === /CG_V484_PRO_SKETCH === */

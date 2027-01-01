@@ -294,3 +294,21 @@ html.cg-iphone-13-pro .cg-v471-ov { padding: 7px; }
 html.cg-iphone-13-pro .cg-v471-hd h3 { font-size: 14px; }
 html.cg-iphone-13-pro .cg-v471-btn { height: 32px; font-size: 10.8px; padding: 0 9px; }
 html.cg-iphone-13-pro .cg-v471-launch { height: 28px; font-size: 10.6px; padding: 0 9px; }
+
+/* === CG_V472_EXTRA === */
+.cg-v471-pchip.is-cur { background: #0e7490; color: #ffffff; border-color: #0e7490; }
+html[data-theme="dark"] .cg-v471-pchip.is-cur { background: #2CA4BE; color: #0b1122; }
+.cg-v471-dchip.is-demo {
+  background: rgba(245, 158, 11, 0.14); border-color: rgba(217, 119, 6, 0.42); color: #92400e;
+}
+html[data-theme="dark"] .cg-v471-dchip.is-demo {
+  background: rgba(245, 158, 11, 0.22); border-color: rgba(251, 191, 36, 0.48); color: #fde68a;
+}
+.cg-v471-btn.is-pdf {
+  background: #0f172a; border-color: #0f172a; color: #ffffff;
+}
+html[data-theme="dark"] .cg-v471-btn.is-pdf {
+  background: #f1f5f9; border-color: #f1f5f9; color: #0f172a;
+}
+.cg-v471-vbtns .cg-v471-btn { flex: 1 1 92px; padding: 0 9px; }
+/* === /CG_V472_EXTRA === */

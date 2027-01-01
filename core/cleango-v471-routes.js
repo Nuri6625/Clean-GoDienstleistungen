@@ -1,25 +1,26 @@
-/* Clean&Go Berlin - v471 Eigenstaendiger 2-Wagen-Tourenplaner (Abholung & Lieferung)
-   - Neuer Button im Terminbereich (#cgV323ApptModal) + Schnellzugriff im Pin-Dock
-   - Berechnet automatisch 2 zusammenhaengende Berliner Gebiete (Wagen 1 & Wagen 2)
-   - Freier Startpunkt (pro Wagen), fester Endpunkt "Potsdamer Straße 37, 14943 Luckenwalde"
-   - Speichert Routen (inkl. Firebase Auto-Sync) & uebernimmt 1:1 fuer die Lieferung
+/* Clean&Go Berlin - v472 Eigenstaendiger 2-Wagen-Tourenplaner (Abholung & Lieferung)
+   - Endpunkt IMMER fest: Potsdamer Straße 37, 14943 Luckenwalde (nie Standard-Startpunkt!)
+   - Startpunkt standardmaessig automatisch in Berlin (noerdlichster/aeusserster Kunde -> Richtung Firma 37)
+   - 14 Test-Termine fuer Montag 04.01.2027 & Dienstag 05.01.2027 (mit 1-Klick-Entfernen)
+   - Bluetenweisses PDF fuer alle Wagen & einzeln pro Wagen (A4 Querformat <-> Mobil Hochformat)
    - DE / TR / EN · Hell & Dunkel · Desktop, S26 Ultra & iPhone 13 Pro */
 (function(){
   "use strict";
-  if (window.__cgV471RoutesInit) return;
+  if (window.__cgV472RoutesInit) return;
+  window.__cgV472RoutesInit = true;
   window.__cgV471RoutesInit = true;
 
-  var STORE_KEY  = "cg_v471_routes_v1";
-  var FIXED_DEST = "Potsdamer Stra\u00DFe 37, 14943 Luckenwalde";
+  var STORE_KEY     = "cg_v471_routes_v1";
+  var DEMO_FLAG_KEY = "cg_v472_demo_seeded_v1";
+  var FIXED_DEST    = "Potsdamer Stra\u00DFe 37, 14943 Luckenwalde";
   var FIXED_DEST_COORD = [52.0886, 13.1645];
 
   /* ================= 1) MEHRSPRACHIGKEIT (DE / TR / EN) ================= */
   var I18N = {
     de: {
       openBtn: "\uD83D\uDE90 Tourenplan (2 Wagen)",
-      openBtnShort: "\uD83D\uDE90 Touren",
       title: "\uD83D\uDE90 2-Wagen-Tourenplaner (Abholung & Lieferung)",
-      sub: "Automatische 2-Bereiche-Aufteilung nach Berliner Bezirken & PLZ",
+      sub: "Automatische 2-Bereiche-Aufteilung \u00B7 Endpunkt immer Firma Luckenwalde (37)",
       tabPickup: "\uD83D\uDE90 Abholung",
       tabDelivery: "\uD83D\uDCE6 Lieferung",
       dayLbl: "Tour-Datum",
@@ -28,46 +29,58 @@
       vans2: "Immer 2 Wagen",
       vans1: "1 Wagen",
       incPinsLbl: "Auch offene Pin-Entw\u00FCrfe mit Adresse einbeziehen",
-      start1Lbl: "Startpunkt Wagen 1",
-      start2Lbl: "Startpunkt Wagen 2",
+      start1Lbl: "Startpunkt Wagen 1 (leer = Auto: 1. Kunde in Berlin)",
+      start2Lbl: "Startpunkt Wagen 2 (leer = Auto: 1. Kunde in Berlin)",
+      startPh: "Automatisch: Start am 1. Kunden in Berlin (oder Adresse eingeben)",
+      autoStartLbl: "Automatisch (1. Kunde im Gebiet \u2192 Richtung Firma)",
       sameStart: "Gleicher Startpunkt f\u00FCr beide Wagen",
-      endLbl: "Fester Endpunkt (gespeichert)",
-      calcBtn: "\u26A1 Route automatisch berechnen",
+      endLbl: "Fester Endpunkt (Firma \u00B7 immer gespeichert)",
+      calcBtn: "\u26A1 Route berechnen",
       saveBtn: "\uD83D\uDCBE Route speichern",
-      printBtn: "\uD83D\uDDA8\uFE0F Touren drucken",
-      closeBtn: "Schlie\u00DFen",
+      pdfAllBtn: "\uD83D\uDCC4 Als PDF / Drucken",
+      pdfVanBtn: "\uD83D\uDCC4 PDF",
       van1: "Wagen 1",
       van2: "Wagen 2",
       stopsUnit: "Stopps",
-      mapsBtn: "\uD83D\uDDFA\uFE0F Komplette Route (Maps)",
-      waBtn: "\uD83D\uDCF2 An Fahrer (WhatsApp)",
+      mapsBtn: "\uD83D\uDDFA\uFE0F Route (Maps)",
+      waBtn: "\uD83D\uDCF2 Fahrer (WA)",
       moveTo2: "\u21C4 W2",
       moveTo1: "\u21C4 W1",
-      emptyDay: "F\u00FCr dieses Datum wurden keine Termine mit Adresse gefunden. W\u00E4hle oben einen Tag mit Terminen oder aktiviere Pin-Entw\u00FCrfe.",
+      emptyDay: "F\u00FCr dieses Datum wurden keine Termine mit Adresse gefunden. W\u00E4hle oben einen Tag mit Terminen (z.B. Mo 04.01. / Di 05.01.).",
       savedListTitle: "Gespeicherte Touren",
       savedNone: "Noch keine Tour gespeichert.",
       loadBtn: "\u00D6ffnen",
       copyDelivBtn: "\uD83D\uDD01 Als Lieferung \u00FCbernehmen",
-      delBtn: "L\u00F6schen",
-      delivBanner: "W\u00E4hle unten eine gespeicherte Abhol-Tour und klicke auf \u201EAls Lieferung \u00FCbernehmen\u201C \u2013 beide Wagen liefern dann exakt dieselben Kunden in derselben Reihenfolge aus.",
+      delivBanner: "W\u00E4hle unten eine gespeicherte Abhol-Tour und klicke auf \u201EAls Lieferung \u00FCbernehmen\u201C \u2013 beide Wagen liefern exakt dieselben Kunden aus.",
       savedToast: "\u2705 2-Wagen-Tour gespeichert & synchronisiert!",
       copiedToast: "\uD83D\uDCE6 Abhol-Tour 1:1 als Liefer-Tour \u00FCbernommen!",
-      calcedToast: "\u26A1 Route f\u00FCr zusammenh\u00E4ngende Bezirke berechnet!",
+      calcedToast: "\u26A1 Route bis Endpunkt Firma (37) berechnet!",
+      demoLoadBtn: "\uD83E\uDDEA Test-Termine Mo & Di laden",
+      demoClearBtn: "\uD83D\uDDD1\uFE0F Test-Termine entfernen",
+      demoLoadedMsg: "\u2705 14 Test-Termine f\u00FCr Montag (04.01.) & Dienstag (05.01.) geladen!",
+      demoClearedMsg: "\uD83D\uDDD1\uFE0F Alle Test-Termine entfernt (echte Termine bleiben erhalten).",
       startPresets: [
-        { lbl: "Betrieb Luckenwalde", addr: FIXED_DEST },
-        { lbl: "Berlin-S\u00FCd (Neuk\u00F6lln)", addr: "Karl-Marx-Stra\u00DFe 100, 12043 Berlin" },
+        { lbl: "\u2728 Auto (1. Kunde Berlin)", addr: "" },
         { lbl: "Berlin-Mitte", addr: "Alexanderplatz 1, 10178 Berlin" },
-        { lbl: "Berlin-West (Charlottenburg)", addr: "Kurf\u00FCrstendamm 100, 10709 Berlin" }
+        { lbl: "Berlin-Neuk\u00F6lln", addr: "Karl-Marx-Stra\u00DFe 100, 12043 Berlin" },
+        { lbl: "Berlin-Charlottenburg", addr: "Kurf\u00FCrstendamm 100, 10709 Berlin" },
+        { lbl: "Berlin-Pankow", addr: "Breite Stra\u00DFe 20, 13187 Berlin" }
       ],
       startTag: "Start",
-      endTag: "Ziel",
-      daysWithAppts: "Tage mit Terminen:"
+      endTag: "Endpunkt (Firma)",
+      daysWithAppts: "Tage mit Terminen:",
+      pdfDocTitle: "Clean&Go Berlin \u2013 2-Wagen-Tourenplan",
+      pdfSub: "Inh. Nuri Ispirli \u00B7 Tel. 0176 64179293 \u00B7 WA 0176 87450322 \u00B7 Endpunkt: Potsdamer Str. 37, 14943 Luckenwalde",
+      pdfCols: { chk: "OK", no: "#", dist: "Bezirk / PLZ", time: "Zeit", cust: "Kunde", addr: "Adresse", phone: "Telefon", scope: "Auftrag / Preis" },
+      pdfPrint: "\uD83D\uDDA8\uFE0F Drucken / PDF speichern",
+      pdfClose: "\u2715 Schlie\u00DFen",
+      pdfA4: "\uD83D\uDCC4 A4 Querformat",
+      pdfMob: "\uD83D\uDCF1 Mobil Hochformat"
     },
     tr: {
       openBtn: "\uD83D\uDE90 Rota Plan\u0131 (2 Ara\u00E7)",
-      openBtnShort: "\uD83D\uDE90 Rota",
       title: "\uD83D\uDE90 2 Ara\u00E7l\u0131 Rota Planlay\u0131c\u0131 (Al\u0131m & Teslimat)",
-      sub: "Berlin b\u00F6lgeleri ve posta koduna g\u00F6re otomatik 2 b\u00F6lge da\u011F\u0131t\u0131m\u0131",
+      sub: "Otomatik 2 b\u00F6lge da\u011F\u0131t\u0131m\u0131 \u00B7 Biti\u015F her zaman Firma Luckenwalde (37)",
       tabPickup: "\uD83D\uDE90 Al\u0131m",
       tabDelivery: "\uD83D\uDCE6 Teslimat",
       dayLbl: "Tur Tarihi",
@@ -76,46 +89,58 @@
       vans2: "Her zaman 2 Ara\u00E7",
       vans1: "1 Ara\u00E7",
       incPinsLbl: "Adresli a\u00E7\u0131k Pin taslaklar\u0131n\u0131 da dahil et",
-      start1Lbl: "Ba\u015Flang\u0131\u00E7 Ara\u00E7 1",
-      start2Lbl: "Ba\u015Flang\u0131\u00E7 Ara\u00E7 2",
+      start1Lbl: "Ba\u015Flang\u0131\u00E7 Ara\u00E7 1 (bo\u015F = Oto: Berlin 1. m\u00FC\u015Fteri)",
+      start2Lbl: "Ba\u015Flang\u0131\u00E7 Ara\u00E7 2 (bo\u015F = Oto: Berlin 1. m\u00FC\u015Fteri)",
+      startPh: "Otomatik: Berlin'de 1. m\u00FC\u015Fteriden ba\u015Fla (veya adres gir)",
+      autoStartLbl: "Otomatik (B\u00F6lgedeki 1. m\u00FC\u015Fteri \u2192 Firmaya do\u011Fru)",
       sameStart: "\u0130ki ara\u00E7 i\u00E7in ayn\u0131 ba\u015Flang\u0131\u00E7",
-      endLbl: "Sabit Biti\u015F Noktas\u0131 (kay\u0131tl\u0131)",
-      calcBtn: "\u26A1 Rotay\u0131 Otomatik Hesapla",
+      endLbl: "Sabit Biti\u015F Noktas\u0131 (Firma \u00B7 daima kay\u0131tl\u0131)",
+      calcBtn: "\u26A1 Rotay\u0131 Hesapla",
       saveBtn: "\uD83D\uDCBE Rotay\u0131 Kaydet",
-      printBtn: "\uD83D\uDDA8\uFE0F Rotalar\u0131 Yazd\u0131r",
-      closeBtn: "Kapat",
+      pdfAllBtn: "\uD83D\uDCC4 PDF / Yazd\u0131r",
+      pdfVanBtn: "\uD83D\uDCC4 PDF",
       van1: "Ara\u00E7 1",
       van2: "Ara\u00E7 2",
       stopsUnit: "Durak",
-      mapsBtn: "\uD83D\uDDFA\uFE0F T\u00FCm Rota (Maps)",
-      waBtn: "\uD83D\uDCF2 \u015Eof\u00F6re G\u00F6nder (WA)",
+      mapsBtn: "\uD83D\uDDFA\uFE0F Rota (Maps)",
+      waBtn: "\uD83D\uDCF2 \u015Eof\u00F6r (WA)",
       moveTo2: "\u21C4 A2",
       moveTo1: "\u21C4 A1",
-      emptyDay: "Bu tarih i\u00E7in adresli randevu bulunamad\u0131. Yukar\u0131dan randevulu bir g\u00FCn se\u00E7in veya Pin taslaklar\u0131n\u0131 a\u00E7\u0131n.",
+      emptyDay: "Bu tarih i\u00E7in adresli randevu bulunamad\u0131. Yukar\u0131dan randevulu bir g\u00FCn se\u00E7in.",
       savedListTitle: "Kay\u0131tl\u0131 Rotalar",
       savedNone: "Hen\u00FCz kay\u0131tl\u0131 rota yok.",
       loadBtn: "A\u00E7",
       copyDelivBtn: "\uD83D\uDD01 Teslimat Olarak Al",
-      delBtn: "Sil",
-      delivBanner: "A\u015Fa\u011F\u0131dan kay\u0131tl\u0131 bir al\u0131m rotas\u0131 se\u00E7ip \u201ETeslimat Olarak Al\u201C butonuna bas\u0131n \u2013 ayn\u0131 m\u00FC\u015Fteriler ayn\u0131 s\u0131rayla teslim edilir.",
-      savedToast: "\u2705 2 ara\u00E7l\u0131 rota kaydedildi & senkronize edildi!",
-      copiedToast: "\uD83D\uDCE6 Al\u0131m rotas\u0131 birebir teslimata aktar\u0131ld\u0131!",
-      calcedToast: "\u26A1 Yak\u0131n b\u00F6lgelere g\u00F6re rota hesapland\u0131!",
+      delivBanner: "A\u015Fa\u011F\u0131dan kay\u0131tl\u0131 bir al\u0131m rotas\u0131 se\u00E7ip \u201ETeslimat Olarak Al\u201C butonuna bas\u0131n.",
+      savedToast: "\u2705 2 ara\u00E7l\u0131 rota kaydedildi!",
+      copiedToast: "\uD83D\uDCE6 Al\u0131m rotas\u0131 teslimata aktar\u0131ld\u0131!",
+      calcedToast: "\u26A1 Biti\u015F Firma (37) olacak \u015Fekilde rota hesapland\u0131!",
+      demoLoadBtn: "\uD83E\uDDEA Pzt & Sal\u0131 Test Randevular\u0131 Y\u00FCkle",
+      demoClearBtn: "\uD83D\uDDD1\uFE0F Test Randevular\u0131n\u0131 Sil",
+      demoLoadedMsg: "\u2705 Pazartesi (04.01.) & Sal\u0131 (05.01.) i\u00E7in 14 test randevusu y\u00FCklendi!",
+      demoClearedMsg: "\uD83D\uDDD1\uFE0F T\u00FCm test randevular\u0131 silindi.",
       startPresets: [
-        { lbl: "\u0130\u015Fletme Luckenwalde", addr: FIXED_DEST },
-        { lbl: "Berlin-G\u00FCney (Neuk\u00F6lln)", addr: "Karl-Marx-Stra\u00DFe 100, 12043 Berlin" },
+        { lbl: "\u2728 Oto (Berlin 1. M\u00FC\u015Fteri)", addr: "" },
         { lbl: "Berlin-Mitte", addr: "Alexanderplatz 1, 10178 Berlin" },
-        { lbl: "Berlin-Bat\u0131 (Charlottenburg)", addr: "Kurf\u00FCrstendamm 100, 10709 Berlin" }
+        { lbl: "Berlin-Neuk\u00F6lln", addr: "Karl-Marx-Stra\u00DFe 100, 12043 Berlin" },
+        { lbl: "Berlin-Charlottenburg", addr: "Kurf\u00FCrstendamm 100, 10709 Berlin" },
+        { lbl: "Berlin-Pankow", addr: "Breite Stra\u00DFe 20, 13187 Berlin" }
       ],
       startTag: "Ba\u015Flang\u0131\u00E7",
-      endTag: "Biti\u015F",
-      daysWithAppts: "Randevulu g\u00FCnler:"
+      endTag: "Biti\u015F (Firma)",
+      daysWithAppts: "Randevulu g\u00FCnler:",
+      pdfDocTitle: "Clean&Go Berlin \u2013 2 Ara\u00E7l\u0131 Rota Plan\u0131",
+      pdfSub: "Inh. Nuri Ispirli \u00B7 Tel. 0176 64179293 \u00B7 WA 0176 87450322 \u00B7 Biti\u015F: Potsdamer Str. 37, 14943 Luckenwalde",
+      pdfCols: { chk: "OK", no: "#", dist: "B\u00F6lge / PLZ", time: "Saat", cust: "M\u00FC\u015Fteri", addr: "Adres", phone: "Telefon", scope: "Sipari\u015F / Fiyat" },
+      pdfPrint: "\uD83D\uDDA8\uFE0F Yazd\u0131r / PDF Kaydet",
+      pdfClose: "\u2715 Kapat",
+      pdfA4: "\uD83D\uDCC4 A4 Yatay",
+      pdfMob: "\uD83D\uDCF1 Mobil Dikey"
     },
     en: {
       openBtn: "\uD83D\uDE90 Route Plan (2 Vans)",
-      openBtnShort: "\uD83D\uDE90 Routes",
       title: "\uD83D\uDE90 2-Van Route Planner (Pickup & Delivery)",
-      sub: "Automatic 2-zone routing by adjacent Berlin districts & ZIP codes",
+      sub: "Automatic 2-zone routing \u00B7 End point always Company Luckenwalde (37)",
       tabPickup: "\uD83D\uDE90 Pickup",
       tabDelivery: "\uD83D\uDCE6 Delivery",
       dayLbl: "Tour Date",
@@ -123,41 +148,54 @@
       vansAuto: "Auto (2+ stops: 2 Vans)",
       vans2: "Always 2 Vans",
       vans1: "1 Van",
-      incPinsLbl: "Also include open Pin drafts with address",
-      start1Lbl: "Start Point Van 1",
-      start2Lbl: "Start Point Van 2",
+      incPinsLbl: "Include open Pin drafts with address",
+      start1Lbl: "Start Point Van 1 (empty = Auto: 1st customer in Berlin)",
+      start2Lbl: "Start Point Van 2 (empty = Auto: 1st customer in Berlin)",
+      startPh: "Auto: start at 1st Berlin customer (or enter address)",
+      autoStartLbl: "Auto (1st customer in zone \u2192 towards Company)",
       sameStart: "Same start point for both vans",
-      endLbl: "Fixed End Point (saved)",
-      calcBtn: "\u26A1 Calculate Routes",
+      endLbl: "Fixed End Point (Company \u00B7 always saved)",
+      calcBtn: "\u26A1 Calculate Route",
       saveBtn: "\uD83D\uDCBE Save Route",
-      printBtn: "\uD83D\uDDA8\uFE0F Print Routes",
-      closeBtn: "Close",
+      pdfAllBtn: "\uD83D\uDCC4 PDF / Print",
+      pdfVanBtn: "\uD83D\uDCC4 PDF",
       van1: "Van 1",
       van2: "Van 2",
       stopsUnit: "Stops",
-      mapsBtn: "\uD83D\uDDFA\uFE0F Full Route (Maps)",
-      waBtn: "\uD83D\uDCF2 Send to Driver (WA)",
+      mapsBtn: "\uD83D\uDDFA\uFE0F Route (Maps)",
+      waBtn: "\uD83D\uDCF2 Driver (WA)",
       moveTo2: "\u21C4 V2",
       moveTo1: "\u21C4 V1",
-      emptyDay: "No appointments with address found for this date. Pick a date with appointments above or enable Pin drafts.",
+      emptyDay: "No appointments with address found for this date. Pick a date with appointments above.",
       savedListTitle: "Saved Routes",
       savedNone: "No saved routes yet.",
       loadBtn: "Open",
       copyDelivBtn: "\uD83D\uDD01 Copy to Delivery",
-      delBtn: "Delete",
-      delivBanner: "Select a saved pickup tour below and tap \u201CCopy to Delivery\u201D \u2013 both vans will deliver to the exact same customers in the same order.",
-      savedToast: "\u2705 2-van route saved & synced!",
+      delivBanner: "Select a saved pickup tour below and tap \u201CCopy to Delivery\u201D.",
+      savedToast: "\u2705 2-van route saved!",
       copiedToast: "\uD83D\uDCE6 Pickup route copied 1:1 to Delivery!",
-      calcedToast: "\u26A1 Routes optimized by adjacent districts!",
+      calcedToast: "\u26A1 Route calculated ending at Company (37)!",
+      demoLoadBtn: "\uD83E\uDDEA Load Mon & Tue Test Appointments",
+      demoClearBtn: "\uD83D\uDDD1\uFE0F Remove Test Appointments",
+      demoLoadedMsg: "\u2705 Loaded 14 test appointments for Monday (04.01.) & Tuesday (05.01.)!",
+      demoClearedMsg: "\uD83D\uDDD1\uFE0F All test appointments removed.",
       startPresets: [
-        { lbl: "Depot Luckenwalde", addr: FIXED_DEST },
-        { lbl: "Berlin-South (Neuk\u00F6lln)", addr: "Karl-Marx-Stra\u00DFe 100, 12043 Berlin" },
+        { lbl: "\u2728 Auto (1st Berlin Stop)", addr: "" },
         { lbl: "Berlin-Mitte", addr: "Alexanderplatz 1, 10178 Berlin" },
-        { lbl: "Berlin-West (Charlottenburg)", addr: "Kurf\u00FCrstendamm 100, 10709 Berlin" }
+        { lbl: "Berlin-Neuk\u00F6lln", addr: "Karl-Marx-Stra\u00DFe 100, 12043 Berlin" },
+        { lbl: "Berlin-Charlottenburg", addr: "Kurf\u00FCrstendamm 100, 10709 Berlin" },
+        { lbl: "Berlin-Pankow", addr: "Breite Stra\u00DFe 20, 13187 Berlin" }
       ],
       startTag: "Start",
-      endTag: "End",
-      daysWithAppts: "Dates with appointments:"
+      endTag: "End Point (Company)",
+      daysWithAppts: "Dates with appointments:",
+      pdfDocTitle: "Clean&Go Berlin \u2013 2-Van Route Plan",
+      pdfSub: "Inh. Nuri Ispirli \u00B7 Tel. 0176 64179293 \u00B7 WA 0176 87450322 \u00B7 End: Potsdamer Str. 37, 14943 Luckenwalde",
+      pdfCols: { chk: "OK", no: "#", dist: "District / ZIP", time: "Time", cust: "Customer", addr: "Address", phone: "Phone", scope: "Order / Price" },
+      pdfPrint: "\uD83D\uDDA8\uFE0F Print / Save PDF",
+      pdfClose: "\u2715 Close",
+      pdfA4: "\uD83D\uDCC4 A4 Landscape",
+      pdfMob: "\uD83D\uDCF1 Mobile Portrait"
     }
   };
 
@@ -185,49 +223,123 @@
     box.innerHTML = "<span>" + esc(msg) + "</span>";
     box.classList.add("is-on");
     clearTimeout(box.__tmr);
-    box.__tmr = setTimeout(function(){ box.classList.remove("is-on"); }, 3000);
+    box.__tmr = setTimeout(function(){ box.classList.remove("is-on"); }, 3200);
   }
 
-  /* ================= 2) BERLIN PLZ- & BEZIRKS-KOORDINATEN (OFFLINE GEO-ENGINE) ================= */
+  /* ================= 2) TEST-TERMINE FUER MONTAG 04.01.2027 & DIENSTAG 05.01.2027 ================= */
+  var DEMO_APPTS_V472 = [
+    // MONTAG 04.01.2027 (8 Termine -> 4 West/Suedwest + 4 Ost/Suedost fuer perfekten 2-Wagen-Test!)
+    { id: "demo_v472_mo_1", dateIso: "2027-01-04", slot: "09:00-11:00", includeTime: true, customer: "Dr. Thomas Weber (Test)",   phone: "0176 41001122", whatsapp: "0176 41001122", address: "Kantstra\u00DFe 45, 10625 Berlin-Charlottenburg",       apptType: "pickup", scopeText: "2 Perserteppiche \u00B7 9,50 m\u00B2", priceStr: "114,00 \u20AC", done: false, cgDemo472: true },
+    { id: "demo_v472_mo_2", dateIso: "2027-01-04", slot: "09:30-11:30", includeTime: true, customer: "Sabine Richter (Test)",     phone: "0172 32004455", whatsapp: "0172 32004455", address: "Hauptstra\u00DFe 82, 12159 Berlin-Sch\u00F6neberg",    apptType: "pickup", scopeText: "1 Wollteppich \u00B7 6,00 m\u00B2",    priceStr: "72,00 \u20AC",  done: false, cgDemo472: true },
+    { id: "demo_v472_mo_3", dateIso: "2027-01-04", slot: "10:00-12:00", includeTime: true, customer: "Mehmet Demir (Test)",       phone: "0157 55118899", whatsapp: "0157 55118899", address: "Schlo\u00DFstra\u00DFe 30, 12163 Berlin-Steglitz",     apptType: "pickup", scopeText: "3 Teppiche \u00B7 11,20 m\u00B2",      priceStr: "123,20 \u20AC", done: false, cgDemo472: true },
+    { id: "demo_v472_mo_4", dateIso: "2027-01-04", slot: "11:00-13:00", includeTime: true, customer: "Familie Hoffmann (Test)",   phone: "0170 88992233", whatsapp: "0170 88992233", address: "Clayallee 170, 14195 Berlin-Zehlendorf",               apptType: "pickup", scopeText: "1 Seidenteppich \u00B7 4,80 m\u00B2",  priceStr: "96,00 \u20AC",  done: false, cgDemo472: true },
+    { id: "demo_v472_mo_5", dateIso: "2027-01-04", slot: "09:00-11:00", includeTime: true, customer: "Ayse Yilmaz (Test)",        phone: "0176 77441100", whatsapp: "0176 77441100", address: "Frankfurter Allee 73, 10247 Berlin-Friedrichshain",    apptType: "pickup", scopeText: "2 Teppiche \u00B7 8,40 m\u00B2",       priceStr: "84,00 \u20AC",  done: false, cgDemo472: true },
+    { id: "demo_v472_mo_6", dateIso: "2027-01-04", slot: "10:00-12:00", includeTime: true, customer: "Kanzlei Bergmann (Test)",   phone: "030 61204410",  whatsapp: "",              address: "Oranienstra\u00DFe 164, 10969 Berlin-Kreuzberg",       apptType: "pickup", scopeText: "4 L\u00E4ufer \u00B7 14,00 m\u00B2",   priceStr: "154,00 \u20AC", done: false, cgDemo472: true },
+    { id: "demo_v472_mo_7", dateIso: "2027-01-04", slot: "11:00-13:00", includeTime: true, customer: "Hakan Kaya (Test)",         phone: "0163 90223344", whatsapp: "0163 90223344", address: "Karl-Marx-Stra\u00DFe 112, 12043 Berlin-Neuk\u00F6lln",apptType: "pickup", scopeText: "2 Shaggy \u00B7 7,50 m\u00B2",         priceStr: "82,50 \u20AC",  done: false, cgDemo472: true },
+    { id: "demo_v472_mo_8", dateIso: "2027-01-04", slot: "12:00-14:00", includeTime: true, customer: "Petra Neumann (Test)",      phone: "0174 22336677", whatsapp: "0174 22336677", address: "K\u00F6penicker Landstra\u00DFe 186, 12437 Berlin-Treptow", apptType: "pickup", scopeText: "2 Teppiche \u00B7 6,80 m\u00B2",  priceStr: "68,00 \u20AC",  done: false, cgDemo472: true },
+
+    // DIENSTAG 05.01.2027 (6 Termine -> 3 Nordwest/West + 3 Nordost/Suedost)
+    { id: "demo_v472_di_1", dateIso: "2027-01-05", slot: "09:00-11:00", includeTime: true, customer: "Fatma Arslan (Test)",       phone: "0176 50112233", whatsapp: "0176 50112233", address: "M\u00FCllerstra\u00DFe 62, 13349 Berlin-Wedding",      apptType: "pickup", scopeText: "2 Teppiche \u00B7 8,00 m\u00B2",       priceStr: "80,00 \u20AC",  done: false, cgDemo472: true },
+    { id: "demo_v472_di_2", dateIso: "2027-01-05", slot: "10:00-12:00", includeTime: true, customer: "Markus Klein (Test)",       phone: "0171 66778800", whatsapp: "0171 66778800", address: "Turmstra\u00DFe 38, 10551 Berlin-Moabit",              apptType: "pickup", scopeText: "1 Berber \u00B7 6,20 m\u00B2",         priceStr: "74,40 \u20AC",  done: false, cgDemo472: true },
+    { id: "demo_v472_di_3", dateIso: "2027-01-05", slot: "11:00-13:00", includeTime: true, customer: "Atelier Krone (Test)",      phone: "030 88219900",  whatsapp: "",              address: "Kurf\u00FCrstendamm 182, 10707 Berlin-Wilmersdorf",    apptType: "pickup", scopeText: "3 Orientteppiche \u00B7 12,50 m\u00B2",priceStr: "162,50 \u20AC", done: false, cgDemo472: true },
+    { id: "demo_v472_di_4", dateIso: "2027-01-05", slot: "09:30-11:30", includeTime: true, customer: "Julia Schneider (Test)",    phone: "0152 33445566", whatsapp: "0152 33445566", address: "Sch\u00F6nhauser Allee 94, 10439 Berlin-Prenzlauer Berg", apptType: "pickup", scopeText: "2 Teppiche \u00B7 7,00 m\u00B2",    priceStr: "70,00 \u20AC",  done: false, cgDemo472: true },
+    { id: "demo_v472_di_5", dateIso: "2027-01-05", slot: "10:30-12:30", includeTime: true, customer: "Kemal \u00D6zt\u00FCrk (Test)", phone: "0176 81223399", whatsapp: "0176 81223399", address: "M\u00F6llendorffstra\u00DFe 48, 10367 Berlin-Lichtenberg", apptType: "pickup", scopeText: "2 Teppiche \u00B7 9,00 m\u00B2",  priceStr: "90,00 \u20AC",  done: false, cgDemo472: true },
+    { id: "demo_v472_di_6", dateIso: "2027-01-05", slot: "12:00-14:00", includeTime: true, customer: "Kita Sonnenschein (Test)",  phone: "030 60442211",  whatsapp: "",              address: "Britzer Damm 90, 12347 Berlin-Britz",                  apptType: "pickup", scopeText: "4 Spielteppiche \u00B7 16,00 m\u00B2", priceStr: "136,00 \u20AC", done: false, cgDemo472: true }
+  ];
+
+  function hasDemoAppointments(){
+    var all = readAllAppointments();
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].cgDemo472 || String(all[i].id || "").indexOf("demo_v472_") === 0) return true;
+    }
+    return false;
+  }
+
+  function seedDemoAppointments(showFeedback){
+    ["cg_v337_appointments_v1", "cg_v336_local_appointments_v1"].forEach(function(k){
+      try {
+        var raw = localStorage.getItem(k);
+        var arr = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(arr)) arr = [];
+        var existingIds = {};
+        for (var i = 0; i < arr.length; i++) {
+          if (arr[i] && arr[i].id) existingIds[arr[i].id] = true;
+        }
+        var added = false;
+        for (var d = 0; d < DEMO_APPTS_V472.length; d++) {
+          if (!existingIds[DEMO_APPTS_V472[d].id]) {
+            arr.push(JSON.parse(JSON.stringify(DEMO_APPTS_V472[d])));
+            added = true;
+          }
+        }
+        if (added || !raw) localStorage.setItem(k, JSON.stringify(arr));
+      } catch (_) {}
+    });
+    try { localStorage.setItem(DEMO_FLAG_KEY, "1"); } catch (_) {}
+    if (showFeedback) toast(T().demoLoadedMsg);
+  }
+
+  function clearDemoAppointments(showFeedback){
+    ["cg_v337_appointments_v1", "cg_v336_local_appointments_v1"].forEach(function(k){
+      try {
+        var raw = localStorage.getItem(k);
+        if (!raw) return;
+        var arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) return;
+        var filtered = arr.filter(function(x){
+          return x && !x.cgDemo472 && String(x.id || "").indexOf("demo_v472_") !== 0;
+        });
+        localStorage.setItem(k, JSON.stringify(filtered));
+      } catch (_) {}
+    });
+    try { localStorage.setItem(DEMO_FLAG_KEY, "cleared"); } catch (_) {}
+    if (showFeedback) toast(T().demoClearedMsg);
+  }
+
+  /* ================= 3) BERLIN PLZ- & BEZIRKS-KOORDINATEN ================= */
   var ZIP3_GEO = {
-    "101": { n: "Mitte",               lat: 52.5200, lon: 13.4050 },
-    "102": { n: "Friedrichshain",      lat: 52.5158, lon: 13.4543 },
-    "103": { n: "Lichtenberg",         lat: 52.5130, lon: 13.4995 },
-    "104": { n: "Prenzlauer Berg",     lat: 52.5388, lon: 13.4244 },
-    "105": { n: "Moabit / Tiergarten", lat: 52.5260, lon: 13.3440 },
-    "106": { n: "Charlottenburg",      lat: 52.5070, lon: 13.3140 },
-    "107": { n: "Sch\u00F6neberg / Wilmersd.", lat: 52.4950, lon: 13.3450 },
-    "108": { n: "Sch\u00F6neberg",     lat: 52.4840, lon: 13.3560 },
-    "109": { n: "Kreuzberg",           lat: 52.4986, lon: 13.4090 },
-    "120": { n: "Neuk\u00F6lln",       lat: 52.4780, lon: 13.4380 },
-    "121": { n: "Tempelhof / Steglitz",lat: 52.4620, lon: 13.3620 },
-    "122": { n: "Lichterfelde / Marienf.", lat: 52.4260, lon: 13.3380 },
-    "123": { n: "Britz / Rudow",       lat: 52.4320, lon: 13.4560 },
-    "124": { n: "Treptow / Adlershof", lat: 52.4580, lon: 13.5050 },
+    "101": { n: "Mitte",                    lat: 52.5200, lon: 13.4050 },
+    "102": { n: "Friedrichshain",           lat: 52.5158, lon: 13.4543 },
+    "103": { n: "Lichtenberg",              lat: 52.5130, lon: 13.4995 },
+    "104": { n: "Prenzlauer Berg",          lat: 52.5388, lon: 13.4244 },
+    "105": { n: "Moabit / Tiergarten",      lat: 52.5260, lon: 13.3440 },
+    "106": { n: "Charlottenburg",           lat: 52.5070, lon: 13.3140 },
+    "107": { n: "Wilmersdorf / Sch\u00F6neberg", lat: 52.4950, lon: 13.3400 },
+    "108": { n: "Sch\u00F6neberg",          lat: 52.4840, lon: 13.3560 },
+    "109": { n: "Kreuzberg",                lat: 52.4986, lon: 13.4090 },
+    "120": { n: "Neuk\u00F6lln",            lat: 52.4780, lon: 13.4380 },
+    "121": { n: "Steglitz / Tempelhof",     lat: 52.4620, lon: 13.3560 },
+    "122": { n: "Lichterfelde / Marienf.",  lat: 52.4260, lon: 13.3380 },
+    "123": { n: "Britz / Rudow",            lat: 52.4320, lon: 13.4560 },
+    "124": { n: "Treptow / Adlershof",      lat: 52.4580, lon: 13.5050 },
     "125": { n: "K\u00F6penick / Gr\u00FCnau", lat: 52.4420, lon: 13.5750 },
-    "126": { n: "Marzahn / Hellersdorf", lat: 52.5350, lon: 13.5680 },
-    "130": { n: "Hohensch\u00F6nhausen", lat: 52.5560, lon: 13.4950 },
-    "131": { n: "Pankow",              lat: 52.5820, lon: 13.4180 },
-    "133": { n: "Wedding",             lat: 52.5480, lon: 13.3660 },
-    "134": { n: "Reinickendorf",       lat: 52.5740, lon: 13.3360 },
-    "135": { n: "Spandau / Tegel",     lat: 52.5480, lon: 13.2180 },
-    "136": { n: "Siemensstadt",        lat: 52.5380, lon: 13.2680 },
-    "140": { n: "Westend / Grunewald", lat: 52.5120, lon: 13.2650 },
-    "141": { n: "Zehlendorf / Dahlem", lat: 52.4420, lon: 13.2580 },
-    "144": { n: "Potsdam",             lat: 52.3906, lon: 13.0645 },
-    "145": { n: "Teltow / Kleinmachnow", lat: 52.3980, lon: 13.2620 },
-    "149": { n: "Luckenwalde / Umland",lat: 52.0886, lon: 13.1645 },
-    "158": { n: "Blankenfelde / Zossen", lat: 52.3320, lon: 13.4120 }
+    "126": { n: "Marzahn / Hellersdorf",    lat: 52.5350, lon: 13.5680 },
+    "130": { n: "Hohensch\u00F6nhausen",    lat: 52.5560, lon: 13.4950 },
+    "131": { n: "Pankow",                   lat: 52.5820, lon: 13.4180 },
+    "133": { n: "Wedding",                  lat: 52.5480, lon: 13.3660 },
+    "134": { n: "Reinickendorf",            lat: 52.5740, lon: 13.3360 },
+    "135": { n: "Spandau / Tegel",          lat: 52.5480, lon: 13.2180 },
+    "136": { n: "Siemensstadt",             lat: 52.5380, lon: 13.2680 },
+    "140": { n: "Westend / Grunewald",      lat: 52.5120, lon: 13.2650 },
+    "141": { n: "Zehlendorf / Dahlem",      lat: 52.4420, lon: 13.2580 },
+    "144": { n: "Potsdam",                  lat: 52.3906, lon: 13.0645 },
+    "145": { n: "Teltow / Kleinmachnow",    lat: 52.3980, lon: 13.2620 },
+    "149": { n: "Luckenwalde / Umland",     lat: 52.0886, lon: 13.1645 },
+    "158": { n: "Blankenfelde / Zossen",    lat: 52.3320, lon: 13.4120 }
   };
 
   var NAME_GEO = [
     [/luckenwalde/i,           "Luckenwalde",      52.0886, 13.1645],
     [/neuk\u00F6lln|neukoelln|britz|buckow|rudow/i, "Neuk\u00F6lln", 52.466, 13.445],
     [/kreuzberg/i,             "Kreuzberg",        52.4986, 13.4090],
-    [/mitte|wedding|moabit|tiergarten/i, "Mitte",  52.5250, 13.3850],
+    [/wedding/i,               "Wedding",          52.5480, 13.3660],
+    [/moabit|tiergarten/i,     "Moabit",           52.5260, 13.3440],
+    [/mitte/i,                 "Mitte",            52.5200, 13.4050],
     [/friedrichshain/i,        "Friedrichshain",   52.5158, 13.4543],
-    [/prenzlauer|pankow|wei\u00DFensee/i, "Pankow",52.5580, 13.4220],
-    [/charlottenburg|wilmersdorf|westend|grunewald/i, "Charlottenburg", 52.502, 13.302],
+    [/prenzlauer/i,            "Prenzlauer Berg",  52.5388, 13.4244],
+    [/pankow|wei\u00DFensee/i, "Pankow",           52.5720, 13.4180],
+    [/charlottenburg/i,        "Charlottenburg",   52.5070, 13.3140],
+    [/wilmersdorf/i,           "Wilmersdorf",      52.4940, 13.3180],
     [/sch\u00F6neberg|schoeneberg|friedenau/i, "Sch\u00F6neberg", 52.482, 13.350],
     [/tempelhof|mariendorf|marienfelde/i, "Tempelhof", 52.452, 13.385],
     [/steglitz|lichterfelde|lankwitz/i, "Steglitz", 52.445, 13.332],
@@ -249,13 +361,12 @@
       var z3 = zip5.slice(0, 3);
       var hit = ZIP3_GEO[z3];
       if (hit) {
-        // Feiner Offset aus den letzten 2 PLZ-Ziffern fuer stabile Sortierung innerhalb des Bezirks
         var sub = parseInt(zip5.slice(3), 10) || 0;
         return {
           zip: zip5,
           district: hit.n,
-          lat: hit.lat + ((sub % 10) - 4.5) * 0.0022,
-          lon: hit.lon + (Math.floor(sub / 10) - 4.5) * 0.0032
+          lat: hit.lat + ((sub % 10) - 4.5) * 0.0020,
+          lon: hit.lon + (Math.floor(sub / 10) - 4.5) * 0.0028
         };
       }
     }
@@ -269,23 +380,38 @@
 
   function distKm(a, b){
     var dLat = (a[0] - b[0]) * 111.0;
-    var dLon = (a[1] - b[1]) * 67.6; // cos(52.5 deg) * 111
+    var dLon = (a[1] - b[1]) * 67.6;
     return Math.sqrt(dLat * dLat + dLon * dLon);
   }
 
-  /* 2-Opt Routen-Optimierung fuer einen Wagen: Start -> Stopps -> Festes Ziel Luckenwalde */
+  /* Optimale Route mit festem Endpunkt Firma Luckenwalde (37):
+     - Wenn startCoord == null (Auto-Start): Startet am entferntesten Punkt von Luckenwalde (Nord-Berlin)
+       und arbeitet sich geordnet nach Sueden Richtung Firma Potsdamer Str. 37 durch!
+     - Wenn startCoord gesetzt: Startet exakt am gewaehlten Startpunkt -> Stopps -> Firma (37)! */
   function optimizeVanStops(stops, startCoord, endCoord){
     if (stops.length <= 1) return stops.slice();
-    // 1) Nearest-Neighbor ab Startpunkt (mit leichter Gewichtung Richtung Endpunkt bei Gleichstand)
     var pool = stops.slice();
     var ord = [];
     var cur = startCoord;
+
+    if (!cur) {
+      // Auto-Start: am weitesten von der Firma Luckenwalde (37) entfernten Stopp zuerst anfahren!
+      var farIdx = 0, farDist = -1;
+      for (var f = 0; f < pool.length; f++) {
+        var df = distKm([pool[f].lat, pool[f].lon], endCoord);
+        if (df > farDist) { farDist = df; farIdx = f; }
+      }
+      var firstStop = pool.splice(farIdx, 1)[0];
+      ord.push(firstStop);
+      cur = [firstStop.lat, firstStop.lon];
+    }
+
     while (pool.length) {
       var bestIdx = 0, bestScore = Infinity;
       for (var i = 0; i < pool.length; i++) {
         var c = [pool[i].lat, pool[i].lon];
         var sc = distKm(cur, c);
-        if (pool.length > 1) sc -= distKm(c, endCoord) * 0.08; // entferntere Stopps leicht bevorzugen, Endziel zuletzt
+        if (pool.length > 1) sc -= distKm(c, endCoord) * 0.14; // naeher an Firma gelegene Stopps ans Ende legen!
         if (sc < bestScore) { bestScore = sc; bestIdx = i; }
       }
       var picked = pool.splice(bestIdx, 1)[0];
@@ -294,7 +420,7 @@
     }
 
     function totalLen(arr){
-      var sum = distKm(startCoord, [arr[0].lat, arr[0].lon]);
+      var sum = startCoord ? distKm(startCoord, [arr[0].lat, arr[0].lon]) : 0;
       for (var k = 0; k < arr.length - 1; k++) {
         sum += distKm([arr[k].lat, arr[k].lon], [arr[k + 1].lat, arr[k + 1].lon]);
       }
@@ -302,7 +428,7 @@
       return sum;
     }
 
-    // 2) 2-Opt Verfeinerung (beseitigt alle Ueberkreuzungen)
+    // 2-Opt Verfeinerung (beseitigt alle Umwege & Ueberkreuzungen)
     var improved = true, guard = 0;
     while (improved && guard < 40) {
       improved = false; guard++;
@@ -322,17 +448,19 @@
     return ord;
   }
 
-  /* 2 zusammenhaengende Berliner Bereiche (Cluster) berechnen */
+  /* 2 zusammenhaengende Berliner Gebiete berechnen (West-Zone & Ost-Zone) */
   function splitIntoTwoZones(stops, start1Coord, start2Coord){
     if (stops.length <= 1) return [stops.slice(), []];
     if (stops.length === 2) {
-      // Wenn 2 verschiedene Startpunkte gewaehlt sind, optimal zuordnen
-      var dA = distKm(start1Coord, [stops[0].lat, stops[0].lon]) + distKm(start2Coord, [stops[1].lat, stops[1].lon]);
-      var dB = distKm(start1Coord, [stops[1].lat, stops[1].lon]) + distKm(start2Coord, [stops[0].lat, stops[0].lon]);
-      return dA <= dB ? [[stops[0]], [stops[1]]] : [[stops[1]], [stops[0]]];
+      if (start1Coord && start2Coord) {
+        var dA = distKm(start1Coord, [stops[0].lat, stops[0].lon]) + distKm(start2Coord, [stops[1].lat, stops[1].lon]);
+        var dB = distKm(start1Coord, [stops[1].lat, stops[1].lon]) + distKm(start2Coord, [stops[0].lat, stops[0].lon]);
+        return dA <= dB ? [[stops[0]], [stops[1]]] : [[stops[1]], [stops[0]]];
+      }
+      var byLon = stops.slice().sort(function(a, b){ return a.lon - b.lon; });
+      return [[byLon[0]], [byLon[1]]];
     }
 
-    // Hauptstreuungsachse bestimmen (West-Ost vs. Nord-Sued) -> 2 sauber getrennte Nachbar-Gebiete!
     var minLat = 99, maxLat = -99, minLon = 99, maxLon = -99;
     for (var i = 0; i < stops.length; i++) {
       if (stops[i].lat < minLat) minLat = stops[i].lat;
@@ -344,13 +472,10 @@
     var spanLonKm = (maxLon - minLon) * 67.6;
 
     var sorted = stops.slice().sort(function(a, b){
-      if (spanLonKm >= spanLatKm) {
-        return (a.lon - b.lon) || (a.lat - b.lat); // West-Haelfte vs. Ost-Haelfte
-      }
-      return (b.lat - a.lat) || (a.lon - b.lon);   // Nord-Haelfte vs. Sued-Haelfte
+      if (spanLonKm >= spanLatKm * 0.85) return (a.lon - b.lon) || (b.lat - a.lat); // West vs. Ost bevorzugen!
+      return (b.lat - a.lat) || (a.lon - b.lon);
     });
 
-    // K-Means-Verfeinerung (3 Iterationen) fuer wirklich kompakte Nachbar-Bezirke
     var mid = Math.ceil(sorted.length / 2);
     var g1 = sorted.slice(0, mid);
     var g2 = sorted.slice(mid);
@@ -372,7 +497,6 @@
       if (n1.length && n2.length) { g1 = n1; g2 = n2; }
     }
 
-    // Balance-Sicherung (falls 1 Gruppe > 75% hat, naechsten Randpunkt abgeben)
     var maxPerVan = Math.ceil(stops.length * 0.65);
     while (g1.length > maxPerVan && g2.length < stops.length - 1) {
       var c2b = centroid(g2);
@@ -385,41 +509,43 @@
       g1.push(g2.shift());
     }
 
-    // Gruppen den Startpunkten von Wagen 1 & Wagen 2 optimal zuweisen
     var cg1 = centroid(g1), cg2 = centroid(g2);
-    var costDirect = distKm(start1Coord, cg1) + distKm(start2Coord, cg2);
-    var costSwap   = distKm(start1Coord, cg2) + distKm(start2Coord, cg1);
-    return costDirect <= costSwap ? [g1, g2] : [g2, g1];
+    if (start1Coord && start2Coord) {
+      var costDirect = distKm(start1Coord, cg1) + distKm(start2Coord, cg2);
+      var costSwap   = distKm(start1Coord, cg2) + distKm(start2Coord, cg1);
+      return costDirect <= costSwap ? [g1, g2] : [g2, g1];
+    }
+    // Ohne eigenen Startpunkt: Wagen 1 = West-Gebiet, Wagen 2 = Ost-Gebiet
+    return cg1[1] <= cg2[1] ? [g1, g2] : [g2, g1];
   }
 
   function estimateKm(stops, startCoord, endCoord){
     if (!stops.length) return 0;
-    var km = distKm(startCoord, [stops[0].lat, stops[0].lon]);
+    var km = startCoord ? distKm(startCoord, [stops[0].lat, stops[0].lon]) : 0;
     for (var i = 0; i < stops.length - 1; i++) {
       km += distKm([stops[i].lat, stops[i].lon], [stops[i + 1].lat, stops[i + 1].lon]);
     }
     km += distKm([stops[stops.length - 1].lat, stops[stops.length - 1].lon], endCoord);
-    return Math.round(km * 1.28); // realistischer Berliner Strassen-Faktor
+    return Math.round(km * 1.26);
   }
 
-  /* ================= 3) SPEICHER (WIRD AUTOMATISCH MIT FIREBASE GESYNCT!) ================= */
+  /* ================= 4) SPEICHER (STARTPUNKT NIE STANDARDMAESSIG LUCKENWALDE!) ================= */
+  function sanitizeStartAddr(a){
+    var s = String(a || "").trim();
+    // Migration aus v471: Firma Luckenwalde 37 war Endpunkt, niemals Standard-Startpunkt!
+    if (/potsdamer\s+stra(?:ss|\u00DF)e\s+37.*14943\s+luckenwalde/i.test(s)) return "";
+    return s;
+  }
   function readStore(){
-    var def = {
-      start1: FIXED_DEST,
-      start2: FIXED_DEST,
-      sameStart: true,
-      endAddr: FIXED_DEST,
-      vanMode: "auto",
-      routes: []
-    };
+    var def = { start1: "", start2: "", sameStart: true, endAddr: FIXED_DEST, vanMode: "auto", routes: [] };
     try {
       var raw = localStorage.getItem(STORE_KEY);
       if (!raw) return def;
       var o = JSON.parse(raw);
       if (!o || typeof o !== "object") return def;
       return {
-        start1: o.start1 || FIXED_DEST,
-        start2: o.start2 || o.start1 || FIXED_DEST,
+        start1: sanitizeStartAddr(o.start1),
+        start2: sanitizeStartAddr(o.start2),
         sameStart: o.sameStart !== false,
         endAddr: FIXED_DEST,
         vanMode: o.vanMode || "auto",
@@ -432,7 +558,7 @@
     try { localStorage.setItem(STORE_KEY, JSON.stringify(st)); } catch (_) {}
   }
 
-  /* ================= 4) TERMINE & PINS EINLESEN ================= */
+  /* ================= 5) TERMINE & PINS EINLESEN ================= */
   function todayIso(){
     var d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
@@ -503,7 +629,7 @@
     return out;
   }
 
-  function getStopsForDate(dateIso, mode, includePins){
+  function getStopsForDate(dateIso, includePins){
     var appts = readAllAppointments();
     var out = [], seenAddr = {};
     for (var i = 0; i < appts.length; i++) {
@@ -512,9 +638,6 @@
       if (dk !== dateIso) continue;
       var addr = cleanAddr(a.address);
       if (!addr) continue;
-      if (mode === "delivery" && a.apptType && /pickup|abhol/i.test(a.apptType)) {
-        // Bei Lieferung trotzdem zulassen falls noch keine reine delivery-Markierung existiert -> hier nur reine delivery bevorzugen wenn vorhanden
-      }
       var g = geoFromAddress(addr);
       var sig = (String(a.customer || "") + "|" + addr).toLowerCase();
       if (seenAddr[sig]) continue;
@@ -555,26 +678,32 @@
     return Object.keys(counts).sort().map(function(k){ return { iso: k, cnt: counts[k] }; });
   }
 
-  /* ================= 5) GOOGLE MAPS, WHATSAPP & BLUETENWEISSES DRUCKBLATT ================= */
+  /* ================= 6) MAPS, WHATSAPP & BLUETENWEISSES PDF (MIT FALLBACK-DIALOG!) ================= */
   function formatFullAddr(a){
     var s = cleanAddr(a);
-    if (!s) return FIXED_DEST;
+    if (!s) return "";
     return /berlin|luckenwalde|potsdam|teltow|\b\d{5}\b/i.test(s) ? s : (s + ", Berlin");
   }
-  function openVanGoogleMaps(startAddr, stops){
-    if (!stops.length) return;
-    var origin = formatFullAddr(startAddr);
-    var dest   = FIXED_DEST;
-    var wps    = stops.slice(0, 9).map(function(st){ return formatFullAddr(st.address); }).join("|");
-    var url = "https://www.google.com/maps/dir/?api=1" +
+  function buildMapsUrl(startAddr, stops){
+    if (!stops.length) return "";
+    var customStart = formatFullAddr(startAddr);
+    var origin = customStart || formatFullAddr(stops[0].address);
+    var wpList = customStart ? stops.slice(0, 9) : stops.slice(1, 10);
+    var wps = wpList.map(function(st){ return formatFullAddr(st.address); }).join("|");
+    return "https://www.google.com/maps/dir/?api=1" +
       "&origin=" + encodeURIComponent(origin) +
-      "&destination=" + encodeURIComponent(dest) +
-      "&waypoints=" + encodeURIComponent(wps) +
+      "&destination=" + encodeURIComponent(FIXED_DEST) +
+      (wps ? ("&waypoints=" + encodeURIComponent(wps)) : "") +
       "&travelmode=driving";
+  }
+  function openVanGoogleMaps(startAddr, stops){
+    var url = buildMapsUrl(startAddr, stops);
+    if (!url) return;
     try { window.open(url, "_blank", "noopener"); } catch (_) { location.href = url; }
   }
   function openSingleStopMaps(addr){
     var q = formatFullAddr(addr);
+    if (!q) return;
     var isApple = /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
     var url = isApple
       ? ("https://maps.apple.com/?q=" + encodeURIComponent(q))
@@ -583,10 +712,12 @@
   }
   function sendVanWhatsApp(vanTitle, dateIso, mode, startAddr, stops){
     if (!stops.length) return;
-    var modeTxt = mode === "delivery" ? T().tabDelivery : T().tabPickup;
+    var tr = T();
+    var modeTxt = mode === "delivery" ? tr.tabDelivery : tr.tabPickup;
+    var startShow = cleanAddr(startAddr) || (stops[0].address + " (1. Stopp)");
     var lines = [
       "*" + vanTitle + " \u2013 " + modeTxt + " (" + fmtDateDe(dateIso) + ")*",
-      T().startTag + ": " + formatFullAddr(startAddr),
+      tr.startTag + ": " + startShow,
       ""
     ];
     for (var i = 0; i < stops.length; i++) {
@@ -596,66 +727,182 @@
       if (st.scope || st.price) lines.push("   " + [st.scope, st.price].filter(Boolean).join(" \u00B7 "));
     }
     lines.push("");
-    lines.push(T().endTag + ": " + FIXED_DEST);
-    var wps = stops.slice(0, 9).map(function(st){ return formatFullAddr(st.address); }).join("|");
-    var mapsUrl = "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(formatFullAddr(startAddr)) +
-      "&destination=" + encodeURIComponent(FIXED_DEST) + "&waypoints=" + encodeURIComponent(wps) + "&travelmode=driving";
-    lines.push("Maps: " + mapsUrl);
+    lines.push(tr.endTag + ": " + FIXED_DEST);
+    lines.push("Maps: " + buildMapsUrl(startAddr, stops));
     var waUrl = "https://wa.me/?text=" + encodeURIComponent(lines.join("\n"));
     try { window.open(waUrl, "_blank", "noopener"); } catch (_) { location.href = waUrl; }
   }
 
-  function printRoutesDoc(plan){
+  function openPdfFallbackDialog(htmlDoc){
+    var dlg = document.getElementById("cgV472PdfDlg");
+    if (!dlg) {
+      dlg = document.createElement("dialog");
+      dlg.id = "cgV472PdfDlg";
+      dlg.style.cssText = "padding:0;border:none;border-radius:12px;width:min(96vw,1220px);height:min(92vh,860px);max-width:none;max-height:none;background:#ffffff;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)";
+      dlg.innerHTML = '<iframe id="cgV472PdfFrame" style="width:100%;height:100%;border:0;display:block;background:#fff"></iframe>';
+      document.body.appendChild(dlg);
+      window.addEventListener("message", function(ev){
+        if (ev && ev.data === "cg_v472_close_pdf") {
+          try { if (dlg.open) dlg.close(); } catch (_) {}
+          dlg.removeAttribute("open");
+        }
+      });
+      dlg.addEventListener("click", function(e){ if (e.target === dlg) { try { dlg.close(); } catch (_) {} } });
+    }
+    var fr = dlg.querySelector("#cgV472PdfFrame");
+    if (fr) fr.srcdoc = htmlDoc;
+    try { if (typeof dlg.showModal === "function") { if (dlg.open) dlg.close(); dlg.showModal(); return; } } catch (_) {}
+    dlg.setAttribute("open", "");
+  }
+
+  function openRoutePdf(plan, onlyVanNo){
     var tr = T();
     var modeTxt = plan.mode === "delivery" ? tr.tabDelivery : tr.tabPickup;
-    function renderVanBlock(title, startAddr, stops){
-      if (!stops.length) return "";
-      var rows = stops.map(function(st, i){
-        return "<tr><td><b>" + (i + 1) + "</b></td><td>" + esc(st.district + (st.zip ? (" \u00B7 " + st.zip) : "")) + "</td><td><b>" + esc(st.customer) + "</b>" + (st.slot ? ("<br><small>" + esc(st.slot) + "</small>") : "") + "</td><td>" + esc(st.address) + "</td><td>" + esc(st.phone || "\u2014") + "</td><td>" + esc([st.scope, st.price].filter(Boolean).join(" \u00B7 ") || "\u2014") + "</td></tr>";
-      }).join("");
-      return '<div class="van-sheet">' +
-        '<div class="vh"><div><h2>' + esc(title) + ' \u00B7 ' + esc(modeTxt) + ' (' + esc(fmtDateDe(plan.dateIso)) + ')</h2><p><b>' + esc(tr.startTag) + ':</b> ' + esc(startAddr) + ' &nbsp;\u2192&nbsp; <b>' + esc(tr.endTag) + ':</b> ' + esc(FIXED_DEST) + '</p></div><span class="cnt">' + stops.length + ' ' + esc(tr.stopsUnit) + '</span></div>' +
-        '<table><thead><tr><th>#</th><th>Bezirk / PLZ</th><th>Kunde</th><th>Adresse</th><th>Telefon</th><th>Auftrag / Preis</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '</div>';
+    var vansToPrint = [];
+    if ((!onlyVanNo || onlyVanNo === 1) && plan.van1.length) {
+      vansToPrint.push({ no: 1, title: tr.van1, start: plan.start1, stops: plan.van1 });
     }
-    var html = '<!doctype html><html lang="' + getLang() + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clean&amp;Go Tourenplan</title><style>' +
-      '@page{size:A4 landscape;margin:9mm}' +
+    if ((!onlyVanNo || onlyVanNo === 2) && plan.van2.length) {
+      vansToPrint.push({ no: 2, title: tr.van2, start: plan.sameStart ? plan.start1 : plan.start2, stops: plan.van2 });
+    }
+    if (!vansToPrint.length) return;
+
+    var sheetsHtml = vansToPrint.map(function(v, idx){
+      var dists = [];
+      v.stops.forEach(function(s){ if (s.district && dists.indexOf(s.district) === -1) dists.push(s.district); });
+      var startShow = cleanAddr(v.start) || (v.stops[0].address + " (1. Stopp)");
+      var startCoord = cleanAddr(v.start) ? [geoFromAddress(v.start).lat, geoFromAddress(v.start).lon] : null;
+      var km = estimateKm(v.stops, startCoord, FIXED_DEST_COORD);
+
+      var rows = v.stops.map(function(st, i){
+        return '<tr>' +
+          '<td data-mlbl="' + esc(tr.pdfCols.chk) + '" class="c-chk"><span class="chk-box"></span></td>' +
+          '<td data-mlbl="' + esc(tr.pdfCols.no) + '" class="c-no"><b>' + (i + 1) + '</b></td>' +
+          '<td data-mlbl="' + esc(tr.pdfCols.dist) + '" class="c-dist"><span class="dpill">' + esc(st.district + (st.zip ? (' \u00B7 ' + st.zip) : '')) + '</span></td>' +
+          '<td data-mlbl="' + esc(tr.pdfCols.time) + '" class="c-tm">' + esc(st.slot || "\u2014") + '</td>' +
+          '<td data-mlbl="' + esc(tr.pdfCols.cust) + '" class="c-nm"><b>' + esc(st.customer) + '</b></td>' +
+          '<td data-mlbl="' + esc(tr.pdfCols.phone) + '" class="c-ph">' + esc(st.phone || "\u2014") + '</td>' +
+          '<td data-mlbl="' + esc(tr.pdfCols.addr) + '" class="c-ad">' + esc(st.address) + '</td>' +
+          '<td data-mlbl="' + esc(tr.pdfCols.scope) + '" class="c-sc">' + esc([st.scope, st.price].filter(Boolean).join(" \u00B7 ") || "\u2014") + '</td>' +
+        '</tr>';
+      }).join("");
+
+      return '<section class="paper' + (idx > 0 ? ' has-break' : '') + '">' +
+        '<header class="p-head">' +
+          '<div class="brand"><h1>' + esc(tr.pdfDocTitle) + ' \u2013 ' + esc(v.title) + '</h1><p>' + esc(tr.pdfSub) + '</p></div>' +
+          '<div class="meta">' +
+            '<span class="chip is-day">' + esc(modeTxt) + ' \u00B7 ' + esc(fmtDateDe(plan.dateIso)) + '</span>' +
+            '<span class="chip">' + v.stops.length + ' ' + esc(tr.stopsUnit) + ' \u00B7 ~' + km + ' km</span>' +
+          '</div>' +
+        '</header>' +
+        '<div class="route-info">' +
+          '<div><b>' + esc(tr.startTag) + ':</b> ' + esc(startShow) + '</div>' +
+          '<div><b>Tour:</b> ' + esc(dists.join(" \u2192 ")) + '</div>' +
+        '</div>' +
+        '<div class="p-body">' +
+          '<table><thead><tr>' +
+            '<th>' + esc(tr.pdfCols.chk) + '</th>' +
+            '<th>' + esc(tr.pdfCols.no) + '</th>' +
+            '<th>' + esc(tr.pdfCols.dist) + '</th>' +
+            '<th>' + esc(tr.pdfCols.time) + '</th>' +
+            '<th>' + esc(tr.pdfCols.cust) + '</th>' +
+            '<th>' + esc(tr.pdfCols.phone) + '</th>' +
+            '<th>' + esc(tr.pdfCols.addr) + '</th>' +
+            '<th>' + esc(tr.pdfCols.scope) + '</th>' +
+          '</tr></thead><tbody>' + rows + '</tbody></table>' +
+        '</div>' +
+        '<footer class="p-foot">' +
+          '<div class="end-box">\uD83C\uDFC1 <b>' + esc(tr.endTag) + ':</b> ' + esc(FIXED_DEST) + '</div>' +
+          '<div class="stand">Clean&amp;Go Berlin \u00B7 ' + esc(new Date().toLocaleDateString("de-DE")) + '</div>' +
+        '</footer>' +
+      '</section>';
+    }).join("");
+
+    var htmlDoc = '<!doctype html><html lang="' + getLang() + '" data-theme="light"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<title>' + esc(tr.pdfDocTitle) + '</title><style>' +
       '*{box-sizing:border-box;margin:0;padding:0}' +
-      'html,body{background:#ffffff;color:#0f172a;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:12px}' +
-      '.bar{display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px}' +
-      '.bar button{height:32px;padding:0 14px;border-radius:8px;border:1px solid #cbd5e1;background:#0e7490;color:#fff;font-weight:800;cursor:pointer}' +
-      '.bar button.sec{background:#fff;color:#0f172a}' +
-      '.van-sheet{border:1.5px solid #cbd5e1;border-radius:10px;padding:12px;margin-bottom:14px;page-break-inside:avoid}' +
-      '.vh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;border-bottom:1.5px solid #2CA4BE;padding-bottom:7px}' +
-      '.vh h2{font-size:15px}.vh p{font-size:11px;color:#475569;margin-top:3px}.cnt{padding:3px 9px;border-radius:999px;background:#e0f2fe;color:#0c4a6e;font-size:11px;font-weight:900;white-space:nowrap}' +
-      'table{width:100%;border-collapse:collapse;font-size:11.5px}th,td{padding:6px 7px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}th{background:#f8fafc;font-size:10px;text-transform:uppercase;color:#0c4a6e}' +
-      '@media print{.bar{display:none!important}html,body{padding:0;background:#fff!important}.van-sheet{border:1px solid #94a3b8;break-after:page}.van-sheet:last-child{break-after:auto}}' +
-      '</style></head><body>' +
-      '<div class="bar"><button type="button" onclick="window.print()">\uD83D\uDDA8\uFE0F Drucken / PDF</button><button type="button" class="sec" onclick="window.close()">\u2715 Schlie\u00DFen</button></div>' +
-      renderVanBlock(tr.van1, plan.start1, plan.van1) +
-      renderVanBlock(tr.van2, plan.sameStart ? plan.start1 : plan.start2, plan.van2) +
-      '</body></html>';
+      ':root,html,body{background:#e2e8f0;color:#0f172a;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+      '.ctrl-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 12px;background:#ffffff;border-bottom:1.5px solid #cbd5e1}' +
+      '.pv-tag{padding:4px 10px;border-radius:999px;background:#e0f2fe;border:1px solid #2CA4BE;color:#0c4a6e;font-size:.72rem;font-weight:800}' +
+      '.ctrl-acts{display:flex;gap:6px;flex-wrap:wrap}' +
+      '.btn{height:32px;padding:0 12px;border-radius:8px;border:1px solid #cbd5e1;background:#ffffff;color:#0f172a;font-size:.76rem;font-weight:800;cursor:pointer}' +
+      '.btn.is-pri{background:#0e7490;border-color:#0e7490;color:#ffffff}' +
+      '.btn.is-tog{background:#e0f2fe;border-color:#2CA4BE;color:#0c4a6e}' +
+      '.desk{padding:14px 10px 26px;overflow-x:auto}' +
+      '.paper{width:277mm;max-width:100%;margin:0 auto 14px auto;background:#ffffff;border-radius:10px;border:1px solid #cbd5e1;box-shadow:0 8px 24px rgba(15,23,42,.10);overflow:hidden}' +
+      '.p-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px 14px;border-bottom:2px solid #2CA4BE}' +
+      '.brand h1{font-size:15.5px;font-weight:900;color:#0f172a}.brand p{font-size:10.5px;color:#475569;margin-top:2px}' +
+      '.meta{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}' +
+      '.chip{padding:3px 9px;border-radius:999px;background:#f1f5f9;border:1px solid #cbd5e1;font-size:10.5px;font-weight:800;white-space:nowrap}' +
+      '.chip.is-day{background:#0f172a;border-color:#0f172a;color:#ffffff}' +
+      '.route-info{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;padding:7px 14px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-size:11px;color:#334155}' +
+      '.p-body{padding:10px 14px}' +
+      'table{width:100%;border-collapse:collapse;font-size:11.2px}' +
+      'th{padding:6px 6px;background:#f1f5f9;color:#0c4a6e;font-size:9.8px;text-transform:uppercase;text-align:left;border-bottom:1.5px solid #2CA4BE}' +
+      'td{padding:6.5px 6px;border-bottom:1px solid #e2e8f0;vertical-align:top}' +
+      '.chk-box{display:inline-block;width:14px;height:14px;border:1.6px solid #0e7490;border-radius:3px}' +
+      '.dpill{display:inline-block;padding:2px 6px;border-radius:999px;background:#e0f2fe;color:#0c4a6e;font-size:10px;font-weight:800;white-space:nowrap}' +
+      '.p-foot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 14px;background:#f0fdf4;border-top:1.5px solid #86efac;font-size:11.2px;color:#166534}' +
+      '.stand{font-size:10px;color:#64748b}' +
+      /* MOBIL / HOCHFORMAT-LAYOUT (BILDSCHIRM + DRUCK!) */
+      'body.is-mob .paper{width:100%;max-width:720px}' +
+      'body.is-mob .p-head{flex-direction:column}' +
+      'body.is-mob table,body.is-mob tbody{display:block;width:100%}' +
+      'body.is-mob thead{display:none}' +
+      'body.is-mob tbody tr{display:flex;flex-direction:column;gap:2px;padding:8px 10px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;break-inside:avoid}' +
+      'body.is-mob tbody td{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:3.5px 0;border-bottom:1px dashed #e2e8f0;text-align:right;font-size:11.8px}' +
+      'body.is-mob tbody td:last-child{border-bottom:none}' +
+      'body.is-mob tbody td::before{content:attr(data-mlbl);font-weight:800;font-size:10px;text-transform:uppercase;color:#0c4a6e;text-align:left;flex:0 0 auto}' +
+      /* BLUETENWEISSER DRUCK (0 GRAUE FLAECHE!) */
+      '@media print{' +
+        ':root,html,body,.desk,.paper{background:#ffffff!important;background-color:#ffffff!important;box-shadow:none!important}' +
+        '.ctrl-bar{display:none!important}' +
+        '.desk{padding:0!important;overflow:visible!important}' +
+        '.paper{width:100%!important;max-width:none!important;border:none!important;border-radius:0!important;margin:0!important}' +
+        '.paper.has-break{break-before:page!important;page-break-before:always!important}' +
+      '}' +
+      '</style><style id="cgV472PageRule"></style></head><body>' +
+      '<div class="ctrl-bar">' +
+        '<span class="pv-tag" id="cgV472PvTag">A4 Querformat</span>' +
+        '<div class="ctrl-acts">' +
+          '<button type="button" class="btn is-tog" id="cgV472ModeBtn"></button>' +
+          '<button type="button" class="btn is-pri" onclick="window.print()">' + esc(tr.pdfPrint) + '</button>' +
+          '<button type="button" class="btn" onclick="try{window.parent.postMessage(\'cg_v472_close_pdf\',\'*\')}catch(_){}try{window.close()}catch(_){}">' + esc(tr.pdfClose) + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="desk">' + sheetsHtml + '</div>' +
+      '<script>(function(){' +
+        'var pr=document.getElementById("cgV472PageRule"),btn=document.getElementById("cgV472ModeBtn"),tag=document.getElementById("cgV472PvTag");' +
+        'var lA4=' + JSON.stringify(tr.pdfA4) + ',lMob=' + JSON.stringify(tr.pdfMob) + ';' +
+        'function setMode(mob){' +
+          'document.body.classList.toggle("is-mob",!!mob);' +
+          'pr.textContent=mob?"@page{size:A4 portrait;margin:7mm}":"@page{size:A4 landscape;margin:8mm}";' +
+          'btn.textContent=mob?lA4:lMob;' +
+          'tag.textContent=mob?lMob:lA4;' +
+        '}' +
+        'btn.addEventListener("click",function(){setMode(!document.body.classList.contains("is-mob"));});' +
+        'setMode((window.innerWidth||1024)<=860);' +
+      '})();<' + '/script></body></html>';
+
     var w = null;
     try { w = window.open("", "_blank"); } catch (_) {}
-    if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); }
-    else {
-      var fr = document.createElement("iframe");
-      fr.style.cssText = "position:fixed;width:0;height:0;border:0";
-      document.body.appendChild(fr);
-      fr.contentDocument.open(); fr.contentDocument.write(html); fr.contentDocument.close();
-      setTimeout(function(){ try { fr.contentWindow.print(); } catch (_) {} setTimeout(function(){ fr.remove(); }, 2000); }, 300);
+    if (w && w.document) {
+      w.document.open(); w.document.write(htmlDoc); w.document.close();
+    } else {
+      openPdfFallbackDialog(htmlDoc);
     }
   }
 
-  /* ================= 6) EIGENSTAENDIGES 2-WAGEN-TOURENPLANER-FENSTER ================= */
+  /* ================= 7) EIGENSTAENDIGES 2-WAGEN-TOURENPLANER-FENSTER ================= */
   var curState = null;
 
   function openRouteModal(){
     var st = readStore();
     var dates = getAvailableDates();
-    var initDate = todayIso();
-    if (dates.length && !dates.some(function(d){ return d.iso === initDate; })) {
-      initDate = dates[0].iso;
+    var initDate = "2027-01-04";
+    if (!dates.some(function(d){ return d.iso === initDate; })) {
+      initDate = dates.length ? dates[0].iso : todayIso();
     }
 
     curState = {
@@ -663,14 +910,13 @@
       dateIso: initDate,
       vanMode: st.vanMode || "auto",
       includePins: false,
-      start1: st.start1 || FIXED_DEST,
-      start2: st.start2 || st.start1 || FIXED_DEST,
+      start1: st.start1 || "",
+      start2: st.start2 || "",
       sameStart: st.sameStart !== false,
       van1: [],
       van2: []
     };
 
-    // Pruefen, ob fuer diesen Tag schon eine gespeicherte Route existiert -> direkt laden!
     loadSavedForCurrentOrCalc(false);
     renderRouteModal();
   }
@@ -681,8 +927,8 @@
       for (var i = 0; i < st.routes.length; i++) {
         var r = st.routes[i];
         if (r.dateIso === curState.dateIso && r.mode === curState.mode) {
-          curState.start1 = r.start1 || curState.start1;
-          curState.start2 = r.start2 || curState.start2;
+          curState.start1 = sanitizeStartAddr(r.start1);
+          curState.start2 = sanitizeStartAddr(r.start2);
           curState.sameStart = r.sameStart !== false;
           curState.van1 = Array.isArray(r.van1) ? r.van1.slice() : [];
           curState.van2 = Array.isArray(r.van2) ? r.van2.slice() : [];
@@ -694,11 +940,11 @@
   }
 
   function calculateCurrentRoutes(showToastMsg){
-    var rawStops = getStopsForDate(curState.dateIso, curState.mode, curState.includePins);
-    var g1 = geoFromAddress(curState.start1);
-    var g2 = geoFromAddress(curState.sameStart ? curState.start1 : curState.start2);
-    var s1Coord = [g1.lat, g1.lon];
-    var s2Coord = [g2.lat, g2.lon];
+    var rawStops = getStopsForDate(curState.dateIso, curState.includePins);
+    var s1Str = cleanAddr(curState.start1);
+    var s2Str = cleanAddr(curState.sameStart ? curState.start1 : curState.start2);
+    var s1Coord = s1Str ? [geoFromAddress(s1Str).lat, geoFromAddress(s1Str).lon] : null;
+    var s2Coord = s2Str ? [geoFromAddress(s2Str).lat, geoFromAddress(s2Str).lon] : null;
 
     var useTwo = (curState.vanMode === "2") || (curState.vanMode === "auto" && rawStops.length >= 2);
     if (!rawStops.length) {
@@ -713,7 +959,6 @@
       curState.van2 = optimizeVanStops(split[1], s2Coord, FIXED_DEST_COORD);
     }
 
-    // Startpunkte dauerhaft merken
     var st = readStore();
     st.start1 = curState.start1;
     st.start2 = curState.sameStart ? curState.start1 : curState.start2;
@@ -758,10 +1003,12 @@
   function renderVanCardHtml(vanNo, startAddr, stops){
     var tr = T();
     var title = vanNo === 1 ? tr.van1 : tr.van2;
-    var gStart = geoFromAddress(startAddr);
-    var km = estimateKm(stops, [gStart.lat, gStart.lon], FIXED_DEST_COORD);
+    var sStr = cleanAddr(startAddr);
+    var sCoord = sStr ? [geoFromAddress(sStr).lat, geoFromAddress(sStr).lon] : null;
+    var km = estimateKm(stops, sCoord, FIXED_DEST_COORD);
     var districts = [];
     stops.forEach(function(s){ if (s.district && districts.indexOf(s.district) === -1) districts.push(s.district); });
+    var startDisplay = sStr || (stops.length ? (stops[0].address + " (Auto 1. Stopp)") : tr.autoStartLbl);
 
     var listHtml = "";
     for (var i = 0; i < stops.length; i++) {
@@ -788,13 +1035,14 @@
         '<div><h4>\uD83D\uDE90 ' + esc(title) + '</h4>' + (districts.length ? ('<div class="cg-v471-vroute">' + esc(districts.join(" \u2192 ")) + '</div>') : '') + '</div>' +
         '<div class="cg-v471-vmeta"><span class="cg-v471-pill">' + stops.length + ' ' + esc(tr.stopsUnit) + '</span>' + (km ? ('<span class="cg-v471-pill">~' + km + ' km</span>') : '') + '</div>' +
       '</div>' +
-      '<div class="cg-v471-ep"><b>' + esc(tr.startTag) + ':</b> ' + esc(startAddr) + '</div>' +
+      '<div class="cg-v471-ep"><b>' + esc(tr.startTag) + ':</b> ' + esc(startDisplay) + '</div>' +
       '<div class="cg-v471-slist">' + (listHtml || '<div class="cg-v471-vempty">\u2014</div>') + '</div>' +
-      '<div class="cg-v471-ep is-end"><b>' + esc(tr.endTag) + ':</b> ' + esc(FIXED_DEST) + '</div>' +
+      '<div class="cg-v471-ep is-end">\uD83C\uDFC1 <b>' + esc(tr.endTag) + ':</b> ' + esc(FIXED_DEST) + '</div>' +
       (stops.length ? (
         '<div class="cg-v471-vbtns">' +
           '<button type="button" class="cg-v471-btn is-pri" data-act="maps" data-van="' + vanNo + '">' + esc(tr.mapsBtn) + '</button>' +
           '<button type="button" class="cg-v471-btn is-wa" data-act="wa" data-van="' + vanNo + '">' + esc(tr.waBtn) + '</button>' +
+          '<button type="button" class="cg-v471-btn" data-act="pdf1" data-van="' + vanNo + '">' + esc(tr.pdfVanBtn) + '</button>' +
         '</div>'
       ) : '') +
     '</section>';
@@ -804,6 +1052,7 @@
     var tr = T();
     var st = readStore();
     var dates = getAvailableDates();
+    var demoActive = hasDemoAppointments();
 
     var ov = document.getElementById("cgV471RouteModal");
     if (!ov) {
@@ -819,7 +1068,8 @@
     }).join("");
 
     var presetChips = tr.startPresets.map(function(pr){
-      return '<button type="button" class="cg-v471-pchip" data-preset="' + esc(pr.addr) + '">' + esc(pr.lbl) + '</button>';
+      var isOn = cleanAddr(curState.start1) === cleanAddr(pr.addr);
+      return '<button type="button" class="cg-v471-pchip' + (isOn ? ' is-cur' : '') + '" data-preset="' + esc(pr.addr) + '">' + esc(pr.lbl) + '</button>';
     }).join("");
 
     var savedHtml = "";
@@ -864,21 +1114,24 @@
                 '<option value="1"' + (curState.vanMode === "1" ? ' selected' : '') + '>' + esc(tr.vans1) + '</option>' +
               '</select></label>' +
             '</div>' +
-            (dateChips ? ('<div class="cg-v471-chips"><em>' + esc(tr.daysWithAppts) + '</em>' + dateChips + '</div>') : '') +
+            '<div class="cg-v471-chips">' +
+              (dateChips ? ('<em>' + esc(tr.daysWithAppts) + '</em>' + dateChips) : '') +
+              '<button type="button" class="cg-v471-dchip is-demo" id="cgV472DemoBtn">' + esc(demoActive ? tr.demoClearBtn : tr.demoLoadBtn) + '</button>' +
+            '</div>' +
 
             '<div class="cg-v471-starts">' +
-              '<label class="cg-v471-fld"><span>' + esc(tr.start1Lbl) + '</span><input type="text" id="cgV471Start1" value="' + esc(curState.start1) + '"></label>' +
+              '<label class="cg-v471-fld"><span>' + esc(tr.start1Lbl) + '</span><input type="text" id="cgV471Start1" placeholder="' + esc(tr.startPh) + '" value="' + esc(curState.start1) + '"></label>' +
               '<div class="cg-v471-chips">' + presetChips + '</div>' +
               '<label class="cg-v471-chk"><input type="checkbox" id="cgV471SameStart"' + (curState.sameStart ? ' checked' : '') + '><span>' + esc(tr.sameStart) + '</span></label>' +
-              (!curState.sameStart ? ('<label class="cg-v471-fld"><span>' + esc(tr.start2Lbl) + '</span><input type="text" id="cgV471Start2" value="' + esc(curState.start2) + '"></label>') : '') +
-              '<div class="cg-v471-fixed-end"><span>\uD83D\uDD12 ' + esc(tr.endLbl) + ':</span> <strong>' + esc(FIXED_DEST) + '</strong></div>' +
+              (!curState.sameStart ? ('<label class="cg-v471-fld"><span>' + esc(tr.start2Lbl) + '</span><input type="text" id="cgV471Start2" placeholder="' + esc(tr.startPh) + '" value="' + esc(curState.start2) + '"></label>') : '') +
+              '<div class="cg-v471-fixed-end"><span>\uD83C\uDFC1 ' + esc(tr.endLbl) + ':</span> <strong>' + esc(FIXED_DEST) + '</strong></div>' +
               '<label class="cg-v471-chk"><input type="checkbox" id="cgV471IncPins"' + (curState.includePins ? ' checked' : '') + '><span>' + esc(tr.incPinsLbl) + '</span></label>' +
             '</div>' +
 
             '<div class="cg-v471-actbar">' +
               '<button type="button" class="cg-v471-btn is-pri" id="cgV471CalcBtn">' + esc(tr.calcBtn) + '</button>' +
               '<button type="button" class="cg-v471-btn is-ok" id="cgV471SaveBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.saveBtn) + '</button>' +
-              '<button type="button" class="cg-v471-btn" id="cgV471PrintBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.printBtn) + '</button>' +
+              '<button type="button" class="cg-v471-btn is-pdf" id="cgV471PrintBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.pdfAllBtn) + '</button>' +
             '</div>' +
           '</div>' +
 
@@ -909,12 +1162,24 @@
       var ip  = ov.querySelector("#cgV471IncPins");
       if (dEl && dEl.value) curState.dateIso = dEl.value;
       if (vEl) curState.vanMode = vEl.value;
-      if (s1) curState.start1 = s1.value.trim() || FIXED_DEST;
+      if (s1) curState.start1 = s1.value.trim();
       if (ss) curState.sameStart = !!ss.checked;
-      if (s2) curState.start2 = s2.value.trim() || curState.start1;
+      if (s2) curState.start2 = s2.value.trim();
       else if (curState.sameStart) curState.start2 = curState.start1;
       if (ip) curState.includePins = !!ip.checked;
     }
+
+    ov.querySelector("#cgV472DemoBtn").addEventListener("click", function(){
+      readInputsIntoState();
+      if (hasDemoAppointments()) {
+        clearDemoAppointments(true);
+      } else {
+        seedDemoAppointments(true);
+        curState.dateIso = "2027-01-04";
+      }
+      calculateCurrentRoutes(false);
+      renderRouteModal();
+    });
 
     ov.querySelectorAll("[data-mode]").forEach(function(b){
       b.addEventListener("click", function(){
@@ -954,7 +1219,7 @@
     ov.querySelectorAll("[data-preset]").forEach(function(b){
       b.addEventListener("click", function(){
         readInputsIntoState();
-        curState.start1 = b.getAttribute("data-preset");
+        curState.start1 = b.getAttribute("data-preset") || "";
         if (curState.sameStart) curState.start2 = curState.start1;
         calculateCurrentRoutes(false);
         renderRouteModal();
@@ -972,10 +1237,9 @@
     });
     ov.querySelector("#cgV471PrintBtn").addEventListener("click", function(){
       readInputsIntoState();
-      printRoutesDoc(curState);
+      openRoutePdf(curState, 0);
     });
 
-    // Stopp- & Wagen-Aktionen
     ov.querySelectorAll("[data-act]").forEach(function(b){
       b.addEventListener("click", function(){
         readInputsIntoState();
@@ -987,6 +1251,7 @@
 
         if (act === "maps") { openVanGoogleMaps(van === 1 ? curState.start1 : (curState.sameStart ? curState.start1 : curState.start2), arr); return; }
         if (act === "wa")   { sendVanWhatsApp(van === 1 ? tr.van1 : tr.van2, curState.dateIso, curState.mode, van === 1 ? curState.start1 : (curState.sameStart ? curState.start1 : curState.start2), arr); return; }
+        if (act === "pdf1") { openRoutePdf(curState, van); return; }
         if (act === "go1" && arr[idx]) { openSingleStopMaps(arr[idx].address); return; }
         if (act === "up" && idx > 0) { var t1 = arr[idx - 1]; arr[idx - 1] = arr[idx]; arr[idx] = t1; renderRouteModal(); return; }
         if (act === "dn" && idx < arr.length - 1) { var t2 = arr[idx + 1]; arr[idx + 1] = arr[idx]; arr[idx] = t2; renderRouteModal(); return; }
@@ -994,7 +1259,6 @@
       });
     });
 
-    // Gespeicherte Routen: Oeffnen / Als Lieferung 1:1 uebernehmen / Loeschen
     ov.querySelectorAll("[data-sload]").forEach(function(b){
       b.addEventListener("click", function(){
         var id = b.getAttribute("data-sload");
@@ -1004,8 +1268,8 @@
             var r = store.routes[i];
             curState.mode = r.mode || "pickup";
             curState.dateIso = r.dateIso;
-            curState.start1 = r.start1 || FIXED_DEST;
-            curState.start2 = r.start2 || curState.start1;
+            curState.start1 = sanitizeStartAddr(r.start1);
+            curState.start2 = sanitizeStartAddr(r.start2);
             curState.sameStart = r.sameStart !== false;
             curState.van1 = (r.van1 || []).slice();
             curState.van2 = (r.van2 || []).slice();
@@ -1024,8 +1288,8 @@
             var r = store.routes[i];
             curState.mode = "delivery";
             curState.dateIso = plusDaysIso(r.dateIso, 2);
-            curState.start1 = r.start1 || FIXED_DEST;
-            curState.start2 = r.start2 || curState.start1;
+            curState.start1 = sanitizeStartAddr(r.start1);
+            curState.start2 = sanitizeStartAddr(r.start2);
             curState.sameStart = r.sameStart !== false;
             curState.van1 = (r.van1 || []).slice();
             curState.van2 = (r.van2 || []).slice();
@@ -1049,14 +1313,13 @@
 
   window.cgOpenTwoVanRoutePlanner = openRouteModal;
 
-  /* ================= 7) BUTTON-INJEKTION IM TERMINBEREICH & PIN-DOCK (0 DOM-SCHLEIFE!) ================= */
+  /* ================= 8) BUTTON-INJEKTION & EINMALIGES SEEDEN DER MO/DI TEST-TERMINE ================= */
   var mutating = false;
   function injectButtons(){
     if (mutating) return;
     mutating = true;
     try {
       var tr = T();
-      // A) Im Terminbereich (#cgV323ApptModal) als neuer Haupt-Button
       var apptModal = document.getElementById("cgV323ApptModal");
       if (apptModal && apptModal.classList.contains("is-open")) {
         var existing = apptModal.querySelector("#cgV471ApptRouteBtn");
@@ -1076,7 +1339,6 @@
         }
       }
 
-      // B) Kompakter Schnellzugriff im Pin-Dock-Kopf neben +Neu / Sync
       var pinHead = document.querySelector("#cgFlowStackMenu .cg-fs450-head");
       if (pinHead) {
         var pBtn = pinHead.querySelector("#cgV471DockRouteBtn");
@@ -1125,6 +1387,18 @@
     }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
   } catch (_) {}
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function(){ injectButtons(); setTimeout(injectButtons, 800); });
-  else { injectButtons(); setTimeout(injectButtons, 800); }
+  function boot(){
+    // Einmalig die 14 Test-Termine fuer Mo 04.01.2027 & Di 05.01.2027 zum sofortigen Testen anlegen
+    // (koennen im Tourenplaner mit 1 Klick jederzeit wieder spurlos entfernt werden!)
+    try {
+      if (!localStorage.getItem(DEMO_FLAG_KEY)) {
+        seedDemoAppointments(false);
+      }
+    } catch (_) {}
+    injectButtons();
+    setTimeout(injectButtons, 800);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
 })();

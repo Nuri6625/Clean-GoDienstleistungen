@@ -50,9 +50,9 @@
       swapSeBtn: "\u21C4 Start & Ziel tauschen",
       incPinsLbl: "Offene Pin-Entw\u00FCrfe mit Adresse einbeziehen",
       calcBtn: "\u26A1 Route berechnen",
-      saveBtn: "\uD83D\uDCBE Speichern",
+      saveBtn: "\uD83D\uDCBE Speichern", vanSaveBtn: "\uD83D\uDCBE Wagen speichern", dirtyBadge: "\u25CF Ungespeichert", savedBadge: "\u2713 Gespeichert",
       pdfAllBtn: "\uD83D\uDCC4 Alle als PDF",
-      waAllBtn: "\uD83D\uDCF2 Alle per WhatsApp",
+      waAllBtn: "\uD83D\uDCAC Alle per WhatsApp",
       togAllOpen: "\u25BC Alle aufklappen",
       togAllClose: "\u25B2 Alle einklappen",
       vanWord: "Wagen",
@@ -61,7 +61,7 @@
       driverWaPh: "Fahrer-WA (leer = Standard)",
       stopsUnit: "Stopps",
       mapsBtn: "\uD83D\uDDFA\uFE0F Maps",
-      waBtn: "\uD83D\uDCF2 WhatsApp",
+      waBtn: "\uD83D\uDCAC WhatsApp",
       pdfVanBtn: "\uD83D\uDCC4 PDF",
       addStopBtn: "+ Stopp hinzuf\u00FCgen",
       etaWarn: "\u26A0\uFE0F Tour endet nach dem gew\u00E4hlten Zeitraum \u2013 ggf. +1 Wagen w\u00E4hlen!",
@@ -132,9 +132,9 @@
       swapSeBtn: "\u21C4 Ba\u015Flang\u0131\u00E7 & Biti\u015F De\u011Fi\u015Ftir",
       incPinsLbl: "Adresli a\u00E7\u0131k Pin taslaklar\u0131n\u0131 dahil et",
       calcBtn: "\u26A1 Rotay\u0131 Hesapla",
-      saveBtn: "\uD83D\uDCBE Kaydet",
+      saveBtn: "\uD83D\uDCBE Kaydet", vanSaveBtn: "\uD83D\uDCBE Arac\u0131 Kaydet", dirtyBadge: "\u25CF Kaydedilmedi", savedBadge: "\u2713 Kaydedildi",
       pdfAllBtn: "\uD83D\uDCC4 T\u00FCm\u00FC PDF",
-      waAllBtn: "\uD83D\uDCF2 T\u00FCm\u00FC WhatsApp",
+      waAllBtn: "\uD83D\uDCAC T\u00FCm\u00FC WhatsApp",
       togAllOpen: "\u25BC T\u00FCm\u00FCn\u00FC A\u00E7",
       togAllClose: "\u25B2 T\u00FCm\u00FCn\u00FC Kapat",
       vanWord: "Ara\u00E7",
@@ -143,7 +143,7 @@
       driverWaPh: "\u015Eof\u00F6r WA (bo\u015F = Standart)",
       stopsUnit: "Durak",
       mapsBtn: "\uD83D\uDDFA\uFE0F Maps",
-      waBtn: "\uD83D\uDCF2 WhatsApp",
+      waBtn: "\uD83D\uDCAC WhatsApp",
       pdfVanBtn: "\uD83D\uDCC4 PDF",
       addStopBtn: "+ Durak Ekle",
       etaWarn: "\u26A0\uFE0F Tur se\u00E7ilen s\u00FCreden uzun s\u00FCr\u00FCyor \u2013 +1 ara\u00E7 se\u00E7in!",
@@ -214,9 +214,9 @@
       swapSeBtn: "\u21C4 Swap Start & End",
       incPinsLbl: "Include open Pin drafts with address",
       calcBtn: "\u26A1 Calculate Routes",
-      saveBtn: "\uD83D\uDCBE Save",
+      saveBtn: "\uD83D\uDCBE Save", vanSaveBtn: "\uD83D\uDCBE Save Van", dirtyBadge: "\u25CF Unsaved", savedBadge: "\u2713 Saved",
       pdfAllBtn: "\uD83D\uDCC4 All PDF",
-      waAllBtn: "\uD83D\uDCF2 All WhatsApp",
+      waAllBtn: "\uD83D\uDCAC All WhatsApp",
       togAllOpen: "\u25BC Expand All",
       togAllClose: "\u25B2 Collapse All",
       vanWord: "Van",
@@ -225,7 +225,7 @@
       driverWaPh: "Driver WA (empty = Default)",
       stopsUnit: "Stops",
       mapsBtn: "\uD83D\uDDFA\uFE0F Maps",
-      waBtn: "\uD83D\uDCF2 WhatsApp",
+      waBtn: "\uD83D\uDCAC WhatsApp",
       pdfVanBtn: "\uD83D\uDCC4 PDF",
       addStopBtn: "+ Add Stop",
       etaWarn: "\u26A0\uFE0F Tour exceeds time window \u2013 consider adding +1 van!",
@@ -1116,7 +1116,21 @@
   }
 
   /* ================= 9) HAUPT-ZUSTAND & ROUTENPLANER-MODAL ================= */
-  var curState = null;
+  var curState = null;
+  var routeDirty = false;
+  function markRouteDirty(vanIdx){
+    routeDirty = true;
+    var ov = document.getElementById("cgV471RouteModal");
+    if (!ov) return;
+    var sb = ov.querySelector("#cgV471SaveBtn");
+    if (sb) sb.classList.add("is-dirty");
+    var db = ov.querySelector("#cgV482DirtyTag");
+    if (db) { db.textContent = T().dirtyBadge || "\u25CF Ungespeichert"; db.className = "cg-v482-dtag is-dirty"; }
+    if (typeof vanIdx === "number") {
+      var vb = ov.querySelector('[data-act="savevan"][data-van="' + vanIdx + '"]');
+      if (vb) vb.classList.add("is-dirty");
+    }
+  }
 
   function makeVanObj(idx, stops, prevVan, savedDrivers){
     var tr = T();
@@ -1333,7 +1347,7 @@
       (sch.overLimit ? ('<div class="cg-v473-warn">' + esc(tr.etaWarn) + '</div>') : '') +
       '<div class="cg-v473-vquick">' +
         '<button type="button" class="cg-v471-btn is-sm is-pri" data-act="maps" data-van="' + idx + '"' + (!v.stops.length ? ' disabled' : '') + '>' + esc(tr.mapsBtn) + '</button>' +
-        '<button type="button" class="cg-v471-btn is-sm is-wa" data-act="wa" data-van="' + idx + '"' + (!v.stops.length ? ' disabled' : '') + '>' + esc(tr.waBtn) + '</button>' +
+        '<button type="button" class="cg-v471-btn is-sm is-wamsg" data-act="wa" data-van="' + idx + '"' + (!v.stops.length ? ' disabled' : '') + '>' + esc(tr.waBtn) + '</button>' +
         '<button type="button" class="cg-v471-btn is-sm is-pdf" data-act="pdf1" data-van="' + idx + '"' + (!v.stops.length ? ' disabled' : '') + '>' + esc(tr.pdfVanBtn) + '</button>' +
         '<button type="button" class="cg-v471-btn is-sm" data-act="addstop" data-van="' + idx + '">' + esc(tr.addStopBtn) + '</button>' +
       '</div>' +
@@ -1436,7 +1450,7 @@
               '<button type="button" class="cg-v471-btn is-pri" id="cgV471CalcBtn">' + esc(tr.calcBtn) + '</button>' +
               '<button type="button" class="cg-v471-btn is-ok" id="cgV471SaveBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.saveBtn) + '</button>' +
               '<button type="button" class="cg-v471-btn is-pdf" id="cgV471PrintBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.pdfAllBtn) + '</button>' +
-              '<button type="button" class="cg-v471-btn is-wa" id="cgV473WaAllBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.waAllBtn) + '</button>' +
+              '<button type="button" class="cg-v471-btn is-wamsg" id="cgV473WaAllBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.waAllBtn) + '</button>' +
               (curState.vans.length ? ('<button type="button" class="cg-v471-btn" id="cgV473TogAllBtn">' + esc(anyExpanded ? tr.togAllClose : tr.togAllOpen) + '</button>') : '') +
             '</div>' +
           '</div>' +
@@ -1533,6 +1547,7 @@
         var v   = curState.vans[vi];
         if (!v) return;
 
+        if (act === "savevan")  { saveCurrentRoute(); return; }
         if (act === "toggle")   { v.expanded = !v.expanded; renderRouteModal(); return; }
         if (act === "maps")     { openVanMaps(v, curState); return; }
         if (act === "wa")       { sendVanWhatsApp(v, vi, curState); return; }
@@ -1541,11 +1556,11 @@
         if (act === "editstop") { openStopEditor(vi, si); return; }
         if (act === "go1" && v.stops[si]) { openSingleStopMaps(v.stops[si].address); return; }
         if (act === "omw" && v.stops[si]) { sendCustomerOmw(v.stops[si]); return; }
-        if (act === "up" && si > 0) { var t1 = v.stops[si - 1]; v.stops[si - 1] = v.stops[si]; v.stops[si] = t1; renderRouteModal(); return; }
-        if (act === "dn" && si < v.stops.length - 1) { var t2 = v.stops[si + 1]; v.stops[si + 1] = v.stops[si]; v.stops[si] = t2; renderRouteModal(); return; }
+        if (act === "up" && si > 0) { var t1 = v.stops[si - 1]; v.stops[si - 1] = v.stops[si]; v.stops[si] = t1; routeDirty = true; renderRouteModal(); return; }
+        if (act === "dn" && si < v.stops.length - 1) { var t2 = v.stops[si + 1]; v.stops[si + 1] = v.stops[si]; v.stops[si] = t2; routeDirty = true; renderRouteModal(); return; }
         if (act === "move" && v.stops[si]) {
           var toVi = parseInt(b.getAttribute("data-to"), 10);
-          if (curState.vans[toVi]) { curState.vans[toVi].stops.push(v.stops.splice(si, 1)[0]); renderRouteModal(); }
+          if (curState.vans[toVi]) { curState.vans[toVi].stops.push(v.stops.splice(si, 1)[0]); routeDirty = true; renderRouteModal(); }
         }
       });
     });

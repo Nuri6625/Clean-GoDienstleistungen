@@ -248,3 +248,129 @@ html.cg-iphone-13-pro #cgWorkerProModal .cg-modal-scroll-body { padding: 6px 8px
 html.cg-iphone-13-pro #cgV323ApptModal .cg-v481-slotrow > button { height: 28px; font-size: 9.8px !important; }
 html.cg-iphone-13-pro #cgV476AdminLaunchBtn.cg-v476-adminfab { left: 8px; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); height: 30px; padding: 0 10px; font-size: 10.4px; }
 html.cg-iphone-13-pro .cg-v474-st { display: none; }
+
+/* === CG_V482_SUP_LIGHT_AND_LAYOUT === */
+/* 1) Bei offenem Rechte-/Tourenplan-Modal auch Seiten-Kontrolle Drawer ("Live rechts") & LiveBar ausblenden! */
+html.cg-v481-modal-open .cg-s58-drawer,
+html.cg-v481-modal-open [data-cg58-drawer="1"],
+html.cg-v481-modal-open #cgLiveBar,
+html.cg-v481-modal-open #cgStyleInspector {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* 2) SUPERVISOR-ZENTRALE (#cgSupervisorModal) HELLMODUS-KONTRAST-FIX:
+      Behebt unlesbare gelbe/weisse Schrift auf Voll-Editor, Zebra-Rollos & Stift-Modus Button! */
+html:not([data-theme="dark"]) #cgSupervisorModal .cg-modal-body {
+  color: #0f172a;
+}
+html:not([data-theme="dark"]) #cgSupervisorModal .cg-modal-body [style*="background"],
+html:not([data-theme="dark"]) #cgSupervisorModal .sup-pane .card,
+html:not([data-theme="dark"]) #cgSupervisorModal .sup-pane > div {
+  color: #0f172a;
+}
+/* Karten mit hellgelber Ueberschrift (Voll-Editor / Zebra-Rollos) -> gestochen scharfer dunkler Kontrast! */
+html:not([data-theme="dark"]) #cgSupervisorModal .sup-pane strong,
+html:not([data-theme="dark"]) #cgSupervisorModal .sup-pane h3,
+html:not([data-theme="dark"]) #cgSupervisorModal .sup-pane h4,
+html:not([data-theme="dark"]) #cgSupervisorModal .sup-pane [class*="title" i] {
+  color: #0f172a !important;
+}
+html:not([data-theme="dark"]) #cgSupervisorModal .sup-pane small,
+html:not([data-theme="dark"]) #cgSupervisorModal .sup-pane p,
+html:not([data-theme="dark"]) #cgSupervisorModal .sup-pane [class*="sub" i],
+html:not([data-theme="dark"]) #cgSupervisorModal .sup-pane [class*="desc" i] {
+  color: #334155 !important;
+}
+/* Stift-Modus & helle Sekundaer-Buttons im Hellmodus klar lesbar machen (gruene/rote Buttons bleiben weiss!) */
+html:not([data-theme="dark"]) #cgSupervisorModal .sup-pane button:not(.btn-primary):not(.is-active):not(.is-pri):not(.is-ok):not(.is-dan):not([style*="#15803d"]):not([style*="#16a34a"]):not([style*="rgb(21, 128, 61)"]):not([style*="rgb(22, 163, 74)"]) {
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.22);
+}
+html:not([data-theme="dark"]) #cgSupervisorModal #cgSupAnfrageHint {
+  background: #fef9c3 !important;
+  border: 1px solid #d97706 !important;
+  color: #451a03 !important;
+}
+html:not([data-theme="dark"]) #cgSupervisorModal #cgSupAnfrageHint strong {
+  color: #78350f !important;
+}
+
+/* 3) PREISZEILEN (#supPriceRows .sup-row): "Auf Anfrage" & Loeschen-Button NIE mehr abgeschnitten! */
+#cgSupervisorModal #supPriceRows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#cgSupervisorModal #supPriceRows .sup-row {
+  display: grid !important;
+  grid-template-columns: minmax(120px, 1.25fr) minmax(150px, 1.85fr) 74px 92px auto auto !important;
+  gap: 6px !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+#cgSupervisorModal #supPriceRows .sup-row input,
+#cgSupervisorModal #supPriceRows .sup-row select {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+#cgSupervisorModal #supPriceRows .cg-sup-anfrage-btn {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(14, 116, 144, 0.36);
+  background: #f1f5f9;
+  color: #0f172a !important;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+#cgSupervisorModal #supPriceRows .cg-sup-anfrage-btn.is-active {
+  background: #0e7490;
+  border-color: #0e7490;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] #cgSupervisorModal #supPriceRows .cg-sup-anfrage-btn {
+  background: rgba(30, 41, 59, 0.92);
+  color: #f1f5f9 !important;
+  border-color: rgba(92, 200, 223, 0.38);
+}
+html[data-theme="dark"] #cgSupervisorModal #supPriceRows .cg-sup-anfrage-btn.is-active {
+  background: #2CA4BE;
+  color: #0b1122 !important;
+}
+
+/* 4) Echter Mitarbeiter-Rechte Tab in #cgSupervisorModal */
+#cgSupervisorModal .sup-pane#cgV477SupTabPane { display: none; }
+#cgSupervisorModal .sup-pane#cgV477SupTabPane.is-active { display: block; }
+#cgSupervisorModal .sup-tabs .cg-v477-suptab.is-active {
+  background: #0e7490;
+  border-color: #0e7490;
+  color: #ffffff;
+}
+
+/* MOBIL (S26 ULTRA & IPHONE 13 PRO): Preiszeilen sauber 2-zeilig ohne Abschneiden! */
+@media (max-width: 768px) {
+  #cgSupervisorModal #supPriceRows .sup-row {
+    grid-template-columns: 1fr 1fr !important;
+    padding: 8px !important;
+    border-radius: 11px;
+    border: 1px solid rgba(148, 163, 184, 0.30);
+    background: rgba(248, 250, 252, 0.72);
+  }
+  html[data-theme="dark"] #cgSupervisorModal #supPriceRows .sup-row {
+    background: rgba(30, 41, 59, 0.55);
+  }
+  #cgSupervisorModal #supPriceRows .sup-row > :nth-child(1),
+  #cgSupervisorModal #supPriceRows .sup-row > :nth-child(2) {
+    grid-column: 1 / -1;
+  }
+}
+/* === /CG_V482_SUP_LIGHT_AND_LAYOUT === */

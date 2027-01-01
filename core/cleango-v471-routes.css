@@ -281,9 +281,41 @@ html.cg-iphone-13-pro .cg-v471-launch { height: 28px; font-size: 10.6px; padding
 html.cg-iphone-13-pro .cg-v471-launch.is-wpfull { height: 35px; font-size: 11.6px; }
 
 /* === CG_V481_VANTIME === */
-.cg-v481-vtime { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.cg-v481-vtime label { display: flex; align-items: center; gap: 6px; font-size: 10.4px; font-weight: 800; color: #475569; }
+.cg-v471-btn.is-wamsg { background: #16a34a; border-color: #15803d; color: #ffffff; }
+html[data-theme="dark"] .cg-v471-btn.is-wamsg { background: #22c55e; border-color: #22c55e; color: #052e16; }
+
+.cg-v481-vtime {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 6px;
+  align-items: center;
+}
+.cg-v481-vtime label {
+  display: flex; align-items: center; gap: 5px;
+  font-size: 10.4px; font-weight: 800; color: #475569; min-width: 0;
+}
 html[data-theme="dark"] .cg-v481-vtime label { color: #cbd5e1; }
 .cg-v481-vtime label span { white-space: nowrap; flex: 0 0 auto; }
 .cg-v481-vtime input { flex: 1 1 auto; min-width: 0; }
+
+.cg-v482-vsave { height: 29px !important; padding: 0 10px !important; font-size: 10.6px !important; }
+.cg-v471-btn.is-dirty, .cg-v482-vsave.is-dirty {
+  background: #d97706 !important;
+  border-color: #b45309 !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
+}
+.cg-v482-dtag {
+  display: inline-flex; align-items: center; height: 28px; padding: 0 9px;
+  border-radius: 999px; font-size: 10.6px; font-weight: 900; white-space: nowrap;
+}
+.cg-v482-dtag.is-saved { background: rgba(22, 163, 74, 0.12); color: #166534; }
+.cg-v482-dtag.is-dirty { background: rgba(245, 158, 11, 0.18); color: #92400e; }
+html[data-theme="dark"] .cg-v482-dtag.is-saved { background: rgba(34, 197, 94, 0.20); color: #bbf7d0; }
+html[data-theme="dark"] .cg-v482-dtag.is-dirty { background: rgba(245, 158, 11, 0.26); color: #fde68a; }
+
+@media (max-width: 768px) {
+  .cg-v481-vtime { grid-template-columns: 1fr 1fr; }
+  .cg-v482-vsave { grid-column: 1 / -1; width: 100%; height: 31px !important; }
+}
 /* === /CG_V481_VANTIME === */

@@ -1174,51 +1174,80 @@
     });
     if (!isSupervisorActive()) return;
     var hub = document.getElementById("cgSupervisorModal");
-    if (!hub || !isVis(hub)) return;
-    if (/(?:Uhr,\s*Kalender|Kalender\s*&\s*Wetter|Gef\u00FChlt:)/i.test(String(hub.textContent || ""))) return;
+    if (!hub) return;
 
-    var tabBar = hub.querySelector('[role="tablist"], .sup-tabs, .cg-sup-tabs');
-    if (!tabBar || tabBar.querySelector("#cgV477SupTabBtn")) return;
+    // Seiten-Kontrolle (.cg-s58-box) im Modal beim ersten Oeffnen kompakt einklappen, damit die Tabs sofort sichtbar sind
+    if (isVis(hub)) {
+      var s58 = hub.querySelector('.cg-s58-box[data-cg58-widget="1"]:not([data-cg58-drawer="1"])');
+      if (s58 && !s58.getAttribute("data-cg-v482-autofold")) {
+        s58.setAttribute("data-cg-v482-autofold", "1");
+        var foldB = s58.querySelector('.cg-s58-fold[data-action="fold"]');
+        if (foldB && !s58.classList.contains("is-folded")) {
+          try { foldB.click(); } catch (_) {}
+        }
+      }
+    }
 
-    var sampleBtn = tabBar.querySelector("button");
-    var tabBtn = document.createElement("button");
-    tabBtn.type = "button"; tabBtn.id = "cgV477SupTabBtn";
-    tabBtn.className = (sampleBtn ? sampleBtn.className.replace(/\b(?:is-active|active|is-on|current)\b/g, "").trim() : "") + " cg-v477-suptab";
-    tabBtn.textContent = T().supTab;
+    var tabBar = hub.querySelector(".sup-tabs");
+    var bodyHost = hub.querySelector(".cg-modal-body");
+    if (!tabBar || !bodyHost) return;
 
-    var paneHost = tabBar.parentElement;
-    var pane = document.createElement("div");
-    pane.id = "cgV477SupTabPane"; pane.className = "cg-v477-hubpane"; pane.style.display = "none";
+    var tabBtn = tabBar.querySelector("#cgV477SupTabBtn");
+    var pane   = bodyHost.querySelector("#cgV477SupTabPane");
+
+    if (!tabBtn) {
+      tabBtn = document.createElement("button");
+      tabBtn.type = "button";
+      tabBtn.id = "cgV477SupTabBtn";
+      tabBtn.className = "cat-tab cg-v477-suptab";
+      tabBtn.setAttribute("data-suptab", "staffrights");
+      tabBar.appendChild(tabBtn);
+    }
+    setTxt(tabBtn, T().supTab);
+
+    if (!pane) {
+      pane = document.createElement("div");
+      pane.id = "cgV477SupTabPane";
+      pane.className = "sup-pane cg-v477-hubpane";
+      pane.setAttribute("data-suppane", "staffrights");
+      bodyHost.appendChild(pane);
+    }
+
     function fillPane(){
       pane.innerHTML = '<div class="cg-v477-hubgrid"><div>' + buildPermsInnerHtml() + "</div><div>" + buildDataInnerHtml() + "</div></div>";
       wirePanelEvents(pane, fillPane);
     }
-    fillPane();
 
-    tabBtn.addEventListener("click", function(e){
-      e.preventDefault(); e.stopPropagation();
-      Array.prototype.forEach.call(tabBar.children, function(ch){ ch.classList.remove("is-active", "active", "is-on", "current"); });
-      tabBtn.classList.add("is-active", "active", "is-on");
-      Array.prototype.forEach.call(paneHost.children, function(ch){
-        if (ch === tabBar || ch === pane || ch.classList.contains("modal-head") || ch.tagName === "HEADER") return;
-        ch.setAttribute("data-cg-v477-was", ch.style.display || "");
-        ch.style.display = "none";
+    if (!tabBtn.__cgV482Bound) {
+      tabBtn.__cgV482Bound = true;
+      tabBtn.addEventListener("click", function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        tabBar.querySelectorAll(".cat-tab, [data-suptab]").forEach(function(b){ b.classList.remove("is-active"); });
+        bodyHost.querySelectorAll(".sup-pane, [data-suppane]").forEach(function(p){ p.classList.remove("is-active"); p.style.display = "none"; });
+        tabBtn.classList.add("is-active");
+        pane.classList.add("is-active");
+        pane.style.display = "block";
+        fillPane();
       });
-      pane.style.display = "block";
-      fillPane();
-    });
-    Array.prototype.forEach.call(tabBar.children, function(origBtn){
-      origBtn.addEventListener("click", function(){
-        tabBtn.classList.remove("is-active", "active", "is-on");
+
+      // Bei Klick auf jeden anderen Original-Tab -> unser Pane sauber schliessen und Original zeigen!
+      tabBar.addEventListener("click", function(ev){
+        var other = ev.target && ev.target.closest && ev.target.closest(".cat-tab, [data-suptab]");
+        if (!other || other === tabBtn) return;
+        tabBtn.classList.remove("is-active");
+        pane.classList.remove("is-active");
         pane.style.display = "none";
-        Array.prototype.forEach.call(paneHost.children, function(ch){
-          if (ch.hasAttribute("data-cg-v477-was")) { ch.style.display = ch.getAttribute("data-cg-v477-was"); ch.removeAttribute("data-cg-v477-was"); }
+        var targetName = other.getAttribute("data-suptab");
+        bodyHost.querySelectorAll(".sup-pane, [data-suppane]").forEach(function(p){
+          if (p === pane) return;
+          if (targetName && p.getAttribute("data-suppane") === targetName) p.style.display = "";
+          else p.style.display = "";
         });
-      });
-    });
+      }, true);
 
-    tabBar.appendChild(tabBtn);
-    paneHost.appendChild(pane);
+      fillPane();
+    }
   }
 
   function askConfirm(message, onConfirm){
@@ -1311,7 +1340,7 @@
         if (!fab) {
           fab = document.createElement("button");
           fab.type = "button"; fab.id = "cgV476AdminLaunchBtn"; fab.className = "cg-v476-adminfab";
-          fab.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); openUnifiedAdminModal("perms", true); });
+          fab.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); var supM = document.getElementById("cgSupervisorModal"); if (supM && isVis(supM)) { injectRealSupervisorTab(); var tb = document.getElementById("cgV477SupTabBtn"); if (tb) { tb.click(); return; } } openUnifiedAdminModal("perms", true); });
           document.body.appendChild(fab);
         }
         setTxt(fab, (window.innerWidth || 1024) <= 768 ? T().launchShort : T().launchBtn);

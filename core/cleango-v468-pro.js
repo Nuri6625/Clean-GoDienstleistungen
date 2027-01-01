@@ -1,17 +1,20 @@
-/* Clean&Go Berlin - v469 Mitarbeiter-Pro-Suite (Fix: 0 DOM-Rebuild-Schleife, 100% stabile Klicks)
-   1) 1-Klick-Navigation (Google Maps / Apple Maps) in Pin-Dock, Terminliste & Rechner
-   2) 4-Stufen-Auftragsstatus (Abholung -> In Waesche -> Lieferbereit -> Geliefert & Bezahlt)
-   3) Interne Schadens- & Vorher-Notiz mit Beweisfotos (max. 3 komprimierte Fotos/Auftrag)
-   4) Kostenloser Echtzeit-Cloud-Sync (Firebase Realtime DB Spark 0 EUR + 1-Klick-Geraete-Link) */
+/* Clean&Go Berlin - v470 Mitarbeiter-Pro-Suite (Unsichtbarer Auto-Sync + 1-Klick-Aktualisieren)
+   - Kein Firebase-Dialog, keine URL, keine Einstellungen fuer Mitarbeiter sichtbar!
+   - Synchronisiert automatisch im Hintergrund (Start, Aenderung, App-Wechsel & alle 14 Sek.)
+   - Tipp auf Sync-Button = reines Sofort-Aktualisieren / Abgleichen (DE / TR / EN · Hell & Dunkel) */
 (function(){
   "use strict";
-  if (window.__cgV469ProSuiteInit) return;
+  if (window.__cgV470ProSuiteInit) return;
+  window.__cgV470ProSuiteInit = true;
   window.__cgV469ProSuiteInit = true;
   window.__cgV468ProSuiteInit = true;
 
-  var META_KEY     = "cg_v468_order_meta_v1";
-  var SYNC_CFG_KEY = "cg_v468_sync_cfg_v1";
-  var SYNC_TS_KEY  = "cg_v468_sync_ts_v1";
+  /* Fest eingebaute, fuer Mitarbeiter unsichtbare Cloud-Sync-Verbindung */
+  var AUTO_SYNC_URL = "https://cleangoberlin-645e4-default-rtdb.europe-west1.firebasedatabase.app";
+  var AUTO_SYNC_KEY = "cg_berlin_prod_team_2027_nuri";
+
+  var META_KEY    = "cg_v468_order_meta_v1";
+  var SYNC_TS_KEY = "cg_v468_sync_ts_v1";
   var SYNC_KEYS = [
     "cg_v208_worker_multi_v1",
     "cg_v336_local_appointments_v1",
@@ -54,28 +57,14 @@
       dmgSaved: "Schadens-Notiz & Fotos gespeichert",
       dmgDocAt: "Dokumentiert:",
       syncBtn: "Sync",
-      syncTitle: "\u2601\uFE0F Kostenloser Echtzeit-Sync (0 \u20AC)",
-      syncSub: "Pins, Termine, Kunden, Status & Fotos auf Desktop, S26 Ultra & iPhone 13 Pro synchron halten.",
-      syncStOff: "Nicht verbunden (nur lokal)",
-      syncStOn: "Cloud-Sync aktiv",
-      syncStWait: "Offline-Puffer (wartet auf Netz)",
-      syncStErr: "Verbindungsfehler \u2013 URL/Regeln pr\u00FCfen",
-      syncUrlLbl: "Kostenlose Firebase Realtime-DB URL",
-      syncUrlPh: "https://dein-projekt-default-rtdb.europe-west1.firebasedatabase.app",
-      syncKeyLbl: "Team-Sync-Schl\u00FCssel (frei w\u00E4hlbar, mind. 6 Zeichen)",
-      syncKeyPh: "z.B. cleango-berlin-team2026",
-      syncSaveBtn: "\u2705 Verbinden & Synchronisieren",
-      syncNowBtn: "\uD83D\uDD04 Jetzt abgleichen",
-      syncLinkBtn: "\uD83D\uDD17 1-Klick-Link f\u00FCr Handy kopieren",
-      syncOffBtn: "Trennen",
-      syncBackupExp: "\u2B07 Backup-Datei",
-      syncBackupImp: "\u2B06 Backup laden",
-      syncLinkOk: "1-Klick-Sync-Link kopiert! Einfach per WhatsApp ans Handy senden und antippen.",
-      syncLinked: "\u2601\uFE0F Cloud-Sync automatisch aktiviert!",
-      syncPulled: "\u2601\uFE0F Neue Team-Daten empfangen!",
+      syncTip: "Jetzt aktualisieren & synchronisieren",
+      syncBusy: "\u2601\uFE0F Synchronisiere...",
+      syncOk: "\u2601\uFE0F Synchronisiert",
+      syncUpToDate: "\u2601\uFE0F Alles aktuell",
+      syncPulled: "\u2601\uFE0F Neue Daten geladen",
       syncReloadBtn: "\u21BB Ansicht aktualisieren",
-      syncPushed: "\u2601\uFE0F Synchronisiert",
-      syncUrlErr: "Bitte g\u00FCltige Firebase-URL (https://...firebaseio.com oder ...firebasedatabase.app) & Team-Code (mind. 6 Zeichen) eingeben.",
+      syncOffline: "\u2601\uFE0F Offline \u2013 wird sp\u00E4ter synchronisiert",
+      syncErr: "\u2601\uFE0F Abgleich kurz fehlgeschlagen",
       statusUpdated: "Status aktualisiert:"
     },
     tr: {
@@ -105,28 +94,14 @@
       dmgSaved: "Hasar notu & foto\u011Fraflar kaydedildi",
       dmgDocAt: "Kay\u0131t:",
       syncBtn: "Senk",
-      syncTitle: "\u2601\uFE0F \u00DCcretsiz Canl\u0131 Senkronizasyon (0 \u20AC)",
-      syncSub: "Pinler, randevular, m\u00FC\u015Fteriler, durum ve foto\u011Fraflar t\u00FCm cihazlarda senkron.",
-      syncStOff: "Ba\u011Fl\u0131 de\u011Fil (sadece bu cihaz)",
-      syncStOn: "Bulut Senkron aktif",
-      syncStWait: "\u00C7evrimd\u0131\u015F\u0131 kuyruk (internet bekleniyor)",
-      syncStErr: "Ba\u011Flant\u0131 hatas\u0131 \u2013 URL/kurallar\u0131 kontrol edin",
-      syncUrlLbl: "\u00DCcretsiz Firebase Realtime-DB URL",
-      syncUrlPh: "https://projen-default-rtdb.europe-west1.firebasedatabase.app",
-      syncKeyLbl: "Ekip Senkron Kodu (en az 6 karakter)",
-      syncKeyPh: "\u00D6rn. cleango-berlin-team2026",
-      syncSaveBtn: "\u2705 Ba\u011Flan & Senkronize Et",
-      syncNowBtn: "\uD83D\uDD04 \u015Eimdi E\u015Fitle",
-      syncLinkBtn: "\uD83D\uDD17 Telefon i\u00E7in 1-T\u0131k Link Kopyala",
-      syncOffBtn: "Ba\u011Flant\u0131y\u0131 Kes",
-      syncBackupExp: "\u2B07 Yedek \u0130ndir",
-      syncBackupImp: "\u2B06 Yedek Y\u00FCkle",
-      syncLinkOk: "1-T\u0131k link kopyaland\u0131! WhatsApp ile telefona g\u00F6nderip dokunun.",
-      syncLinked: "\u2601\uFE0F Bulut senkronizasyonu otomatik aktif edildi!",
-      syncPulled: "\u2601\uFE0F Yeni ekip verileri al\u0131nd\u0131!",
+      syncTip: "\u015Eimdi g\u00FCncelle & senkronize et",
+      syncBusy: "\u2601\uFE0F Senkronize ediliyor...",
+      syncOk: "\u2601\uFE0F Senkronize edildi",
+      syncUpToDate: "\u2601\uFE0F Her \u015Fey g\u00FCncel",
+      syncPulled: "\u2601\uFE0F Yeni veriler y\u00FCklendi",
       syncReloadBtn: "\u21BB G\u00F6r\u00FCn\u00FCm\u00FC Yenile",
-      syncPushed: "\u2601\uFE0F Senkronize edildi",
-      syncUrlErr: "Ge\u00E7erli Firebase URL ve en az 6 karakterli ekip kodu girin.",
+      syncOffline: "\u2601\uFE0F \u00C7evrimd\u0131\u015F\u0131 \u2013 sonra senkronize edilecek",
+      syncErr: "\u2601\uFE0F Senkronizasyon ge\u00E7ici olarak ba\u015Far\u0131s\u0131z",
       statusUpdated: "Durum g\u00FCncellendi:"
     },
     en: {
@@ -156,28 +131,14 @@
       dmgSaved: "Damage note & photos saved",
       dmgDocAt: "Documented:",
       syncBtn: "Sync",
-      syncTitle: "\u2601\uFE0F Free Real-Time Sync (0 \u20AC)",
-      syncSub: "Keep pins, appointments, customers, statuses & photos synced across Desktop, S26 Ultra & iPhone 13 Pro.",
-      syncStOff: "Not connected (local only)",
-      syncStOn: "Cloud Sync active",
-      syncStWait: "Offline buffer (waiting for network)",
-      syncStErr: "Connection error \u2013 check URL/rules",
-      syncUrlLbl: "Free Firebase Realtime-DB URL",
-      syncUrlPh: "https://your-project-default-rtdb.europe-west1.firebasedatabase.app",
-      syncKeyLbl: "Team Sync Key (min. 6 chars)",
-      syncKeyPh: "e.g. cleango-berlin-team2026",
-      syncSaveBtn: "\u2705 Connect & Sync",
-      syncNowBtn: "\uD83D\uDD04 Sync Now",
-      syncLinkBtn: "\uD83D\uDD17 Copy 1-Click Phone Link",
-      syncOffBtn: "Disconnect",
-      syncBackupExp: "\u2B07 Export Backup",
-      syncBackupImp: "\u2B06 Import Backup",
-      syncLinkOk: "1-click sync link copied! Send via WhatsApp to your phone and tap it.",
-      syncLinked: "\u2601\uFE0F Cloud Sync automatically linked!",
-      syncPulled: "\u2601\uFE0F New team data received!",
+      syncTip: "Refresh & sync now",
+      syncBusy: "\u2601\uFE0F Syncing...",
+      syncOk: "\u2601\uFE0F Synced",
+      syncUpToDate: "\u2601\uFE0F Up to date",
+      syncPulled: "\u2601\uFE0F New data loaded",
       syncReloadBtn: "\u21BB Refresh View",
-      syncPushed: "\u2601\uFE0F Synced",
-      syncUrlErr: "Enter a valid Firebase URL and a team code (min. 6 chars).",
+      syncOffline: "\u2601\uFE0F Offline \u2013 will sync later",
+      syncErr: "\u2601\uFE0F Sync temporarily unavailable",
       statusUpdated: "Status updated:"
     }
   };
@@ -214,7 +175,7 @@
     }
     box.classList.add("is-on");
     clearTimeout(box.__tmr);
-    box.__tmr = setTimeout(function(){ box.classList.remove("is-on"); }, actionLabel ? 9000 : 3200);
+    box.__tmr = setTimeout(function(){ box.classList.remove("is-on"); }, actionLabel ? 8000 : 2800);
   }
 
   /* ================= 2) ORDER-META SPEICHER ================= */
@@ -315,7 +276,7 @@
     return out;
   }
 
-  /* ================= 5) 4-STUFEN-STATUS POPOVER (MIT SAUBEREM TOGGLE) ================= */
+  /* ================= 5) 4-STUFEN-STATUS POPOVER ================= */
   var stagePop = null;
   var stageAnchorEl = null;
   function closeStagePop(){
@@ -526,32 +487,12 @@
     });
   }
 
-  /* ================= 7) KOSTENLOSER ECHTZEIT-CLOUD-SYNC (FIREBASE SPARK 0 EUR) ================= */
-  var syncState = "off";
+  /* ================= 7) UNSICHTBARER AUTO-SYNC (0 EUR, 0 EINSTELLUNGEN) ================= */
+  var syncState = navigator.onLine ? "ok" : "wait"; // ok | busy | wait | err
   var syncPushTimer = 0;
   var syncInFlight = false;
+  var isApplyingRemote = false;
 
-  function readSyncCfg(){
-    try {
-      var raw = localStorage.getItem(SYNC_CFG_KEY);
-      if (!raw) return null;
-      var c = JSON.parse(raw);
-      if (c && c.url && c.key) return c;
-    } catch (_) {}
-    return null;
-  }
-  function saveSyncCfg(url, key){
-    var cleanUrl = String(url || "").trim().replace(/\/+$/, "");
-    var cleanKey = String(key || "").trim();
-    if (!cleanUrl || !cleanKey) {
-      localStorage.removeItem(SYNC_CFG_KEY);
-      syncState = "off";
-      updateSyncDots();
-      return false;
-    }
-    localStorage.setItem(SYNC_CFG_KEY, JSON.stringify({ url: cleanUrl, key: cleanKey }));
-    return true;
-  }
   function hashKey(str){
     var h1 = 0x811c9dc5, h2 = 0x1000193;
     for (var i = 0; i < str.length; i++) {
@@ -561,10 +502,8 @@
     }
     return "cg_" + h1.toString(36) + "_" + h2.toString(36);
   }
-  function buildSyncEndpoint(cfg){
-    if (!cfg || !cfg.url || !cfg.key) return "";
-    return cfg.url.replace(/\/+$/, "") + "/cg_team_sync/" + hashKey(cfg.key) + ".json";
-  }
+  var SYNC_ENDPOINT = AUTO_SYNC_URL.replace(/\/+$/, "") + "/cg_team_sync/" + hashKey(AUTO_SYNC_KEY) + ".json";
+
   function collectLocalPayload(){
     var data = {};
     for (var i = 0; i < SYNC_KEYS.length; i++) {
@@ -574,8 +513,17 @@
         if (v !== null) data[k] = v;
       } catch (_) {}
     }
-    var ts = parseInt(localStorage.getItem(SYNC_TS_KEY) || "0", 10) || Date.now();
-    return { v: 469, ts: ts, data: data };
+    var ts = parseInt(localStorage.getItem(SYNC_TS_KEY) || "0", 10) || 0;
+    return { v: 470, ts: ts, data: data };
+  }
+  function hasMeaningfulLocalData(payload){
+    if (!payload || !payload.data) return false;
+    var ks = Object.keys(payload.data);
+    for (var i = 0; i < ks.length; i++) {
+      var val = String(payload.data[ks[i]] || "").trim();
+      if (val && val !== "{}" && val !== "[]" && val !== "null") return true;
+    }
+    return false;
   }
   function computePayloadSig(payload){
     try { return JSON.stringify(payload && payload.data ? payload.data : {}); } catch (_) { return ""; }
@@ -596,32 +544,35 @@
     }
   }
   function markLocalDirty(){
+    if (isApplyingRemote) return;
     var now = Date.now();
     try { localStorage.setItem(SYNC_TS_KEY, String(now)); } catch (_) {}
-    var cfg = readSyncCfg();
-    if (!cfg) return;
     if (!navigator.onLine) {
       syncState = "wait";
       updateSyncDots();
       return;
     }
     clearTimeout(syncPushTimer);
-    syncPushTimer = setTimeout(function(){ pushToCloud(false); }, 950);
+    syncPushTimer = setTimeout(function(){ pushToCloud(false); }, 900);
   }
 
   function pushToCloud(showDoneToast){
-    var cfg = readSyncCfg();
-    if (!cfg) { syncState = "off"; updateSyncDots(); return Promise.resolve(false); }
-    if (!navigator.onLine) { syncState = "wait"; updateSyncDots(); return Promise.resolve(false); }
+    if (!navigator.onLine) {
+      syncState = "wait";
+      updateSyncDots();
+      if (showDoneToast) toast(T().syncOffline);
+      return Promise.resolve(false);
+    }
     if (syncInFlight) return Promise.resolve(false);
 
-    var ep = buildSyncEndpoint(cfg);
     var payload = collectLocalPayload();
     payload.ts = Date.now();
     try { localStorage.setItem(SYNC_TS_KEY, String(payload.ts)); } catch (_) {}
     syncInFlight = true;
+    syncState = "busy";
+    updateSyncDots();
 
-    return fetch(ep, {
+    return fetch(SYNC_ENDPOINT, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
@@ -630,25 +581,34 @@
       if (!res.ok) throw new Error("HTTP " + res.status);
       syncState = "ok";
       updateSyncDots();
-      if (showDoneToast) toast(T().syncPushed);
+      if (showDoneToast) toast(T().syncOk);
       return true;
     }).catch(function(){
       syncInFlight = false;
       syncState = navigator.onLine ? "err" : "wait";
       updateSyncDots();
+      if (showDoneToast) toast(navigator.onLine ? T().syncErr : T().syncOffline);
       return false;
     });
   }
 
   function pullFromCloud(isManual){
-    var cfg = readSyncCfg();
-    if (!cfg) { syncState = "off"; updateSyncDots(); return Promise.resolve(false); }
-    if (!navigator.onLine) { syncState = "wait"; updateSyncDots(); return Promise.resolve(false); }
+    if (!navigator.onLine) {
+      syncState = "wait";
+      updateSyncDots();
+      if (isManual) toast(T().syncOffline);
+      return Promise.resolve(false);
+    }
     if (syncInFlight) return Promise.resolve(false);
 
-    var ep = buildSyncEndpoint(cfg);
     syncInFlight = true;
-    return fetch(ep, { method: "GET", cache: "no-store" })
+    if (isManual) {
+      syncState = "busy";
+      updateSyncDots();
+      toast(T().syncBusy);
+    }
+
+    return fetch(SYNC_ENDPOINT, { method: "GET", cache: "no-store" })
       .then(function(res){
         syncInFlight = false;
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -657,24 +617,37 @@
       .then(function(remote){
         syncState = "ok";
         updateSyncDots();
-        var localTs = parseInt(localStorage.getItem(SYNC_TS_KEY) || "0", 10) || 0;
-        if (!remote || !remote.data || typeof remote.data !== "object") {
-          return pushToCloud(isManual);
-        }
-        var remoteTs = parseInt(remote.ts || "0", 10) || 0;
-        var remoteSig = computePayloadSig(remote);
-        var localSig  = computePayloadSig(collectLocalPayload());
+        var localPayload = collectLocalPayload();
+        var localTs = localPayload.ts || 0;
 
-        if (remoteTs > localTs && remoteSig !== localSig) {
+        if (!remote || !remote.data || typeof remote.data !== "object") {
+          // Remote noch leer -> nur hochladen, wenn lokal wirklich Daten existieren
+          if (hasMeaningfulLocalData(localPayload)) return pushToCloud(isManual);
+          if (isManual) toast(T().syncUpToDate);
+          return true;
+        }
+
+        var remoteTs  = parseInt(remote.ts || "0", 10) || 0;
+        var remoteSig = computePayloadSig(remote);
+        var localSig  = computePayloadSig(localPayload);
+
+        // Frisches Geraet (localTs === 0) oder neuerer Cloud-Stand -> Daten uebernehmen!
+        if ((localTs === 0 || remoteTs > localTs) && remoteSig !== localSig) {
           var changedCritical = false;
-          for (var i = 0; i < SYNC_KEYS.length; i++) {
-            var k = SYNC_KEYS[i];
-            if (remote.data[k] !== undefined && localStorage.getItem(k) !== remote.data[k]) {
-              localStorage.setItem(k, String(remote.data[k]));
-              if (k !== META_KEY) changedCritical = true;
+          isApplyingRemote = true;
+          try {
+            for (var i = 0; i < SYNC_KEYS.length; i++) {
+              var k = SYNC_KEYS[i];
+              if (remote.data[k] !== undefined && localStorage.getItem(k) !== remote.data[k]) {
+                localStorage.setItem(k, String(remote.data[k]));
+                if (k !== META_KEY) changedCritical = true;
+              }
             }
+            localStorage.setItem(SYNC_TS_KEY, String(remoteTs || Date.now()));
+          } finally {
+            isApplyingRemote = false;
           }
-          localStorage.setItem(SYNC_TS_KEY, String(remoteTs));
+
           refreshAllHooks();
           if (changedCritical) {
             var ae = document.activeElement;
@@ -682,154 +655,34 @@
             var anyModal = !!document.querySelector("#cgWorkerProModal.is-open, #cgV323ApptModal.is-open, #cgV468DamageModal");
             if (isManual) {
               toast(T().syncPulled);
-              setTimeout(function(){ location.reload(); }, 650);
-            } else if (!isTyping && !anyModal && !sessionStorage.getItem("cg_v468_auto_reloaded")) {
-              sessionStorage.setItem("cg_v468_auto_reloaded", "1");
+              setTimeout(function(){ location.reload(); }, 550);
+            } else if (!isTyping && !anyModal && !sessionStorage.getItem("cg_v470_auto_reloaded")) {
+              sessionStorage.setItem("cg_v470_auto_reloaded", "1");
               location.reload();
             } else {
               toast(T().syncPulled, T().syncReloadBtn, function(){ location.reload(); });
             }
           } else if (isManual) {
-            toast(T().syncPushed);
+            toast(T().syncOk);
           }
           return true;
-        } else if (localTs > remoteTs && remoteSig !== localSig) {
-          return pushToCloud(isManual);
-        } else if (isManual) {
-          toast(T().syncPushed);
         }
+
+        // Lokaler Stand ist neuer -> sofort hochladen
+        if (localTs > remoteTs && remoteSig !== localSig) {
+          return pushToCloud(isManual);
+        }
+
+        if (isManual) toast(T().syncUpToDate);
         return true;
       })
       .catch(function(){
         syncInFlight = false;
         syncState = navigator.onLine ? "err" : "wait";
         updateSyncDots();
+        if (isManual) toast(navigator.onLine ? T().syncErr : T().syncOffline);
         return false;
       });
-  }
-
-  function checkAutoLinkHash(){
-    try {
-      var h = String(location.hash || "");
-      var m = h.match(/cgsync=([A-Za-z0-9\-_]+)/);
-      if (!m) return;
-      var b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
-      while (b64.length % 4) b64 += "=";
-      var obj = JSON.parse(decodeURIComponent(escape(atob(b64))));
-      if (obj && obj.u && obj.k) {
-        saveSyncCfg(obj.u, obj.k);
-        try { history.replaceState(null, "", location.pathname + location.search); } catch (_) {}
-        toast(T().syncLinked);
-        setTimeout(function(){ pullFromCloud(true); }, 350);
-      }
-    } catch (_) {}
-  }
-
-  function openSyncModal(){
-    closeStagePop();
-    var tr = T();
-    var cfg = readSyncCfg();
-    var ov = document.getElementById("cgV468SyncModal");
-    if (ov) ov.remove();
-    ov = document.createElement("div");
-    ov.id = "cgV468SyncModal";
-    ov.className = "cg-v468-ov is-open";
-    ov.addEventListener("click", function(e){ if (e.target === ov) ov.remove(); });
-
-    var stTxt = syncState === "ok" ? tr.syncStOn : (syncState === "wait" ? tr.syncStWait : (syncState === "err" ? tr.syncStErr : tr.syncStOff));
-    ov.innerHTML =
-      '<div class="cg-v468-dlg" role="dialog" aria-modal="true">' +
-        '<div class="cg-v468-dh">' +
-          '<div><h3>' + esc(tr.syncTitle) + '</h3><p>' + esc(tr.syncSub) + '</p></div>' +
-          '<button type="button" class="cg-v468-x" aria-label="Close">\u2715</button>' +
-        '</div>' +
-        '<div class="cg-v468-db">' +
-          '<div class="cg-v468-sbadge is-' + syncState + '"><i class="cg-v468-sdot"></i><span>' + esc(stTxt) + '</span></div>' +
-          '<label class="cg-v468-lbl" for="cgV468SyncUrl">' + esc(tr.syncUrlLbl) + '</label>' +
-          '<input id="cgV468SyncUrl" class="cg-v468-inp" type="url" placeholder="' + esc(tr.syncUrlPh) + '" value="' + esc(cfg ? cfg.url : "") + '">' +
-          '<label class="cg-v468-lbl" for="cgV468SyncKey">' + esc(tr.syncKeyLbl) + '</label>' +
-          '<input id="cgV468SyncKey" class="cg-v468-inp" type="text" placeholder="' + esc(tr.syncKeyPh) + '" value="' + esc(cfg ? cfg.key : "") + '">' +
-          '<div class="cg-v468-sacts">' +
-            '<button type="button" class="cg-v468-btn is-pri" data-sact="save">' + esc(tr.syncSaveBtn) + '</button>' +
-            (cfg ? ('<button type="button" class="cg-v468-btn is-sec" data-sact="now">' + esc(tr.syncNowBtn) + '</button>') : '') +
-            (cfg ? ('<button type="button" class="cg-v468-btn is-sec" data-sact="link">' + esc(tr.syncLinkBtn) + '</button>') : '') +
-          '</div>' +
-          '<div class="cg-v468-srow2">' +
-            '<button type="button" class="cg-v468-btn" data-sact="exp">' + esc(tr.syncBackupExp) + '</button>' +
-            '<label class="cg-v468-btn"><input type="file" accept=".json,application/json" class="cg-v468-file" id="cgV468ImpFile">' + esc(tr.syncBackupImp) + '</label>' +
-            (cfg ? ('<button type="button" class="cg-v468-btn is-dan" data-sact="off">' + esc(tr.syncOffBtn) + '</button>') : '') +
-          '</div>' +
-        '</div>' +
-      '</div>';
-
-    document.body.appendChild(ov);
-    var dlg = ov.querySelector(".cg-v468-dlg");
-    if (dlg) dlg.addEventListener("click", function(e){ e.stopPropagation(); });
-
-    ov.querySelector(".cg-v468-x").addEventListener("click", function(){ ov.remove(); });
-
-    ov.querySelector('[data-sact="save"]').addEventListener("click", function(){
-      var u = String(ov.querySelector("#cgV468SyncUrl").value || "").trim().replace(/\/+$/, "");
-      var k = String(ov.querySelector("#cgV468SyncKey").value || "").trim();
-      if (!/^https:\/\/[a-z0-9.-]+(?:firebaseio\.com|firebasedatabase\.app)$/i.test(u) || k.length < 6) {
-        toast(tr.syncUrlErr);
-        return;
-      }
-      saveSyncCfg(u, k);
-      ov.remove();
-      pullFromCloud(true);
-    });
-
-    var nowBtn = ov.querySelector('[data-sact="now"]');
-    if (nowBtn) nowBtn.addEventListener("click", function(){ ov.remove(); pullFromCloud(true); });
-
-    var linkBtn = ov.querySelector('[data-sact="link"]');
-    if (linkBtn) linkBtn.addEventListener("click", function(){
-      var c2 = readSyncCfg();
-      if (!c2) return;
-      var payload = btoa(unescape(encodeURIComponent(JSON.stringify({ u: c2.url, k: c2.key }))))
-        .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-      var fullLink = location.origin + location.pathname + "#cgsync=" + payload;
-      try {
-        navigator.clipboard.writeText(fullLink).then(function(){ toast(tr.syncLinkOk); }).catch(function(){ prompt("Sync-Link:", fullLink); });
-      } catch (_) { prompt("Sync-Link:", fullLink); }
-    });
-
-    var offBtn = ov.querySelector('[data-sact="off"]');
-    if (offBtn) offBtn.addEventListener("click", function(){
-      saveSyncCfg("", "");
-      ov.remove();
-      toast(tr.syncStOff);
-    });
-
-    ov.querySelector('[data-sact="exp"]').addEventListener("click", function(){
-      var blob = new Blob([JSON.stringify(collectLocalPayload(), null, 2)], { type: "application/json" });
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "CleanGo_Team_Backup_" + new Date().toISOString().slice(0, 10) + ".json";
-      a.click();
-      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
-    });
-
-    ov.querySelector("#cgV468ImpFile").addEventListener("change", function(e){
-      var f = e.target.files && e.target.files[0];
-      if (!f) return;
-      var rd = new FileReader();
-      rd.onload = function(){
-        try {
-          var obj = JSON.parse(String(rd.result || "{}"));
-          var map = (obj && obj.data) ? obj.data : obj;
-          for (var i = 0; i < SYNC_KEYS.length; i++) {
-            var k = SYNC_KEYS[i];
-            if (map[k] !== undefined) localStorage.setItem(k, String(map[k]));
-          }
-          markLocalDirty();
-          ov.remove();
-          location.reload();
-        } catch (_) { toast("Ung\u00FCltige Backup-Datei."); }
-      };
-      rd.readAsText(f);
-    });
   }
 
   /* ================= 8) LOCALSTORAGE WRITE-HOOK ================= */
@@ -837,7 +690,7 @@
     var origSetItem = Storage.prototype.setItem;
     Storage.prototype.setItem = function(k, v){
       var prev = null;
-      var isWatched = (this === localStorage) && (SYNC_KEYS.indexOf(k) !== -1);
+      var isWatched = !isApplyingRemote && (this === localStorage) && (SYNC_KEYS.indexOf(k) !== -1);
       if (isWatched) { try { prev = localStorage.getItem(k); } catch (_) {} }
       origSetItem.apply(this, arguments);
       if (isWatched && prev !== String(v)) {
@@ -897,15 +750,21 @@
     return bar;
   }
 
+  /* Sync-Button = reiner 1-Klick-Aktualisieren-Knopf (KEIN Einstellungs-Fenster!) */
   function makeSyncBtn(compact){
     var b = document.createElement("button");
     b.type = "button";
     b.className = "cg-v468-syncbtn" + (compact ? " is-mini" : "");
     b.setAttribute("data-sync", syncState);
-    b.title = T().syncTitle;
-    b.innerHTML = '<i class="cg-v468-sdot"></i>\u2601\uFE0F' + (compact ? '' : (' ' + esc(T().syncBtn)));
+    b.title = T().syncTip;
+    b.innerHTML = '<i class="cg-v468-sdot"></i><span class="cg-v468-sico">\uD83D\uDD04</span>' + (compact ? '' : (' ' + esc(T().syncBtn)));
     b.addEventListener("pointerdown", function(e){ e.stopPropagation(); }, false);
-    b.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); openSyncModal(); }, false);
+    b.addEventListener("click", function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      closeStagePop();
+      pullFromCloud(true);
+    }, false);
     return b;
   }
 
@@ -1017,7 +876,7 @@
     var cards = modal.querySelectorAll('[data-appt-id], [data-id], .cg-v323-card, .cg-v323-row, .cg-appt-card, .cg-appt-item');
     for (var i = 0; i < cards.length; i++) {
       var el = cards[i];
-      if (!el || el.closest("#cgV468DamageModal, #cgV468SyncModal")) continue;
+      if (!el || el.closest("#cgV468DamageModal")) continue;
       var txt = String(el.textContent || "");
       if (txt.length < 12) continue;
 
@@ -1085,8 +944,7 @@
     if (stagePop && stagePop.classList.contains("is-open")) {
       if (!trg || !trg.closest || !trg.closest("#cgV468StagePop, .cg-v468-chip.is-st")) closeStagePop();
     }
-    // Eigene Pro-Suite-Klicks loesen KEINEN DOM-Rebuild aus!
-    if (trg && trg.closest && trg.closest(".cg-v468-obar, .cg-v468-wpstrip, .cg-v468-syncbtn, .cg-v468-addrnav, #cgV468StagePop, #cgV468DamageModal, #cgV468SyncModal")) {
+    if (trg && trg.closest && trg.closest(".cg-v468-obar, .cg-v468-wpstrip, .cg-v468-syncbtn, .cg-v468-addrnav, #cgV468StagePop, #cgV468DamageModal")) {
       return;
     }
     if (trg && trg.closest && trg.closest("#cgWpMultiDock, #cgWorkerProModal, #cgV323ApptModal, #cgV250MiniPinOrb")) {
@@ -1095,7 +953,10 @@
   }, { passive: true, capture: true });
 
   window.addEventListener("online", function(){ pullFromCloud(false); });
-  window.addEventListener("offline", function(){ if (readSyncCfg()) { syncState = "wait"; updateSyncDots(); } });
+  window.addEventListener("offline", function(){ syncState = "wait"; updateSyncDots(); });
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden && navigator.onLine && isStaffActive()) pullFromCloud(false);
+  });
   document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeStagePop(); });
 
   try {
@@ -1114,14 +975,11 @@
   } catch (_) {}
 
   function boot(){
-    checkAutoLinkHash();
-    var cfg = readSyncCfg();
-    if (cfg) {
-      syncState = navigator.onLine ? "ok" : "wait";
-      setTimeout(function(){ pullFromCloud(false); }, 850);
-    }
+    // Evtl. alte manuelle Config bereinigen
+    try { localStorage.removeItem("cg_v468_sync_cfg_v1"); } catch (_) {}
+    setTimeout(function(){ pullFromCloud(false); }, 750);
     setInterval(function(){
-      if (readSyncCfg() && navigator.onLine && isStaffActive() && !document.hidden) {
+      if (navigator.onLine && isStaffActive() && !document.hidden) {
         pullFromCloud(false);
       }
     }, 14000);

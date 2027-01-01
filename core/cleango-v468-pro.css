@@ -271,3 +271,10 @@ html.cg-iphone-13-pro .cg-v468-obar.is-compact .cg-v468-chip { height: 20px; pad
 html.cg-iphone-13-pro .cg-v468-tag { font-size: 9.8px; padding: 3.5px 7px; }
 html.cg-iphone-13-pro .cg-v468-btn { height: 32px; font-size: 10.8px; padding: 0 9px; }
 html.cg-iphone-13-pro .cg-v468-addrnav { height: 32px; padding: 0 8px; font-size: 10.4px; }
+
+/* === CG_V470_SYNC_SPIN === */
+@keyframes cgV470Spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.cg-v468-sico { display: inline-block; line-height: 1; }
+.cg-v468-syncbtn[data-sync="busy"] .cg-v468-sdot { background: #0ea5e9; }
+.cg-v468-syncbtn[data-sync="busy"] .cg-v468-sico { animation: cgV470Spin 0.85s linear infinite; }
+/* === /CG_V470_SYNC_SPIN === */

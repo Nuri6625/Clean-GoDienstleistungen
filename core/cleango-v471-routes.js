@@ -544,164 +544,285 @@
      - Identisch gestochen scharf in der Live-Vorschau UND im weissen A4-/Mobil-PDF! */
   var VAN_COLORS = ["#0e7490", "#7c3aed", "#d97706", "#16a34a", "#db2777", "#2563eb"];
 
+  /* 100 % eigene, lizenzfreie Berlin-Basisgeometrie (oeffentliche WGS84-Grobkoordinaten, 0 fremde Kacheln) */
+  var BERLIN_BORDER = [
+    [52.615,13.210],[52.648,13.280],[52.662,13.405],[52.635,13.505],[52.565,13.620],
+    [52.505,13.655],[52.440,13.730],[52.388,13.670],[52.392,13.550],[52.405,13.470],
+    [52.378,13.410],[52.400,13.330],[52.405,13.210],[52.425,13.118],[52.478,13.132],
+    [52.525,13.118],[52.572,13.155]
+  ];
+  var BERLIN_RING = [
+    [52.548,13.366],[52.549,13.415],[52.536,13.452],[52.515,13.470],[52.492,13.462],
+    [52.472,13.438],[52.467,13.390],[52.474,13.345],[52.487,13.305],[52.507,13.285],
+    [52.528,13.292],[52.543,13.325]
+  ];
+  var BERLIN_SPREE = [
+    [52.432,13.645],[52.446,13.575],[52.468,13.515],[52.496,13.465],
+    [52.512,13.425],[52.522,13.385],[52.523,13.330],[52.536,13.215]
+  ];
+  var BERLIN_HAVEL = [
+    [52.615,13.225],[52.570,13.220],[52.536,13.215],[52.490,13.195],[52.440,13.165],[52.408,13.120]
+  ];
+  var BERLIN_ROADS = [
+    { name: "A100", pts: [[52.545,13.310],[52.515,13.282],[52.486,13.295],[52.470,13.340],[52.464,13.400],[52.468,13.462]] },
+    { name: "A115", pts: [[52.495,13.285],[52.455,13.235],[52.415,13.195],[52.375,13.180]] },
+    { name: "A113", pts: [[52.468,13.462],[52.432,13.505],[52.388,13.535]] },
+    { name: "B101", pts: [[52.465,13.368],[52.420,13.355],[52.378,13.335]] },
+    { name: "B1/B2", pts: [[52.510,13.190],[52.512,13.295],[52.516,13.385],[52.516,13.465],[52.512,13.565]] },
+    { name: "B96",  pts: [[52.585,13.345],[52.545,13.375],[52.510,13.390],[52.460,13.385],[52.395,13.395]] }
+  ];
+  var BERLIN_DISTRICTS = [
+    { n: "Spandau",       lat: 52.542, lon: 13.195 },
+    { n: "Reinickendorf", lat: 52.582, lon: 13.335 },
+    { n: "Pankow",        lat: 52.582, lon: 13.428 },
+    { n: "Wedding",       lat: 52.550, lon: 13.365 },
+    { n: "Mitte",         lat: 52.521, lon: 13.395 },
+    { n: "Prenzl. Berg",  lat: 52.540, lon: 13.430 },
+    { n: "Friedrichshain",lat: 52.515, lon: 13.462 },
+    { n: "Lichtenberg",   lat: 52.518, lon: 13.512 },
+    { n: "Marzahn",       lat: 52.538, lon: 13.568 },
+    { n: "Charlottenburg",lat: 52.507, lon: 13.305 },
+    { n: "Sch\u00F6neberg", lat: 52.484, lon: 13.352 },
+    { n: "Kreuzberg",     lat: 52.497, lon: 13.405 },
+    { n: "Neuk\u00F6lln", lat: 52.468, lon: 13.442 },
+    { n: "Tempelhof",     lat: 52.456, lon: 13.386 },
+    { n: "Steglitz",      lat: 52.448, lon: 13.328 },
+    { n: "Zehlendorf",    lat: 52.438, lon: 13.250 },
+    { n: "Treptow",       lat: 52.462, lon: 13.505 },
+    { n: "K\u00F6penick", lat: 52.445, lon: 13.575 }
+  ];
+
   function buildRouteSketchBlock(van, idx, state, forPrint){
     var tr = T(), sch = computeVanSchedule(van, state);
     if (!van.stops.length) return "";
     var accent = VAN_COLORS[idx % VAN_COLORS.length];
-    var W = forPrint ? 760 : 620, H = forPrint ? 218 : 206;
+    var W = forPrint ? 760 : 660;
+    var H = forPrint ? 252 : 244;
 
-    // 1) Berlin-Cluster-Punkte bestimmen (alle Stopps + ggf. Start/Ziel falls innerhalb ~22 km vom Cluster)
-    var avgLat = van.stops.reduce(function(s, x){ return s + x.lat; }, 0) / van.stops.length;
-    var avgLon = van.stops.reduce(function(s, x){ return s + x.lon; }, 0) / van.stops.length;
-    var clusterCenter = [avgLat, avgLon];
+    // 1) Berlin-Ausschnitt mit echtem unverzerrtem km-Massstab berechnen (Norden = Oben, Osten = Rechts!)
+    var berlinRef = [52.505, 13.390];
+    var startFar = !!(sch.hasCustomStart && sch.startCoord && distKm(sch.startCoord, berlinRef) > 25);
+    var endFar   = !!(sch.endCoord && distKm(sch.endCoord, berlinRef) > 25);
 
-    var startFar = !!(sch.hasCustomStart && sch.startCoord && distKm(sch.startCoord, clusterCenter) > 22);
-    var endFar   = !!(sch.endCoord && distKm(sch.endCoord, clusterCenter) > 22);
+    var focusPts = van.stops.map(function(s){ return [s.lat, s.lon]; });
+    if (sch.hasCustomStart && sch.startCoord && !startFar) focusPts.push(sch.startCoord);
+    if (sch.endCoord && !endFar) focusPts.push(sch.endCoord);
 
-    var innerPts = van.stops.map(function(s){ return [s.lat, s.lon]; });
-    if (sch.hasCustomStart && sch.startCoord && !startFar) innerPts.push(sch.startCoord);
-    if (sch.endCoord && !endFar) innerPts.push(sch.endCoord);
+    var cLat = focusPts.reduce(function(s, p){ return s + p[0]; }, 0) / focusPts.length;
+    var cLon = focusPts.reduce(function(s, p){ return s + p[1]; }, 0) / focusPts.length;
 
-    var minLat = 99, maxLat = -99, minLon = 99, maxLon = -99;
-    innerPts.forEach(function(p){
-      if (p[0] < minLat) minLat = p[0]; if (p[0] > maxLat) maxLat = p[0];
-      if (p[1] < minLon) minLon = p[1]; if (p[1] > maxLon) maxLon = p[1];
+    // Punkt in km relativ zum Zentrum (X = Ost, Y = Sued -> Norden oben!)
+    function toKm(lat, lon){ return [(lon - cLon) * 67.6, (cLat - lat) * 111.0]; }
+
+    var minX = 999, maxX = -999, minY = 999, maxY = -999;
+    focusPts.forEach(function(p){
+      var km = toKm(p[0], p[1]);
+      if (km[0] < minX) minX = km[0]; if (km[0] > maxX) maxX = km[0];
+      if (km[1] < minY) minY = km[1]; if (km[1] > maxY) maxY = km[1];
     });
-    if (maxLat - minLat < 0.025) { var mLat = (minLat + maxLat) / 2; minLat = mLat - 0.014; maxLat = mLat + 0.014; }
-    if (maxLon - minLon < 0.040) { var mLon = (minLon + maxLon) / 2; minLon = mLon - 0.022; maxLon = mLon + 0.022; }
+    // Kontext-Polster um die Stopps herum (damit immer Bezirke, Spree & Ring sichtbar sind!)
+    var spanX = Math.max(14.5, (maxX - minX) + 8.5);
+    var spanY = Math.max(7.8,  (maxY - minY) + 5.2);
+    var midX  = (minX + maxX) / 2;
+    var midY  = (minY + maxY) / 2;
 
-    var padL = 78, padR = 78, padT = 26, padB = (startFar || endFar) ? 58 : 28;
-    var drawW = W - padL - padR, drawH = H - padT - padB;
+    var padL = 20, padR = 20, padT = 18, padB = (startFar || endFar) ? 54 : 20;
+    var availW = W - padL - padR, availH = H - padT - padB;
+    var pxPerKm = Math.min(availW / spanX, availH / spanY);
+    var originX = padL + availW / 2 - midX * pxPerKm;
+    var originY = padT + availH / 2 - midY * pxPerKm;
 
-    function projInner(lat, lon){
-      var x = padL + ((lon - minLon) / (maxLon - minLon)) * drawW;
-      var y = padT + ((maxLat - lat) / (maxLat - minLat)) * drawH;
-      return [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
+    function proj(lat, lon){
+      var km = toKm(lat, lon);
+      return [
+        Math.round((originX + km[0] * pxPerKm) * 10) / 10,
+        Math.round((originY + km[1] * pxPerKm) * 10) / 10
+      ];
+    }
+    function polyPts(arr){ return arr.map(function(p){ var xy = proj(p[0], p[1]); return xy[0] + "," + xy[1]; }).join(" "); }
+
+    // 2) Karten-Hintergrund (Berlin-Flaeche, Spree & Havel, Ring, Hauptstrassen, Bezirksnamen)
+    var clipId = "cgMapClip" + idx + (forPrint ? "p" : "l");
+    var arrId  = "cgMapArr"  + idx + (forPrint ? "p" : "l");
+    var mapH   = (startFar || endFar) ? (H - 42) : (H - 2);
+
+    var bgSvg =
+      '<g clip-path="url(#' + clipId + ')">' +
+        '<rect x="1" y="1" width="' + (W - 2) + '" height="' + mapH + '" fill="#eef3f7"/>' +
+        '<polygon points="' + polyPts(BERLIN_BORDER) + '" fill="#faf8f2" stroke="#cbd5e1" stroke-width="1.4"/>' +
+        '<polygon points="' + polyPts(BERLIN_RING) + '" fill="#f4efe3" stroke="#d4a03a" stroke-width="1.15" stroke-dasharray="4,3" opacity="0.88"/>' +
+        '<polyline points="' + polyPts(BERLIN_SPREE) + '" fill="none" stroke="#93c5fd" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.78"/>' +
+        '<polyline points="' + polyPts(BERLIN_HAVEL) + '" fill="none" stroke="#93c5fd" stroke-width="4.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>';
+
+    BERLIN_ROADS.forEach(function(rd){
+      bgSvg += '<polyline points="' + polyPts(rd.pts) + '" fill="none" stroke="#cbd5e1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>';
+    });
+
+    // Dezente Bezirks-Namen im Kartenhintergrund
+    BERLIN_DISTRICTS.forEach(function(ds){
+      var dp = proj(ds.lat, ds.lon);
+      if (dp[0] < 24 || dp[0] > W - 24 || dp[1] < 16 || dp[1] > mapH - 10) return;
+      bgSvg += '<text x="' + dp[0] + '" y="' + dp[1] + '" text-anchor="middle" fill="#64748b" font-size="8.6" font-weight="800" letter-spacing="0.03em" opacity="0.72">' + esc(ds.n.toUpperCase()) + '</text>';
+    });
+    bgSvg += '</g>';
+
+    // Sued-Ausfahrt Streifen fuer Luckenwalde / Umland
+    var southBarSvg = "";
+    if (startFar || endFar) {
+      southBarSvg =
+        '<rect x="1" y="' + (H - 42) + '" width="' + (W - 2) + '" height="41" rx="0" fill="#f1f5f9"/>' +
+        '<line x1="1" y1="' + (H - 42) + '" x2="' + (W - 1) + '" y2="' + (H - 42) + '" stroke="#cbd5e1" stroke-width="1.2"/>' +
+        '<text x="12" y="' + (H - 25) + '" fill="#0e7490" font-size="8.4" font-weight="900">B101 / A115 \u2193</text>' +
+        '<text x="12" y="' + (H - 13) + '" fill="#64748b" font-size="7.6" font-weight="700">Richtung S\u00FCden (Umland)</text>';
     }
 
-    // Alle Knoten aufbauen (Start -> Stopp 1..N -> Ziel)
+    // 3) Routen-Knoten positionieren
     var nodes = [];
     if (sch.hasCustomStart && sch.startCoord) {
-      var sp = startFar ? [padL + 36, H - 22] : projInner(sch.startCoord[0], sch.startCoord[1]);
+      var sp = startFar ? [168, H - 21] : proj(sch.startCoord[0], sch.startCoord[1]);
       nodes.push({ kind: "start", num: "S", x: sp[0], y: sp[1], street: extractStreetShort(sch.effectiveStart), sub: tr.startTag, isFar: startFar });
     }
     van.stops.forEach(function(st, i){
-      var pt = projInner(st.lat, st.lon);
-      nodes.push({ kind: "stop", num: String(i + 1), x: pt[0], y: pt[1], street: extractStreetShort(st.address), sub: st.zip || st.district || "", eta: sch.stopEtas[i].arr, legKm: sch.stopEtas[i].legKm, legMin: sch.stopEtas[i].legMin, done: !!st.done });
+      var pt = proj(st.lat, st.lon);
+      pt[0] = Math.max(26, Math.min(W - 26, pt[0]));
+      pt[1] = Math.max(22, Math.min(mapH - 20, pt[1]));
+      nodes.push({ kind: "stop", num: String(i + 1), x: pt[0], y: pt[1], street: extractStreetShort(st.address), sub: (st.district || "") + (st.zip ? (" \u00B7 " + st.zip) : ""), eta: sch.stopEtas[i].arr, legKm: sch.stopEtas[i].legKm, legMin: sch.stopEtas[i].legMin, done: !!st.done });
     });
     if (sch.endCoord) {
       var sameAsStart = sch.hasCustomStart && cleanAddr(sch.effectiveStart).toLowerCase() === cleanAddr(sch.effectiveEnd).toLowerCase();
-      var ep = endFar ? [sameAsStart ? (W - padR - 36) : (W * 0.56), H - 22] : projInner(sch.endCoord[0], sch.endCoord[1]);
-      nodes.push({ kind: "end", num: "Z", x: ep[0], y: ep[1], street: extractStreetShort(sch.effectiveEnd), sub: tr.endTag, legKm: sch.endLegKm, legMin: sch.endLegMin, isFar: endFar });
+      var ep = endFar ? [sameAsStart ? (W * 0.62) : (W * 0.50), H - 21] : proj(sch.endCoord[0], sch.endCoord[1]);
+      nodes.push({ kind: "end", num: "\u2691", x: ep[0], y: ep[1], street: extractStreetShort(sch.effectiveEnd), sub: tr.endTag + (endFar ? " \u00B7 Luckenwalde" : ""), legKm: sch.endLegKm, legMin: sch.endLegMin, isFar: endFar });
     }
 
-    // Feine Kollisions-Entzerrung, falls 2 Stopps fast am selben Pixel sitzen
+    // Feine Entzerrung nur bei fast identischen Punkten (< 28px Abstand)
     for (var pass = 0; pass < 6; pass++) {
       for (var a = 0; a < nodes.length; a++) {
         for (var b = a + 1; b < nodes.length; b++) {
           if (nodes[a].isFar || nodes[b].isFar) continue;
           var dx = nodes[b].x - nodes[a].x, dy = nodes[b].y - nodes[a].y, d = Math.sqrt(dx * dx + dy * dy);
-          if (d < 34) {
-            var push = (34 - d) * 0.55;
-            var ang = d < 0.5 ? (a * 1.1 + b * 0.7) : Math.atan2(dy, dx);
-            nodes[a].x = Math.max(padL - 20, Math.min(W - padR + 20, nodes[a].x - Math.cos(ang) * push));
-            nodes[a].y = Math.max(padT, Math.min(H - padB, nodes[a].y - Math.sin(ang) * push));
-            nodes[b].x = Math.max(padL - 20, Math.min(W - padR + 20, nodes[b].x + Math.cos(ang) * push));
-            nodes[b].y = Math.max(padT, Math.min(H - padB, nodes[b].y + Math.sin(ang) * push));
+          if (d < 28) {
+            var push = (28 - d) * 0.55, ang = d < 0.5 ? (a * 1.3 + b * 0.8) : Math.atan2(dy, dx);
+            nodes[a].x = Math.max(26, Math.min(W - 26, nodes[a].x - Math.cos(ang) * push));
+            nodes[a].y = Math.max(22, Math.min(mapH - 20, nodes[a].y - Math.sin(ang) * push));
+            nodes[b].x = Math.max(26, Math.min(W - 26, nodes[b].x + Math.cos(ang) * push));
+            nodes[b].y = Math.max(22, Math.min(mapH - 20, nodes[b].y + Math.sin(ang) * push));
           }
         }
       }
     }
 
-    // SVG-Grid, Kompass & Sued-Trennlinie (falls Luckenwalde weit suedlich)
-    var gridSvg = "";
-    for (var gx = 1; gx <= 5; gx++) {
-      var xLine = Math.round((W / 6) * gx);
-      gridSvg += '<line x1="' + xLine + '" y1="8" x2="' + xLine + '" y2="' + (H - 8) + '" stroke="#e2e8f0" stroke-width="0.8" stroke-dasharray="3,4"/>';
-    }
-    for (var gy = 1; gy <= 3; gy++) {
-      var yLine = Math.round((H / 4) * gy);
-      gridSvg += '<line x1="8" y1="' + yLine + '" x2="' + (W - 8) + '" y2="' + yLine + '" stroke="#e2e8f0" stroke-width="0.8" stroke-dasharray="3,4"/>';
-    }
-    if (startFar || endFar) {
-      gridSvg += '<line x1="12" y1="' + (H - 44) + '" x2="' + (W - 12) + '" y2="' + (H - 44) + '" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="6,4"/>' +
-                 '<text x="16" y="' + (H - 48) + '" fill="#64748b" font-size="8.5" font-weight="800">BERLIN</text>' +
-                 '<text x="16" y="' + (H - 31) + '" fill="#64748b" font-size="8.5" font-weight="800">B101 / A115 \u2192 UMLAND</text>';
-    }
-
-    // Verbindungslinien mit Pfeil & Etappen-km
-    var midId = "cgArr" + idx + (forPrint ? "p" : "l");
+    // 4) Navigations-Route (weisser Halo + farbige Route + Pfeil + km-Etappe)
     var edgesSvg = "";
     for (var e = 0; e < nodes.length - 1; e++) {
       var n1 = nodes[e], n2 = nodes[e + 1];
       var isDashed = n1.isFar || n2.isFar;
       var mx = (n1.x + n2.x) / 2, my = (n1.y + n2.y) / 2;
-      // Leichte Kurve fuer bessere Lesbarkeit bei Hin- und Rueckwegen
       var cDx = n2.x - n1.x, cDy = n2.y - n1.y, len = Math.sqrt(cDx * cDx + cDy * cDy) || 1;
-      var curve = isDashed ? 16 : (len > 90 ? 10 : 5);
+      var curve = isDashed ? 18 : Math.min(18, len * 0.14);
       var cx = mx - (cDy / len) * curve, cy = my + (cDx / len) * curve;
+      var pathD = "M " + n1.x.toFixed(1) + " " + n1.y.toFixed(1) + " Q " + cx.toFixed(1) + " " + cy.toFixed(1) + " " + n2.x.toFixed(1) + " " + n2.y.toFixed(1);
 
-      edgesSvg += '<path d="M ' + n1.x.toFixed(1) + ' ' + n1.y.toFixed(1) + ' Q ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + n2.x.toFixed(1) + ' ' + n2.y.toFixed(1) + '" fill="none" stroke="' + (isDashed ? "#64748b" : accent) + '" stroke-width="' + (isDashed ? "1.8" : "2.4") + '"' + (isDashed ? ' stroke-dasharray="5,4"' : '') + ' marker-end="url(#' + midId + ')" opacity="0.88"/>';
+      if (!isDashed) {
+        edgesSvg += '<path d="' + pathD + '" fill="none" stroke="#ffffff" stroke-width="6.2" stroke-linecap="round" opacity="0.92"/>';
+        edgesSvg += '<path d="' + pathD + '" fill="none" stroke="' + accent + '" stroke-width="3.2" stroke-linecap="round" marker-end="url(#' + arrId + ')"/>';
+      } else {
+        edgesSvg += '<path d="' + pathD + '" fill="none" stroke="#ffffff" stroke-width="4.6" stroke-linecap="round" opacity="0.85"/>';
+        edgesSvg += '<path d="' + pathD + '" fill="none" stroke="#475569" stroke-width="2.2" stroke-dasharray="6,4" marker-end="url(#' + arrId + ')"/>';
+      }
 
-      if (n2.legKm && n2.legKm >= 0.4 && len > 46) {
+      if (n2.legKm && n2.legKm >= 0.4 && len > 52) {
         var lblTxt = fmtKm(n2.legKm) + " km";
         var lx = (mx + cx) / 2, ly = (my + cy) / 2;
-        edgesSvg += '<g transform="translate(' + lx.toFixed(1) + ',' + ly.toFixed(1) + ')"><rect x="-18" y="-7.5" width="36" height="14" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="0.9"/><text x="0" y="2.8" text-anchor="middle" fill="#334155" font-size="8.2" font-weight="800">' + esc(lblTxt) + '</text></g>';
+        edgesSvg += '<g transform="translate(' + lx.toFixed(1) + ',' + ly.toFixed(1) + ')"><rect x="-19" y="-7.5" width="38" height="14.5" rx="7.2" fill="#ffffff" stroke="' + (isDashed ? "#64748b" : accent) + '" stroke-width="1"/><text x="0" y="2.8" text-anchor="middle" fill="#0f172a" font-size="8.2" font-weight="800">' + esc(lblTxt) + '</text></g>';
       }
     }
 
-    // Knoten + kollisionsarme Strassen-Labels
-    var nodesSvg = "";
-    var placedBoxes = [];
+    // 5) 8-Wege kollisionsfreie Callout-Schilder (gezeichnet UNTER den Pins -> kein Punkt wird je verdeckt!)
+    var labelsSvg = "", pinsSvg = "", placedBoxes = [];
+    // Kompass oben rechts als Sperrzone eintragen
+    placedBoxes.push({ x: W - 44, y: 4, w: 40, h: 36 });
+
     nodes.forEach(function(nd, ni){
       var fill = nd.kind === "start" ? "#16a34a" : (nd.kind === "end" ? "#0f172a" : (nd.done ? "#16a34a" : accent));
-      var r = nd.kind === "stop" ? 10.5 : 10;
-      nodesSvg += '<circle cx="' + nd.x.toFixed(1) + '" cy="' + nd.y.toFixed(1) + '" r="' + r + '" fill="' + fill + '" stroke="#ffffff" stroke-width="2"/>';
-      nodesSvg += '<text x="' + nd.x.toFixed(1) + '" y="' + (nd.y + 3.6).toFixed(1) + '" text-anchor="middle" fill="#ffffff" font-size="9.6" font-weight="900">' + esc(nd.kind === "end" ? "\u2691" : nd.num) + '</text>';
+      var lblW = Math.min(134, Math.max(76, nd.street.length * 5.2 + 16));
+      var lblH = 23;
+      var maxYBox = nd.isFar ? (H - lblH - 5) : (mapH - lblH - 5);
+      var minYBox = nd.isFar ? (H - 39) : 6;
 
-      // Label-Position testen (rechts, links, oben, unten) -> keine Ueberlappung!
-      var lblW = Math.min(124, Math.max(66, nd.street.length * 5.2 + 12));
-      var lblH = 22;
       var cands = nd.isFar
-        ? [[nd.x + 14, nd.y - 10], [nd.x - lblW - 14, nd.y - 10]]
-        : [[nd.x + 14, nd.y - 11], [nd.x - lblW - 14, nd.y - 11], [nd.x - lblW / 2, nd.y - 34], [nd.x - lblW / 2, nd.y + 14]];
+        ? [[nd.x + 16, nd.y - 11], [nd.x - lblW - 16, nd.y - 11]]
+        : [
+            [nd.x + 16, nd.y - 11],
+            [nd.x - lblW - 16, nd.y - 11],
+            [nd.x - lblW / 2, nd.y - lblH - 16],
+            [nd.x - lblW / 2, nd.y + 16],
+            [nd.x + 14, nd.y - lblH - 12],
+            [nd.x - lblW - 14, nd.y - lblH - 12],
+            [nd.x + 14, nd.y + 12],
+            [nd.x - lblW - 14, nd.y + 12]
+          ];
+
       var best = cands[0], bestPen = 1e9;
       for (var c = 0; c < cands.length; c++) {
         var bx = Math.max(6, Math.min(W - lblW - 6, cands[c][0]));
-        var by = Math.max(6, Math.min(H - lblH - 5, cands[c][1]));
-        var pen = 0;
+        var by = Math.max(minYBox, Math.min(maxYBox, cands[c][1]));
+        var pen = c * 1.5; // leichte Bevorzugung der ersten Positionen
+        // NIEMALS eigenen oder fremden Pin beruehren!
+        for (var on = 0; on < nodes.length; on++) {
+          var rad = (on === ni) ? 15 : 14;
+          if (nodes[on].x > bx - rad && nodes[on].x < bx + lblW + rad && nodes[on].y > by - rad && nodes[on].y < by + lblH + rad) {
+            pen += (on === ni ? 500 : 250);
+          }
+        }
+        // Keine anderen Schilder ueberlappen!
         for (var pb = 0; pb < placedBoxes.length; pb++) {
           var o = placedBoxes[pb];
-          if (bx < o.x + o.w + 3 && bx + lblW + 3 > o.x && by < o.y + o.h + 2 && by + lblH + 2 > o.y) pen += 100;
-        }
-        for (var on = 0; on < nodes.length; on++) {
-          if (on === ni) continue;
-          if (nodes[on].x > bx - 10 && nodes[on].x < bx + lblW + 10 && nodes[on].y > by - 10 && nodes[on].y < by + lblH + 10) pen += 50;
+          if (bx < o.x + o.w + 4 && bx + lblW + 4 > o.x && by < o.y + o.h + 3 && by + lblH + 3 > o.y) pen += 180;
         }
         if (pen < bestPen) { bestPen = pen; best = [bx, by]; }
       }
       placedBoxes.push({ x: best[0], y: best[1], w: lblW, h: lblH });
 
+      // Feine Verbindungslinie vom Schild zum Pin
+      var anchorX = Math.max(best[0], Math.min(best[0] + lblW, nd.x));
+      var anchorY = Math.max(best[1], Math.min(best[1] + lblH, nd.y));
+      labelsSvg += '<line x1="' + nd.x.toFixed(1) + '" y1="' + nd.y.toFixed(1) + '" x2="' + anchorX.toFixed(1) + '" y2="' + anchorY.toFixed(1) + '" stroke="' + fill + '" stroke-width="1" opacity="0.55"/>';
+
       var subLine = (nd.eta ? (nd.eta + (nd.sub ? (" \u00B7 " + nd.sub) : "")) : nd.sub);
-      nodesSvg +=
+      if (subLine.length > 25) subLine = subLine.slice(0, 24) + "\u2026";
+      labelsSvg +=
         '<g transform="translate(' + best[0].toFixed(1) + ',' + best[1].toFixed(1) + ')">' +
-          '<rect x="0" y="0" width="' + lblW.toFixed(0) + '" height="' + lblH + '" rx="5" fill="rgba(255,255,255,0.95)" stroke="' + (nd.kind === "stop" ? "#cbd5e1" : fill) + '" stroke-width="0.9"/>' +
-          '<text x="5" y="9.5" fill="#0f172a" font-size="8.4" font-weight="800">' + esc(nd.street) + '</text>' +
-          '<text x="5" y="18.2" fill="#475569" font-size="7.4" font-weight="700">' + esc(subLine) + '</text>' +
+          '<rect x="0" y="0" width="' + lblW.toFixed(0) + '" height="' + lblH + '" rx="5.5" fill="rgba(255,255,255,0.96)" stroke="' + fill + '" stroke-width="1"/>' +
+          '<text x="5.5" y="10" fill="#0f172a" font-size="8.4" font-weight="800">' + esc(nd.street) + '</text>' +
+          '<text x="5.5" y="19" fill="#475569" font-size="7.3" font-weight="700">' + esc(subLine) + '</text>' +
         '</g>';
+
+      // Pins werden ganz am Ende gezeichnet -> IMMER zu 100 % sichtbar!
+      var r = nd.kind === "stop" ? 11.2 : 10.5;
+      pinsSvg += '<circle cx="' + nd.x.toFixed(1) + '" cy="' + nd.y.toFixed(1) + '" r="' + (r + 1.5) + '" fill="rgba(15,23,42,0.16)"/>';
+      pinsSvg += '<circle cx="' + nd.x.toFixed(1) + '" cy="' + nd.y.toFixed(1) + '" r="' + r + '" fill="' + fill + '" stroke="#ffffff" stroke-width="2.2"/>';
+      pinsSvg += '<text x="' + nd.x.toFixed(1) + '" y="' + (nd.y + 3.6).toFixed(1) + '" text-anchor="middle" fill="#ffffff" font-size="9.8" font-weight="900">' + esc(nd.num) + '</text>';
     });
 
-    // Kompass oben rechts
-    var compassSvg = '<g transform="translate(' + (W - 22) + ',20)"><circle cx="0" cy="0" r="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/><text x="0" y="-2" text-anchor="middle" fill="#0e7490" font-size="7.5" font-weight="900">N</text><path d="M 0 6 L 0 0 M -2.5 2.5 L 0 0 L 2.5 2.5" stroke="#0e7490" stroke-width="1.3" fill="none"/></g>';
+    // Kompass & Massstabs-Hinweis
+    var compassSvg =
+      '<g transform="translate(' + (W - 22) + ',20)">' +
+        '<circle cx="0" cy="0" r="12" fill="rgba(255,255,255,0.95)" stroke="#cbd5e1" stroke-width="1"/>' +
+        '<text x="0" y="-2.5" text-anchor="middle" fill="#0e7490" font-size="7.6" font-weight="900">N</text>' +
+        '<path d="M 0 6.5 L 0 -0.5 M -2.8 2.5 L 0 -0.5 L 2.8 2.5" stroke="#0e7490" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+      '</g>';
 
     var svgHtml =
-      '<svg class="cg-v484-svg" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Routen-Skizze">' +
-        '<defs><marker id="' + midId + '" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="' + accent + '"/></marker></defs>' +
-        '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>' +
-        gridSvg + edgesSvg + nodesSvg + compassSvg +
+      '<svg class="cg-v484-svg" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Berlin Routenkarte">' +
+        '<defs>' +
+          '<clipPath id="' + clipId + '"><rect x="1" y="1" width="' + (W - 2) + '" height="' + mapH + '" rx="8"/></clipPath>' +
+          '<marker id="' + arrId + '" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.2" markerHeight="5.2" orient="auto-start-reverse"><path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="' + accent + '"/></marker>' +
+        '</defs>' +
+        bgSvg + southBarSvg + edgesSvg + labelsSvg + pinsSvg + compassSvg +
+        '<rect x="1" y="1" width="' + (W - 2) + '" height="' + (H - 2) + '" rx="8" fill="none" stroke="#cbd5e1" stroke-width="1.2"/>' +
       '</svg>';
 
-    // Strassen- & Etappen-Kette direkt unter der Skizze (100% voll lesbar auf A4 & Handy!)
+    // Bezirks- & Strassen-Etappen-Kette direkt unter der Karte
     var chainParts = [];
     if (sch.hasCustomStart) {
       chainParts.push('<span class="cg-v484-leg is-st"><b>S</b> ' + esc(extractStreet(sch.effectiveStart)) + '</span>');
@@ -709,10 +830,11 @@
     van.stops.forEach(function(st, i){
       var eta = sch.stopEtas[i];
       var legMeta = eta.legKm > 0.3 ? (' <small>(+' + fmtKm(eta.legKm) + ' km \u00B7 ' + eta.legMin + 'm)</small>') : '';
-      chainParts.push('<span class="cg-v484-leg"><b>' + (i + 1) + '</b> ' + esc(extractStreet(st.address)) + (st.zip ? (' <em>' + esc(st.zip) + '</em>') : '') + legMeta + '</span>');
+      var dLbl = st.district ? (st.district + (st.zip ? (" " + st.zip) : "")) : (st.zip || "");
+      chainParts.push('<span class="cg-v484-leg"><b>' + (i + 1) + '</b> ' + esc(extractStreet(st.address)) + (dLbl ? (' <em>' + esc(dLbl) + '</em>') : '') + legMeta + '</span>');
     });
     var endMeta = sch.endLegKm > 0.3 ? (' <small>(+' + fmtKm(sch.endLegKm) + ' km \u00B7 ' + sch.endLegMin + 'm)</small>') : '';
-    chainParts.push('<span class="cg-v484-leg is-end"><b>\uD83C\uDFC1</b> ' + esc(extractStreet(sch.effectiveEnd)) + endMeta + '</span>');
+    chainParts.push('<span class="cg-v484-leg is-end"><b>\uD83C\uDFC1</b> ' + esc(extractStreet(sch.effectiveEnd)) + (endFar ? ' <em>Luckenwalde</em>' : '') + endMeta + '</span>');
 
     return '<div class="cg-v484-sketchbox">' +
       '<div class="cg-v484-skhd"><strong>' + esc(tr.sketchTitle) + '</strong><span>' + esc(tr.sketchLegend) + '</span></div>' +
@@ -942,7 +1064,7 @@
       'body.no-map-sketch .pdf-map-wrap{display:none!important}' +
       '.cg-v484-sketchbox{padding:7px 9px;border-radius:9px;border:1.2px solid #cbd5e1;background:#ffffff}' +
       '.cg-v484-skhd{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:5px;font-size:10.4px;color:#0f172a}.cg-v484-skhd span{font-size:8.8px;color:#64748b;font-weight:700}' +
-      '.cg-v484-svg{width:100%;height:auto;max-height:190px;display:block}' +
+      '.cg-v484-svg{width:100%;height:auto;max-height:235px;display:block}' +
       '.cg-v484-chain{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:6px;padding-top:5px;border-top:1px dashed #cbd5e1;font-size:9.4px;line-height:1.35}' +
       '.cg-v484-leg{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:6px;background:#f1f5f9;color:#0f172a;font-weight:700}' +
       '.cg-v484-leg b{display:inline-flex;align-items:center;justify-content:center;min-width:14px;height:14px;padding:0 3px;border-radius:999px;background:#0e7490;color:#fff;font-size:8.4px}' +
@@ -954,7 +1076,7 @@
       'body.is-mob tbody tr{display:flex;flex-direction:column;gap:1.5px;padding:6px 9px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;break-inside:avoid}' +
       'body.is-mob tbody td{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px dashed #e2e8f0;text-align:right;font-size:10.6px}body.is-mob tbody td:last-child{border-bottom:none}' +
       'body.is-mob tbody td::before{content:attr(data-mlbl);font-weight:800;font-size:9.2px;text-transform:uppercase;color:#0c4a6e;text-align:left;flex:0 0 auto}' +
-      'body.is-mob .cg-v484-svg{max-height:175px}' +
+      'body.is-mob .cg-v484-svg{max-height:210px}' +
       /* BLUETENWEISSER 1-SEITEN-DRUCK */
       '@media print{:root,html,body,.desk,.paper{background:#fff!important;background-color:#fff!important;box-shadow:none!important}.ctrl-bar{display:none!important}.desk{padding:0!important;overflow:visible!important}.paper{width:100%!important;max-width:none!important;border:none!important;border-radius:0!important;margin:0!important;break-inside:avoid!important;page-break-inside:avoid!important;break-after:page!important;page-break-after:always!important}.paper:last-child{break-after:auto!important;page-break-after:auto!important}}' +
       '</style><style id="cgV472PageRule"></style></head><body class="' + (initMapOn ? '' : 'no-map-sketch') + '">' +

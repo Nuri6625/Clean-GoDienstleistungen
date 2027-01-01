@@ -666,41 +666,80 @@
 
     var topBox = wpM.querySelector(".cg-modal-fixed-top") || wpM.firstElementChild;
     if (!topBox) return;
+    if (topBox.getAttribute("data-cg-v485-top") !== "1") topBox.setAttribute("data-cg-v485-top", "1");
 
-    var hintNodes = topBox.querySelectorAll("div, p, span");
-    for (var i = 0; i < hintNodes.length; i++) {
-      var hn = hintNodes[i];
-      if (!hn || hn.children.length > 4) continue;
-      var ht = String(hn.textContent || "").replace(/\s+/g, " ").trim();
-      if (/tippe\s*\+\s*Kunde|noch\s+keine\s+Termine|hen\u00FCz\s+randevu\s+yok|no\s+appointments\s+for\s+this\s+day/i.test(ht) && ht.length < 130) {
-        var row = hn;
-        while (row.parentElement && row.parentElement !== topBox && !row.querySelector("button")) row = row.parentElement;
-        if (row.getAttribute("data-cg-v480-hintrow") !== "1") row.setAttribute("data-cg-v480-hintrow", "1");
-        if (hn !== row && hn.getAttribute("data-cg-v480-hinttxt") !== "1") hn.setAttribute("data-cg-v480-hinttxt", "1");
+    // 1) Kopfzeile + redundante rote Ueberzeile markieren
+    var hdr = topBox.querySelector(".cg-cs-head, .cg-wp-head, .modal-head, .wp-head") || topBox.firstElementChild;
+    if (hdr && hdr.getAttribute("data-cg-v485-head") !== "1") hdr.setAttribute("data-cg-v485-head", "1");
+    if (hdr) {
+      hdr.querySelectorAll("div, span, p").forEach(function(el){
+        if (el.children.length > 1) return;
+        var t = String(el.textContent || "").trim();
+        if (/MITARBEITER\s*&\s*TELEFON-AUFTRAGSRECHNER|\u00C7ALI\u015EAN\s*&\s*TELEFON|STAFF\s*&\s*PHONE/i.test(t) && t.length < 70) {
+          if (el.getAttribute("data-cg-v485-eyebrow") !== "1") el.setAttribute("data-cg-v485-eyebrow", "1");
+        }
+      });
+    }
+
+    // 2) Kundenname + Telefon-Zeile (#cgWpAddrPanel oder Zeile mit Namens-/Telefonfeld) markieren
+    var custPanel = topBox.querySelector("#cgWpAddrPanel");
+    if (!custPanel) {
+      var nmInp = topBox.querySelector('#cgWpCustName, input[placeholder*="Name" i], input[type="tel"]');
+      if (nmInp) {
+        custPanel = nmInp.parentElement;
+        while (custPanel && custPanel.parentElement && custPanel.parentElement !== topBox) custPanel = custPanel.parentElement;
+      }
+    }
+    if (custPanel && custPanel.getAttribute("data-cg-v485-custrow") !== "1") custPanel.setAttribute("data-cg-v485-custrow", "1");
+
+    // 3) TAG / FILTER / 0-15 / 31.12. Leiste markieren + ueberfluessige "TAG"/"FILTER" Ueber-Labels entfernen
+    var selTools = topBox.querySelector(".cg-wp450-tools, .cg-wp450-selgrid");
+    if (!selTools) {
+      var anySel = topBox.querySelector("select");
+      if (anySel) {
+        selTools = anySel.parentElement;
+        while (selTools && selTools.parentElement && selTools.parentElement !== topBox) selTools = selTools.parentElement;
+      }
+    }
+    if (selTools && selTools !== hdr && selTools !== custPanel) {
+      if (selTools.getAttribute("data-cg-v485-filterbar") !== "1") selTools.setAttribute("data-cg-v485-filterbar", "1");
+      if (selTools.getAttribute("data-cg-v480-wpfold") !== "1") selTools.setAttribute("data-cg-v480-wpfold", "1");
+      selTools.querySelectorAll("label, span, div").forEach(function(lbl){
+        if (lbl.children.length > 0) return;
+        var lt = String(lbl.textContent || "").trim();
+        if (/^(?:TAG|FILTER|G\u00DCN|F\u0130LTRE|DAY)$/i.test(lt)) {
+          if (lbl.getAttribute("data-cg-v485-flbl") !== "1") lbl.setAttribute("data-cg-v485-flbl", "1");
+        }
+      });
+    }
+
+    // 4) Session-/Hint-Zeile ("0/15 v  |  Fuer diesen Tag noch keine Termine  |  + Kunde") markieren
+    var hintRow = null;
+    for (var ch = 0; ch < topBox.children.length; ch++) {
+      var cEl = topBox.children[ch];
+      if (!cEl || cEl === hdr || cEl === selTools || cEl === custPanel || cEl.classList.contains("cg-v468-wpstrip")) continue;
+      var ct = String(cEl.textContent || "");
+      if (/\+\s*(?:Kunde|M\u00FC\u015Fteri|Customer)|noch\s+keine\s+Termine|\/15/i.test(ct)) {
+        hintRow = cEl;
         break;
       }
     }
+    if (hintRow) {
+      if (hintRow.getAttribute("data-cg-v480-hintrow") !== "1") hintRow.setAttribute("data-cg-v480-hintrow", "1");
+      var isEmptyDay = /noch\s+keine\s+Termine|tippe\s*\+\s*Kunde|hen\u00FCz\s+randevu\s+yok|no\s+appointments\s+for\s+this\s+day/i.test(String(hintRow.textContent || ""));
+      var wantEmpty = isEmptyDay ? "1" : "0";
+      if (hintRow.getAttribute("data-cg-v485-empty") !== wantEmpty) hintRow.setAttribute("data-cg-v485-empty", wantEmpty);
 
-    var selTools = topBox.querySelector(".cg-wp450-tools, .cg-wp450-selgrid");
-    if (!selTools) {
-      var wpSel = topBox.querySelector("select.cg-wp450-sel");
-      if (wpSel) {
-        selTools = wpSel.parentElement;
-        while (selTools && selTools.parentElement && selTools.parentElement !== topBox) {
-          if (selTools.parentElement.querySelectorAll("select.cg-wp450-sel").length >= 2) selTools = selTools.parentElement;
-          else break;
+      hintRow.querySelectorAll("div, p, span").forEach(function(n){
+        if (n.children.length > 1) return;
+        var nt = String(n.textContent || "").trim();
+        if (/noch\s+keine\s+Termine|tippe\s*\+\s*Kunde|hen\u00FCz\s+randevu\s+yok|no\s+appointments\s+for\s+this\s+day/i.test(nt) && nt.length < 130) {
+          if (n.getAttribute("data-cg-v485-emptymsg") !== "1") n.setAttribute("data-cg-v485-emptymsg", "1");
         }
-      }
-    }
-    if (selTools && selTools.getAttribute("data-cg-v480-wpfold") !== "1") {
-      selTools.setAttribute("data-cg-v480-wpfold", "1");
-      var nxt = selTools.nextElementSibling;
-      if (nxt && !nxt.querySelector("input[type='text'], input[type='tel']") && /\/15|\u21C4/.test(String(nxt.textContent || "")) && String(nxt.textContent || "").length < 60) {
-        nxt.setAttribute("data-cg-v480-wpfold", "1");
-      }
+      });
     }
 
-    var hdr = topBox.querySelector(".modal-head, .wp-head, .cg-wp-head") || topBox.firstElementChild;
+    // 5) Auf Mobil 1-Klick-Schalter "Filter ▾ / Kompakt ▴" im Kopf
     var togBtn = wpM.querySelector("#cgV480WpFiltBtn");
     if (hdr && selTools) {
       if (!togBtn) {

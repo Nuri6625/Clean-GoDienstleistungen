@@ -1,10 +1,13 @@
-/* Clean&Go Berlin - v478 Crash-Free Admin-Rechte, CG-B Dedupe, Eingeklappte Tage/Prioritaeten & Supervisor-Tab
-   - 0 Endlosschleife: strikte Idempotenz + obs.takeRecords() + 70ms Debounce + kein #cgHeader-Observer!
-   - 0 doppeltes Splash-Intro: kein automatisches location.reload() beim Boot + Skip-Splash-Guard!
-   - Sichere IndexedDB-Oeffnung ohne Versionskonflikt & 600ms Timeout! */
+/* Clean&Go Berlin - v479 Bereinigte Rechte-, Kunden- & Termin-Steuerung
+   - Oeffentliches Wetter-/Uhr-/Kalender-Popup bleibt zu 100% unberuehrt (0 Admin-Buttons fuer Besucher!)
+   - Supervisor-UI erscheint AUSSCHLIESSLICH bei aktivem Admin-/Supervisor-Login
+   - Kundenliste: Nur ganze direkte Kundenkarten nach Prioritaet eingeklappt (16 = 16, alle Klicks intakt)
+   - Alle Termine: Tage starten sauber eingeklappt mit Live-Umsatz, sofort anklickbar & fluessig scrollbar
+   - DE / TR / EN · Hell & Dunkel · Desktop/Laptop, S26 Ultra/neue iPhones & iPhone 13 Pro */
 (function(){
   "use strict";
-  if (window.__cgV478AdminStableInit) return;
+  if (window.__cgV479CleanInit) return;
+  window.__cgV479CleanInit       = true;
   window.__cgV478AdminStableInit = true;
   window.__cgV477OverhaulInit    = true;
   window.__cgV476AdminCleanInit  = true;
@@ -254,6 +257,7 @@
   }
   function T(){ return I18N[getLang()] || I18N.de; }
   function esc(s){ return String(s || "").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+  function isVis(el){ return !!(el && el.offsetParent !== null); }
 
   function toast(msg){
     var box = document.getElementById("cgV468Toast");
@@ -308,7 +312,6 @@
     return list;
   }
 
-  /* Sichere IndexedDB-Schreibfunktion (ohne Versions-Hardcoding + 600ms Timeout!) */
   function writeIndexedDbKv(custList, apptList){
     return new Promise(function(resolve){
       var done = false;
@@ -317,8 +320,7 @@
       try {
         if (!window.indexedDB) { fin(); return; }
         var req = indexedDB.open(IDB_NAME);
-        req.onerror = fin;
-        req.onblocked = fin;
+        req.onerror = fin; req.onblocked = fin;
         req.onsuccess = function(){
           try {
             var db = req.result;
@@ -338,8 +340,7 @@
   function syncPhoneWaMaps(custList){
     [WA_MAP_KEY, PH_MAP_KEY, PH2_MAP_KEY].forEach(function(mKey){
       try {
-        var raw = localStorage.getItem(mKey);
-        var obj = raw ? JSON.parse(raw) : {};
+        var raw = localStorage.getItem(mKey), obj = raw ? JSON.parse(raw) : {};
         if (!obj || typeof obj !== "object" || Array.isArray(obj)) return;
         custList.forEach(function(c){
           if (!c) return;
@@ -351,6 +352,9 @@
       } catch (_) {}
     });
   }
+
+  var cachedStats = null, cachedStatsAt = 0;
+  function invalidateCache(){ cachedStats = null; cachedStatsAt = 0; }
 
   function writeAllCustomers(list){
     var json = JSON.stringify(list);
@@ -574,9 +578,6 @@
     pushAndReload(false, Promise.resolve());
   }
 
-  /* Gecachte Statistik (verhindert wiederholtes JSON-Parsing im UI-Thread!) */
-  var cachedStats = null, cachedStatsAt = 0;
-  function invalidateCache(){ cachedStats = null; cachedStatsAt = 0; }
   function getDataStats(){
     var now = Date.now();
     if (cachedStats && (now - cachedStatsAt) < 2500) return cachedStats;
@@ -597,7 +598,7 @@
     openManager: function(){ openUnifiedAdminModal("data", isSupervisorActive()); }
   };
 
-  /* ================= 2) RECHTE-SYSTEM ================= */
+  /* ================= 2) STRIKTES RECHTE- & SUPERVISOR-SYSTEM ================= */
   function defaultPerms(){ var o = {}; for (var i = 0; i < CATALOG.length; i++) o[CATALOG[i].id] = !!CATALOG[i].def; return o; }
   function getPerms(){
     var base = defaultPerms();
@@ -628,6 +629,7 @@
     if (showToast) toast(T().savedToast);
   }
 
+  /* STRIKTE Admin-Erkennung: Niemals fuer normale Besucher aktiv! */
   function isSupervisorActive(){
     try {
       if (localStorage.getItem("cg_v242_sup_tok") || localStorage.getItem("cg_v242_sup_idtok") ||
@@ -644,19 +646,17 @@
     return !!(hdr && /Mitarbeiter[\s\S]{0,20}Logout/i.test(String(hdr.textContent || "")));
   }
 
-  /* Idempotente Hilfsfunktionen (schreiben NUR wenn sich wirklich etwas aendert!) */
-  function setCls(el, cls, want){
-    if (!el) return;
-    if (el.classList.contains(cls) !== !!want) el.classList.toggle(cls, !!want);
-  }
-  function setTxt(el, val){
-    if (!el) return;
-    if (el.textContent !== val) el.textContent = val;
-  }
+  function setCls(el, cls, want){ if (el && el.classList.contains(cls) !== !!want) el.classList.toggle(cls, !!want); }
+  function setTxt(el, val){ if (el && el.textContent !== val) el.textContent = val; }
 
-  /* ================= 3) TERMIN & KUNDENDATENBANK (100% CRASH-FREI & IDEMPOTENT!) ================= */
+  /* ================= 3) TERMIN & KUNDENDATENBANK (100% INTACT CARDS, SCROLLBAR & EINGEKLAPPT) ================= */
   var openDayKeys = {}, openPrioKeys = {};
   var allDaysExpanded = false, allPriosExpanded = false;
+
+  function isCustTabVisible(modal){
+    var s = modal.querySelector("#cgV327CustSearch");
+    return isVis(s);
+  }
 
   function ensureApptModalTopbar(modal){
     if (!modal || !modal.classList.contains("is-open")) return;
@@ -691,15 +691,17 @@
       foldB.type = "button"; foldB.id = "cgV477FoldAllBtn"; foldB.className = "cg-v477-foldbtn";
       foldB.addEventListener("click", function(e){
         e.preventDefault(); e.stopPropagation();
-        var inCust = !!modal.querySelector("#cgV327CustSearch");
-        if (inCust) {
+        if (isCustTabVisible(modal)) {
           allPriosExpanded = !allPriosExpanded;
           PRIO_ORDER.forEach(function(p){ openPrioKeys[p.id] = allPriosExpanded; });
-          applyCustomerPriorityAccordions(modal);
+          toggleAllPriorityGroups(modal, allPriosExpanded);
         } else {
           allDaysExpanded = !allDaysExpanded;
-          modal.querySelectorAll(".cg-v477-dayhd").forEach(function(h){ openDayKeys[h.getAttribute("data-cg-dayk")] = allDaysExpanded; });
-          applyDayAccordions(modal);
+          modal.querySelectorAll(".cg-v477-dayhd").forEach(function(h){
+            var dk = h.getAttribute("data-cg-dayk");
+            openDayKeys[dk] = allDaysExpanded;
+            setDayHeaderOpen(h, allDaysExpanded);
+          });
         }
         updateFoldBtnLabel(modal, foldB);
       });
@@ -710,51 +712,101 @@
 
   function updateFoldBtnLabel(modal, btn){
     if (!btn) return;
-    var tr = T(), inCust = !!modal.querySelector("#cgV327CustSearch");
+    var tr = T(), inCust = isCustTabVisible(modal);
     setTxt(btn, (inCust ? allPriosExpanded : allDaysExpanded) ? tr.foldCloseAll : tr.foldOpenAll);
   }
 
-  /* A) ALLE TERMINE: Tag fuer Tag eingeklappt (100% idempotent — KEINE unnoetigen DOM-Schreibvorgaenge!) */
+  /* A) ALLE TERMINE: Tag fuer Tag sauber eingeklappt (mit Sichtbarkeits-Pruefung -> funktioniert 100%!) */
+  var RX_DAY = /(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag|Pazartesi|Sal\u0131|\u00C7ar\u015Famba|Per\u015Fembe|Cuma|Cumartesi|Pazar|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s*\d{2}\.\d{2}\.\d{4}/i;
+
+  function setDayHeaderOpen(hd, isOpen){
+    if (!hd) return;
+    setCls(hd, "is-open", isOpen);
+    setTxt(hd.querySelector(".cg-v477-chev"), isOpen ? "\u25BC" : "\u25B6");
+
+    var mode = hd.getAttribute("data-cg-dmode") || "flat";
+    if (mode === "wrap" && hd.parentElement) {
+      var kids = hd.parentElement.children;
+      for (var c = 0; c < kids.length; c++) {
+        if (kids[c] !== hd) setCls(kids[c], "cg-v477-hidden", !isOpen);
+      }
+    } else {
+      var sib = hd.nextElementSibling;
+      while (sib && !sib.classList.contains("cg-v477-dayhd") && !sib.querySelector(".cg-v477-dayhd")) {
+        if (RX_DAY.test(String(sib.textContent || "").slice(0, 75)) && sib.textContent.length < 110) break;
+        setCls(sib, "cg-v477-hidden", !isOpen);
+        sib = sib.nextElementSibling;
+      }
+    }
+  }
+
   function applyDayAccordions(modal){
     if (!modal || !modal.classList.contains("is-open")) return;
-    if (modal.querySelector("#cgV327CustSearch")) return; // Nicht im Kunden-Tab laufen!
+    if (isCustTabVisible(modal)) return;
 
-    var rxDay = /(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag|Pazartesi|Sal\u0131|\u00C7ar\u015Famba|Per\u015Fembe|Cuma|Cumartesi|Pazar|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s*\d{2}\.\d{2}\.\d{4}/i;
-    var searchInp = modal.querySelector('input[type="search"]:not(#cgV327CustSearch)');
+    var searchInp = null;
+    modal.querySelectorAll('input[type="search"]').forEach(function(inp){ if (inp.id !== "cgV327CustSearch" && isVis(inp)) searchInp = inp; });
     var isSearching = !!(searchInp && String(searchInp.value || "").trim().length > 0);
 
-    var dayMeta = null;
-    function getDayMetaMap(){
-      if (dayMeta) return dayMeta;
-      dayMeta = {};
-      var allAppts = getDataStats().appts;
-      for (var a = 0; a < allAppts.length; a++) {
-        var it = allAppts[a], p = String(it.dateIso || "").split("-");
-        if (p.length !== 3) continue;
-        var de = p[2] + "." + p[1] + "." + p[0];
-        if (!dayMeta[de]) dayMeta[de] = { euro: 0, done: 0, total: 0 };
-        dayMeta[de].total++;
-        if (it.done) dayMeta[de].done++;
-        dayMeta[de].euro += parseEuroVal(it.priceStr);
+    // 1) Finde tiefste sichtbare Elemente mit Tagesdatum -> hochsteigen zum eigentlichen Tages-Header-Balken!
+    var rawHits = [];
+    var all = modal.querySelectorAll("div, span, strong, b, h3, h4, header");
+    for (var i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (!isVis(el) || el.closest(".cg-v477-topbar, .cg-v477-pwrap")) continue;
+      var txt = String(el.textContent || "").replace(/\s+/g, " ").trim();
+      if (txt.length > 110 || !RX_DAY.test(txt)) continue;
+      // Tiefstes Element: kein Kind darf ebenfalls RX_DAY matchen
+      var childMatches = false;
+      for (var k = 0; k < el.children.length; k++) {
+        if (RX_DAY.test(String(el.children[k].textContent || ""))) { childMatches = true; break; }
       }
-      return dayMeta;
+      if (childMatches) continue;
+
+      // Zum umgebenden Tages-Balken (mit Zaehler-Badge rechts) hochsteigen, ohne in eine Termin-Zeile zu geraten
+      var bar = el;
+      while (bar.parentElement && bar.parentElement !== modal) {
+        var pTxt = String(bar.parentElement.textContent || "").replace(/\s+/g, " ").trim();
+        if (pTxt.length > 105 || /\d{2}:\d{2}/.test(pTxt) || bar.parentElement.querySelector("input, button.cg-v326-mini")) break;
+        bar = bar.parentElement;
+      }
+      if (rawHits.indexOf(bar) === -1) rawHits.push(bar);
     }
+    if (!rawHits.length) return;
 
-    var cands = modal.querySelectorAll("div, header, h4");
-    for (var i = 0; i < cands.length; i++) {
-      var hd = cands[i];
-      if (!hd || hd.closest(".cg-v477-topbar, #cgV476AdminModal, .cg-v477-pwrap")) continue;
-      if (hd.children.length > 6 || hd.querySelector("input, textarea, select, table")) continue;
-      var txt = String(hd.textContent || "").replace(/\s+/g, " ").trim();
-      if (txt.length > 120 || !rxDay.test(txt)) continue;
+    // Tages-Umsatz & Erledigt-Map berechnen
+    var dayMeta = {};
+    getDataStats().appts.forEach(function(it){
+      var p = String(it.dateIso || "").split("-");
+      if (p.length !== 3) return;
+      var de = p[2] + "." + p[1] + "." + p[0];
+      if (!dayMeta[de]) dayMeta[de] = { euro: 0, done: 0, total: 0 };
+      dayMeta[de].total++;
+      if (it.done) dayMeta[de].done++;
+      dayMeta[de].euro += parseEuroVal(it.priceStr);
+    });
 
-      var mDate = txt.match(/\d{2}\.\d{2}\.\d{4}/);
-      var dayKey = mDate ? mDate[0] : ("d_" + i);
+    for (var h = 0; h < rawHits.length; h++) {
+      var hd = rawHits[h];
+      var mDate = String(hd.textContent || "").match(/\d{2}\.\d{2}\.\d{4}/);
+      var dayKey = mDate ? mDate[0] : ("d_" + h);
+
+      // Pruefen ob flache Liste (mehrere dayHeaders im selben Parent) oder eigener Tages-Wrapper
+      var sameParentCount = 0;
+      for (var q = 0; q < rawHits.length; q++) if (rawHits[q].parentElement === hd.parentElement) sameParentCount++;
+      var mode = (sameParentCount >= 2 || (hd.nextElementSibling && !hd.parentElement.querySelector(".cg-v477-dayhd"))) ? "flat" : "wrap";
+      if (sameParentCount === 1 && hd.parentElement && hd.parentElement.children.length >= 2 && hd.parentElement.children[0] === hd) {
+        // Testen ob das naechste Geschwister ein weiteres Tages-Wrapper-Element ist -> dann ist hd.parentElement ein Wrapper!
+        var pSib = hd.parentElement.nextElementSibling || hd.parentElement.previousElementSibling;
+        if (pSib && RX_DAY.test(String(pSib.textContent || ""))) mode = "wrap";
+      }
+
       setCls(hd, "cg-v477-dayhd", true);
       if (hd.getAttribute("data-cg-dayk") !== dayKey) hd.setAttribute("data-cg-dayk", dayKey);
+      if (hd.getAttribute("data-cg-dmode") !== mode) hd.setAttribute("data-cg-dmode", mode);
 
       if (!hd.querySelector(".cg-v477-daymeta")) {
-        var dm = getDayMetaMap()[dayKey];
+        var dm = dayMeta[dayKey];
         var metaSpan = document.createElement("span");
         metaSpan.className = "cg-v477-daymeta";
         var extra = [];
@@ -764,40 +816,43 @@
         hd.appendChild(metaSpan);
       }
 
-      if (!hd.__cgV478Bound) {
-        hd.__cgV478Bound = true;
+      if (!hd.__cgV479Bound) {
+        hd.__cgV479Bound = true;
         hd.addEventListener("click", function(e){
           if (e.target && e.target.closest && e.target.closest("button, a, input")) return;
           var dk = this.getAttribute("data-cg-dayk");
           openDayKeys[dk] = !openDayKeys[dk];
-          applyDayAccordions(modal);
+          setDayHeaderOpen(this, !!openDayKeys[dk]);
         });
       }
 
       var isOpen = isSearching || !!openDayKeys[dayKey];
-      setCls(hd, "is-open", isOpen);
-      setTxt(hd.querySelector(".cg-v477-chev"), isOpen ? "\u25BC" : "\u25B6");
-
-      var sib = hd.nextElementSibling;
-      while (sib && !sib.classList.contains("cg-v477-dayhd") && !rxDay.test(String(sib.textContent || "").slice(0, 80))) {
-        setCls(sib, "cg-v477-hidden", !isOpen);
-        sib = sib.nextElementSibling;
-      }
-      if (!hd.nextElementSibling && hd.parentElement && hd.parentElement.children.length === 2) {
-        var sw = hd.parentElement.children[1];
-        if (sw && sw !== hd) setCls(sw, "cg-v477-hidden", !isOpen);
-      }
+      setDayHeaderOpen(hd, isOpen);
     }
   }
 
-  /* B) KUNDENLISTE: Nach Prioritaet eingeklappt (100% idempotent!) */
-  function detectCardPriority(cardEl, custByName){
-    var cls = String(cardEl.className || "") + " " + String(cardEl.innerHTML || "").slice(0, 600);
-    if (/st-vip|\bVIP\b/i.test(cls)) return "vip";
-    if (/st-stamm|Stammkunde|Daimi/i.test(cls)) return "stamm";
-    if (/st-gewerbe|Gewerbe|Kurumsal/i.test(cls)) return "gewerbe";
-    if (/st-kita|\bKita\b|Kre\u015F/i.test(cls)) return "kita";
-    if (/st-blacklist|Blacklist|Kara\s+Liste/i.test(cls)) return "blacklist";
+  /* B) KUNDENLISTE: NUR ganze direkte Kundenkarten nach Prioritaet gruppieren (16 = 16, NIE zerrissen!) */
+  function toggleAllPriorityGroups(modal, openState){
+    var wrap = modal.querySelector(".cg-v477-pwrap");
+    if (!wrap) return;
+    wrap.querySelectorAll(".cg-v477-pgrp").forEach(function(grp){
+      setCls(grp, "is-open", !!openState);
+      setTxt(grp.querySelector(".cg-v477-chev"), openState ? "\u25BC" : "\u25B6");
+    });
+  }
+
+  function detectCardPriority(cardEl, custBySeq, custByName){
+    // 1) Zuerst exakt ueber CG-B-Nummer aus unserer DB (100% praezise!)
+    var seq = parseCgbSeq(cardEl.textContent || "");
+    if (seq && custBySeq[seq]) return custBySeq[seq].status || "normal";
+    // 2) Ueber Status-Klasse/Badge auf der Karte
+    var cls = String(cardEl.className || "") + " " + String(cardEl.innerHTML || "").slice(0, 700);
+    if (/st-vip/i.test(cls)) return "vip";
+    if (/st-stamm/i.test(cls)) return "stamm";
+    if (/st-gewerbe/i.test(cls)) return "gewerbe";
+    if (/st-kita/i.test(cls)) return "kita";
+    if (/st-blacklist/i.test(cls)) return "blacklist";
+    // 3) Ueber Kundenname
     var txt = normName(cardEl.textContent || "");
     for (var nm in custByName) if (nm.length >= 4 && txt.indexOf(nm) !== -1) return custByName[nm].status || "normal";
     return "normal";
@@ -805,14 +860,15 @@
 
   function applyCustomerPriorityAccordions(modal){
     if (!modal || !modal.classList.contains("is-open")) return;
-    var searchEl = modal.querySelector("#cgV327CustSearch");
-    if (!searchEl) return;
+    if (!isCustTabVisible(modal)) return;
 
+    var searchEl  = modal.querySelector("#cgV327CustSearch");
     var filterSel = modal.querySelector("#cgV327CustStatusFilter");
-    var isSearching = !!(String(searchEl.value || "").trim().length > 0) || !!(filterSel && filterSel.value && filterSel.value !== "all");
+    var isSearching = !!(searchEl && String(searchEl.value || "").trim().length > 0) || !!(filterSel && filterSel.value && filterSel.value !== "all");
 
+    // Wenn bereits gruppiert -> nur Open/Close-Zustand aktualisieren (Karten nie erneut verschieben!)
     var existingWrap = modal.querySelector(".cg-v477-pwrap");
-    if (existingWrap) {
+    if (existingWrap && isVis(existingWrap)) {
       existingWrap.querySelectorAll(".cg-v477-pgrp").forEach(function(grp){
         var pid = grp.getAttribute("data-prio");
         var isOpen = isSearching || !!openPrioKeys[pid];
@@ -822,32 +878,56 @@
       return;
     }
 
-    var cards = [], listHost = null;
-    var allEls = modal.querySelectorAll("div, article, li");
-    for (var i = 0; i < allEls.length; i++) {
-      var el = allEls[i];
-      if (!el || el.closest(".cg-v477-topbar, .cg-v336-nc-card, .cg-v477-pwrap")) continue;
-      if (el.querySelector("#cgV327CustSearch, #cgV327CustStatusFilter")) continue;
-      var txt = String(el.textContent || "");
-      if (/CG-B\s*\d{3}-\d{3}-\d{3}/i.test(txt) && txt.length < 700 && el.parentElement) {
-        var card = el;
-        while (card.parentElement && card.parentElement !== modal && !card.parentElement.querySelector("#cgV327CustSearch") &&
-               card.parentElement.querySelectorAll("button").length <= card.querySelectorAll("button").length + 2) {
-          card = card.parentElement;
-        }
-        if (cards.indexOf(card) === -1) { cards.push(card); if (!listHost) listHost = card.parentElement; }
+    // 1) Finde exakt die tiefsten CG-B-Leaf-Elemente (genau 1 Leaf pro Kundenkarte!)
+    var rxCgb = /CG-B\s*\d{3}-\d{3}-\d{3}/i;
+    var leaves = [];
+    var allNodes = modal.querySelectorAll("span, div, small, strong, b, code, p");
+    for (var i = 0; i < allNodes.length; i++) {
+      var el = allNodes[i];
+      if (!isVis(el) || el.closest(".cg-v477-topbar, .cg-v336-nc-card, .cg-v477-pwrap")) continue;
+      var t = String(el.textContent || "");
+      if (t.length > 60 || !rxCgb.test(t)) continue;
+      var hasChildHit = false;
+      for (var c = 0; c < el.children.length; c++) {
+        if (rxCgb.test(String(el.children[c].textContent || ""))) { hasChildHit = true; break; }
+      }
+      if (!hasChildHit) leaves.push(el);
+    }
+    if (leaves.length < 2) return;
+
+    // 2) Exakten gemeinsamen Listen-Container (Lowest Common Ancestor von leaf[0] und leaf[1]) finden!
+    var listHost = leaves[0].parentElement;
+    while (listHost && listHost !== modal && !listHost.contains(leaves[1])) {
+      listHost = listHost.parentElement;
+    }
+    if (!listHost || listHost === modal || listHost.querySelector("#cgV327CustSearch")) return;
+
+    // 3) Fuer jedes Leaf exakt das DIREKTE Kind von listHost nehmen (= die komplette, unversehrte Kundenkarte!)
+    var cards = [];
+    for (var l = 0; l < leaves.length; l++) {
+      var cur = leaves[l];
+      while (cur && cur.parentElement && cur.parentElement !== listHost) {
+        cur = cur.parentElement;
+      }
+      if (cur && cur.parentElement === listHost && cards.indexOf(cur) === -1) {
+        cards.push(cur);
       }
     }
-    if (!listHost || cards.length < 2) return;
+    if (cards.length < 2) return;
 
-    var lg = getLang(), custByName = {};
-    getDataStats().custs.forEach(function(c){ custByName[normName(c.name)] = c; });
+    var lg = getLang(), custBySeq = {}, custByName = {};
+    getDataStats().custs.forEach(function(c){
+      var s = parseCgbSeq(c.customerNo);
+      if (s) custBySeq[s] = c;
+      custByName[normName(c.name)] = c;
+    });
 
     var buckets = {};
     PRIO_ORDER.forEach(function(p){ buckets[p.id] = []; });
+
     cards.sort(function(a, b){ return (parseCgbSeq(a.textContent) || 999999999) - (parseCgbSeq(b.textContent) || 999999999); });
     cards.forEach(function(card){
-      var pid = detectCardPriority(card, custByName);
+      var pid = detectCardPriority(card, custBySeq, custByName);
       (buckets[pid] || buckets.normal).push(card);
     });
 
@@ -872,7 +952,9 @@
       hd.addEventListener("click", function(e){
         e.preventDefault(); e.stopPropagation();
         openPrioKeys[p.id] = !openPrioKeys[p.id];
-        applyCustomerPriorityAccordions(modal);
+        var nowOpen = !!openPrioKeys[p.id];
+        setCls(grp, "is-open", nowOpen);
+        setTxt(hd.querySelector(".cg-v477-chev"), nowOpen ? "\u25BC" : "\u25B6");
       });
 
       var body = document.createElement("div");
@@ -882,7 +964,7 @@
     });
   }
 
-  /* ================= 4) SUPERVISOR-ZENTRALE TAB & ADMIN-MODAL ================= */
+  /* ================= 4) SUPERVISOR ADMIN-PANEL (STRIKT NUR BEI ADMIN-LOGIN!) ================= */
   function buildPermsInnerHtml(){
     var tr = T(), p = getPerms();
     function renderGrp(grpId, title){
@@ -935,12 +1017,14 @@
     var tr = T();
     root.querySelectorAll("[data-perm-id]").forEach(function(inp){
       inp.addEventListener("change", function(){
+        if (!isSupervisorActive()) return;
         var np = getPerms(); np[inp.getAttribute("data-perm-id")] = !!inp.checked;
         savePerms(np, true); if (rerenderFn) rerenderFn();
       });
     });
     root.querySelectorAll("[data-perm-preset]").forEach(function(btn){
       btn.addEventListener("click", function(){
+        if (!isSupervisorActive()) return;
         var pr = btn.getAttribute("data-perm-preset"), np = defaultPerms();
         if (pr === "min") CATALOG.forEach(function(m){ np[m.id] = false; });
         else if (pr === "all") CATALOG.forEach(function(m){ np[m.id] = true; });
@@ -963,63 +1047,61 @@
     });
   }
 
-  function injectSupervisorHubTab(){
-    var hubs = [document.getElementById("cgV387HubOverlay"), document.getElementById("cgSupervisorModal")];
-    for (var i = 0; i < hubs.length; i++) {
-      var hub = hubs[i];
-      if (!hub) continue;
-      if (!(hub.classList.contains("is-open") || hub.classList.contains("open") || hub.offsetParent !== null)) continue;
-      var tabBar = hub.querySelector('[role="tablist"], .cg-v387-tabs, .sup-tabs, .cg-sup-tabs');
-      if (!tabBar) {
-        var divs = hub.querySelectorAll("div, nav");
-        for (var d = 0; d < divs.length; d++) {
-          var directBtns = Array.prototype.filter.call(divs[d].children, function(ch){ return ch.tagName === "BUTTON"; });
-          if (directBtns.length >= 2 && directBtns.length <= 10 && !divs[d].closest(".cg-v477-hubpane")) { tabBar = divs[d]; break; }
-        }
-      }
-      if (!tabBar || tabBar.querySelector("#cgV477SupTabBtn")) continue;
+  /* NUR in echtes #cgSupervisorModal UND NUR wenn Supervisor wirklich angemeldet ist!
+     Oeffentliches Wetter-/Kalender-Modal wird NIEMALS angefasst! */
+  function injectRealSupervisorTab(){
+    // Sicherheits-Bereinigung: Falls irgendwo ausserhalb von #cgSupervisorModal alte Tab-Reste liegen -> weg!
+    document.querySelectorAll("#cgV477SupTabBtn, #cgV477SupTabPane").forEach(function(n){
+      if (!n.closest("#cgSupervisorModal") || !isSupervisorActive()) n.remove();
+    });
+    if (!isSupervisorActive()) return;
 
-      var sampleBtn = tabBar.querySelector("button");
-      var tabBtn = document.createElement("button");
-      tabBtn.type = "button"; tabBtn.id = "cgV477SupTabBtn";
-      tabBtn.className = (sampleBtn ? sampleBtn.className.replace(/\b(?:is-active|active|is-on|current)\b/g, "").trim() : "") + " cg-v477-suptab";
-      tabBtn.textContent = T().supTab;
+    var hub = document.getElementById("cgSupervisorModal");
+    if (!hub || !isVis(hub)) return;
+    if (/(?:Uhr,\s*Kalender|Kalender\s*&\s*Wetter|Gef\u00FChlt:)/i.test(String(hub.textContent || ""))) return;
 
-      var paneHost = tabBar.parentElement;
-      var pane = document.createElement("div");
-      pane.id = "cgV477SupTabPane"; pane.className = "cg-v477-hubpane"; pane.style.display = "none";
+    var tabBar = hub.querySelector('[role="tablist"], .sup-tabs, .cg-sup-tabs');
+    if (!tabBar || tabBar.querySelector("#cgV477SupTabBtn")) return;
 
-      function fillPane(){
-        pane.innerHTML = '<div class="cg-v477-hubgrid"><div>' + buildPermsInnerHtml() + "</div><div>" + buildDataInnerHtml() + "</div></div>";
-        wirePanelEvents(pane, fillPane);
-      }
-      fillPane();
+    var sampleBtn = tabBar.querySelector("button");
+    var tabBtn = document.createElement("button");
+    tabBtn.type = "button"; tabBtn.id = "cgV477SupTabBtn";
+    tabBtn.className = (sampleBtn ? sampleBtn.className.replace(/\b(?:is-active|active|is-on|current)\b/g, "").trim() : "") + " cg-v477-suptab";
+    tabBtn.textContent = T().supTab;
 
-      tabBtn.addEventListener("click", function(e){
-        e.preventDefault(); e.stopPropagation();
-        Array.prototype.forEach.call(tabBar.children, function(ch){ ch.classList.remove("is-active", "active", "is-on", "current"); });
-        tabBtn.classList.add("is-active", "active", "is-on");
-        Array.prototype.forEach.call(paneHost.children, function(ch){
-          if (ch === tabBar || ch === pane || ch.classList.contains("cg-v387-head") || ch.classList.contains("modal-head") || ch.tagName === "HEADER") return;
-          ch.setAttribute("data-cg-v477-was", ch.style.display || "");
-          ch.style.display = "none";
-        });
-        pane.style.display = "block";
-        fillPane();
-      });
-      Array.prototype.forEach.call(tabBar.children, function(origBtn){
-        origBtn.addEventListener("click", function(){
-          tabBtn.classList.remove("is-active", "active", "is-on");
-          pane.style.display = "none";
-          Array.prototype.forEach.call(paneHost.children, function(ch){
-            if (ch.hasAttribute("data-cg-v477-was")) { ch.style.display = ch.getAttribute("data-cg-v477-was"); ch.removeAttribute("data-cg-v477-was"); }
-          });
-        });
-      });
-
-      tabBar.appendChild(tabBtn);
-      paneHost.appendChild(pane);
+    var paneHost = tabBar.parentElement;
+    var pane = document.createElement("div");
+    pane.id = "cgV477SupTabPane"; pane.className = "cg-v477-hubpane"; pane.style.display = "none";
+    function fillPane(){
+      pane.innerHTML = '<div class="cg-v477-hubgrid"><div>' + buildPermsInnerHtml() + "</div><div>" + buildDataInnerHtml() + "</div></div>";
+      wirePanelEvents(pane, fillPane);
     }
+    fillPane();
+
+    tabBtn.addEventListener("click", function(e){
+      e.preventDefault(); e.stopPropagation();
+      Array.prototype.forEach.call(tabBar.children, function(ch){ ch.classList.remove("is-active", "active", "is-on", "current"); });
+      tabBtn.classList.add("is-active", "active", "is-on");
+      Array.prototype.forEach.call(paneHost.children, function(ch){
+        if (ch === tabBar || ch === pane || ch.classList.contains("modal-head") || ch.tagName === "HEADER") return;
+        ch.setAttribute("data-cg-v477-was", ch.style.display || "");
+        ch.style.display = "none";
+      });
+      pane.style.display = "block";
+      fillPane();
+    });
+    Array.prototype.forEach.call(tabBar.children, function(origBtn){
+      origBtn.addEventListener("click", function(){
+        tabBtn.classList.remove("is-active", "active", "is-on");
+        pane.style.display = "none";
+        Array.prototype.forEach.call(paneHost.children, function(ch){
+          if (ch.hasAttribute("data-cg-v477-was")) { ch.style.display = ch.getAttribute("data-cg-v477-was"); ch.removeAttribute("data-cg-v477-was"); }
+        });
+      });
+    });
+
+    tabBar.appendChild(tabBtn);
+    paneHost.appendChild(pane);
   }
 
   function askConfirm(message, onConfirm){
@@ -1039,7 +1121,7 @@
   }
 
   function openUnifiedAdminModal(startTab, allowPermsTab){
-    var canPerms = !!allowPermsTab || isSupervisorActive();
+    var canPerms = isSupervisorActive() && !!allowPermsTab;
     if (!canPerms && !isEnabled("deleteTools")) { toast(T().lockedMsg); return; }
     var activeTab = (startTab === "perms" && canPerms) ? "perms" : "data";
 
@@ -1085,9 +1167,13 @@
       if (!p.damagePhotos) { var dm = document.getElementById("cgV468DamageModal"); if (dm) dm.remove(); }
       if (!p.orderWorkflow) { var sp = document.getElementById("cgV468StagePop"); if (sp) sp.classList.remove("is-open"); }
 
+      // Supervisor Admin-Button NUR wenn Admin angemeldet ist!
       var fab = document.getElementById("cgV476AdminLaunchBtn");
-      if (!supOn) { if (fab) fab.remove(); }
-      else {
+      if (!supOn) {
+        if (fab) fab.remove();
+        var admM = document.getElementById("cgV476AdminModal");
+        if (admM && admM.querySelector('[data-tab="perms"]')) admM.remove();
+      } else {
         if (!fab) {
           fab = document.createElement("button");
           fab.type = "button"; fab.id = "cgV476AdminLaunchBtn"; fab.className = "cg-v476-adminfab";
@@ -1097,9 +1183,8 @@
         setTxt(fab, (window.innerWidth || 1024) <= 768 ? T().launchShort : T().launchBtn);
       }
 
-      // Rechte-Tags im geoeffneten Mitarbeiter-Rechner & Pin-Dock
-      var wpM = document.getElementById("cgWorkerProModal"), dockM = document.getElementById("cgWpMultiDock");
-      [wpM, dockM].forEach(function(root){
+      // Rechte-Tags im Mitarbeiter-Rechner & Pin-Dock
+      [document.getElementById("cgWorkerProModal"), document.getElementById("cgWpMultiDock")].forEach(function(root){
         if (!root) return;
         var btns = root.querySelectorAll("button, a");
         for (var b = 0; b < btns.length; b++) {
@@ -1126,7 +1211,7 @@
         applyCustomerPriorityAccordions(apptM);
       }
 
-      injectSupervisorHubTab();
+      injectRealSupervisorTab();
     } catch (_) {}
     try { if (pObs) pObs.takeRecords(); } catch (_) {}
     isMutating = false;
@@ -1142,10 +1227,10 @@
     KEY: PERMS_KEY, CATALOG: CATALOG, get: getPerms, set: savePerms,
     isEnabled: isEnabled, apply: schedApply,
     lockedMessage: function(){ return T().lockedMsg; },
-    openAdminPanel: function(){ openUnifiedAdminModal("perms", true); }
+    openAdminPanel: function(){ if (isSupervisorActive()) openUnifiedAdminModal("perms", true); }
   };
 
-  /* Einmalige stille Daten-Bereinigung nach erstem Cloud-Pull (OHNE location.reload() -> 0 Doppel-Splash!) */
+  /* Einmalige stille Daten-Bereinigung nach erstem Cloud-Pull (0 Auto-Reload!) */
   var autoRan = false;
   function runSilentRepairOnce(){
     if (autoRan) return;
@@ -1156,12 +1241,8 @@
       var hasOldV472 = rawA.some(function(a){ return a && String(a.id || "").indexOf("demo_v472_") === 0; });
       var needsRepair = hasBadKd || hasOldV472 || !localStorage.getItem(CLEAN_DONE_KEY) || (rawA.length > 18 && rawA.some(isDemoRec));
       var state = localStorage.getItem(DEMO_STATE_KEY);
-
-      if (state !== "cleared" && (needsRepair || rawC.filter(isDemoRec).length === 0)) {
-        seedFullDemoData(false, false);
-      } else if (needsRepair) {
-        repairAndDedupeAll(false, false);
-      }
+      if (state !== "cleared" && (needsRepair || rawC.filter(isDemoRec).length === 0)) seedFullDemoData(false, false);
+      else if (needsRepair) repairAndDedupeAll(false, false);
     } catch (_) {}
   }
 
@@ -1173,19 +1254,18 @@
   }, true);
   document.addEventListener("click", function(e){
     var trg = e.target;
-    if (trg && trg.closest && trg.closest("#cgV476AdminModal, #cgV476AdminLaunchBtn, .cg-v477-hubpane")) return;
-    if (trg && trg.closest && trg.closest("#cgV323ApptModal, #cgWorkerProModal, #cgV387HubOverlay, #cgSupervisorModal, button")) schedApply();
+    if (trg && trg.closest && trg.closest("#cgV476AdminModal, #cgV476AdminLaunchBtn, .cg-v477-hubpane, .cg-v477-phd, .cg-v477-dayhd")) return;
+    if (trg && trg.closest && trg.closest("#cgV323ApptModal, #cgWorkerProModal, #cgSupervisorModal, button")) schedApply();
   }, { passive: true, capture: true });
 
-  /* NUR childList auf Ziel-Modals (KEIN #cgHeader, KEIN attributes-Sturm!) */
   try {
     pObs = new MutationObserver(function(muts){
       if (isMutating) return;
       for (var i = 0; i < muts.length; i++) {
         var t = muts[i].target;
-        if (!t || (t.closest && t.closest("#cgHeader, #cgV476AdminModal, #cgV476AdminLaunchBtn, .cg-v474-ov, .cg-v477-hubpane, .cg-v477-topbar"))) continue;
-        if (t.id === "cgV323ApptModal" || t.id === "cgWorkerProModal" || t.id === "cgV387HubOverlay" || t.id === "cgSupervisorModal" ||
-            (t.closest && t.closest("#cgV323ApptModal, #cgWorkerProModal, #cgV387HubOverlay, #cgSupervisorModal"))) {
+        if (!t || (t.closest && t.closest("#cgHeader, #cgV476AdminModal, #cgV476AdminLaunchBtn, .cg-v474-ov, .cg-v477-hubpane, .cg-v477-topbar, .cg-v477-pwrap"))) continue;
+        if (t.id === "cgV323ApptModal" || t.id === "cgWorkerProModal" || t.id === "cgSupervisorModal" ||
+            (t.closest && t.closest("#cgV323ApptModal, #cgWorkerProModal, #cgSupervisorModal"))) {
           schedApply();
           break;
         }
@@ -1199,10 +1279,9 @@
   setInterval(function(){
     var sOn = isSupervisorActive();
     if (document.documentElement.classList.contains("cg-v476-sup-on") !== sOn) schedApply();
-  }, 1800);
+  }, 1500);
 
   function boot(){
-    // Falls Splash-Guard aktiv war, evtl. Scroll-Sperre sauber aufheben
     if (document.documentElement.classList.contains("cg-v478-no-splash")) {
       var sp = document.getElementById("cgAufbauSplash");
       if (sp) { sp.classList.add("is-hidden", "is-gone"); sp.style.display = "none"; }

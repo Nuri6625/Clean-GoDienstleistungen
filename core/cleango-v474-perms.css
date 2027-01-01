@@ -275,26 +275,25 @@ html.cg-iphone-13-pro .cg-v476-hd h3 { font-size: 14px; }
 html.cg-iphone-13-pro .cg-v474-st { display: none; }
 html.cg-iphone-13-pro .cg-v475-dmbtn { height: 28px; padding: 0 8px; font-size: 10.2px; }
 
+/* === CG_V478_SPLASH_GUARD === */
+html.cg-v478-no-splash #cgAufbauSplash {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+/* === /CG_V478_SPLASH_GUARD === */
+
 /* === CG_V477_OVERHAUL_CSS === */
-/* 1) TERMIN & KUNDENDATENBANK (#cgV323ApptModal): FLUESSIGES SCROLLEN & KOMPAKTE OBERE LEISTE */
+/* 1) TERMIN & KUNDENDATENBANK (#cgV323ApptModal): FLUESSIGES SCROLLEN OHNE BLOCKADE! */
 #cgV323ApptModal .cg-v323-card,
 #cgV323ApptModal .modal-card {
-  display: flex !important;
-  flex-direction: column !important;
-  max-height: min(90dvh, 840px) !important;
-  overflow: hidden !important;
-}
-#cgV323ApptModal .cg-v323-body,
-#cgV323ApptModal .modal-body {
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
+  max-height: min(92dvh, 860px) !important;
   overflow-y: auto !important;
-  overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch !important;
-  padding-bottom: 22px !important;
+  padding-bottom: 18px !important;
 }
 
-/* Schlanke Aktionsleiste direkt unter den 3 Tabs (Tourenplan · Daten/Loeschen · Sync · Alle auf/zu) */
 .cg-v477-topbar {
   display: flex;
   align-items: center;
@@ -350,9 +349,8 @@ html[data-theme="dark"] .cg-v477-foldbtn {
   align-items: center !important;
   justify-content: space-between !important;
   gap: 8px !important;
-  transition: border-color 0.14s ease, background 0.14s ease !important;
 }
-.cg-v477-dayhd:hover { filter: brightness(1.06); }
+.cg-v477-dayhd:hover { filter: brightness(1.05); }
 .cg-v477-daymeta {
   display: inline-flex;
   align-items: center;
@@ -387,21 +385,22 @@ html[data-theme="dark"] .cg-v477-daymeta em {
   flex-direction: column;
   gap: 7px;
   margin-top: 6px;
+  padding-bottom: 14px;
 }
 .cg-v477-pgrp {
   border-radius: 12px;
   border: 1px solid rgba(148, 163, 184, 0.30);
-  background: rgba(248, 250, 252, 0.85);
-  overflow: hidden;
+  background: rgba(248, 250, 252, 0.88);
+  overflow: visible;
 }
 html[data-theme="dark"] .cg-v477-pgrp {
   background: rgba(15, 23, 42, 0.65);
   border-color: rgba(148, 163, 184, 0.26);
 }
-.cg-v477-pgrp.is-p-vip     { border-color: rgba(217, 119, 6, 0.45); }
-.cg-v477-pgrp.is-p-stamm   { border-color: rgba(14, 116, 144, 0.42); }
-.cg-v477-pgrp.is-p-gewerbe { border-color: rgba(124, 58, 237, 0.40); }
-.cg-v477-pgrp.is-p-kita    { border-color: rgba(22, 163, 74, 0.42); }
+.cg-v477-pgrp.is-p-vip       { border-color: rgba(217, 119, 6, 0.45); }
+.cg-v477-pgrp.is-p-stamm     { border-color: rgba(14, 116, 144, 0.42); }
+.cg-v477-pgrp.is-p-gewerbe   { border-color: rgba(124, 58, 237, 0.40); }
+.cg-v477-pgrp.is-p-kita      { border-color: rgba(22, 163, 74, 0.42); }
 .cg-v477-pgrp.is-p-blacklist { border-color: rgba(220, 38, 38, 0.45); }
 
 .cg-v477-phd {
@@ -412,6 +411,7 @@ html[data-theme="dark"] .cg-v477-pgrp {
   gap: 8px;
   padding: 9px 11px;
   border: none;
+  border-radius: 11px;
   background: transparent;
   color: inherit;
   font-family: inherit;
@@ -431,42 +431,21 @@ html[data-theme="dark"] .cg-v477-pr b { background: rgba(44, 164, 190, 0.24); co
   display: none;
   flex-direction: column;
   gap: 6px;
-  padding: 0 8px 8px;
+  padding: 6px 8px 9px;
   border-top: 1px dashed rgba(148, 163, 184, 0.30);
 }
 .cg-v477-pgrp.is-open > .cg-v477-pbody { display: flex; }
 
-/* 4) ECHTER SUPERVISOR-ZENTRALE TAB ("Mitarbeiter-Rechte") */
-.cg-v477-suptab.is-active {
-  background: #0e7490 !important;
-  color: #ffffff !important;
-  border-color: #2CA4BE !important;
-}
-.cg-v477-hubpane {
-  padding: 12px 4px 16px;
-  box-sizing: border-box;
-}
-.cg-v477-hubgrid {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 14px;
-  align-items: start;
-}
+/* 4) ECHTER SUPERVISOR-TAB (NUR IN #cgSupervisorModal) */
+.cg-v477-suptab.is-active { background: #0e7490 !important; color: #ffffff !important; border-color: #2CA4BE !important; }
+.cg-v477-hubpane { padding: 12px 4px 16px; box-sizing: border-box; }
+.cg-v477-hubgrid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 14px; align-items: start; }
 .cg-v477-hubgrid > div {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  padding: 12px;
-  border-radius: 14px;
-  background: rgba(248, 250, 252, 0.92);
-  border: 1px solid rgba(148, 163, 184, 0.30);
+  display: flex; flex-direction: column; gap: 9px; padding: 12px; border-radius: 14px;
+  background: rgba(248, 250, 252, 0.92); border: 1px solid rgba(148, 163, 184, 0.30);
 }
-html[data-theme="dark"] .cg-v477-hubgrid > div {
-  background: rgba(15, 23, 42, 0.78);
-  border-color: rgba(92, 200, 223, 0.28);
-}
+html[data-theme="dark"] .cg-v477-hubgrid > div { background: rgba(15, 23, 42, 0.78); border-color: rgba(92, 200, 223, 0.28); }
 
-/* SCHICHT 2: S26 ULTRA & NEUE IPHONES (<= 768px) */
 @media (max-width: 768px) {
   .cg-v477-hubgrid { grid-template-columns: 1fr; gap: 10px; }
   .cg-v477-topbar { margin: 4px 6px 5px; padding: 5px 7px; gap: 4px; }
@@ -476,8 +455,6 @@ html[data-theme="dark"] .cg-v477-hubgrid > div {
   .cg-v477-topbar .cg-v477-foldbtn { height: 27px !important; padding: 0 8px !important; font-size: 10.2px !important; }
   .cg-v477-daymeta em { font-size: 9.4px; padding: 1.5px 5.5px; }
 }
-
-/* SCHICHT 3: IPHONE 13 PRO (html.cg-iphone-13-pro @ 430px) */
 html.cg-iphone-13-pro .cg-v477-topbar .cg-v471-launch,
 html.cg-iphone-13-pro .cg-v477-topbar .cg-v475-dmbtn,
 html.cg-iphone-13-pro .cg-v477-topbar .cg-v468-syncbtn,
@@ -486,12 +463,3 @@ html.cg-iphone-13-pro .cg-v477-topbar .cg-v477-foldbtn {
 }
 html.cg-iphone-13-pro .cg-v477-daymeta em { font-size: 8.8px; }
 /* === /CG_V477_OVERHAUL_CSS === */
-
-/* === CG_V478_SPLASH_GUARD === */
-html.cg-v478-no-splash #cgAufbauSplash {
-  display: none !important;
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-}
-/* === /CG_V478_SPLASH_GUARD === */

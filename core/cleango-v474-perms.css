@@ -374,3 +374,64 @@ html[data-theme="dark"] #cgSupervisorModal #supPriceRows .cg-sup-anfrage-btn.is-
   }
 }
 /* === /CG_V482_SUP_LIGHT_AND_LAYOUT === */
+
+/* === CG_V483_SPLIT_COCKPIT === */
+/* Desktop Dual-Cockpit: Links Seiten-Kontrolle | Rechts Mitarbeiter-Rechte & Daten (0 Ueberlappung!) */
+.cg-v476-dlg.is-cockpit {
+  max-width: min(1140px, 96vw);
+  max-height: min(91dvh, 840px);
+}
+.cg-v483-mobtabs {
+  display: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  padding: 8px 12px 0;
+}
+.cg-v483-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 15px 15px;
+  overflow: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.cg-v483-col {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 2px;
+}
+.cg-v483-col.is-right .cg-v476-tabs.is-inline {
+  padding: 0;
+  flex: 0 0 auto;
+}
+.cg-v483-rbody {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+/* Gedockte Seiten-Kontrolle im linken Panel sauber einpassen */
+.cg-v483-col.is-left .cg-s58-box.cg-v483-s58-docked {
+  position: static !important;
+  inset: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Mobil & kompakte Bildschirme (<= 920px, S26 Ultra & iPhone 13 Pro): sauber per 3 Tabs umschaltbar! */
+@media (max-width: 920px) {
+  .cg-v483-mobtabs { display: grid; }
+  .cg-v483-split { grid-template-columns: 1fr; padding: 10px 12px 14px; }
+  .cg-v483-col.is-right .cg-v476-tabs.is-inline { display: none; }
+  .cg-v483-split[data-mob="site"] .cg-v483-col.is-right { display: none; }
+  .cg-v483-split[data-mob="perms"] .cg-v483-col.is-left,
+  .cg-v483-split[data-mob="data"] .cg-v483-col.is-left { display: none; }
+}
+html.cg-iphone-13-pro .cg-v483-mobtabs .cg-v476-tab { height: 31px; font-size: 10.6px; padding: 0 4px; }
+/* === /CG_V483_SPLIT_COCKPIT === */

@@ -1269,20 +1269,47 @@
     ov.querySelector("[data-yes]").addEventListener("click", function(){ closeC(); onConfirm(); });
   }
 
+  var s58DockedEl = null, s58OriginParent = null, s58OriginNext = null;
+
+  function restoreDockedS58(){
+    if (!s58DockedEl) return;
+    try {
+      s58DockedEl.classList.remove("cg-v483-s58-docked");
+      if (s58OriginParent) {
+        if (s58OriginNext && s58OriginNext.parentNode === s58OriginParent) {
+          s58OriginParent.insertBefore(s58DockedEl, s58OriginNext);
+        } else {
+          s58OriginParent.appendChild(s58DockedEl);
+        }
+      }
+    } catch (_) {}
+    s58DockedEl = null; s58OriginParent = null; s58OriginNext = null;
+  }
+
+  function findLiveS58Widget(){
+    return document.querySelector('.cg-s58-box[data-cg58-widget="1"]:not([data-cg58-drawer="1"])') ||
+           document.querySelector('.cg-s58-box[data-cg58-widget="1"]');
+  }
+
   function openUnifiedAdminModal(startTab, allowPermsTab){
     var canPerms = isSupervisorActive() && !!allowPermsTab;
     if (!canPerms && !isEnabled("deleteTools")) { toast(T().lockedMsg); return; }
-    var activeTab = (startTab === "perms" && canPerms) ? "perms" : "data";
 
     var old = document.getElementById("cgV476AdminModal");
-    if (old) { try { if (old.open) old.close(); } catch (_) {} old.remove(); }
+    if (old) { restoreDockedS58(); try { if (old.open) old.close(); } catch (_) {} old.remove(); }
+
+    var s58Widget = canPerms ? findLiveS58Widget() : null;
+    var hasSplit = !!(canPerms && s58Widget);
+    var activeRightTab = (startTab === "data") ? "data" : "perms";
+    var activeMobTab   = (startTab === "site" && hasSplit) ? "site" : (startTab === "data" ? "data" : (canPerms ? "perms" : "data"));
 
     var useDialog = typeof HTMLDialogElement !== "undefined";
     var ov = document.createElement(useDialog ? "dialog" : "div");
     ov.id = "cgV476AdminModal";
-    ov.className = "cg-v474-ov cg-v481-topdlg";
+    ov.className = "cg-v474-ov cg-v481-topdlg" + (hasSplit ? " is-split" : "");
 
     function closeAdm(){
+      restoreDockedS58();
       document.documentElement.classList.remove("cg-v481-modal-open");
       try { if (ov.open) ov.close(); } catch (_) {}
       ov.remove();
@@ -1291,27 +1318,112 @@
     ov.addEventListener("click", function(e){ if (e.target === ov) closeAdm(); });
     document.body.appendChild(ov);
     document.documentElement.classList.add("cg-v481-modal-open");
-    if (useDialog && typeof ov.showModal === "function") {
-      try { ov.showModal(); } catch (_) {}
+    if (useDialog && typeof ov.showModal === "function") { try { ov.showModal(); } catch (_) {} }
+
+    function dockS58Into(slotEl){
+      if (!slotEl || !s58Widget) return;
+      if (s58DockedEl !== s58Widget) {
+        s58OriginParent = s58Widget.parentNode;
+        s58OriginNext   = s58Widget.nextSibling;
+        s58DockedEl     = s58Widget;
+      }
+      s58Widget.classList.add("cg-v483-s58-docked");
+      // Sicherstellen, dass Seiten-Kontrolle im linken Panel sauber aufgeklappt ist
+      if (s58Widget.classList.contains("is-folded")) {
+        var fb = s58Widget.querySelector('.cg-s58-fold[data-action="fold"]');
+        if (fb) { try { fb.click(); } catch (_) {} }
+        s58Widget.classList.remove("is-folded");
+      }
+      slotEl.innerHTML = "";
+      slotEl.appendChild(s58Widget);
+
+      if (!s58Widget.__cgV483PickHook) {
+        s58Widget.__cgV483PickHook = true;
+        s58Widget.addEventListener("click", function(ev){
+          if (ev.target && ev.target.closest && ev.target.closest('[data-action="pick"], [data-action="live"]')) {
+            // Cockpit sanft schliessen, damit "Auf Seite waehlen" & "Live rechts" direkt auf der Seite wirken!
+            setTimeout(closeAdm, 40);
+          }
+        }, true);
+      }
     }
 
     function render(){
       var tr = T();
-      ov.innerHTML =
-        '<div class="cg-v476-dlg" role="document">' +
-          '<div class="cg-v476-hd"><div><h3>' + esc(canPerms ? tr.modalTitle : tr.dmTitle) + "</h3><p>" + esc(tr.modalSub) + '</p></div><button type="button" class="cg-v476-x" aria-label="Close">\u2715</button></div>' +
-          (canPerms ? ('<div class="cg-v476-tabs"><button type="button" class="cg-v476-tab' + (activeTab === "perms" ? " is-on" : "") + '" data-tab="perms">' + esc(tr.tabPerms) + '</button><button type="button" class="cg-v476-tab' + (activeTab === "data" ? " is-on" : "") + '" data-tab="data">' + esc(tr.tabData) + "</button></div>") : "") +
-          '<div class="cg-v476-bd">' + (activeTab === "perms" ? buildPermsInnerHtml() : buildDataInnerHtml()) + "</div>" +
-        "</div>";
+      var lg = getLang();
+      var siteLbl = lg === "tr" ? "\uD83C\uDF9B\uFE0F Sayfa Kontrol" : (lg === "en" ? "\uD83C\uDF9B\uFE0F Page Control" : "\uD83C\uDF9B\uFE0F Seiten-Kontrolle");
+
+      // Wichtig: vor innerHTML das gedockte Live-Widget kurz sichern, damit es nicht verloren geht!
+      if (s58DockedEl && s58DockedEl.parentNode && s58DockedEl.parentNode.closest("#cgV476AdminModal")) {
+        s58DockedEl.parentNode.removeChild(s58DockedEl);
+      }
+
+      if (hasSplit) {
+        ov.innerHTML =
+          '<div class="cg-v476-dlg is-cockpit" role="document">' +
+            '<div class="cg-v476-hd">' +
+              '<div><h3>' + esc(tr.modalTitle) + '</h3><p>' + esc(siteLbl + " \u00B7 " + tr.tabPerms + " \u00B7 " + tr.tabData) + '</p></div>' +
+              '<button type="button" class="cg-v476-x" aria-label="Close">\u2715</button>' +
+            '</div>' +
+            '<div class="cg-v483-mobtabs">' +
+              '<button type="button" class="cg-v476-tab' + (activeMobTab === "perms" ? " is-on" : "") + '" data-mtab="perms">' + esc(tr.tabPerms) + "</button>" +
+              '<button type="button" class="cg-v476-tab' + (activeMobTab === "site" ? " is-on" : "") + '" data-mtab="site">' + esc(siteLbl) + "</button>" +
+              '<button type="button" class="cg-v476-tab' + (activeMobTab === "data" ? " is-on" : "") + '" data-mtab="data">' + esc(tr.tabData) + "</button>" +
+            '</div>' +
+            '<div class="cg-v483-split" data-mob="' + esc(activeMobTab) + '">' +
+              '<div class="cg-v483-col is-left" id="cgV483CockpitLeft"></div>' +
+              '<div class="cg-v483-col is-right">' +
+                '<div class="cg-v476-tabs is-inline">' +
+                  '<button type="button" class="cg-v476-tab' + (activeRightTab === "perms" ? " is-on" : "") + '" data-rtab="perms">' + esc(tr.tabPerms) + "</button>" +
+                  '<button type="button" class="cg-v476-tab' + (activeRightTab === "data" ? " is-on" : "") + '" data-rtab="data">' + esc(tr.tabData) + "</button>" +
+                "</div>" +
+                '<div class="cg-v483-rbody">' + (activeRightTab === "perms" ? buildPermsInnerHtml() : buildDataInnerHtml()) + "</div>" +
+              "</div>" +
+            "</div>" +
+          "</div>";
+
+        dockS58Into(ov.querySelector("#cgV483CockpitLeft"));
+        ov.querySelectorAll("[data-rtab]").forEach(function(tb){
+          tb.addEventListener("click", function(){ activeRightTab = tb.getAttribute("data-rtab"); activeMobTab = activeRightTab; render(); });
+        });
+        ov.querySelectorAll("[data-mtab]").forEach(function(tb){
+          tb.addEventListener("click", function(){
+            activeMobTab = tb.getAttribute("data-mtab");
+            if (activeMobTab === "perms" || activeMobTab === "data") activeRightTab = activeMobTab;
+            render();
+          });
+        });
+      } else {
+        ov.innerHTML =
+          '<div class="cg-v476-dlg" role="document">' +
+            '<div class="cg-v476-hd"><div><h3>' + esc(canPerms ? tr.modalTitle : tr.dmTitle) + "</h3><p>" + esc(tr.modalSub) + '</p></div><button type="button" class="cg-v476-x" aria-label="Close">\u2715</button></div>' +
+            (canPerms ? ('<div class="cg-v476-tabs"><button type="button" class="cg-v476-tab' + (activeRightTab === "perms" ? " is-on" : "") + '" data-rtab="perms">' + esc(tr.tabPerms) + '</button><button type="button" class="cg-v476-tab' + (activeRightTab === "data" ? " is-on" : "") + '" data-rtab="data">' + esc(tr.tabData) + "</button></div>") : "") +
+            '<div class="cg-v476-bd">' + (activeRightTab === "perms" ? buildPermsInnerHtml() : buildDataInnerHtml()) + "</div>" +
+          "</div>";
+        ov.querySelectorAll("[data-rtab]").forEach(function(tb){
+          tb.addEventListener("click", function(){ activeRightTab = tb.getAttribute("data-rtab"); render(); });
+        });
+      }
+
       ov.querySelector(".cg-v476-dlg").addEventListener("click", function(e){ e.stopPropagation(); });
       ov.querySelector(".cg-v476-x").addEventListener("click", closeAdm);
-      ov.querySelectorAll("[data-tab]").forEach(function(tb){
-        tb.addEventListener("click", function(){ activeTab = tb.getAttribute("data-tab"); render(); });
-      });
       wirePanelEvents(ov, render);
     }
     render();
   }
+
+  /* Klick auf "Seiten-Kontrolle"-Button in der Supervisor-Kopfzeile -> oeffnet direkt das Dual-Cockpit (Links Seite | Rechts Rechte)! */
+  document.addEventListener("click", function(e){
+    var trg = e.target && e.target.closest && e.target.closest("button");
+    if (!trg || !isSupervisorActive()) return;
+    if (trg.closest("#cgV476AdminModal, .cg-s58-box")) return;
+    var txt = String(trg.textContent || "").trim();
+    if (/Seiten-?Kontrolle/i.test(txt) && trg.closest("#cgSupervisorModal, .sup-modal-head, #cgLiveBar")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openUnifiedAdminModal("site", true);
+    }
+  }, true);
 
   /* ================= 7) 0ms MICROTASK-CONTROLLER MIT CIRCUIT-BREAKER ================= */
   var pObs = null, pTmr = 0, isMutating = false;
@@ -1340,7 +1452,7 @@
         if (!fab) {
           fab = document.createElement("button");
           fab.type = "button"; fab.id = "cgV476AdminLaunchBtn"; fab.className = "cg-v476-adminfab";
-          fab.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); var supM = document.getElementById("cgSupervisorModal"); if (supM && isVis(supM)) { injectRealSupervisorTab(); var tb = document.getElementById("cgV477SupTabBtn"); if (tb) { tb.click(); return; } } openUnifiedAdminModal("perms", true); });
+          fab.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); openUnifiedAdminModal("perms", true); });
           document.body.appendChild(fab);
         }
         setTxt(fab, (window.innerWidth || 1024) <= 768 ? T().launchShort : T().launchBtn);

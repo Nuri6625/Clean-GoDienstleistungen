@@ -724,3 +724,36 @@ html.cg-iphone-13-pro body [data-cg-ip-b2bbox="3"] [data-cg-ip-b2bs="1"] {
   letter-spacing: -0.025em !important;
 }
 /* === /CG_V466_B2B_CSS === */
+
+/* === CG_V467_IPHONE13_PIN_SELECT === */
+/* SCHICHT 3: iPhone 13 Pro & kompakte Displays (430px Referenz-Viewport) */
+html.cg-iphone-13-pro #cgWpMultiDock.is-stack-open > #cgFlowStackMenu.cg-fs453-pro {
+  width: min(312px, calc(100vw - 22px)) !important;
+  min-width: 0 !important;
+  max-width: calc(100vw - 18px) !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: min(54dvh, 335px) !important;
+  padding: 6px !important;
+  gap: 4px !important;
+}
+html.cg-iphone-13-pro #cgWpMultiDock #cgFlowStackMenu.cg-fs453-pro .cg-fs450-list {
+  flex: 0 1 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: 205px !important;
+}
+html.cg-iphone-13-pro #cgWpMultiDock #cgFlowStackMenu.cg-fs453-pro button.cg-v466-selbtn.is-dock {
+  height: 23px !important;
+  padding: 0 6px !important;
+  font-size: 9.8px !important;
+}
+html.cg-iphone-13-pro #cgV466SelPop.cg-v466-selpop {
+  max-width: calc(100vw - 18px) !important;
+  border-radius: 12px !important;
+}
+html.cg-iphone-13-pro #cgV466SelPop .cg-v466-selopt {
+  min-height: 28px !important;
+  font-size: 10.8px !important;
+}
+/* === /CG_V467_IPHONE13_PIN_SELECT === */

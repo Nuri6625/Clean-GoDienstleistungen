@@ -12420,7 +12420,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
   window.cgOpenAppointmentsPdfWindow = function(list, lang, queryText){
     var lg = (lang === "tr" || lang === "en") ? lang : "de";
     var tr = APPT_I18N[lg] || APPT_I18N.de;
-    var rawList = Array.isArray(list) ? list.slice() : [];
+    var rawList = (function(arr){ var out = [], seen = {}; for (var i = 0; i < arr.length; i++) { var x = arr[i]; if (!x) continue; var k = x.id ? ("id:" + x.id) : [x.dateIso||"", x.slot||"", x.customer||"", x.phone||""].join("|"); if (seen[k]) continue; seen[k] = true; out.push(x); } return out; })(Array.isArray(list) ? list : []);
     var logoUrl = getLogoAbs();
 
     var uiTxt = {
@@ -16651,20 +16651,22 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
   "use strict";
 
   /* -----------------------------------------------------------------------
-     1) MOBILE PDF-VORSCHAU (Terminplan + Kundenliste) & A4-QUERFORMAT-DRUCK
-        - Auf Handy (<= 860px): saubere, 100% vollbreite Karten-Ansicht ohne Abschneiden!
-        - Optionaler Button "A4" / "Handy" direkt in der Kopfleiste.
-        - Beim Drucken (@media print): schaltet IMMER automatisch auf A4-Querformat-Tabelle!
+     1) MOBILE PDF-VORSCHAU (Terminplan + Kundenliste) — v467 FIX (0 DUPLIKATE!)
+        - Kein display:block !important auf .desk -> inaktive Sortieransicht bleibt
+          garantiert display:none (2 Termine bleiben immer exakt 2, nie 4!).
+        - Auf Handy (<= 860px): saubere Vollansicht + Button "A4" / "Handy".
+        - Beim Drucken (@media print): immer sauberes A4-Querformat!
      ----------------------------------------------------------------------- */
   window.__cgV466EnhancePdfHtml = function(htmlStr){
     var s = String(htmlStr || "");
-    if (!s || s.indexOf("CG_V466_PDF_MOB_CSS") !== -1) return s;
+    if (!s || s.indexOf("CG_V467_PDF_MOB_CSS") !== -1) return s;
     if (s.indexOf("</style>") === -1 || s.indexOf("</body>") === -1) return s;
 
     var mobCss =
-      "\n/* CG_V466_PDF_MOB_CSS */\n" +
-      ".desk{display:block !important;overflow-x:auto !important;-webkit-overflow-scrolling:touch}\n" +
-      ".paper{margin:0 auto 14px auto !important}\n" +
+      "\n/* CG_V467_PDF_MOB_CSS */\n" +
+      ".desk{overflow-x:auto !important;-webkit-overflow-scrolling:touch;justify-content:flex-start !important;align-items:flex-start !important}\n" +
+      ".desk[style*='display:none'],.desk[style*='display: none'],.desk.is-hidden,.desk[hidden]{display:none !important}\n" +
+      ".paper{margin-left:auto !important;margin-right:auto !important}\n" +
       ".btn.cg-v466-viewtog{display:none;background:#e0f2fe;color:#0c4a6e;border-color:#2CA4BE}\n" +
       "@media screen and (max-width:860px){\n" +
       "  .btn.cg-v466-viewtog{display:inline-flex !important}\n" +
@@ -16675,7 +16677,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       "  .stat-tog{width:100% !important;justify-content:flex-start !important;font-size:.72rem !important}\n" +
       "  .ctrl-acts{width:100% !important;display:flex !important;flex-wrap:wrap !important;gap:5px !important}\n" +
       "  .ctrl-acts .btn{flex:1 1 auto !important;justify-content:center !important;font-size:.72rem !important;padding:0 9px !important}\n" +
-      "  body:not(.cg-pdf-force-a4) .desk{padding:8px 7px 26px !important;overflow-x:hidden !important}\n" +
+      "  body:not(.cg-pdf-force-a4) .desk{padding:8px 7px 26px !important;overflow-x:hidden !important;flex-direction:column !important;align-items:stretch !important}\n" +
       "  body:not(.cg-pdf-force-a4) .paper{width:100% !important;min-width:0 !important;max-width:100% !important;min-height:0 !important;border-radius:12px !important;margin:0 0 12px 0 !important}\n" +
       "  body:not(.cg-pdf-force-a4) .p-head{flex-direction:column !important;align-items:flex-start !important;gap:7px !important;padding:10px 11px !important}\n" +
       "  body:not(.cg-pdf-force-a4) .brand{width:100% !important;min-width:0 !important}\n" +
@@ -16697,6 +16699,9 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       "  body:not(.cg-pdf-force-a4) tfoot td{display:inline-flex !important;width:auto !important;border:none !important;background:transparent !important;padding:0 !important;font-size:.78rem !important}\n" +
       "  body:not(.cg-pdf-force-a4) tfoot td:empty{display:none !important}\n" +
       "  body:not(.cg-pdf-force-a4) .p-foot{flex-direction:column !important;align-items:flex-start !important;gap:3px !important;padding:8px 10px !important}\n" +
+      "}\n" +
+      "@media print{\n" +
+      "  .desk[style*='display:none'],.desk[style*='display: none'],.desk.is-hidden,.desk[hidden]{display:none !important}\n" +
       "}\n";
 
     var mobJs =
@@ -16719,7 +16724,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       "    var acts=document.querySelector('.ctrl-acts');\n" +
       "    if(acts && !document.getElementById('cgV466ViewTog')){\n" +
       "      var lg=(document.documentElement.getAttribute('lang')||'de').slice(0,2).toLowerCase();\n" +
-      "      var lA4=(lg==='tr')?'\\uD83D\\uDCC4 A4':((lg==='en')?'\\uD83D\\uDCC4 A4':'\\uD83D\\uDCC4 A4');\n" +
+      "      var lA4='\\uD83D\\uDCC4 A4';\n" +
       "      var lMob=(lg==='tr')?'\\uD83D\\uDCF1 Mobil':((lg==='en')?'\\uD83D\\uDCF1 Mobile':'\\uD83D\\uDCF1 Handy');\n" +
       "      var b=document.createElement('button');\n" +
       "      b.type='button'; b.id='cgV466ViewTog'; b.className='btn cg-v466-viewtog'; b.textContent=lA4;\n" +
@@ -16738,18 +16743,27 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     s = s.slice(0, bodyIdx) + mobJs + s.slice(bodyIdx);
     return s;
   };
+  window.__cgV467EnhancePdfHtml = window.__cgV466EnhancePdfHtml;
 
   /* -----------------------------------------------------------------------
-     2) DESIGN-PASSENDES COMPACT-SELECT (Pin-Dock, Rechner & Kundenliste)
-        Ersetzt haessliche dunkle OS-System-Popups durch Clean&Go-Dropdown!
+     2) DESIGN-PASSENDES COMPACT-SELECT + CLEAN&GO MINI-KALENDER (v467)
+        - Versteckt das native <select> 100% sicher (nie wieder 2 Zeilen oder OS-Popup!)
+        - Bei "Datum waehlen..." oeffnet sich direkt im Popover ein kompakter
+          Clean&Go Mini-Kalender (Hell & Dunkel, DE/TR/EN, Desktop/S26/iPhone 13 Pro)!
      ----------------------------------------------------------------------- */
-  if (window.__cgV466CompactSelectInit) return;
+  if (window.__cgV467CompactSelectInit) return;
+  window.__cgV467CompactSelectInit = true;
   window.__cgV466CompactSelectInit = true;
 
   var SEL_QUERY = "select.cg-fs453-sel, select.cg-wp450-sel, select.cg-v452-cstatus-filt, select.cg-v452-cstatus-sel, select#cgV327NcStatus";
   var popEl = null;
   var activeSel = null;
   var activeBtn = null;
+
+  function getLang2(){
+    var lg = (document.documentElement.getAttribute("lang") || "de").slice(0, 2).toLowerCase();
+    return (lg === "tr" || lg === "en") ? lg : "de";
+  }
 
   function ensurePop(){
     if (popEl && document.body.contains(popEl)) return popEl;
@@ -16764,7 +16778,9 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
   }
 
   function closePop(){
-    if (popEl) popEl.classList.remove("is-open");
+    if (popEl) {
+      popEl.classList.remove("is-open", "is-cal");
+    }
     if (activeBtn) activeBtn.classList.remove("is-open");
     activeSel = null;
     activeBtn = null;
@@ -16779,13 +16795,13 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     btn.title = txt;
   }
 
-  function positionPop(btn){
+  function positionPop(btn, forceWidth){
     var pop = ensurePop();
     var r = btn.getBoundingClientRect();
     var vw = window.innerWidth || 390;
     var vh = window.innerHeight || 780;
-    var minW = Math.max(Math.round(r.width), 178);
-    var maxW = Math.min(vw - 16, 300);
+    var minW = forceWidth || Math.max(Math.round(r.width), 162);
+    var maxW = Math.min(vw - 16, forceWidth ? Math.max(forceWidth, 238) : 265);
     var w = Math.min(Math.max(minW, Math.round(r.width)), maxW);
     var left = Math.round(r.left);
     if (left + w > vw - 8) left = Math.max(8, vw - w - 8);
@@ -16796,22 +16812,188 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     pop.style.top = "0px";
     pop.style.bottom = "auto";
 
-    var ph = Math.min(pop.scrollHeight || 220, Math.round(vh * 0.45), 270);
-    var spaceBelow = vh - r.bottom - 12;
-    var spaceAbove = r.top - 12;
+    var ph = Math.min(pop.scrollHeight || 210, Math.round(vh * 0.48), 285);
+    var spaceBelow = vh - r.bottom - 10;
+    var spaceAbove = r.top - 10;
     if (spaceBelow >= ph || spaceBelow >= spaceAbove) {
-      pop.style.top = Math.min(vh - ph - 8, Math.round(r.bottom + 5)) + "px";
+      pop.style.top = Math.min(vh - ph - 8, Math.round(r.bottom + 4)) + "px";
     } else {
-      pop.style.top = Math.max(8, Math.round(r.top - ph - 5)) + "px";
+      pop.style.top = Math.max(8, Math.round(r.top - ph - 4)) + "px";
     }
   }
 
-  function openPop(sel, btn){
-    if (activeSel === sel && popEl && popEl.classList.contains("is-open")) {
+  function findDateInputForSelect(sel){
+    var host = sel.closest("#cgFlowStackMenu, #cgWorkerProModal, #cgV323ApptModal, #cgWpMultiDock");
+    if (host) {
+      var inp = host.querySelector('input[type="date"]');
+      if (inp) return inp;
+    }
+    var allDates = document.querySelectorAll('input[type="date"]');
+    for (var i = 0; i < allDates.length; i++) {
+      var id = String(allDates[i].id || "");
+      if (/fs|wp|day|dock/i.test(id)) return allDates[i];
+    }
+    return null;
+  }
+
+  function isDatePickOption(opt){
+    if (!opt) return false;
+    var v = String(opt.value || "").trim();
+    var t = String(opt.textContent || "").trim();
+    return /^(?:__pick__|__date__|__custom__|pick|custom|pick_date|choose_date)$/i.test(v) ||
+           /(?:datum\s+w\u00E4hlen|tarih\s+se\u00E7|choose\s+date|select\s+date|pick\s+date)/i.test(t);
+  }
+
+  function applyIsoDate(sel, btn, iso){
+    var dateInp = findDateInputForSelect(sel);
+    if (dateInp) {
+      dateInp.value = iso;
+      try { dateInp.dispatchEvent(new Event("input", { bubbles: true })); } catch (_) {}
+      try { dateInp.dispatchEvent(new Event("change", { bubbles: true })); } catch (_) {}
+      closePop();
+      setTimeout(function(){ syncAllCompactSelects(); }, 70);
+      return;
+    }
+    // Fallback: direkt auf das <select> anwenden
+    var foundIdx = -1;
+    for (var i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === iso) { foundIdx = i; break; }
+    }
+    if (foundIdx < 0) {
+      var parts = iso.split("-");
+      var lbl = parts.length === 3 ? (parts[2] + "." + parts[1] + "." + parts[0]) : iso;
+      var newOpt = document.createElement("option");
+      newOpt.value = iso;
+      newOpt.textContent = lbl;
+      sel.appendChild(newOpt);
+      foundIdx = sel.options.length - 1;
+    }
+    sel.selectedIndex = foundIdx;
+    sel.value = iso;
+    syncBtnLabel(sel, btn);
+    closePop();
+    try { sel.dispatchEvent(new Event("change", { bubbles: true })); } catch (_) {}
+  }
+
+  function openMiniCalendar(sel, btn){
+    var pop = ensurePop();
+    pop.classList.add("is-open", "is-cal");
+    var lg = getLang2();
+    var MONTHS = {
+      de: ["Januar","Februar","M\u00E4rz","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"],
+      tr: ["Ocak","\u015Eubat","Mart","Nisan","May\u0131s","Haziran","Temmuz","A\u011Fustos","Eyl\u00FCl","Ekim","Kas\u0131m","Aral\u0131k"],
+      en: ["January","February","March","April","May","June","July","August","September","October","November","December"]
+    }[lg];
+    var WDAYS = {
+      de: ["Mo","Di","Mi","Do","Fr","Sa","So"],
+      tr: ["Pt","Sa","\u00C7a","Pe","Cu","Ct","Pz"],
+      en: ["Mo","Tu","We","Th","Fr","Sa","Su"]
+    }[lg];
+    var lblToday = (lg === "tr") ? "Bug\u00FCn" : ((lg === "en") ? "Today" : "Heute");
+    var lblBack  = (lg === "tr") ? "\u2039 Liste" : ((lg === "en") ? "\u2039 List" : "\u2039 Liste");
+
+    var now = new Date();
+    var todayIso = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    var curIso = todayIso;
+    var dInp = findDateInputForSelect(sel);
+    if (dInp && /^\d{4}-\d{2}-\d{2}$/.test(String(dInp.value || ""))) curIso = dInp.value;
+    else if (/^\d{4}-\d{2}-\d{2}$/.test(String(sel.value || ""))) curIso = sel.value;
+
+    var cp = curIso.split("-");
+    var viewY = parseInt(cp[0], 10) || now.getFullYear();
+    var viewM = (parseInt(cp[1], 10) || (now.getMonth() + 1)) - 1;
+
+    function drawCal(){
+      pop.innerHTML = "";
+      var wrap = document.createElement("div");
+      wrap.className = "cg-v467-cal";
+
+      var head = document.createElement("div");
+      head.className = "cg-v467-cal-hd";
+      head.innerHTML =
+        '<button type="button" class="cg-v467-cnav" data-dir="-1" aria-label="Prev">\u25C2</button>' +
+        '<span class="cg-v467-cmon">' + MONTHS[viewM] + ' ' + viewY + '</span>' +
+        '<button type="button" class="cg-v467-cnav" data-dir="1" aria-label="Next">\u25B8</button>';
+      head.querySelectorAll(".cg-v467-cnav").forEach(function(nb){
+        nb.addEventListener("click", function(e){
+          e.preventDefault(); e.stopPropagation();
+          var dir = parseInt(nb.getAttribute("data-dir"), 10) || 0;
+          viewM += dir;
+          if (viewM < 0) { viewM = 11; viewY--; }
+          if (viewM > 11) { viewM = 0; viewY++; }
+          drawCal();
+        });
+      });
+      wrap.appendChild(head);
+
+      var wRow = document.createElement("div");
+      wRow.className = "cg-v467-cal-wk";
+      for (var w = 0; w < 7; w++) {
+        var ws = document.createElement("span");
+        ws.textContent = WDAYS[w];
+        wRow.appendChild(ws);
+      }
+      wrap.appendChild(wRow);
+
+      var grid = document.createElement("div");
+      grid.className = "cg-v467-cal-grid";
+      var firstDow = new Date(viewY, viewM, 1).getDay();
+      var pad = (firstDow === 0) ? 6 : (firstDow - 1);
+      var daysInMonth = new Date(viewY, viewM + 1, 0).getDate();
+
+      for (var p = 0; p < pad; p++) {
+        var emp = document.createElement("span");
+        emp.className = "cg-v467-cemp";
+        grid.appendChild(emp);
+      }
+      for (var d = 1; d <= daysInMonth; d++) {
+        (function(dayNum){
+          var iso = viewY + "-" + String(viewM + 1).padStart(2, "0") + "-" + String(dayNum).padStart(2, "0");
+          var db = document.createElement("button");
+          db.type = "button";
+          db.className = "cg-v467-cday" + (iso === curIso ? " is-sel" : "") + (iso === todayIso ? " is-today" : "");
+          db.textContent = String(dayNum);
+          db.addEventListener("click", function(e){
+            e.preventDefault(); e.stopPropagation();
+            applyIsoDate(sel, btn, iso);
+          });
+          grid.appendChild(db);
+        })(d);
+      }
+      wrap.appendChild(grid);
+
+      var foot = document.createElement("div");
+      foot.className = "cg-v467-cal-ft";
+      var bBack = document.createElement("button");
+      bBack.type = "button"; bBack.className = "cg-v467-cfbtn"; bBack.textContent = lblBack;
+      bBack.addEventListener("click", function(e){
+        e.preventDefault(); e.stopPropagation();
+        pop.classList.remove("is-cal");
+        openPop(sel, btn, true);
+      });
+      var bToday = document.createElement("button");
+      bToday.type = "button"; bToday.className = "cg-v467-cfbtn is-pri"; bToday.textContent = lblToday;
+      bToday.addEventListener("click", function(e){
+        e.preventDefault(); e.stopPropagation();
+        applyIsoDate(sel, btn, todayIso);
+      });
+      foot.appendChild(bBack);
+      foot.appendChild(bToday);
+      wrap.appendChild(foot);
+
+      pop.appendChild(wrap);
+      positionPop(btn, 224);
+    }
+    drawCal();
+  }
+
+  function openPop(sel, btn, forceReopen){
+    if (!forceReopen && activeSel === sel && popEl && popEl.classList.contains("is-open")) {
       closePop();
       return;
     }
     var pop = ensurePop();
+    pop.classList.remove("is-cal");
     activeSel = sel;
     activeBtn = btn;
     pop.innerHTML = "";
@@ -16822,18 +17004,23 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
         var item = document.createElement("button");
         item.type = "button";
         var isCur = (idx === sel.selectedIndex);
-        item.className = "cg-v466-selopt" + (isCur ? " is-cur" : "");
+        var isPick = isDatePickOption(opt);
+        item.className = "cg-v466-selopt" + (isCur ? " is-cur" : "") + (isPick ? " is-pick" : "");
         item.setAttribute("role", "option");
         item.setAttribute("aria-selected", isCur ? "true" : "false");
         item.innerHTML =
           '<span class="cg-v466-optlbl"></span>' +
-          (isCur ? '<span class="cg-v466-optchk" aria-hidden="true">\u2713</span>' : '');
+          (isPick ? '<span class="cg-v466-optico" aria-hidden="true">\uD83D\uDCC5</span>' : (isCur ? '<span class="cg-v466-optchk" aria-hidden="true">\u2713</span>' : ''));
         item.querySelector(".cg-v466-optlbl").textContent = String(opt.textContent || "").trim();
         item.addEventListener("pointerdown", function(e){ e.stopPropagation(); }, false);
         item.addEventListener("click", function(e){
           e.preventDefault();
           e.stopPropagation();
-          var changed = (sel.selectedIndex !== idx) || (opt.value === "__pick__");
+          if (isPick) {
+            openMiniCalendar(sel, btn);
+            return;
+          }
+          var changed = (sel.selectedIndex !== idx);
           sel.selectedIndex = idx;
           sel.value = opt.value;
           syncBtnLabel(sel, btn);
@@ -16855,12 +17042,15 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     if (!sel || !sel.parentElement) return;
     sel.setAttribute("data-cg-sel-bound", "1");
 
-    // Falls alter globaler .cg-sel-wrap drum ist, sauber entfernen
     var p = sel.parentElement;
     if (p.classList && p.classList.contains("cg-sel-wrap") && p.parentElement) {
       p.parentElement.insertBefore(sel, p);
       p.parentElement.removeChild(p);
     }
+
+    // Natives <select> hart ausblenden (schlaegt JEDE Alt-CSS-Regel -> nie wieder doppelte Zeile!)
+    sel.classList.add("cg-v466-sel-hidden");
+    sel.style.setProperty("display", "none", "important");
 
     var next = sel.nextElementSibling;
     if (next && next.classList && next.classList.contains("cg-v466-selbtn")) {
@@ -16868,7 +17058,6 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       return;
     }
 
-    sel.classList.add("cg-v466-sel-hidden");
     var btn = document.createElement("button");
     btn.type = "button";
     var modeCls = sel.classList.contains("cg-fs453-sel") ? " is-dock" : (sel.classList.contains("cg-wp450-sel") ? " is-wp" : " is-modal");
@@ -16880,7 +17069,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     btn.addEventListener("click", function(e){
       e.preventDefault();
       e.stopPropagation();
-      openPop(sel, btn);
+      openPop(sel, btn, false);
     }, false);
     sel.addEventListener("change", function(){ syncBtnLabel(sel, btn); }, false);
 
@@ -16902,7 +17091,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
   document.addEventListener("keydown", function(e){
     if (e.key === "Escape") closePop();
   });
-  window.addEventListener("resize", closePop, { passive: true });
+  window.addEventListener("orientationchange", closePop, { passive: true });
 
   var stmr = null;
   function schedSync(){

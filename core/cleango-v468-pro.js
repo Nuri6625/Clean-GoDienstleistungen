@@ -24,7 +24,7 @@
     "cg_v346_wa_by_cust_v1",
     "cg_v347_phones_by_cust_v1",
     "cg_v352_phones_v1",
-    "cg_v452_cust_seq_v1", "cg_v471_routes_v1",
+    "cg_v452_cust_seq_v1", "cg_v474_sup_perms_v1", "cg_v471_routes_v1",
     META_KEY
   ];
 
@@ -311,7 +311,7 @@
         closeStagePop();
         toast(tr.statusUpdated + " " + st.ico + " " + st.lbl);
         if (typeof onChange === "function") onChange(st.id);
-        refreshAllHooks();
+        if (window.CG_STAFF_PERMS && typeof window.CG_STAFF_PERMS.apply === "function") window.CG_STAFF_PERMS.apply(); refreshAllHooks();
       });
       stagePop.appendChild(b);
     });
@@ -483,7 +483,7 @@
       setOrderMeta(orderKey, { note: ta.value.trim(), photos: workPhotos });
       ov.remove();
       toast(tr.dmgSaved);
-      refreshAllHooks();
+      if (window.CG_STAFF_PERMS && typeof window.CG_STAFF_PERMS.apply === "function") window.CG_STAFF_PERMS.apply(); refreshAllHooks();
     });
   }
 
@@ -648,7 +648,7 @@
             isApplyingRemote = false;
           }
 
-          refreshAllHooks();
+          if (window.CG_STAFF_PERMS && typeof window.CG_STAFF_PERMS.apply === "function") window.CG_STAFF_PERMS.apply(); refreshAllHooks();
           if (changedCritical) {
             var ae = document.activeElement;
             var isTyping = ae && /^(INPUT|TEXTAREA|SELECT)$/i.test(ae.tagName);
@@ -921,7 +921,7 @@
   function schedRefresh(){
     if (isMutatingDom) return;
     clearTimeout(refTmr);
-    if (typeof requestAnimationFrame === "function") requestAnimationFrame(refreshAllHooks); else refreshAllHooks();
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(refreshAllHooks); else if (window.CG_STAFF_PERMS && typeof window.CG_STAFF_PERMS.apply === "function") window.CG_STAFF_PERMS.apply(); refreshAllHooks();
   }
 
   function isOwnMutation(mut){
@@ -966,7 +966,7 @@
         var m = muts[i];
         if (isOwnMutation(m)) continue;
         var t = m.target;
-        if (t && (t.id === "cgWorkerProModal" || t.id === "cgV323ApptModal" || (t.closest && t.closest("#cgWpMultiDock, #cgWorkerProModal, #cgV323ApptModal") && !t.closest(".cg-v468-obar, .cg-v468-wpstrip")))) { if (m.type === "attributes" && t.classList && t.classList.contains("is-open")) { refreshAllHooks(); break; }
+        if (t && (t.id === "cgWorkerProModal" || t.id === "cgV323ApptModal" || (t.closest && t.closest("#cgWpMultiDock, #cgWorkerProModal, #cgV323ApptModal") && !t.closest(".cg-v468-obar, .cg-v468-wpstrip")))) { if (m.type === "attributes" && t.classList && t.classList.contains("is-open")) { if (window.CG_STAFF_PERMS && typeof window.CG_STAFF_PERMS.apply === "function") window.CG_STAFF_PERMS.apply(); refreshAllHooks(); break; }
           schedRefresh();
           break;
         }
@@ -983,7 +983,7 @@
         pullFromCloud(false);
       }
     }, 14000);
-    refreshAllHooks();
+    if (window.CG_STAFF_PERMS && typeof window.CG_STAFF_PERMS.apply === "function") window.CG_STAFF_PERMS.apply(); refreshAllHooks();
     setTimeout(refreshAllHooks, 700);
   }
 

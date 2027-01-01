@@ -1,0 +1,170 @@
+/* ==========================================================================
+   Clean&Go Berlin — v474 Supervisor Rechte-Regeln & Admin-Schaltzentrale
+   - 0ms Durchsetzung ueber html.cg-perm-no-* (kein Flackern beim Laden!)
+   - Hell- & Dunkelmodus · Desktop/Laptop, S26 Ultra/neue iPhones & iPhone 13 Pro
+   ========================================================================== */
+
+/* 1) SOFORTIGE RECHTE-DURCHSETZUNG FUER MITARBEITER-MODULE */
+
+/* Tourenplan & Routen (Standard: AUS -> erst nach Supervisor-Freigabe sichtbar!) */
+html.cg-perm-no-routes #cgV471ApptRouteBtn,
+html.cg-perm-no-routes #cgV473WpRouteBtn,
+html.cg-perm-no-routes #cgV471DockRouteBtn,
+html.cg-perm-no-routes #cgV471RouteModal {
+  display: none !important;
+}
+
+/* 4-Stufen-Auftragsstatus & 1-Klick-Maps (Standard: AUS) */
+html.cg-perm-no-workflow .cg-v468-chip.is-st,
+html.cg-perm-no-workflow .cg-v468-chip.is-nav,
+html.cg-perm-no-workflow .cg-v468-addrnav,
+html.cg-perm-no-workflow #cgV468StagePop {
+  display: none !important;
+}
+
+/* Schadens-Notiz & Beweisfotos (Standard: AUS) */
+html.cg-perm-no-damage .cg-v468-chip.is-dmg,
+html.cg-perm-no-damage #cgV468DamageModal {
+  display: none !important;
+}
+
+/* Wenn beide neuen Auftrags-Module AUS sind -> Auftrags-Zeile spurlos ausblenden (kein leerer Strich!) */
+html.cg-perm-no-workflow.cg-perm-no-damage .cg-v468-obar {
+  display: none !important;
+}
+html.cg-perm-no-workflow.cg-perm-no-damage .cg-v468-wpstrip {
+  justify-content: flex-end !important;
+  padding: 3px 6px !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+/* Kundenliste & Kundenaufnahme (Standard: EIN -> vom Supervisor abschaltbar!) */
+html.cg-perm-no-customers [data-cg-perm-grp="customers"],
+html.cg-perm-no-customers #cgV327CustModal {
+  display: none !important;
+}
+
+/* Termine & Terminkalender (Standard: EIN -> vom Supervisor abschaltbar!) */
+html.cg-perm-no-appointments [data-cg-perm-grp="appointments"],
+html.cg-perm-no-appointments #cgV323ApptModal,
+html.cg-perm-no-appointments #cgApptModal {
+  display: none !important;
+}
+
+/* Multi-Pins / Pin-Dock (Standard: EIN -> vom Supervisor abschaltbar, dann bleibt reiner Preisrechner!) */
+html.cg-perm-no-pins #cgWpMultiDock,
+html.cg-perm-no-pins #cgV250MiniPinOrb {
+  display: none !important;
+}
+
+/* 2) SUPERVISOR ADMIN-SCHALTZENTRALE (.cg-v474-adminbox) */
+.cg-v474-adminbox {
+  display: flex; flex-direction: column; gap: 9px;
+  padding: 13px 14px; margin: 0 0 12px 0; border-radius: 15px;
+  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+  color: #0f172a; border: 1.5px solid rgba(14, 116, 144, 0.36);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08); box-sizing: border-box;
+}
+html[data-theme="dark"] .cg-v474-adminbox {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 41, 59, 0.92) 100%);
+  color: #f1f5f9; border-color: rgba(92, 200, 223, 0.40);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.cg-v474-hd h4 { margin: 0; font-size: 14.2px; font-weight: 900; line-height: 1.25; }
+.cg-v474-hd p  { margin: 2px 0 0; font-size: 11px; color: #64748b; line-height: 1.3; }
+html[data-theme="dark"] .cg-v474-hd p { color: #94a3b8; }
+
+.cg-v474-base {
+  padding: 6px 10px; border-radius: 9px; font-size: 10.8px; font-weight: 800; line-height: 1.3;
+  background: rgba(22, 163, 74, 0.11); border: 1px solid rgba(22, 163, 74, 0.34); color: #166534;
+}
+html[data-theme="dark"] .cg-v474-base {
+  background: rgba(34, 197, 94, 0.18); border-color: rgba(74, 222, 128, 0.42); color: #bbf7d0;
+}
+
+.cg-v474-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.cg-v474-pbtn {
+  flex: 1 1 auto; height: 29px; padding: 0 10px; border-radius: 9px;
+  border: 1px solid rgba(14, 116, 144, 0.30); background: #ffffff; color: #0e7490;
+  font-family: inherit; font-size: 10.8px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.cg-v474-pbtn.is-all { background: #0e7490; border-color: #0e7490; color: #ffffff; }
+html[data-theme="dark"] .cg-v474-pbtn { background: rgba(15, 23, 42, 0.85); color: #7dd3fc; border-color: rgba(92, 200, 223, 0.38); }
+html[data-theme="dark"] .cg-v474-pbtn.is-all { background: #2CA4BE; border-color: #2CA4BE; color: #0b1122; }
+
+.cg-v474-grp { display: flex; flex-direction: column; gap: 5px; }
+.cg-v474-glbl {
+  font-size: 9.8px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em;
+  color: #0e7490; padding: 2px 2px 0;
+}
+html[data-theme="dark"] .cg-v474-glbl { color: #7dd3fc; }
+
+.cg-v474-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 10px; border-radius: 11px; cursor: pointer; user-select: none;
+  background: #ffffff; border: 1px solid rgba(148, 163, 184, 0.30);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.cg-v474-row.is-on { border-color: rgba(14, 116, 144, 0.45); background: rgba(14, 116, 144, 0.05); }
+html[data-theme="dark"] .cg-v474-row { background: rgba(15, 23, 42, 0.72); border-color: rgba(148, 163, 184, 0.26); }
+html[data-theme="dark"] .cg-v474-row.is-on { border-color: rgba(92, 200, 223, 0.48); background: rgba(44, 164, 190, 0.14); }
+
+.cg-v474-rl { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1 1 auto; }
+.cg-v474-ico { font-size: 16px; line-height: 1; flex: 0 0 auto; }
+.cg-v474-txt { display: flex; flex-direction: column; gap: 1.5px; min-width: 0; }
+.cg-v474-txt strong { font-size: 12px; font-weight: 900; line-height: 1.2; }
+.cg-v474-txt small  { font-size: 10.2px; color: #64748b; line-height: 1.25; }
+html[data-theme="dark"] .cg-v474-txt small { color: #94a3b8; }
+
+.cg-v474-rr { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; }
+.cg-v474-st {
+  font-size: 9.6px; font-weight: 900; letter-spacing: 0.04em; color: #64748b; min-width: 34px; text-align: right;
+}
+.cg-v474-row.is-on .cg-v474-st { color: #0e7490; }
+html[data-theme="dark"] .cg-v474-row.is-on .cg-v474-st { color: #7dd3fc; }
+
+.cg-v474-chk { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+.cg-v474-sw {
+  position: relative; display: inline-flex; align-items: center;
+  width: 40px; height: 22px; border-radius: 999px;
+  background: #cbd5e1; transition: background 0.18s ease;
+}
+html[data-theme="dark"] .cg-v474-sw { background: #334155; }
+.cg-v474-sw i {
+  display: block; width: 18px; height: 18px; border-radius: 50%; margin-left: 2px;
+  background: #ffffff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  transition: transform 0.18s ease;
+}
+.cg-v474-chk:checked + .cg-v474-sw { background: #0e7490; }
+html[data-theme="dark"] .cg-v474-chk:checked + .cg-v474-sw { background: #2CA4BE; }
+.cg-v474-chk:checked + .cg-v474-sw i { transform: translateX(18px); }
+
+/* Eigenstaendiges Fallback-Modal fuer direkten Aufruf */
+.cg-v474-ov {
+  position: fixed; inset: 0; z-index: 2147483646; display: flex; align-items: center; justify-content: center;
+  padding: 12px; background: rgba(15, 23, 42, 0.62); backdrop-filter: blur(6px);
+}
+.cg-v474-mdlg { position: relative; width: 100%; max-width: 520px; max-height: 90dvh; overflow-y: auto; }
+.cg-v474-mdlg .cg-v474-adminbox { margin: 0; }
+.cg-v474-mx {
+  position: absolute; top: 10px; right: 10px; z-index: 2; width: 28px; height: 28px;
+  border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.35); background: transparent;
+  color: inherit; font-weight: 900; cursor: pointer;
+}
+
+/* SCHICHT 2: S26 ULTRA & NEUE IPHONES (<= 768px) */
+@media (max-width: 768px) {
+  .cg-v474-adminbox { padding: 10px 11px; gap: 7px; border-radius: 13px; }
+  .cg-v474-row { padding: 7px 9px; gap: 8px; }
+  .cg-v474-txt strong { font-size: 11.4px; }
+  .cg-v474-txt small  { font-size: 9.8px; }
+}
+
+/* SCHICHT 3: IPHONE 13 PRO (html.cg-iphone-13-pro @ 430px) */
+html.cg-iphone-13-pro .cg-v474-adminbox { padding: 9px 10px; }
+html.cg-iphone-13-pro .cg-v474-hd h4 { font-size: 13.2px; }
+html.cg-iphone-13-pro .cg-v474-pbtn { height: 27px; font-size: 10px; padding: 0 7px; }
+html.cg-iphone-13-pro .cg-v474-txt strong { font-size: 11px; }
+html.cg-iphone-13-pro .cg-v474-st { display: none; }

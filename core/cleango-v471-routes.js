@@ -1142,7 +1142,7 @@
     return isNaN(n) ? 2 : Math.max(1, Math.min(6, n));
   }
 
-  function openRouteModal(){
+  function openRouteModal(){ if (window.CG_STAFF_PERMS && !window.CG_STAFF_PERMS.isEnabled("routes")) { toast(window.CG_STAFF_PERMS.lockedMessage()); return; }
     closePop();
     var st = readStore();
     var cmap = getDateCountMap();

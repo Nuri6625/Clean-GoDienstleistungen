@@ -1596,53 +1596,44 @@
 
   window.cgOpenTwoVanRoutePlanner = openRouteModal;
 
-  /* ================= 10) SOFORT-INJEKTION OHNE VERZOEGERUNG (0ms!) ================= */
-  var mutating = false;
+  /* ================= 10) CRASH-FREIE BUTTON-INJEKTION (TAKE-RECORDS + DEBOUNCE) ================= */
+  var rObs = null, rTmr = 0, mutating = false;
+
   function injectButtonsNow(){
     if (mutating) return;
     mutating = true;
     try {
       var tr = T();
-
-      // A) Terminbereich (#cgV323ApptModal) — sofort beim Oeffnen!
       var apptModal = document.getElementById("cgV323ApptModal");
-      if (apptModal) {
+      if (apptModal && apptModal.classList.contains("is-open")) {
         var existing = apptModal.querySelector("#cgV471ApptRouteBtn");
-        if (!existing) {
-          var host = apptModal.querySelector(".cg-v477-topbar");
-          if (host) {
+        var topbar = apptModal.querySelector(".cg-v477-topbar");
+        if (topbar) {
+          if (!existing) {
             var btn = document.createElement("button");
-            btn.type = "button";
-            btn.id = "cgV471ApptRouteBtn";
-            btn.className = "cg-v471-launch";
+            btn.type = "button"; btn.id = "cgV471ApptRouteBtn"; btn.className = "cg-v471-launch";
             btn.textContent = tr.openBtn;
             btn.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); openRouteModal(); });
-            host.appendChild(btn);
+            topbar.insertBefore(btn, topbar.firstChild);
+          } else {
+            if (existing.parentElement !== topbar) topbar.insertBefore(existing, topbar.firstChild);
+            if (existing.textContent !== tr.openBtn) existing.textContent = tr.openBtn;
           }
-        } else if (existing.textContent !== tr.openBtn) {
-          existing.textContent = tr.openBtn;
         }
       }
 
-      // B) Mitarbeiter-Fenster (#cgWorkerProModal) — direkt unter "Angebot an Kunden senden"!
       var wpModal = document.getElementById("cgWorkerProModal");
-      if (wpModal) {
+      if (wpModal && wpModal.classList.contains("is-open")) {
         var wpBtn = wpModal.querySelector("#cgV473WpRouteBtn");
         if (!wpBtn) {
-          var offerBtn = null;
-          var btns = wpModal.querySelectorAll("button, a");
+          var offerBtn = null, btns = wpModal.querySelectorAll("button, a");
           for (var i = 0; i < btns.length; i++) {
             var bt = String(btns[i].textContent || "").trim();
-            if (/Angebot\s+an\s+Kunden\s+senden|M\u00FC\u015Fteriye\s+Teklif|Send\s+Offer\s+to\s+Customer/i.test(bt)) {
-              offerBtn = btns[i];
-              break;
-            }
+            if (/Angebot\s+an\s+Kunden\s+senden|M\u00FC\u015Fteriye\s+Teklif|Send\s+Offer\s+to\s+Customer/i.test(bt)) { offerBtn = btns[i]; break; }
           }
           if (offerBtn && offerBtn.parentElement) {
             wpBtn = document.createElement("button");
-            wpBtn.type = "button";
-            wpBtn.id = "cgV473WpRouteBtn";
-            wpBtn.className = "cg-v471-launch is-wpfull";
+            wpBtn.type = "button"; wpBtn.id = "cgV473WpRouteBtn"; wpBtn.className = "cg-v471-launch is-wpfull";
             wpBtn.textContent = tr.openBtn;
             wpBtn.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); openRouteModal(); });
             offerBtn.parentElement.insertBefore(wpBtn, offerBtn.nextSibling);
@@ -1652,47 +1643,51 @@
         }
       }
 
-      // C) Pin-Dock Kopf Schnellzugriff
       var pinHead = document.querySelector("#cgFlowStackMenu .cg-fs450-head");
       if (pinHead && !pinHead.querySelector("#cgV471DockRouteBtn")) {
         var pBtn = document.createElement("button");
-        pBtn.type = "button";
-        pBtn.id = "cgV471DockRouteBtn";
-        pBtn.className = "cg-v471-launch is-dock";
-        pBtn.title = tr.title;
-        pBtn.textContent = "\uD83D\uDE90";
+        pBtn.type = "button"; pBtn.id = "cgV471DockRouteBtn"; pBtn.className = "cg-v471-launch is-dock";
+        pBtn.title = tr.title; pBtn.textContent = "\uD83D\uDE90";
         pBtn.addEventListener("pointerdown", function(e){ e.stopPropagation(); }, false);
         pBtn.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); openRouteModal(); }, false);
         var addB = pinHead.querySelector(".cg-fs450-add");
-        if (addB) pinHead.insertBefore(pBtn, addB);
-        else pinHead.appendChild(pBtn);
+        if (addB) pinHead.insertBefore(pBtn, addB); else pinHead.appendChild(pBtn);
       }
-    } finally {
-      mutating = false;
-    }
+    } catch (_) {}
+    try { if (rObs) rObs.takeRecords(); } catch (_) {}
+    mutating = false;
   }
 
-  // Synchroner Observer auf class/childList -> 0ms Verzoegerung, kein Hintereinander-Reinladen!
+  function schedRoutes(){
+    if (mutating) return;
+    clearTimeout(rTmr);
+    rTmr = setTimeout(injectButtonsNow, 65);
+  }
+
   try {
-    new MutationObserver(function(muts){
+    rObs = new MutationObserver(function(muts){
       if (mutating) return;
       for (var i = 0; i < muts.length; i++) {
         var t = muts[i].target;
         if (!t || (t.closest && t.closest("#cgV471RouteModal, .cg-v473-pop, .cg-v473-subov"))) continue;
-        if (t.id === "cgV323ApptModal" || t.id === "cgWorkerProModal" || (t.closest && t.closest("#cgV323ApptModal, #cgWorkerProModal, #cgFlowStackMenu"))) {
-          injectButtonsNow();
+        if (t.id === "cgV323ApptModal" || t.id === "cgWorkerProModal" || t.id === "cgFlowStackMenu" ||
+            (t.closest && t.closest("#cgV323ApptModal, #cgWorkerProModal, #cgFlowStackMenu"))) {
+          schedRoutes();
           break;
         }
       }
-    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+    });
+    rObs.observe(document.body || document.documentElement, { childList: true, subtree: true });
   } catch (_) {}
 
+  document.addEventListener("click", function(e){
+    if (e.target && e.target.closest && e.target.closest("#cgV323ApptModal, #cgWorkerProModal, #cgWpMultiDock, #cgV250MiniPinOrb, button")) schedRoutes();
+  }, { passive: true, capture: true });
   document.addEventListener("keydown", function(e){ if (e.key === "Escape") closePop(); });
 
   function boot(){
-    /* v475: Demo-Seeding laeuft zentral & sync-sicher inkl. Kundennummern in cleango-v474-perms.js */
-    injectButtonsNow();
-    setTimeout(injectButtonsNow, 350);
+    schedRoutes();
+    setTimeout(schedRoutes, 400);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

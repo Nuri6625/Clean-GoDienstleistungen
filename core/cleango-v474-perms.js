@@ -1,17 +1,15 @@
-/* Clean&Go Berlin - v477 BIG Overhaul:
-   1) Echtes CG-B 000-000-001 Kundennummern-Format & 0 Duplikate (alle 5 Keys + IndexedDB + Firebase)
-   2) "Alle Termine": Tag fuer Tag standardmaessig eingeklappt + Live-Tagesumsatz (€) & Erledigt-Fortschritt
-   3) "Kundenliste": Nach Prioritaet (VIP/Stamm/Gewerbe/Kita/Standard/Blacklist) standardmaessig eingeklappt
-   4) Saubere obere Aktionsleiste in Termin & Kundendatenbank (kein Einklemmen unten, fluessiges Scrollen)
-   5) Echter Tab "Mitarbeiter-Rechte" direkt in der Supervisor-Zentrale + 100% getrenntes Loeschen
-   6) DE / TR / EN · Hell & Dunkel · Desktop/Laptop, S26 Ultra/neue iPhones & iPhone 13 Pro */
+/* Clean&Go Berlin - v478 Crash-Free Admin-Rechte, CG-B Dedupe, Eingeklappte Tage/Prioritaeten & Supervisor-Tab
+   - 0 Endlosschleife: strikte Idempotenz + obs.takeRecords() + 70ms Debounce + kein #cgHeader-Observer!
+   - 0 doppeltes Splash-Intro: kein automatisches location.reload() beim Boot + Skip-Splash-Guard!
+   - Sichere IndexedDB-Oeffnung ohne Versionskonflikt & 600ms Timeout! */
 (function(){
   "use strict";
-  if (window.__cgV477OverhaulInit) return;
-  window.__cgV477OverhaulInit   = true;
-  window.__cgV476AdminCleanInit = true;
-  window.__cgV475PermsDataInit  = true;
-  window.__cgV474PermsInit      = true;
+  if (window.__cgV478AdminStableInit) return;
+  window.__cgV478AdminStableInit = true;
+  window.__cgV477OverhaulInit    = true;
+  window.__cgV476AdminCleanInit  = true;
+  window.__cgV475PermsDataInit   = true;
+  window.__cgV474PermsInit       = true;
 
   var PERMS_KEY         = "cg_v474_sup_perms_v1";
   var DEMO_STATE_KEY    = "cg_v475_demo_state_v1";
@@ -47,7 +45,6 @@
     { id: "blacklist", ico: "\u26D4",       lbl: { de: "Blacklist",     tr: "Kara Liste",    en: "Blacklist" } }
   ];
 
-  /* 14 REALISTISCHE TEST-PERSONEN MIT ECHTER PRIORITAET (BEKOMMEN FORTLAUFENDE CG-B 000-000-XXX NUMMERN!) */
   var DEMO_ITEMS = [
     { key: "mo_1", day: "2027-01-04", slot: "09:00-11:00", status: "vip",     name: "Dr. Thomas Weber (Test)",   phone: "0176 41001122", wa: "0176 41001122", email: "weber@beispiel.de",     addr: "Kantstra\u00DFe 45, 10625 Berlin-Charlottenburg",         scope: "2 Perserteppiche \u00B7 9,50 m\u00B2",  price: "114,00 \u20AC" },
     { key: "mo_2", day: "2027-01-04", slot: "09:30-11:30", status: "stamm",   name: "Sabine Richter (Test)",     phone: "0172 32004455", wa: "0172 32004455", email: "richter@beispiel.de",   addr: "Hauptstra\u00DFe 82, 12159 Berlin-Sch\u00F6neberg",       scope: "1 Wollteppich \u00B7 6,00 m\u00B2",     price: "72,00 \u20AC" },
@@ -91,9 +88,7 @@
         deleteTools:   { n: "L\u00F6sch- & Daten-Werkzeuge",  d: "Getrenntes L\u00F6schen im Mitarbeiter-Bereich erlauben" }
       },
       dmBtn: "\uD83E\uDDF9 Daten / L\u00F6schen",
-      foldOpenAll: "\u25BC Alle auf",
-      foldCloseAll: "\u25B2 Alle zu",
-      doneWord: "erl.",
+      foldOpenAll: "\u25BC Alle auf", foldCloseAll: "\u25B2 Alle zu", doneWord: "erl.",
       dmTitle: "\uD83E\uDDF9 Kunden, Termine & Testdaten (getrennt)",
       dmHint: "Kundenliste und Terminliste werden beim L\u00F6schen strikt GETRENNT behandelt (inkl. Offline-Speicher & Cloud-Sync).",
       statCust: "Kunden", statAppt: "Termine", statDemoC: "Test-Kunden", statDemoA: "Test-Termine",
@@ -152,9 +147,7 @@
         deleteTools:   { n: "Silme & Veri Ara\u00E7lar\u0131",      d: "\u00C7al\u0131\u015Fan b\u00F6l\u00FCm\u00FCnde ayr\u0131 silme izni" }
       },
       dmBtn: "\uD83E\uDDF9 Veri / Sil",
-      foldOpenAll: "\u25BC T\u00FCm\u00FCn\u00FC A\u00E7",
-      foldCloseAll: "\u25B2 T\u00FCm\u00FCn\u00FC Kapat",
-      doneWord: "tam.",
+      foldOpenAll: "\u25BC T\u00FCm\u00FCn\u00FC A\u00E7", foldCloseAll: "\u25B2 T\u00FCm\u00FCn\u00FC Kapat", doneWord: "tam.",
       dmTitle: "\uD83E\uDDF9 M\u00FC\u015Fteri, Randevu & Test Verileri (Ayr\u0131)",
       dmHint: "Randevu silmek m\u00FC\u015Fterileri silmez; m\u00FC\u015Fteri silmek randevular\u0131 silmez.",
       statCust: "M\u00FC\u015Fteri", statAppt: "Randevu", statDemoC: "Test M\u00FC\u015Fteri", statDemoA: "Test Randevu",
@@ -172,11 +165,11 @@
       btnDelCusts: "\uD83D\uDDD1\uFE0F T\u00FCm M\u00FC\u015Fterileri Sil",
       confirmTitle: "G\u00FCvenlik Onay\u0131", confirmYes: "Evet, uygula", confirmNo: "\u0130ptal",
       cClearDemoAll: "T\u00FCm test m\u00FC\u015Fterileri & randevular\u0131 silinsin mi?",
-      cClearDemoAppts: "Sadece test randevular\u0131 silinsin mi? M\u00FC\u015Fteriler korunur.",
-      cClearDemoCusts: "Sadece test m\u00FC\u015Fterileri silinsin mi? Randevular korunur.",
+      cClearDemoAppts: "Sadece test randevular\u0131 silinsin mi?",
+      cClearDemoCusts: "Sadece test m\u00FC\u015Fterileri silinsin mi?",
       cDelDone: "Tamamlanan randevular silinsin mi?",
-      cDelAppts: "T\u00DCM randevular silinsin mi? M\u00FC\u015Fteriler korunur.",
-      cDelCusts: "T\u00DCM m\u00FC\u015Fteriler silinsin mi? Randevular korunur.",
+      cDelAppts: "T\u00DCM randevular silinsin mi? M\u00FC\u015Fteri listesi korunur.",
+      cDelCusts: "T\u00DCM m\u00FC\u015Fteriler silinsin mi? Randevu listesi korunur.",
       cDelRoutes: "Kay\u0131tl\u0131 rotalar silinsin mi?",
       msgSeeded: "\u2705 14 Test M\u00FC\u015Fterisi (CG-B) & 14 Randevu kaydedildi!",
       msgCleaned: "\u2705 \u00C7ift kay\u0131tlar temizlendi & CG-B numaralar d\u00FCzeltildi!",
@@ -184,8 +177,8 @@
       msgClearedDemoA: "\uD83D\uDCC5 Sadece test randevular\u0131 silindi.",
       msgClearedDemoC: "\uD83D\uDC65 Sadece test m\u00FC\u015Fterileri silindi.",
       msgDelDone: "\u2705 Tamamlanan randevular silindi.",
-      msgDelAppts: "\uD83D\uDDD1\uFE0F T\u00FCm randevular silindi (M\u00FC\u015Fteriler korundu).",
-      msgDelCusts: "\uD83D\uDDD1\uFE0F T\u00FCm m\u00FC\u015Fteriler silindi (Randevular korundu).",
+      msgDelAppts: "\uD83D\uDDD1\uFE0F T\u00FCm randevular silindi.",
+      msgDelCusts: "\uD83D\uDDD1\uFE0F T\u00FCm m\u00FC\u015Fteriler silindi.",
       msgDelRoutes: "\uD83D\uDE90 Rotalar silindi."
     },
     en: {
@@ -213,9 +206,7 @@
         deleteTools:   { n: "Delete & Data Tools",          d: "Allow separate customer/appointment deletion in staff UI" }
       },
       dmBtn: "\uD83E\uDDF9 Data / Delete",
-      foldOpenAll: "\u25BC Expand all",
-      foldCloseAll: "\u25B2 Collapse all",
-      doneWord: "done",
+      foldOpenAll: "\u25BC Expand all", foldCloseAll: "\u25B2 Collapse all", doneWord: "done",
       dmTitle: "\uD83E\uDDF9 Customers, Appointments & Test Data (Separate)",
       dmHint: "Deleting appointments never touches customers, and deleting customers never touches appointments.",
       statCust: "Customers", statAppt: "Appointments", statDemoC: "Test Cust.", statDemoA: "Test Appts.",
@@ -232,21 +223,21 @@
       btnClearDemoCusts: "\uD83D\uDC65 Remove Test Customers Only",
       btnDelCusts: "\uD83D\uDDD1\uFE0F Delete ALL Customers",
       confirmTitle: "Confirmation Required", confirmYes: "Yes, execute", confirmNo: "Cancel",
-      cClearDemoAll: "Remove all test customers & appointments? Real records stay untouched.",
-      cClearDemoAppts: "Remove test appointments only? Customers stay safe.",
-      cClearDemoCusts: "Remove test customers only? Appointments stay safe.",
+      cClearDemoAll: "Remove all test customers & appointments?",
+      cClearDemoAppts: "Remove test appointments only?",
+      cClearDemoCusts: "Remove test customers only?",
       cDelDone: "Delete completed appointments only?",
-      cDelAppts: "Delete ALL appointments? Customers remain 100% untouched.",
-      cDelCusts: "Delete ALL customers? Appointments remain 100% untouched.",
+      cDelAppts: "Delete ALL appointments? Customers remain untouched.",
+      cDelCusts: "Delete ALL customers? Appointments remain untouched.",
       cDelRoutes: "Delete all saved routes?",
       msgSeeded: "\u2705 14 test customers (CG-B) & 14 appointments saved!",
       msgCleaned: "\u2705 Duplicates removed & CG-B numbers repaired!",
       msgClearedDemoAll: "\uD83E\uDDF9 Test customers & appointments removed.",
-      msgClearedDemoA: "\uD83D\uDCC5 Test appointments removed (customers kept).",
-      msgClearedDemoC: "\uD83D\uDC65 Test customers removed (appointments kept).",
+      msgClearedDemoA: "\uD83D\uDCC5 Test appointments removed.",
+      msgClearedDemoC: "\uD83D\uDC65 Test customers removed.",
       msgDelDone: "\u2705 Completed appointments deleted.",
-      msgDelAppts: "\uD83D\uDDD1\uFE0F All appointments deleted (customers untouched).",
-      msgDelCusts: "\uD83D\uDDD1\uFE0F All customers deleted (appointments untouched).",
+      msgDelAppts: "\uD83D\uDDD1\uFE0F All appointments deleted.",
+      msgDelCusts: "\uD83D\uDDD1\uFE0F All customers deleted.",
       msgDelRoutes: "\uD83D\uDE90 Saved routes deleted."
     }
   };
@@ -268,8 +259,7 @@
     var box = document.getElementById("cgV468Toast");
     if (!box) {
       box = document.createElement("div");
-      box.id = "cgV468Toast";
-      box.className = "cg-v468-toast";
+      box.id = "cgV468Toast"; box.className = "cg-v468-toast";
       document.body.appendChild(box);
     }
     box.innerHTML = "<span>" + esc(msg) + "</span>";
@@ -278,29 +268,25 @@
     box.__tmr = setTimeout(function(){ box.classList.remove("is-on"); }, 3200);
   }
 
-  /* ================= 1) ECHTES CG-B FORMAT + ALLE 5 SPEICHER + INDEXEDDB ================= */
+  /* ================= 1) CG-B FORMAT, ALLE 5 KEYS & SICHERE INDEXEDDB ================= */
   function parseCgbSeq(cno){
     var m = /CG-B\s*(\d{3})-(\d{3})-(\d{3})/i.exec(String(cno || ""));
-    if (!m) return 0;
-    return parseInt(m[1] + m[2] + m[3], 10) || 0;
+    return m ? (parseInt(m[1] + m[2] + m[3], 10) || 0) : 0;
   }
   function formatCgbNo(n){
     var s = String(Math.max(1, parseInt(n, 10) || 1)).padStart(9, "0");
     return "CG-B " + s.slice(0, 3) + "-" + s.slice(3, 6) + "-" + s.slice(6, 9);
   }
   function normName(s){ return String(s || "").toLowerCase().replace(/\s+/g, " ").trim(); }
-  function normDigits(s){ return String(s || "").replace(/\D+/g, ""); }
   function parseEuroVal(s){
     var x = String(s || "").replace(/[^\d,.-]/g, "").replace(/\.(?=\d{3})/g, "").replace(",", ".");
     var n = parseFloat(x);
     return isNaN(n) ? 0 : n;
   }
   function fmtEuroVal(n){ return n.toFixed(2).replace(".", ",") + " \u20AC"; }
-
   function isDemoRec(x){
     if (!x || typeof x !== "object") return false;
-    var id = String(x.id || "");
-    var nm = String(x.customer || x.name || "");
+    var id = String(x.id || ""), nm = String(x.customer || x.name || "");
     return !!(x.cgDemo477 || x.cgDemo476 || x.cgDemo475 || x.cgDemo472 ||
               id.indexOf("demo_v477_") === 0 || id.indexOf("demo_v475_") === 0 || id.indexOf("demo_v472_") === 0 ||
               /\(Test\)\s*$/i.test(nm));
@@ -322,42 +308,31 @@
     return list;
   }
 
-  /* IndexedDB (CleanGo_StaffDb_v338) synchron mitbereinigen, damit geloeschte/doppelte Daten nie zurueckkommen! */
+  /* Sichere IndexedDB-Schreibfunktion (ohne Versions-Hardcoding + 600ms Timeout!) */
   function writeIndexedDbKv(custList, apptList){
     return new Promise(function(resolve){
+      var done = false;
+      function fin(){ if (done) return; done = true; resolve(); }
+      setTimeout(fin, 600);
       try {
-        if (!window.indexedDB) { resolve(); return; }
-        var req = indexedDB.open(IDB_NAME, 1);
-        req.onupgradeneeded = function(){
-          try { if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE); } catch (_) {}
-        };
-        req.onerror = function(){ resolve(); };
+        if (!window.indexedDB) { fin(); return; }
+        var req = indexedDB.open(IDB_NAME);
+        req.onerror = fin;
+        req.onblocked = fin;
         req.onsuccess = function(){
           try {
             var db = req.result;
-            if (!db.objectStoreNames.contains(IDB_STORE)) { db.close(); resolve(); return; }
+            if (!db.objectStoreNames.contains(IDB_STORE)) { db.close(); fin(); return; }
             var tx = db.transaction(IDB_STORE, "readwrite");
             var st = tx.objectStore(IDB_STORE);
             if (custList !== null) st.put(custList, "customers");
             if (apptList !== null) st.put(apptList, "appointments");
-            tx.oncomplete = function(){ try { db.close(); } catch (_) {} resolve(); };
-            tx.onerror    = function(){ try { db.close(); } catch (_) {} resolve(); };
-          } catch (_) { resolve(); }
+            tx.oncomplete = function(){ try { db.close(); } catch (_) {} fin(); };
+            tx.onerror    = function(){ try { db.close(); } catch (_) {} fin(); };
+          } catch (_) { fin(); }
         };
-      } catch (_) { resolve(); }
+      } catch (_) { fin(); }
     });
-  }
-
-  function writeAllCustomers(list){
-    var json = JSON.stringify(list);
-    ALL_CUST_KEYS.forEach(function(k){ try { localStorage.setItem(k, json); } catch (_) {} });
-    syncPhoneWaMaps(list);
-    return writeIndexedDbKv(list, null);
-  }
-  function writeAllAppointments(list){
-    var json = JSON.stringify(list);
-    ALL_APPT_KEYS.forEach(function(k){ try { localStorage.setItem(k, json); } catch (_) {} });
-    return writeIndexedDbKv(null, list);
   }
 
   function syncPhoneWaMaps(custList){
@@ -377,10 +352,22 @@
     });
   }
 
-  /* Dedupliziert Kunden (nach Name/ID) + vergibt saubere CG-B 000-000-XXX Nummern! */
+  function writeAllCustomers(list){
+    var json = JSON.stringify(list);
+    ALL_CUST_KEYS.forEach(function(k){ try { localStorage.setItem(k, json); } catch (_) {} });
+    syncPhoneWaMaps(list);
+    invalidateCache();
+    return writeIndexedDbKv(list, null);
+  }
+  function writeAllAppointments(list){
+    var json = JSON.stringify(list);
+    ALL_APPT_KEYS.forEach(function(k){ try { localStorage.setItem(k, json); } catch (_) {} });
+    invalidateCache();
+    return writeIndexedDbKv(null, list);
+  }
+
   function normalizeAndDedupeCustomers(rawList){
     var byKey = {}, out = [];
-    // Zuerst echte Kunden, dann Testkunden -> echte Kunden behalten immer die niedrigsten Nummern (z.B. 001, 002)!
     var sorted = rawList.slice().sort(function(a, b){
       var da = isDemoRec(a) ? 1 : 0, db = isDemoRec(b) ? 1 : 0;
       if (da !== db) return da - db;
@@ -390,14 +377,11 @@
       if (sb) return 1;
       return Number(a.createdAt || 0) - Number(b.createdAt || 0);
     });
-
     for (var i = 0; i < sorted.length; i++) {
-      var c = sorted[i];
-      var nm = String(c.name || c.customer || c.fullName || "").trim();
+      var c = sorted[i], nm = String(c.name || c.customer || c.fullName || "").trim();
       if (!nm || nm === "\u2014") continue;
       var k = normName(nm);
       if (byKey[k]) {
-        // Neueste/vollstaendigste Felder zusammenfuehren
         var ex = byKey[k];
         if (!ex.phone && c.phone) ex.phone = c.phone;
         if (!ex.whatsapp && c.whatsapp) ex.whatsapp = c.whatsapp;
@@ -406,48 +390,32 @@
         continue;
       }
       var copy = Object.assign({}, c);
-      copy.name = nm;
-      copy.customer = nm;
-      if (!copy.status || !/^(normal|stamm|vip|gewerbe|kita|blacklist)$/i.test(copy.status)) copy.status = "normal";
-      else copy.status = String(copy.status).toLowerCase();
-      byKey[k] = copy;
-      out.push(copy);
+      copy.name = nm; copy.customer = nm;
+      copy.status = (copy.status && /^(normal|stamm|vip|gewerbe|kita|blacklist)$/i.test(copy.status)) ? String(copy.status).toLowerCase() : "normal";
+      byKey[k] = copy; out.push(copy);
     }
-
-    // Alle Nummern pruefen: echte CG-B Nummern behalten, fehlende oder KD-10xx sauber als CG-B fortfuehren!
-    var usedSeq = {};
-    var maxSeq = 0;
+    var usedSeq = {}, maxSeq = 0;
     out.forEach(function(c){
       var s = parseCgbSeq(c.customerNo);
-      if (s > 0 && !usedSeq[s]) {
-        usedSeq[s] = true;
-        c.customerNo = formatCgbNo(s);
-        if (s > maxSeq) maxSeq = s;
-      } else {
-        c.customerNo = "";
-      }
+      if (s > 0 && !usedSeq[s]) { usedSeq[s] = true; c.customerNo = formatCgbNo(s); if (s > maxSeq) maxSeq = s; }
+      else c.customerNo = "";
     });
     var nextSeq = 1;
     out.forEach(function(c){
       if (c.customerNo) return;
       while (usedSeq[nextSeq]) nextSeq++;
       usedSeq[nextSeq] = true;
-      c.customerNo = formatCgbNo(nextSeq);
-      c.custNo = c.customerNo;
+      c.customerNo = formatCgbNo(nextSeq); c.custNo = c.customerNo;
       if (nextSeq > maxSeq) maxSeq = nextSeq;
       nextSeq++;
     });
-
-    // cg_v452_cust_seq_v1 exakt auf den realen Hoechstwert setzen (repariert das alte 1014!)
     try { localStorage.setItem(SEQ_KEY, String(maxSeq)); } catch (_) {}
     return out;
   }
 
-  /* Dedupliziert Termine: Pro Datum + Kunde maximal 1 Termin (loescht alle doppelten v472/v475 Eintraege!) */
   function normalizeAndDedupeAppointments(rawList, custList){
     var custByName = {};
     (custList || []).forEach(function(c){ custByName[normName(c.name || c.customer)] = c; });
-
     var byDayCust = {}, out = [];
     for (var i = 0; i < rawList.length; i++) {
       var a = rawList[i];
@@ -458,7 +426,6 @@
       var dedupKey = dk + "|" + normName(nm);
       var prev = byDayCust[dedupKey];
       if (prev) {
-        // Bevorzuge neueren/v477 Eintrag
         if (Number(a.updatedAt || a.createdAt || 0) > Number(prev.updatedAt || prev.createdAt || 0)) {
           var idxPrev = out.indexOf(prev);
           if (idxPrev >= 0) out[idxPrev] = a;
@@ -467,17 +434,11 @@
         continue;
       }
       var copy = Object.assign({}, a);
-      copy.customer = nm;
-      copy.dateIso = dk;
+      copy.customer = nm; copy.dateIso = dk;
       var matchedC = custByName[normName(nm)];
-      if (matchedC) {
-        copy.customerNo = matchedC.customerNo;
-        copy.customerId = matchedC.id;
-      } else if (copy.customerNo && !parseCgbSeq(copy.customerNo)) {
-        copy.customerNo = "";
-      }
-      byDayCust[dedupKey] = copy;
-      out.push(copy);
+      if (matchedC) { copy.customerNo = matchedC.customerNo; copy.customerId = matchedC.id; }
+      else if (copy.customerNo && !parseCgbSeq(copy.customerNo)) copy.customerNo = "";
+      byDayCust[dedupKey] = copy; out.push(copy);
     }
     return out;
   }
@@ -488,10 +449,11 @@
       return (typeof window.cgV470PushNow === "function") ? window.cgV470PushNow() : Promise.resolve();
     });
     if (!shouldReload) return p2;
+    try { sessionStorage.setItem("cg_v478_skip_splash", String(Date.now())); } catch (_) {}
     var done = false;
     function go(){ if (done) return; done = true; location.reload(); }
-    try { p2.then(function(){ setTimeout(go, 180); }).catch(function(){ setTimeout(go, 180); }); } catch (_) { setTimeout(go, 250); }
-    setTimeout(go, 1500);
+    try { p2.then(function(){ setTimeout(go, 150); }).catch(function(){ setTimeout(go, 150); }); } catch (_) { setTimeout(go, 200); }
+    setTimeout(go, 1200);
     return p2;
   }
 
@@ -499,38 +461,22 @@
     var custClearedTs = parseInt(localStorage.getItem(CUST_CLEAR_TS_KEY) || "0", 10) || 0;
     var custs = normalizeAndDedupeCustomers(readAllMerged(ALL_CUST_KEYS));
     var appts = normalizeAndDedupeAppointments(readAllMerged(ALL_APPT_KEYS), custs);
-
-    // Falls Kunden NICHT manuell geleert wurden, fehlende Termin-Personen mit CG-B Nummer in Kundenliste uebernehmen!
     if (!custClearedTs && appts.length) {
-      var hasName = {};
-      custs.forEach(function(c){ hasName[normName(c.name)] = true; });
+      var hasName = {}; custs.forEach(function(c){ hasName[normName(c.name)] = true; });
       var added = false;
       appts.forEach(function(ap, idx){
         var k = normName(ap.customer);
         if (!k || hasName[k]) return;
         hasName[k] = true;
         custs.push({
-          id: ap.customerId || ("cg_c_" + Date.now() + "_" + idx),
-          customerNo: "",
-          name: ap.customer,
-          customer: ap.customer,
-          phone: ap.phone || "",
-          whatsapp: ap.whatsapp || ap.phone || "",
-          address: ap.address || "",
-          note: ap.note || "",
-          status: "normal",
-          createdAt: Date.now(),
-          updatedAt: Date.now(),
-          cgDemo477: isDemoRec(ap)
+          id: ap.customerId || ("cg_c_" + Date.now() + "_" + idx), customerNo: "", name: ap.customer, customer: ap.customer,
+          phone: ap.phone || "", whatsapp: ap.whatsapp || ap.phone || "", address: ap.address || "", note: ap.note || "",
+          status: "normal", createdAt: Date.now(), updatedAt: Date.now(), cgDemo477: isDemoRec(ap)
         });
         added = true;
       });
-      if (added) {
-        custs = normalizeAndDedupeCustomers(custs);
-        appts = normalizeAndDedupeAppointments(appts, custs);
-      }
+      if (added) { custs = normalizeAndDedupeCustomers(custs); appts = normalizeAndDedupeAppointments(appts, custs); }
     }
-
     var pIdb = Promise.all([writeAllCustomers(custs), writeAllAppointments(appts)]);
     try { localStorage.setItem(CLEAN_DONE_KEY, "1"); } catch (_) {}
     if (showMsg) toast(T().msgCleaned);
@@ -539,93 +485,50 @@
 
   function seedFullDemoData(showFeedback, reloadAfter){
     var now = Date.now();
-    // Echte (nicht-Demo) Eintraege bewahren, alte Demo-Duplikate komplett rauswerfen
     var realCusts = normalizeAndDedupeCustomers(readAllMerged(ALL_CUST_KEYS).filter(function(x){ return !isDemoRec(x); }));
     var realAppts = readAllMerged(ALL_APPT_KEYS).filter(function(x){ return !isDemoRec(x); });
 
-    // Auch fehlende echte Termin-Personen (z.B. Sema Yagci, Buegelperle) zuerst als echte Kunden sichern
-    var realNames = {};
-    realCusts.forEach(function(c){ realNames[normName(c.name)] = true; });
+    var realNames = {}; realCusts.forEach(function(c){ realNames[normName(c.name)] = true; });
     realAppts.forEach(function(ap, i){
       var k = normName(ap.customer || ap.name);
       if (!k || realNames[k]) return;
       realNames[k] = true;
       realCusts.push({
-        id: ap.customerId || ("cg_real_c_" + i),
-        customerNo: "",
-        name: ap.customer || ap.name,
-        customer: ap.customer || ap.name,
-        phone: ap.phone || "",
-        whatsapp: ap.whatsapp || ap.phone || "",
-        address: ap.address || "",
-        status: "normal",
-        createdAt: now - 86400000,
-        updatedAt: now
+        id: ap.customerId || ("cg_real_c_" + i), customerNo: "", name: ap.customer || ap.name, customer: ap.customer || ap.name,
+        phone: ap.phone || "", whatsapp: ap.whatsapp || ap.phone || "", address: ap.address || "", status: "normal",
+        createdAt: now - 86400000, updatedAt: now
       });
     });
 
-    // 14 Testkunden mit sauberen Prioritaeten anhaengen (bekommen fortlaufende CG-B 000-000-XXX Nummern!)
     DEMO_ITEMS.forEach(function(it, idx){
       realCusts.push({
-        id: "demo_v477_c_" + it.key,
-        customerNo: "",
-        name: it.name,
-        customer: it.name,
-        phone: it.phone,
-        whatsapp: it.wa || it.phone,
-        email: it.email,
-        address: it.addr,
-        note: "Testkunde (Demo)",
-        status: it.status || "normal",
-        createdAt: now - (20 - idx) * 60000,
-        updatedAt: now,
-        cgDemo477: true
+        id: "demo_v477_c_" + it.key, customerNo: "", name: it.name, customer: it.name,
+        phone: it.phone, whatsapp: it.wa || it.phone, email: it.email, address: it.addr,
+        note: "Testkunde (Demo)", status: it.status || "normal",
+        createdAt: now - (20 - idx) * 60000, updatedAt: now, cgDemo477: true
       });
     });
     var finalCusts = normalizeAndDedupeCustomers(realCusts);
-
-    var custById = {};
-    finalCusts.forEach(function(c){ custById[c.id] = c; });
+    var custById = {}; finalCusts.forEach(function(c){ custById[c.id] = c; });
 
     DEMO_ITEMS.forEach(function(it, idx){
       var cObj = custById["demo_v477_c_" + it.key];
       realAppts.push({
-        id: "demo_v477_a_" + it.key,
-        customerId: cObj ? cObj.id : ("demo_v477_c_" + it.key),
-        customerNo: cObj ? cObj.customerNo : "",
-        dateIso: it.day,
-        date: it.day,
-        slot: it.slot,
-        time: it.slot,
-        includeTime: true,
-        customer: it.name,
-        name: it.name,
-        phone: it.phone,
-        whatsapp: it.wa,
-        address: it.addr,
-        apptType: "pickup",
-        scopeText: it.scope,
-        note: cObj ? cObj.customerNo : "",
-        priceStr: it.price,
-        done: false,
-        createdAt: now - (20 - idx) * 60000,
-        updatedAt: now,
-        cgDemo477: true
+        id: "demo_v477_a_" + it.key, customerId: cObj ? cObj.id : ("demo_v477_c_" + it.key),
+        customerNo: cObj ? cObj.customerNo : "", dateIso: it.day, date: it.day, slot: it.slot, time: it.slot,
+        includeTime: true, customer: it.name, name: it.name, phone: it.phone, whatsapp: it.wa, address: it.addr,
+        apptType: "pickup", scopeText: it.scope, note: cObj ? cObj.customerNo : "", priceStr: it.price,
+        done: false, createdAt: now - (20 - idx) * 60000, updatedAt: now, cgDemo477: true
       });
     });
     var finalAppts = normalizeAndDedupeAppointments(realAppts, finalCusts);
-
     var pIdb = Promise.all([writeAllCustomers(finalCusts), writeAllAppointments(finalAppts)]);
-    try {
-      localStorage.setItem(DEMO_STATE_KEY, "seeded");
-      localStorage.setItem(CLEAN_DONE_KEY, "1");
-      localStorage.removeItem(CUST_CLEAR_TS_KEY);
-    } catch (_) {}
+    try { localStorage.setItem(DEMO_STATE_KEY, "seeded"); localStorage.setItem(CLEAN_DONE_KEY, "1"); localStorage.removeItem(CUST_CLEAR_TS_KEY); } catch (_) {}
     if (showFeedback) toast(T().msgSeeded);
     return pushAndReload(!!reloadAfter, pIdb);
   }
 
-  /* 100 % GETRENNTES LOESCHEN (INKL. ALLER 5 KEYS + INDEXEDDB + CLOUD-SYNC!) */
+  /* 100 % GETRENNTES LOESCHEN */
   function clearDemoBoth(showMsg, reloadAfter){
     var c = normalizeAndDedupeCustomers(readAllMerged(ALL_CUST_KEYS).filter(function(x){ return !isDemoRec(x); }));
     var a = normalizeAndDedupeAppointments(readAllMerged(ALL_APPT_KEYS).filter(function(x){ return !isDemoRec(x); }), c);
@@ -664,20 +567,25 @@
   }
   function deleteAllSavedRoutesOnly(){
     try {
-      var raw = localStorage.getItem(ROUTE_KEY);
-      var obj = raw ? JSON.parse(raw) : {};
+      var raw = localStorage.getItem(ROUTE_KEY), obj = raw ? JSON.parse(raw) : {};
       if (obj && typeof obj === "object") { obj.routes = []; localStorage.setItem(ROUTE_KEY, JSON.stringify(obj)); }
     } catch (_) {}
     toast(T().msgDelRoutes);
     pushAndReload(false, Promise.resolve());
   }
 
+  /* Gecachte Statistik (verhindert wiederholtes JSON-Parsing im UI-Thread!) */
+  var cachedStats = null, cachedStatsAt = 0;
+  function invalidateCache(){ cachedStats = null; cachedStatsAt = 0; }
   function getDataStats(){
+    var now = Date.now();
+    if (cachedStats && (now - cachedStatsAt) < 2500) return cachedStats;
     var c = normalizeAndDedupeCustomers(readAllMerged(ALL_CUST_KEYS));
     var a = normalizeAndDedupeAppointments(readAllMerged(ALL_APPT_KEYS), c);
-    var demoC = c.filter(isDemoRec).length;
-    var demoA = a.filter(isDemoRec).length;
-    return { custCount: c.length, apptCount: a.length, demoCustCount: demoC, demoApptCount: demoA, hasDemo: (demoC > 0 || demoA > 0), custs: c, appts: a };
+    var demoC = c.filter(isDemoRec).length, demoA = a.filter(isDemoRec).length;
+    cachedStats = { custCount: c.length, apptCount: a.length, demoCustCount: demoC, demoApptCount: demoA, hasDemo: (demoC > 0 || demoA > 0), custs: c, appts: a };
+    cachedStatsAt = now;
+    return cachedStats;
   }
 
   window.CG_DATA_TOOLS = {
@@ -690,11 +598,7 @@
   };
 
   /* ================= 2) RECHTE-SYSTEM ================= */
-  function defaultPerms(){
-    var o = {};
-    for (var i = 0; i < CATALOG.length; i++) o[CATALOG[i].id] = !!CATALOG[i].def;
-    return o;
-  }
+  function defaultPerms(){ var o = {}; for (var i = 0; i < CATALOG.length; i++) o[CATALOG[i].id] = !!CATALOG[i].def; return o; }
   function getPerms(){
     var base = defaultPerms();
     try {
@@ -720,7 +624,7 @@
     }
     clean.updatedAt = Date.now();
     try { localStorage.setItem(PERMS_KEY, JSON.stringify(clean)); } catch (_) {}
-    applyPermsToDom();
+    schedApply();
     if (showToast) toast(T().savedToast);
   }
 
@@ -740,28 +644,30 @@
     return !!(hdr && /Mitarbeiter[\s\S]{0,20}Logout/i.test(String(hdr.textContent || "")));
   }
 
-  /* ================= 3) TERMIN & KUNDENDATENBANK: OBERE LEISTE + EINGEKLAPPTE TAGE & PRIORITAETEN ================= */
-  var openDayKeys = {};
-  var openPrioKeys = {};
-  var allDaysExpanded = false;
-  var allPriosExpanded = false;
+  /* Idempotente Hilfsfunktionen (schreiben NUR wenn sich wirklich etwas aendert!) */
+  function setCls(el, cls, want){
+    if (!el) return;
+    if (el.classList.contains(cls) !== !!want) el.classList.toggle(cls, !!want);
+  }
+  function setTxt(el, val){
+    if (!el) return;
+    if (el.textContent !== val) el.textContent = val;
+  }
+
+  /* ================= 3) TERMIN & KUNDENDATENBANK (100% CRASH-FREI & IDEMPOTENT!) ================= */
+  var openDayKeys = {}, openPrioKeys = {};
+  var allDaysExpanded = false, allPriosExpanded = false;
 
   function ensureApptModalTopbar(modal){
     if (!modal || !modal.classList.contains("is-open")) return;
-    // Alte fehlplatzierte Buttons vom Boden entfernen
-    modal.querySelectorAll(":scope > .cg-v475-dmbtn, :scope > #cgV471ApptRouteBtn, .cg-v323-card > .cg-v475-dmbtn, .cg-v323-card > #cgV471ApptRouteBtn").forEach(function(n){ n.remove(); });
-
     var bar = modal.querySelector(".cg-v477-topbar");
     var tr = T();
     if (!bar) {
-      var tabsEl = modal.querySelector(".cg-v323-tabs, [role='tablist']") ||
-                   (function(){
-                     var bs = modal.querySelectorAll("button");
-                     for (var i = 0; i < bs.length; i++) {
-                       if (/Alle\s+Termine|T\u00FCm\s+Randevular|All\s+Appoint/i.test(bs[i].textContent || "")) return bs[i].parentElement;
-                     }
-                     return null;
-                   })();
+      var tabsEl = modal.querySelector(".cg-v323-tabs, [role='tablist']") || (function(){
+        var bs = modal.querySelectorAll("button");
+        for (var i = 0; i < bs.length; i++) if (/Alle\s+Termine|T\u00FCm\s+Randevular|All\s+Appoint/i.test(bs[i].textContent || "")) return bs[i].parentElement;
+        return null;
+      })();
       if (tabsEl && tabsEl.parentElement) {
         bar = document.createElement("div");
         bar.className = "cg-v477-topbar";
@@ -770,27 +676,19 @@
     }
     if (!bar) return;
 
-    // 1) Daten / Loeschen Button
     var dmB = bar.querySelector(".cg-v475-dmbtn");
     if (!dmB) {
       dmB = document.createElement("button");
-      dmB.type = "button";
-      dmB.className = "cg-v475-dmbtn";
-      dmB.addEventListener("click", function(e){
-        e.preventDefault(); e.stopPropagation();
-        openUnifiedAdminModal("data", isSupervisorActive());
-      });
+      dmB.type = "button"; dmB.className = "cg-v475-dmbtn";
+      dmB.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); openUnifiedAdminModal("data", isSupervisorActive()); });
       bar.appendChild(dmB);
     }
-    if (dmB.textContent !== tr.dmBtn) dmB.textContent = tr.dmBtn;
+    setTxt(dmB, tr.dmBtn);
 
-    // 2) Alle auf / Alle zu Button (fuer eingeklappte Tage & Prioritaeten)
     var foldB = bar.querySelector("#cgV477FoldAllBtn");
     if (!foldB) {
       foldB = document.createElement("button");
-      foldB.type = "button";
-      foldB.id = "cgV477FoldAllBtn";
-      foldB.className = "cg-v477-foldbtn";
+      foldB.type = "button"; foldB.id = "cgV477FoldAllBtn"; foldB.className = "cg-v477-foldbtn";
       foldB.addEventListener("click", function(e){
         e.preventDefault(); e.stopPropagation();
         var inCust = !!modal.querySelector("#cgV327CustSearch");
@@ -800,9 +698,7 @@
           applyCustomerPriorityAccordions(modal);
         } else {
           allDaysExpanded = !allDaysExpanded;
-          modal.querySelectorAll(".cg-v477-dayhd").forEach(function(h){
-            openDayKeys[h.getAttribute("data-cg-dayk")] = allDaysExpanded;
-          });
+          modal.querySelectorAll(".cg-v477-dayhd").forEach(function(h){ openDayKeys[h.getAttribute("data-cg-dayk")] = allDaysExpanded; });
           applyDayAccordions(modal);
         }
         updateFoldBtnLabel(modal, foldB);
@@ -814,69 +710,62 @@
 
   function updateFoldBtnLabel(modal, btn){
     if (!btn) return;
-    var tr = T();
-    var inCust = !!modal.querySelector("#cgV327CustSearch");
-    var isExp = inCust ? allPriosExpanded : allDaysExpanded;
-    var lbl = isExp ? tr.foldCloseAll : tr.foldOpenAll;
-    if (btn.textContent !== lbl) btn.textContent = lbl;
+    var tr = T(), inCust = !!modal.querySelector("#cgV327CustSearch");
+    setTxt(btn, (inCust ? allPriosExpanded : allDaysExpanded) ? tr.foldCloseAll : tr.foldOpenAll);
   }
 
-  /* A) ALLE TERMINE: Tag fuer Tag standardmaessig eingeklappt + Live-Tagesumsatz (€) & Erledigt-Stand */
+  /* A) ALLE TERMINE: Tag fuer Tag eingeklappt (100% idempotent — KEINE unnoetigen DOM-Schreibvorgaenge!) */
   function applyDayAccordions(modal){
     if (!modal || !modal.classList.contains("is-open")) return;
-    var rxDay = /(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag|Pazartesi|Sal\u0131|\u00C7ar\u015Famba|Per\u015Fembe|Cuma|Cumartesi|Pazar|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s*\d{2}\.\d{2}\.\d{4}/i;
+    if (modal.querySelector("#cgV327CustSearch")) return; // Nicht im Kunden-Tab laufen!
 
+    var rxDay = /(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag|Pazartesi|Sal\u0131|\u00C7ar\u015Famba|Per\u015Fembe|Cuma|Cumartesi|Pazar|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s*\d{2}\.\d{2}\.\d{4}/i;
     var searchInp = modal.querySelector('input[type="search"]:not(#cgV327CustSearch)');
     var isSearching = !!(searchInp && String(searchInp.value || "").trim().length > 0);
-    var allAppts = normalizeAndDedupeAppointments(readAllMerged(ALL_APPT_KEYS), []);
 
-    // Berechne Tages-Umsatz & Erledigt-Stand pro Datum (DD.MM.YYYY -> stats)
-    var dayMeta = {};
-    allAppts.forEach(function(a){
-      var p = String(a.dateIso || "").split("-");
-      if (p.length !== 3) return;
-      var de = p[2] + "." + p[1] + "." + p[0];
-      if (!dayMeta[de]) dayMeta[de] = { euro: 0, done: 0, total: 0 };
-      dayMeta[de].total++;
-      if (a.done) dayMeta[de].done++;
-      dayMeta[de].euro += parseEuroVal(a.priceStr);
-    });
-
-    // Finde alle Tages-Header in der Terminliste
-    var cands = modal.querySelectorAll("div, header, h4");
-    var headers = [];
-    for (var i = 0; i < cands.length; i++) {
-      var el = cands[i];
-      if (!el || el.closest(".cg-v477-topbar, #cgV476AdminModal")) continue;
-      if (el.children.length > 6) continue;
-      var txt = String(el.textContent || "").replace(/\s+/g, " ").trim();
-      if (txt.length > 110 || !rxDay.test(txt)) continue;
-      // Nur den direktesten Header nehmen (nicht das aeusserste Scroll-Container-Elternteil)
-      if (el.querySelector("input, textarea, select, table")) continue;
-      headers.push(el);
+    var dayMeta = null;
+    function getDayMetaMap(){
+      if (dayMeta) return dayMeta;
+      dayMeta = {};
+      var allAppts = getDataStats().appts;
+      for (var a = 0; a < allAppts.length; a++) {
+        var it = allAppts[a], p = String(it.dateIso || "").split("-");
+        if (p.length !== 3) continue;
+        var de = p[2] + "." + p[1] + "." + p[0];
+        if (!dayMeta[de]) dayMeta[de] = { euro: 0, done: 0, total: 0 };
+        dayMeta[de].total++;
+        if (it.done) dayMeta[de].done++;
+        dayMeta[de].euro += parseEuroVal(it.priceStr);
+      }
+      return dayMeta;
     }
 
-    for (var h = 0; h < headers.length; h++) {
-      var hd = headers[h];
-      var mDate = String(hd.textContent || "").match(/\d{2}\.\d{2}\.\d{4}/);
-      var dayKey = mDate ? mDate[0] : ("d_" + h);
-      hd.classList.add("cg-v477-dayhd");
-      hd.setAttribute("data-cg-dayk", dayKey);
+    var cands = modal.querySelectorAll("div, header, h4");
+    for (var i = 0; i < cands.length; i++) {
+      var hd = cands[i];
+      if (!hd || hd.closest(".cg-v477-topbar, #cgV476AdminModal, .cg-v477-pwrap")) continue;
+      if (hd.children.length > 6 || hd.querySelector("input, textarea, select, table")) continue;
+      var txt = String(hd.textContent || "").replace(/\s+/g, " ").trim();
+      if (txt.length > 120 || !rxDay.test(txt)) continue;
 
-      // Live-Tagesumsatz & Chevron genau 1x anhaengen
+      var mDate = txt.match(/\d{2}\.\d{2}\.\d{4}/);
+      var dayKey = mDate ? mDate[0] : ("d_" + i);
+      setCls(hd, "cg-v477-dayhd", true);
+      if (hd.getAttribute("data-cg-dayk") !== dayKey) hd.setAttribute("data-cg-dayk", dayKey);
+
       if (!hd.querySelector(".cg-v477-daymeta")) {
-        var dm = dayMeta[dayKey];
+        var dm = getDayMetaMap()[dayKey];
         var metaSpan = document.createElement("span");
         metaSpan.className = "cg-v477-daymeta";
         var extra = [];
         if (dm && dm.euro > 0) extra.push(fmtEuroVal(dm.euro));
         if (dm && dm.total > 0) extra.push(dm.done + "/" + dm.total + " " + T().doneWord);
-        metaSpan.innerHTML = (extra.length ? ('<em>' + esc(extra.join(" \u00B7 ")) + '</em>') : '') + '<i class="cg-v477-chev">\u25B6</i>';
+        metaSpan.innerHTML = (extra.length ? ("<em>" + esc(extra.join(" \u00B7 ")) + "</em>") : "") + '<i class="cg-v477-chev">\u25B6</i>';
         hd.appendChild(metaSpan);
       }
 
-      if (!hd.__cgV477Bound) {
-        hd.__cgV477Bound = true;
+      if (!hd.__cgV478Bound) {
+        hd.__cgV478Bound = true;
         hd.addEventListener("click", function(e){
           if (e.target && e.target.closest && e.target.closest("button, a, input")) return;
           var dk = this.getAttribute("data-cg-dayk");
@@ -886,25 +775,22 @@
       }
 
       var isOpen = isSearching || !!openDayKeys[dayKey];
-      hd.classList.toggle("is-open", isOpen);
-      var chev = hd.querySelector(".cg-v477-chev");
-      if (chev) chev.textContent = isOpen ? "\u25BC" : "\u25B6";
+      setCls(hd, "is-open", isOpen);
+      setTxt(hd.querySelector(".cg-v477-chev"), isOpen ? "\u25BC" : "\u25B6");
 
-      // Alle Geschwister bis zum naechsten Tages-Header ein- oder ausblenden
       var sib = hd.nextElementSibling;
       while (sib && !sib.classList.contains("cg-v477-dayhd") && !rxDay.test(String(sib.textContent || "").slice(0, 80))) {
-        sib.classList.toggle("cg-v477-hidden", !isOpen);
+        setCls(sib, "cg-v477-hidden", !isOpen);
         sib = sib.nextElementSibling;
       }
-      // Falls die Tages-Items in einem eigenen Wrapper direkt unter hd liegen (Parent-Wrapper-Struktur):
       if (!hd.nextElementSibling && hd.parentElement && hd.parentElement.children.length === 2) {
-        var siblingWrap = hd.parentElement.children[1];
-        if (siblingWrap && siblingWrap !== hd) siblingWrap.classList.toggle("cg-v477-hidden", !isOpen);
+        var sw = hd.parentElement.children[1];
+        if (sw && sw !== hd) setCls(sw, "cg-v477-hidden", !isOpen);
       }
     }
   }
 
-  /* B) KUNDENLISTE: Nach Prioritaet eingeklappt (VIP -> Stamm -> Gewerbe -> Kita -> Standard -> Blacklist) */
+  /* B) KUNDENLISTE: Nach Prioritaet eingeklappt (100% idempotent!) */
   function detectCardPriority(cardEl, custByName){
     var cls = String(cardEl.className || "") + " " + String(cardEl.innerHTML || "").slice(0, 600);
     if (/st-vip|\bVIP\b/i.test(cls)) return "vip";
@@ -912,83 +798,62 @@
     if (/st-gewerbe|Gewerbe|Kurumsal/i.test(cls)) return "gewerbe";
     if (/st-kita|\bKita\b|Kre\u015F/i.test(cls)) return "kita";
     if (/st-blacklist|Blacklist|Kara\s+Liste/i.test(cls)) return "blacklist";
-    // Fallback ueber gespeicherten Kunden-Status
     var txt = normName(cardEl.textContent || "");
-    for (var nm in custByName) {
-      if (nm.length >= 4 && txt.indexOf(nm) !== -1) return custByName[nm].status || "normal";
-    }
+    for (var nm in custByName) if (nm.length >= 4 && txt.indexOf(nm) !== -1) return custByName[nm].status || "normal";
     return "normal";
   }
 
   function applyCustomerPriorityAccordions(modal){
     if (!modal || !modal.classList.contains("is-open")) return;
     var searchEl = modal.querySelector("#cgV327CustSearch");
-    if (!searchEl) return; // Nicht im Kundenliste-Tab!
+    if (!searchEl) return;
 
     var filterSel = modal.querySelector("#cgV327CustStatusFilter");
     var isSearching = !!(String(searchEl.value || "").trim().length > 0) || !!(filterSel && filterSel.value && filterSel.value !== "all");
 
-    // Finde die Kundenkarten-Liste (Container mit den einzelnen Kunden-Karten)
-    var cards = [];
+    var existingWrap = modal.querySelector(".cg-v477-pwrap");
+    if (existingWrap) {
+      existingWrap.querySelectorAll(".cg-v477-pgrp").forEach(function(grp){
+        var pid = grp.getAttribute("data-prio");
+        var isOpen = isSearching || !!openPrioKeys[pid];
+        setCls(grp, "is-open", isOpen);
+        setTxt(grp.querySelector(".cg-v477-chev"), isOpen ? "\u25BC" : "\u25B6");
+      });
+      return;
+    }
+
+    var cards = [], listHost = null;
     var allEls = modal.querySelectorAll("div, article, li");
-    var listHost = null;
     for (var i = 0; i < allEls.length; i++) {
       var el = allEls[i];
       if (!el || el.closest(".cg-v477-topbar, .cg-v336-nc-card, .cg-v477-pwrap")) continue;
       if (el.querySelector("#cgV327CustSearch, #cgV327CustStatusFilter")) continue;
       var txt = String(el.textContent || "");
       if (/CG-B\s*\d{3}-\d{3}-\d{3}/i.test(txt) && txt.length < 700 && el.parentElement) {
-        // Nur direkte Karten-Elemente (keine inneren Spans)
         var card = el;
         while (card.parentElement && card.parentElement !== modal && !card.parentElement.querySelector("#cgV327CustSearch") &&
                card.parentElement.querySelectorAll("button").length <= card.querySelectorAll("button").length + 2) {
           card = card.parentElement;
         }
-        if (cards.indexOf(card) === -1) {
-          cards.push(card);
-          if (!listHost) listHost = card.parentElement;
-        }
+        if (cards.indexOf(card) === -1) { cards.push(card); if (!listHost) listHost = card.parentElement; }
       }
     }
-
-    // Falls unsere Prioritaets-Container schon gerendert sind, nur Open/Close-Zustand aktualisieren
-    var existingWrap = modal.querySelector(".cg-v477-pwrap");
-    if (existingWrap && cards.length === 0) {
-      existingWrap.querySelectorAll(".cg-v477-pgrp").forEach(function(grp){
-        var pid = grp.getAttribute("data-prio");
-        var isOpen = isSearching || !!openPrioKeys[pid];
-        grp.classList.toggle("is-open", isOpen);
-        var chev = grp.querySelector(".cg-v477-chev");
-        if (chev) chev.textContent = isOpen ? "\u25BC" : "\u25B6";
-      });
-      return;
-    }
-
     if (!listHost || cards.length < 2) return;
 
-    var lg = getLang();
-    var custs = normalizeAndDedupeCustomers(readAllMerged(ALL_CUST_KEYS));
-    var custByName = {};
-    custs.forEach(function(c){ custByName[normName(c.name)] = c; });
+    var lg = getLang(), custByName = {};
+    getDataStats().custs.forEach(function(c){ custByName[normName(c.name)] = c; });
 
-    // Karten nach CG-B-Nummer aufsteigend sortieren & nach Prioritaet gruppieren
     var buckets = {};
     PRIO_ORDER.forEach(function(p){ buckets[p.id] = []; });
-
-    cards.sort(function(a, b){
-      var sa = parseCgbSeq(a.textContent), sb = parseCgbSeq(b.textContent);
-      return (sa || 999999999) - (sb || 999999999);
-    });
+    cards.sort(function(a, b){ return (parseCgbSeq(a.textContent) || 999999999) - (parseCgbSeq(b.textContent) || 999999999); });
     cards.forEach(function(card){
       var pid = detectCardPriority(card, custByName);
-      if (!buckets[pid]) buckets.normal.push(card);
-      else buckets[pid].push(card);
+      (buckets[pid] || buckets.normal).push(card);
     });
 
     var wrap = document.createElement("div");
     wrap.className = "cg-v477-pwrap";
-    var firstCard = cards[0];
-    listHost.insertBefore(wrap, firstCard);
+    listHost.insertBefore(wrap, cards[0]);
 
     PRIO_ORDER.forEach(function(p){
       var items = buckets[p.id];
@@ -1000,11 +865,10 @@
       if (isOpen) grp.classList.add("is-open");
 
       var hd = document.createElement("button");
-      hd.type = "button";
-      hd.className = "cg-v477-phd";
+      hd.type = "button"; hd.className = "cg-v477-phd";
       hd.innerHTML =
-        '<span class="cg-v477-pl">' + p.ico + ' <strong>' + esc(p.lbl[lg] || p.lbl.de) + '</strong></span>' +
-        '<span class="cg-v477-pr"><b>' + items.length + '</b><i class="cg-v477-chev">' + (isOpen ? '\u25BC' : '\u25B6') + '</i></span>';
+        '<span class="cg-v477-pl">' + p.ico + " <strong>" + esc(p.lbl[lg] || p.lbl.de) + "</strong></span>" +
+        '<span class="cg-v477-pr"><b>' + items.length + '</b><i class="cg-v477-chev">' + (isOpen ? "\u25BC" : "\u25B6") + "</i></span>";
       hd.addEventListener("click", function(e){
         e.preventDefault(); e.stopPropagation();
         openPrioKeys[p.id] = !openPrioKeys[p.id];
@@ -1014,73 +878,65 @@
       var body = document.createElement("div");
       body.className = "cg-v477-pbody";
       items.forEach(function(cEl){ body.appendChild(cEl); });
-
-      grp.appendChild(hd);
-      grp.appendChild(body);
-      wrap.appendChild(grp);
+      grp.appendChild(hd); grp.appendChild(body); wrap.appendChild(grp);
     });
   }
 
-  /* ================= 4) ECHTER TAB "MITARBEITER-RECHTE" IN SUPERVISOR-ZENTRALE ================= */
+  /* ================= 4) SUPERVISOR-ZENTRALE TAB & ADMIN-MODAL ================= */
   function buildPermsInnerHtml(){
     var tr = T(), p = getPerms();
     function renderGrp(grpId, title){
       var rows = CATALOG.filter(function(m){ return m.group === grpId; }).map(function(m){
-        var meta = (tr.mods && tr.mods[m.id]) || { n: m.id, d: "" };
-        var on = !!p[m.id];
-        return '<label class="cg-v474-row' + (on ? ' is-on' : '') + '">' +
-          '<div class="cg-v474-rl"><span class="cg-v474-ico">' + m.ico + '</span>' +
-          '<div class="cg-v474-txt"><strong>' + esc(meta.n) + '</strong><small>' + esc(meta.d) + '</small></div></div>' +
-          '<div class="cg-v474-rr"><span class="cg-v474-st">' + esc(on ? tr.stateOn : tr.stateOff) + '</span>' +
-          '<input type="checkbox" class="cg-v474-chk" data-perm-id="' + esc(m.id) + '"' + (on ? ' checked' : '') + '>' +
+        var meta = (tr.mods && tr.mods[m.id]) || { n: m.id, d: "" }, on = !!p[m.id];
+        return '<label class="cg-v474-row' + (on ? " is-on" : "") + '">' +
+          '<div class="cg-v474-rl"><span class="cg-v474-ico">' + m.ico + "</span>" +
+          '<div class="cg-v474-txt"><strong>' + esc(meta.n) + "</strong><small>" + esc(meta.d) + "</small></div></div>" +
+          '<div class="cg-v474-rr"><span class="cg-v474-st">' + esc(on ? tr.stateOn : tr.stateOff) + "</span>" +
+          '<input type="checkbox" class="cg-v474-chk" data-perm-id="' + esc(m.id) + '"' + (on ? " checked" : "") + ">" +
           '<span class="cg-v474-sw" aria-hidden="true"><i></i></span></div></label>';
       }).join("");
-      return '<div class="cg-v474-grp"><div class="cg-v474-glbl">' + esc(title) + '</div>' + rows + '</div>';
+      return '<div class="cg-v474-grp"><div class="cg-v474-glbl">' + esc(title) + "</div>" + rows + "</div>";
     }
-    return '<div class="cg-v474-base">' + esc(tr.baseBadge) + '</div>' +
+    return '<div class="cg-v474-base">' + esc(tr.baseBadge) + "</div>" +
       '<div class="cg-v474-presets">' +
-        '<button type="button" class="cg-v474-pbtn" data-perm-preset="min">' + esc(tr.pMin) + '</button>' +
-        '<button type="button" class="cg-v474-pbtn" data-perm-preset="std">' + esc(tr.pStd) + '</button>' +
-        '<button type="button" class="cg-v474-pbtn is-all" data-perm-preset="all">' + esc(tr.pAll) + '</button>' +
-      '</div>' +
-      renderGrp("pro", tr.grpPro) +
-      renderGrp("core", tr.grpCore);
+        '<button type="button" class="cg-v474-pbtn" data-perm-preset="min">' + esc(tr.pMin) + "</button>" +
+        '<button type="button" class="cg-v474-pbtn" data-perm-preset="std">' + esc(tr.pStd) + "</button>" +
+        '<button type="button" class="cg-v474-pbtn is-all" data-perm-preset="all">' + esc(tr.pAll) + "</button>" +
+      "</div>" + renderGrp("pro", tr.grpPro) + renderGrp("core", tr.grpCore);
   }
 
   function buildDataInnerHtml(){
     var tr = T(), st = getDataStats();
     return '<div class="cg-v475-stats">' +
-        '<span>\uD83D\uDC65 ' + st.custCount + ' ' + esc(tr.statCust) + '</span>' +
-        '<span>\uD83D\uDCC5 ' + st.apptCount + ' ' + esc(tr.statAppt) + '</span>' +
-        '<span class="' + (st.demoCustCount ? 'is-demo' : '') + '">\uD83E\uDDEA ' + st.demoCustCount + ' ' + esc(tr.statDemoC) + '</span>' +
-        '<span class="' + (st.demoApptCount ? 'is-demo' : '') + '">\uD83E\uDDEA ' + st.demoApptCount + ' ' + esc(tr.statDemoA) + '</span>' +
-      '</div>' +
-      '<div class="cg-v476-hint">' + esc(tr.dmHint) + '</div>' +
+        "<span>\uD83D\uDC65 " + st.custCount + " " + esc(tr.statCust) + "</span>" +
+        "<span>\uD83D\uDCC5 " + st.apptCount + " " + esc(tr.statAppt) + "</span>" +
+        '<span class="' + (st.demoCustCount ? "is-demo" : "") + '">\uD83E\uDDEA ' + st.demoCustCount + " " + esc(tr.statDemoC) + "</span>" +
+        '<span class="' + (st.demoApptCount ? "is-demo" : "") + '">\uD83E\uDDEA ' + st.demoApptCount + " " + esc(tr.statDemoA) + "</span>" +
+      "</div>" +
+      '<div class="cg-v476-hint">' + esc(tr.dmHint) + "</div>" +
       '<div class="cg-v474-grp"><div class="cg-v474-glbl">' + esc(tr.grpDemo) + '</div><div class="cg-v475-grid">' +
-        '<button type="button" class="cg-v475-btn is-pri" data-dm="seed">' + esc(tr.btnSeedDemo) + '</button>' +
-        '<button type="button" class="cg-v475-btn is-sec" data-dm="dedupe">' + esc(tr.btnDedupeFix) + '</button>' +
-        (st.hasDemo ? ('<button type="button" class="cg-v475-btn is-warn" data-dm="cleardemoall">' + esc(tr.btnClearDemoAll) + '</button>') : '') +
-      '</div></div>' +
+        '<button type="button" class="cg-v475-btn is-pri" data-dm="seed">' + esc(tr.btnSeedDemo) + "</button>" +
+        '<button type="button" class="cg-v475-btn is-sec" data-dm="dedupe">' + esc(tr.btnDedupeFix) + "</button>" +
+        (st.hasDemo ? ('<button type="button" class="cg-v475-btn is-warn" data-dm="cleardemoall">' + esc(tr.btnClearDemoAll) + "</button>") : "") +
+      "</div></div>" +
       '<div class="cg-v474-grp"><div class="cg-v474-glbl">' + esc(tr.grpAppts) + '</div><div class="cg-v475-grid">' +
-        (st.demoApptCount ? ('<button type="button" class="cg-v475-btn" data-dm="cleardemoa">' + esc(tr.btnClearDemoAppts) + '</button>') : '') +
-        '<button type="button" class="cg-v475-btn" data-dm="deldone">' + esc(tr.btnDelDone) + '</button>' +
-        '<button type="button" class="cg-v475-btn is-dan" data-dm="delappts">' + esc(tr.btnDelAppts) + '</button>' +
-        '<button type="button" class="cg-v475-btn" data-dm="delroutes">' + esc(tr.btnDelRoutes) + '</button>' +
-      '</div></div>' +
+        (st.demoApptCount ? ('<button type="button" class="cg-v475-btn" data-dm="cleardemoa">' + esc(tr.btnClearDemoAppts) + "</button>") : "") +
+        '<button type="button" class="cg-v475-btn" data-dm="deldone">' + esc(tr.btnDelDone) + "</button>" +
+        '<button type="button" class="cg-v475-btn is-dan" data-dm="delappts">' + esc(tr.btnDelAppts) + "</button>" +
+        '<button type="button" class="cg-v475-btn" data-dm="delroutes">' + esc(tr.btnDelRoutes) + "</button>" +
+      "</div></div>" +
       '<div class="cg-v474-grp"><div class="cg-v474-glbl">' + esc(tr.grpCusts) + '</div><div class="cg-v475-grid">' +
-        (st.demoCustCount ? ('<button type="button" class="cg-v475-btn" data-dm="cleardemoc">' + esc(tr.btnClearDemoCusts) + '</button>') : '') +
-        '<button type="button" class="cg-v475-btn is-dan" data-dm="delcusts">' + esc(tr.btnDelCusts) + '</button>' +
-      '</div></div>';
+        (st.demoCustCount ? ('<button type="button" class="cg-v475-btn" data-dm="cleardemoc">' + esc(tr.btnClearDemoCusts) + "</button>") : "") +
+        '<button type="button" class="cg-v475-btn is-dan" data-dm="delcusts">' + esc(tr.btnDelCusts) + "</button>" +
+      "</div></div>";
   }
 
   function wirePanelEvents(root, rerenderFn){
     var tr = T();
     root.querySelectorAll("[data-perm-id]").forEach(function(inp){
       inp.addEventListener("change", function(){
-        var np = getPerms();
-        np[inp.getAttribute("data-perm-id")] = !!inp.checked;
-        savePerms(np, true);
-        if (rerenderFn) rerenderFn();
+        var np = getPerms(); np[inp.getAttribute("data-perm-id")] = !!inp.checked;
+        savePerms(np, true); if (rerenderFn) rerenderFn();
       });
     });
     root.querySelectorAll("[data-perm-preset]").forEach(function(btn){
@@ -1088,8 +944,7 @@
         var pr = btn.getAttribute("data-perm-preset"), np = defaultPerms();
         if (pr === "min") CATALOG.forEach(function(m){ np[m.id] = false; });
         else if (pr === "all") CATALOG.forEach(function(m){ np[m.id] = true; });
-        savePerms(np, true);
-        if (rerenderFn) rerenderFn();
+        savePerms(np, true); if (rerenderFn) rerenderFn();
       });
     });
     root.querySelectorAll("[data-dm]").forEach(function(btn){
@@ -1108,52 +963,41 @@
     });
   }
 
-  /* Echten Tab "Mitarbeiter-Rechte" direkt in die Supervisor-Zentrale (#cgV387HubOverlay / #cgSupervisorModal) einbauen! */
   function injectSupervisorHubTab(){
     var hubs = [document.getElementById("cgV387HubOverlay"), document.getElementById("cgSupervisorModal")];
     for (var i = 0; i < hubs.length; i++) {
       var hub = hubs[i];
       if (!hub) continue;
-      var isVis = hub.classList.contains("is-open") || hub.classList.contains("open") || hub.offsetParent !== null;
-      if (!isVis) continue;
-      // Finde die Tab-Leiste innerhalb der Supervisor-Zentrale
+      if (!(hub.classList.contains("is-open") || hub.classList.contains("open") || hub.offsetParent !== null)) continue;
       var tabBar = hub.querySelector('[role="tablist"], .cg-v387-tabs, .sup-tabs, .cg-sup-tabs');
       if (!tabBar) {
         var divs = hub.querySelectorAll("div, nav");
         for (var d = 0; d < divs.length; d++) {
           var directBtns = Array.prototype.filter.call(divs[d].children, function(ch){ return ch.tagName === "BUTTON"; });
-          if (directBtns.length >= 2 && directBtns.length <= 10 && !divs[d].closest(".cg-v477-hubpane")) {
-            tabBar = divs[d];
-            break;
-          }
+          if (directBtns.length >= 2 && directBtns.length <= 10 && !divs[d].closest(".cg-v477-hubpane")) { tabBar = divs[d]; break; }
         }
       }
       if (!tabBar || tabBar.querySelector("#cgV477SupTabBtn")) continue;
 
       var sampleBtn = tabBar.querySelector("button");
       var tabBtn = document.createElement("button");
-      tabBtn.type = "button";
-      tabBtn.id = "cgV477SupTabBtn";
+      tabBtn.type = "button"; tabBtn.id = "cgV477SupTabBtn";
       tabBtn.className = (sampleBtn ? sampleBtn.className.replace(/\b(?:is-active|active|is-on|current)\b/g, "").trim() : "") + " cg-v477-suptab";
       tabBtn.textContent = T().supTab;
 
       var paneHost = tabBar.parentElement;
       var pane = document.createElement("div");
-      pane.id = "cgV477SupTabPane";
-      pane.className = "cg-v477-hubpane";
-      pane.style.display = "none";
+      pane.id = "cgV477SupTabPane"; pane.className = "cg-v477-hubpane"; pane.style.display = "none";
 
       function fillPane(){
-        pane.innerHTML = '<div class="cg-v477-hubgrid"><div>' + buildPermsInnerHtml() + '</div><div>' + buildDataInnerHtml() + '</div></div>';
+        pane.innerHTML = '<div class="cg-v477-hubgrid"><div>' + buildPermsInnerHtml() + "</div><div>" + buildDataInnerHtml() + "</div></div>";
         wirePanelEvents(pane, fillPane);
       }
       fillPane();
 
       tabBtn.addEventListener("click", function(e){
         e.preventDefault(); e.stopPropagation();
-        Array.prototype.forEach.call(tabBar.children, function(ch){
-          ch.classList.remove("is-active", "active", "is-on", "current");
-        });
+        Array.prototype.forEach.call(tabBar.children, function(ch){ ch.classList.remove("is-active", "active", "is-on", "current"); });
         tabBtn.classList.add("is-active", "active", "is-on");
         Array.prototype.forEach.call(paneHost.children, function(ch){
           if (ch === tabBar || ch === pane || ch.classList.contains("cg-v387-head") || ch.classList.contains("modal-head") || ch.tagName === "HEADER") return;
@@ -1163,17 +1007,12 @@
         pane.style.display = "block";
         fillPane();
       });
-
-      // Wenn ein anderer Supervisor-Tab geklickt wird -> unseren Tab sauber ausblenden & Original zeigen
       Array.prototype.forEach.call(tabBar.children, function(origBtn){
         origBtn.addEventListener("click", function(){
           tabBtn.classList.remove("is-active", "active", "is-on");
           pane.style.display = "none";
           Array.prototype.forEach.call(paneHost.children, function(ch){
-            if (ch.hasAttribute("data-cg-v477-was")) {
-              ch.style.display = ch.getAttribute("data-cg-v477-was");
-              ch.removeAttribute("data-cg-v477-was");
-            }
+            if (ch.hasAttribute("data-cg-v477-was")) { ch.style.display = ch.getAttribute("data-cg-v477-was"); ch.removeAttribute("data-cg-v477-was"); }
           });
         });
       });
@@ -1183,7 +1022,6 @@
     }
   }
 
-  /* ================= 5) EIGENSTAENDIGES 2-TAB ADMIN- & DATEN-MODAL ================= */
   function askConfirm(message, onConfirm){
     var tr = T();
     var ov = document.createElement("div");
@@ -1191,11 +1029,9 @@
     ov.addEventListener("click", function(e){ if (e.target === ov) ov.remove(); });
     ov.innerHTML =
       '<div class="cg-v474-cdlg" role="dialog" aria-modal="true">' +
-        '<h4>\u26A0\uFE0F ' + esc(tr.confirmTitle) + '</h4><p>' + esc(message) + '</p>' +
-        '<div class="cg-v474-cacts">' +
-          '<button type="button" class="cg-v474-cbtn" data-no="1">' + esc(tr.confirmNo) + '</button>' +
-          '<button type="button" class="cg-v474-cbtn is-dan" data-yes="1">' + esc(tr.confirmYes) + '</button>' +
-        '</div></div>';
+        "<h4>\u26A0\uFE0F " + esc(tr.confirmTitle) + "</h4><p>" + esc(message) + "</p>" +
+        '<div class="cg-v474-cacts"><button type="button" class="cg-v474-cbtn" data-no="1">' + esc(tr.confirmNo) + '</button><button type="button" class="cg-v474-cbtn is-dan" data-yes="1">' + esc(tr.confirmYes) + "</button></div>" +
+      "</div>";
     document.body.appendChild(ov);
     ov.querySelector(".cg-v474-cdlg").addEventListener("click", function(e){ e.stopPropagation(); });
     ov.querySelector("[data-no]").addEventListener("click", function(){ ov.remove(); });
@@ -1210,8 +1046,7 @@
     var ov = document.getElementById("cgV476AdminModal");
     if (ov) ov.remove();
     ov = document.createElement("div");
-    ov.id = "cgV476AdminModal";
-    ov.className = "cg-v474-ov";
+    ov.id = "cgV476AdminModal"; ov.className = "cg-v474-ov";
     ov.addEventListener("click", function(e){ if (e.target === ov) ov.remove(); });
     document.body.appendChild(ov);
 
@@ -1219,18 +1054,10 @@
       var tr = T();
       ov.innerHTML =
         '<div class="cg-v476-dlg" role="dialog" aria-modal="true">' +
-          '<div class="cg-v476-hd">' +
-            '<div><h3>' + esc(canPerms ? tr.modalTitle : tr.dmTitle) + '</h3><p>' + esc(tr.modalSub) + '</p></div>' +
-            '<button type="button" class="cg-v476-x" aria-label="Close">\u2715</button>' +
-          '</div>' +
-          (canPerms ? (
-            '<div class="cg-v476-tabs">' +
-              '<button type="button" class="cg-v476-tab' + (activeTab === "perms" ? ' is-on' : '') + '" data-tab="perms">' + esc(tr.tabPerms) + '</button>' +
-              '<button type="button" class="cg-v476-tab' + (activeTab === "data" ? ' is-on' : '') + '" data-tab="data">' + esc(tr.tabData) + '</button>' +
-            '</div>'
-          ) : '') +
-          '<div class="cg-v476-bd">' + (activeTab === "perms" ? buildPermsInnerHtml() : buildDataInnerHtml()) + '</div>' +
-        '</div>';
+          '<div class="cg-v476-hd"><div><h3>' + esc(canPerms ? tr.modalTitle : tr.dmTitle) + "</h3><p>" + esc(tr.modalSub) + '</p></div><button type="button" class="cg-v476-x">\u2715</button></div>' +
+          (canPerms ? ('<div class="cg-v476-tabs"><button type="button" class="cg-v476-tab' + (activeTab === "perms" ? " is-on" : "") + '" data-tab="perms">' + esc(tr.tabPerms) + '</button><button type="button" class="cg-v476-tab' + (activeTab === "data" ? " is-on" : "") + '" data-tab="data">' + esc(tr.tabData) + "</button></div>") : "") +
+          '<div class="cg-v476-bd">' + (activeTab === "perms" ? buildPermsInnerHtml() : buildDataInnerHtml()) + "</div>" +
+        "</div>";
       ov.querySelector(".cg-v476-dlg").addEventListener("click", function(e){ e.stopPropagation(); });
       ov.querySelector(".cg-v476-x").addEventListener("click", function(){ ov.remove(); });
       ov.querySelectorAll("[data-tab]").forEach(function(tb){
@@ -1241,24 +1068,23 @@
     render();
   }
 
-  /* ================= 6) DOM-STEUERUNG & AUTO-REPARATUR ================= */
-  var isMutating = false;
+  /* ================= 5) GEDROSSELTER, CRASH-FREIER DOM-CONTROLLER ================= */
+  var pObs = null, pTmr = 0, isMutating = false;
 
   function applyPermsToDom(){
     if (isMutating) return;
     isMutating = true;
     try {
-      var p = getPerms(), cl = document.documentElement.classList;
-      for (var i = 0; i < CATALOG.length; i++) cl.toggle(CATALOG[i].cls, !p[CATALOG[i].id]);
+      var p = getPerms(), docEl = document.documentElement;
+      for (var i = 0; i < CATALOG.length; i++) setCls(docEl, CATALOG[i].cls, !p[CATALOG[i].id]);
       var supOn = isSupervisorActive(), stfOn = isStaffActive();
-      cl.toggle("cg-v476-sup-on", supOn);
-      cl.toggle("cg-v476-both-on", supOn && stfOn);
+      setCls(docEl, "cg-v476-sup-on", supOn);
+      setCls(docEl, "cg-v476-both-on", supOn && stfOn);
 
       if (!p.routes) { var rm = document.getElementById("cgV471RouteModal"); if (rm) rm.remove(); }
       if (!p.damagePhotos) { var dm = document.getElementById("cgV468DamageModal"); if (dm) dm.remove(); }
       if (!p.orderWorkflow) { var sp = document.getElementById("cgV468StagePop"); if (sp) sp.classList.remove("is-open"); }
 
-      // Supervisor Schnell-Button (unten links)
       var fab = document.getElementById("cgV476AdminLaunchBtn");
       if (!supOn) { if (fab) fab.remove(); }
       else {
@@ -1268,17 +1094,17 @@
           fab.addEventListener("click", function(e){ e.preventDefault(); e.stopPropagation(); openUnifiedAdminModal("perms", true); });
           document.body.appendChild(fab);
         }
-        var lbl = (window.innerWidth || 1024) <= 768 ? T().launchShort : T().launchBtn;
-        if (fab.textContent !== lbl) fab.textContent = lbl;
+        setTxt(fab, (window.innerWidth || 1024) <= 768 ? T().launchShort : T().launchBtn);
       }
 
-      // Rechte-Tags im Mitarbeiter-Bereich
-      var roots = document.querySelectorAll("#cgWorkerProModal, #cgWpMultiDock");
-      for (var r = 0; r < roots.length; r++) {
-        var btns = roots[r].querySelectorAll("button, a");
+      // Rechte-Tags im geoeffneten Mitarbeiter-Rechner & Pin-Dock
+      var wpM = document.getElementById("cgWorkerProModal"), dockM = document.getElementById("cgWpMultiDock");
+      [wpM, dockM].forEach(function(root){
+        if (!root) return;
+        var btns = root.querySelectorAll("button, a");
         for (var b = 0; b < btns.length; b++) {
           var el = btns[b];
-          if (!el || el.id === "cgV473WpRouteBtn" || el.id === "cgV471DockRouteBtn" || el.closest(".cg-v468-obar, .cg-v468-wpstrip")) continue;
+          if (!el || el.hasAttribute("data-cg-perm-grp") || el.id === "cgV473WpRouteBtn" || el.id === "cgV471DockRouteBtn" || el.closest(".cg-v468-obar, .cg-v468-wpstrip")) continue;
           var txt = String(el.textContent || "").replace(/\s+/g, " ").trim();
           var idc = String((el.id || "") + " " + (el.className || "") + " " + (el.getAttribute("title") || ""));
           if (/Angebot\s+an\s+Kunden|Terminbest\u00E4tig|Randevu\s+Onay|Teklif\s+G\u00F6nder|Send\s+Offer|Confirm\s+Appoint/i.test(txt)) continue;
@@ -1291,9 +1117,8 @@
             el.setAttribute("data-cg-perm-grp", "customers");
           }
         }
-      }
+      });
 
-      // Termin & Kundendatenbank: obere Leiste + eingeklappte Tage & Prioritaeten!
       var apptM = document.getElementById("cgV323ApptModal");
       if (apptM && apptM.classList.contains("is-open")) {
         ensureApptModalTopbar(apptM);
@@ -1301,77 +1126,90 @@
         applyCustomerPriorityAccordions(apptM);
       }
 
-      // Supervisor-Zentrale: echter Mitarbeiter-Rechte Tab!
       injectSupervisorHubTab();
-    } finally {
-      isMutating = false;
-    }
+    } catch (_) {}
+    try { if (pObs) pObs.takeRecords(); } catch (_) {}
+    isMutating = false;
+  }
+
+  function schedApply(){
+    if (isMutating) return;
+    clearTimeout(pTmr);
+    pTmr = setTimeout(applyPermsToDom, 70);
   }
 
   window.CG_STAFF_PERMS = {
     KEY: PERMS_KEY, CATALOG: CATALOG, get: getPerms, set: savePerms,
-    isEnabled: isEnabled, apply: applyPermsToDom,
+    isEnabled: isEnabled, apply: schedApply,
     lockedMessage: function(){ return T().lockedMsg; },
     openAdminPanel: function(){ openUnifiedAdminModal("perms", true); }
   };
 
-  /* Einmalige automatische Bereinigung nach erstem Cloud-Sync (loescht KD-10xx & 30->16 Duplikate!) */
+  /* Einmalige stille Daten-Bereinigung nach erstem Cloud-Pull (OHNE location.reload() -> 0 Doppel-Splash!) */
   var autoRan = false;
-  function runAutoRepairOnce(){
+  function runSilentRepairOnce(){
     if (autoRan) return;
     autoRan = true;
     try {
-      var rawC = readAllMerged(ALL_CUST_KEYS);
-      var rawA = readAllMerged(ALL_APPT_KEYS);
+      var rawC = readAllMerged(ALL_CUST_KEYS), rawA = readAllMerged(ALL_APPT_KEYS);
       var hasBadKd = rawC.some(function(c){ return c && /^KD-\d+/i.test(String(c.customerNo || "")); });
       var hasOldV472 = rawA.some(function(a){ return a && String(a.id || "").indexOf("demo_v472_") === 0; });
       var needsRepair = hasBadKd || hasOldV472 || !localStorage.getItem(CLEAN_DONE_KEY) || (rawA.length > 18 && rawA.some(isDemoRec));
-
       var state = localStorage.getItem(DEMO_STATE_KEY);
+
       if (state !== "cleared" && (needsRepair || rawC.filter(isDemoRec).length === 0)) {
-        var doReload = !sessionStorage.getItem("cg_v477_repaired_once");
-        if (doReload) sessionStorage.setItem("cg_v477_repaired_once", "1");
-        seedFullDemoData(false, doReload);
+        seedFullDemoData(false, false);
       } else if (needsRepair) {
-        var doReload2 = !sessionStorage.getItem("cg_v477_repaired_once");
-        if (doReload2) sessionStorage.setItem("cg_v477_repaired_once", "1");
-        repairAndDedupeAll(false, doReload2);
+        repairAndDedupeAll(false, false);
       }
     } catch (_) {}
   }
 
-  window.addEventListener("cg-v470-initial-sync-done", runAutoRepairOnce);
-  setTimeout(runAutoRepairOnce, 1800);
+  window.addEventListener("cg-v470-initial-sync-done", runSilentRepairOnce);
+  setTimeout(runSilentRepairOnce, 1800);
 
-  // Live-Suche im Termin-/Kundenfenster klappt passende Gruppen sofort auf!
   document.addEventListener("input", function(e){
-    if (e.target && e.target.closest && e.target.closest("#cgV323ApptModal")) {
-      applyPermsToDom();
-    }
+    if (e.target && e.target.closest && e.target.closest("#cgV323ApptModal")) schedApply();
   }, true);
+  document.addEventListener("click", function(e){
+    var trg = e.target;
+    if (trg && trg.closest && trg.closest("#cgV476AdminModal, #cgV476AdminLaunchBtn, .cg-v477-hubpane")) return;
+    if (trg && trg.closest && trg.closest("#cgV323ApptModal, #cgWorkerProModal, #cgV387HubOverlay, #cgSupervisorModal, button")) schedApply();
+  }, { passive: true, capture: true });
 
+  /* NUR childList auf Ziel-Modals (KEIN #cgHeader, KEIN attributes-Sturm!) */
   try {
-    new MutationObserver(function(muts){
+    pObs = new MutationObserver(function(muts){
       if (isMutating) return;
       for (var i = 0; i < muts.length; i++) {
         var t = muts[i].target;
-        if (!t || (t.closest && t.closest("#cgV476AdminModal, #cgV476AdminLaunchBtn, .cg-v474-ov, .cg-v477-hubpane"))) continue;
-        if (t.id === "cgHeader" || t.id === "cgV323ApptModal" || t.id === "cgWorkerProModal" || t.id === "cgV387HubOverlay" || t.id === "cgSupervisorModal" ||
+        if (!t || (t.closest && t.closest("#cgHeader, #cgV476AdminModal, #cgV476AdminLaunchBtn, .cg-v474-ov, .cg-v477-hubpane, .cg-v477-topbar"))) continue;
+        if (t.id === "cgV323ApptModal" || t.id === "cgWorkerProModal" || t.id === "cgV387HubOverlay" || t.id === "cgSupervisorModal" ||
             (t.closest && t.closest("#cgV323ApptModal, #cgWorkerProModal, #cgV387HubOverlay, #cgSupervisorModal"))) {
-          applyPermsToDom();
+          schedApply();
           break;
         }
       }
-    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
+    });
+    pObs.observe(document.body || document.documentElement, { childList: true, subtree: true });
   } catch (_) {}
 
-  window.addEventListener("storage", function(ev){ if (ev && ev.key === PERMS_KEY) applyPermsToDom(); });
-  window.addEventListener("resize", function(){ applyPermsToDom(); }, { passive: true });
+  window.addEventListener("storage", function(ev){ if (ev && ev.key === PERMS_KEY) schedApply(); });
+  window.addEventListener("resize", schedApply, { passive: true });
+  setInterval(function(){
+    var sOn = isSupervisorActive();
+    if (document.documentElement.classList.contains("cg-v476-sup-on") !== sOn) schedApply();
+  }, 1800);
 
   function boot(){
-    applyPermsToDom();
-    if (window.__cgV470FirstSyncDone) runAutoRepairOnce();
-    setTimeout(applyPermsToDom, 400);
+    // Falls Splash-Guard aktiv war, evtl. Scroll-Sperre sauber aufheben
+    if (document.documentElement.classList.contains("cg-v478-no-splash")) {
+      var sp = document.getElementById("cgAufbauSplash");
+      if (sp) { sp.classList.add("is-hidden", "is-gone"); sp.style.display = "none"; }
+      document.body.classList.remove("splash-lock", "is-splash-open");
+    }
+    schedApply();
+    if (window.__cgV470FirstSyncDone) runSilentRepairOnce();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

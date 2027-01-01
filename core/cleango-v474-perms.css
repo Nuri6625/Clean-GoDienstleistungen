@@ -486,3 +486,12 @@ html.cg-iphone-13-pro .cg-v477-topbar .cg-v477-foldbtn {
 }
 html.cg-iphone-13-pro .cg-v477-daymeta em { font-size: 8.8px; }
 /* === /CG_V477_OVERHAUL_CSS === */
+
+/* === CG_V478_SPLASH_GUARD === */
+html.cg-v478-no-splash #cgAufbauSplash {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+/* === /CG_V478_SPLASH_GUARD === */

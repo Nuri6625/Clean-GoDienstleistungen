@@ -16659,17 +16659,17 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
      ----------------------------------------------------------------------- */
   window.__cgV466EnhancePdfHtml = function(htmlStr){
     var s = String(htmlStr || "");
-    if (!s || s.indexOf("CG_V467_PDF_MOB_CSS") !== -1) return s;
+    if (!s || s.indexOf("CG_V468_PDF_PRINT_PRO") !== -1) return s;
     if (s.indexOf("</style>") === -1 || s.indexOf("</body>") === -1) return s;
 
-    var mobCss =
-      "\n/* CG_V467_PDF_MOB_CSS */\n" +
+    var proCss =
+      "\n/* CG_V468_PDF_PRINT_PRO */\n" +
       ".desk{overflow-x:auto !important;-webkit-overflow-scrolling:touch;justify-content:flex-start !important;align-items:flex-start !important}\n" +
       ".desk[style*='display:none'],.desk[style*='display: none'],.desk.is-hidden,.desk[hidden]{display:none !important}\n" +
       ".paper{margin-left:auto !important;margin-right:auto !important}\n" +
-      ".btn.cg-v466-viewtog{display:none;background:#e0f2fe;color:#0c4a6e;border-color:#2CA4BE}\n" +
+      ".btn.cg-v466-viewtog{display:inline-flex !important;background:#e0f2fe;color:#0c4a6e;border-color:#2CA4BE;font-weight:900}\n" +
+      ".btn.cg-v466-viewtog:hover{background:#bae6fd}\n" +
       "@media screen and (max-width:860px){\n" +
-      "  .btn.cg-v466-viewtog{display:inline-flex !important}\n" +
       "  .ctrl-bar{padding:8px 10px !important;gap:6px !important}\n" +
       "  .ctrl-left{flex:1 1 100% !important;gap:6px !important}\n" +
       "  .ctrl-left input[type='search']{max-width:none !important;flex:1 1 100% !important;width:100% !important}\n" +
@@ -16677,35 +16677,45 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       "  .stat-tog{width:100% !important;justify-content:flex-start !important;font-size:.72rem !important}\n" +
       "  .ctrl-acts{width:100% !important;display:flex !important;flex-wrap:wrap !important;gap:5px !important}\n" +
       "  .ctrl-acts .btn{flex:1 1 auto !important;justify-content:center !important;font-size:.72rem !important;padding:0 9px !important}\n" +
-      "  body:not(.cg-pdf-force-a4) .desk{padding:8px 7px 26px !important;overflow-x:hidden !important;flex-direction:column !important;align-items:stretch !important}\n" +
-      "  body:not(.cg-pdf-force-a4) .paper{width:100% !important;min-width:0 !important;max-width:100% !important;min-height:0 !important;border-radius:12px !important;margin:0 0 12px 0 !important}\n" +
-      "  body:not(.cg-pdf-force-a4) .p-head{flex-direction:column !important;align-items:flex-start !important;gap:7px !important;padding:10px 11px !important}\n" +
-      "  body:not(.cg-pdf-force-a4) .brand{width:100% !important;min-width:0 !important}\n" +
-      "  body:not(.cg-pdf-force-a4) .brand h1{font-size:.94rem !important;line-height:1.2 !important;white-space:normal !important}\n" +
-      "  body:not(.cg-pdf-force-a4) .brand p{font-size:.68rem !important;line-height:1.28 !important;white-space:normal !important}\n" +
-      "  body:not(.cg-pdf-force-a4) .meta{width:100% !important;justify-content:flex-start !important}\n" +
-      "  body:not(.cg-pdf-force-a4) .p-body{padding:8px !important}\n" +
-      "  body:not(.cg-pdf-force-a4) table,body:not(.cg-pdf-force-a4) tbody,body:not(.cg-pdf-force-a4) tfoot{display:block !important;width:100% !important}\n" +
-      "  body:not(.cg-pdf-force-a4) thead{display:none !important}\n" +
-      "  body:not(.cg-pdf-force-a4) tbody tr{display:flex !important;flex-direction:column !important;gap:2px !important;width:100% !important;padding:8px 10px !important;margin-bottom:8px !important;border:1px solid #cbd5e1 !important;border-radius:10px !important;background:#ffffff !important;box-shadow:0 2px 7px rgba(15,23,42,.06) !important}\n" +
-      "  body:not(.cg-pdf-force-a4) tbody tr.is-bl{background:#fee2e2 !important;border-color:#fca5a5 !important}\n" +
-      "  body:not(.cg-pdf-force-a4) tbody tr td{display:flex !important;align-items:flex-start !important;justify-content:space-between !important;gap:10px !important;width:100% !important;max-width:100% !important;padding:4px 0 !important;border-bottom:1px dashed #e2e8f0 !important;font-size:.77rem !important;line-height:1.32 !important;white-space:normal !important;overflow:visible !important;text-overflow:clip !important;text-align:right !important;word-break:break-word !important}\n" +
-      "  body:not(.cg-pdf-force-a4) tbody tr td:last-child{border-bottom:none !important}\n" +
-      "  body:not(.cg-pdf-force-a4) tbody tr td[data-mlbl]:not(.cg-m-span)::before{content:attr(data-mlbl);font-weight:800;font-size:.66rem;text-transform:uppercase;letter-spacing:.03em;color:#0c4a6e;text-align:left;flex:0 0 auto;max-width:44%;padding-top:1px}\n" +
-      "  body:not(.cg-pdf-force-a4) tbody tr td.cg-m-span{justify-content:center !important;text-align:center !important;font-weight:800 !important}\n" +
-      "  body:not(.cg-pdf-force-a4):not(.with-stats) tbody tr td.col-stat{display:none !important}\n" +
-      "  body:not(.cg-pdf-force-a4).with-stats tbody tr td.c-em,body:not(.cg-pdf-force-a4).with-stats tbody tr td.c-nt{display:none !important}\n" +
-      "  body:not(.cg-pdf-force-a4) tfoot tr{display:flex !important;flex-wrap:wrap !important;align-items:center !important;justify-content:space-between !important;gap:6px !important;padding:8px 10px !important;border-radius:10px !important;background:#e0f2fe !important;border:1.5px solid #2CA4BE !important}\n" +
-      "  body:not(.cg-pdf-force-a4) tfoot td{display:inline-flex !important;width:auto !important;border:none !important;background:transparent !important;padding:0 !important;font-size:.78rem !important}\n" +
-      "  body:not(.cg-pdf-force-a4) tfoot td:empty{display:none !important}\n" +
-      "  body:not(.cg-pdf-force-a4) .p-foot{flex-direction:column !important;align-items:flex-start !important;gap:3px !important;padding:8px 10px !important}\n" +
       "}\n" +
+      "/* MOBIL / HOCHFORMAT-LAYOUT (GILT FUER BILDSCHIRM UND DRUCK!) */\n" +
+      "body.cg-pdf-mode-mob .desk{padding:8px 7px 24px !important;overflow-x:hidden !important;flex-direction:column !important;align-items:stretch !important}\n" +
+      "body.cg-pdf-mode-mob .paper{width:100% !important;min-width:0 !important;max-width:720px !important;min-height:0 !important;border-radius:12px !important;margin:0 auto 12px auto !important}\n" +
+      "body.cg-pdf-mode-mob .p-head{flex-direction:column !important;align-items:flex-start !important;gap:7px !important;padding:10px 11px !important}\n" +
+      "body.cg-pdf-mode-mob .brand{width:100% !important;min-width:0 !important}\n" +
+      "body.cg-pdf-mode-mob .brand h1{font-size:.94rem !important;line-height:1.2 !important;white-space:normal !important}\n" +
+      "body.cg-pdf-mode-mob .brand p{font-size:.68rem !important;line-height:1.28 !important;white-space:normal !important}\n" +
+      "body.cg-pdf-mode-mob .meta{width:100% !important;justify-content:flex-start !important}\n" +
+      "body.cg-pdf-mode-mob .p-body{padding:8px !important}\n" +
+      "body.cg-pdf-mode-mob table,body.cg-pdf-mode-mob tbody,body.cg-pdf-mode-mob tfoot{display:block !important;width:100% !important}\n" +
+      "body.cg-pdf-mode-mob thead{display:none !important}\n" +
+      "body.cg-pdf-mode-mob tbody tr{display:flex !important;flex-direction:column !important;gap:2px !important;width:100% !important;padding:8px 10px !important;margin-bottom:8px !important;border:1px solid #cbd5e1 !important;border-radius:10px !important;background:#ffffff !important;box-shadow:0 2px 6px rgba(15,23,42,.06) !important;break-inside:avoid !important;page-break-inside:avoid !important}\n" +
+      "body.cg-pdf-mode-mob tbody tr.is-bl{background:#fee2e2 !important;border-color:#fca5a5 !important}\n" +
+      "body.cg-pdf-mode-mob tbody tr td{display:flex !important;align-items:flex-start !important;justify-content:space-between !important;gap:10px !important;width:100% !important;max-width:100% !important;padding:4px 0 !important;border-bottom:1px dashed #e2e8f0 !important;font-size:.77rem !important;line-height:1.32 !important;white-space:normal !important;overflow:visible !important;text-overflow:clip !important;text-align:right !important;word-break:break-word !important}\n" +
+      "body.cg-pdf-mode-mob tbody tr td:last-child{border-bottom:none !important}\n" +
+      "body.cg-pdf-mode-mob tbody tr td[data-mlbl]:not(.cg-m-span)::before{content:attr(data-mlbl);font-weight:800;font-size:.66rem;text-transform:uppercase;letter-spacing:.03em;color:#0c4a6e;text-align:left;flex:0 0 auto;max-width:44%;padding-top:1px}\n" +
+      "body.cg-pdf-mode-mob tbody tr td.cg-m-span{justify-content:center !important;text-align:center !important;font-weight:800 !important}\n" +
+      "body.cg-pdf-mode-mob:not(.with-stats) tbody tr td.col-stat{display:none !important}\n" +
+      "body.cg-pdf-mode-mob.with-stats tbody tr td.c-em,body.cg-pdf-mode-mob.with-stats tbody tr td.c-nt{display:none !important}\n" +
+      "body.cg-pdf-mode-mob tfoot tr{display:flex !important;flex-wrap:wrap !important;align-items:center !important;justify-content:space-between !important;gap:6px !important;padding:8px 10px !important;border-radius:10px !important;background:#e0f2fe !important;border:1.5px solid #2CA4BE !important}\n" +
+      "body.cg-pdf-mode-mob tfoot td{display:inline-flex !important;width:auto !important;border:none !important;background:transparent !important;padding:0 !important;font-size:.78rem !important}\n" +
+      "body.cg-pdf-mode-mob tfoot td:empty{display:none !important}\n" +
+      "body.cg-pdf-mode-mob .p-foot{flex-direction:column !important;align-items:flex-start !important;gap:3px !important;padding:8px 10px !important}\n" +
+      "/* BLUETENWEISSER DRUCK (0 GRAUE FLAECHE AUF SEITE 1 & 2!) */\n" +
       "@media print{\n" +
+      "  :root,html,body,.desk,.paper,.day-sheet{background:#ffffff !important;background-color:#ffffff !important;box-shadow:none !important;min-height:0 !important;height:auto !important}\n" +
+      "  html,body{display:block !important;margin:0 !important;padding:0 !important;width:100% !important}\n" +
+      "  .ctrl-bar{display:none !important}\n" +
+      "  .desk{padding:0 !important;margin:0 !important;overflow:visible !important}\n" +
       "  .desk[style*='display:none'],.desk[style*='display: none'],.desk.is-hidden,.desk[hidden]{display:none !important}\n" +
+      "  .paper{border:none !important;border-radius:0 !important;margin:0 !important;width:100% !important;max-width:none !important}\n" +
+      "  .paper.has-break{break-before:page !important;page-break-before:always !important}\n" +
+      "  body.cg-pdf-mode-mob tbody tr{box-shadow:none !important;border-color:#94a3b8 !important}\n" +
       "}\n";
 
-    var mobJs =
-      "\n<script>(function(){\n" +
+    var proJs =
+      "\n<style id=\"cgV468PageRule\"></style>\n" +
+      "<script>(function(){\n" +
       "  try{\n" +
       "    var tbls=document.querySelectorAll('table');\n" +
       "    for(var t=0;t<tbls.length;t++){\n" +
@@ -16721,29 +16731,49 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       "        }\n" +
       "      }\n" +
       "    }\n" +
+      "    var lg=(document.documentElement.getAttribute('lang')||'de').slice(0,2).toLowerCase();\n" +
+      "    var txtA4=(lg==='tr')?'\\uD83D\\uDCC4 A4 Yatay':((lg==='en')?'\\uD83D\\uDCC4 A4 Landscape':'\\uD83D\\uDCC4 A4 Querformat');\n" +
+      "    var txtMob=(lg==='tr')?'\\uD83D\\uDCF1 Mobil Dikey':((lg==='en')?'\\uD83D\\uDCF1 Mobile Portrait':'\\uD83D\\uDCF1 Mobil Hochformat');\n" +
+      "    var pageRule=document.getElementById('cgV468PageRule');\n" +
+      "    var pvTag=document.querySelector('.pv-tag');\n" +
+      "    var origTag=pvTag?pvTag.textContent:'';\n" +
+      "    function applyMode(isMobMode){\n" +
+      "      document.body.classList.toggle('cg-pdf-mode-mob', !!isMobMode);\n" +
+      "      document.body.classList.toggle('cg-pdf-mode-a4', !isMobMode);\n" +
+      "      if(pageRule){\n" +
+      "        pageRule.textContent = isMobMode ? '@page{size:A4 portrait;margin:7mm}' : '@page{size:A4 landscape;margin:8mm}';\n" +
+      "      }\n" +
+      "      var btn=document.getElementById('cgV466ViewTog');\n" +
+      "      if(btn) btn.textContent = isMobMode ? txtA4 : txtMob;\n" +
+      "      if(pvTag){\n" +
+      "        if(isMobMode){\n" +
+      "          pvTag.textContent = (lg==='tr') ? 'Mobil Dikey \\u00B7 Yazd\\u0131rmada Dikey A4' : ((lg==='en') ? 'Mobile Portrait \\u00B7 Prints Portrait A4' : 'Mobil Hochformat \\u00B7 Druckt Hochformat A4');\n" +
+      "        } else if(origTag){\n" +
+      "          pvTag.textContent = origTag;\n" +
+      "        }\n" +
+      "      }\n" +
+      "    }\n" +
       "    var acts=document.querySelector('.ctrl-acts');\n" +
       "    if(acts && !document.getElementById('cgV466ViewTog')){\n" +
-      "      var lg=(document.documentElement.getAttribute('lang')||'de').slice(0,2).toLowerCase();\n" +
-      "      var lA4='\\uD83D\\uDCC4 A4';\n" +
-      "      var lMob=(lg==='tr')?'\\uD83D\\uDCF1 Mobil':((lg==='en')?'\\uD83D\\uDCF1 Mobile':'\\uD83D\\uDCF1 Handy');\n" +
       "      var b=document.createElement('button');\n" +
-      "      b.type='button'; b.id='cgV466ViewTog'; b.className='btn cg-v466-viewtog'; b.textContent=lA4;\n" +
+      "      b.type='button'; b.id='cgV466ViewTog'; b.className='btn cg-v466-viewtog';\n" +
       "      b.addEventListener('click',function(){\n" +
-      "        var on=document.body.classList.toggle('cg-pdf-force-a4');\n" +
-      "        b.textContent=on?lMob:lA4;\n" +
+      "        applyMode(!document.body.classList.contains('cg-pdf-mode-mob'));\n" +
       "      });\n" +
       "      acts.insertBefore(b, acts.firstChild);\n" +
       "    }\n" +
+      "    applyMode((window.innerWidth||1024) <= 860);\n" +
       "  }catch(_){}\n" +
       "})();<" + "/script>\n";
 
     var styleIdx = s.lastIndexOf("</style>");
-    s = s.slice(0, styleIdx) + mobCss + s.slice(styleIdx);
+    s = s.slice(0, styleIdx) + proCss + s.slice(styleIdx);
     var bodyIdx = s.lastIndexOf("</body>");
-    s = s.slice(0, bodyIdx) + mobJs + s.slice(bodyIdx);
+    s = s.slice(0, bodyIdx) + proJs + s.slice(bodyIdx);
     return s;
   };
   window.__cgV467EnhancePdfHtml = window.__cgV466EnhancePdfHtml;
+  window.__cgV468EnhancePdfHtml = window.__cgV466EnhancePdfHtml;
 
   /* -----------------------------------------------------------------------
      2) DESIGN-PASSENDES COMPACT-SELECT + CLEAN&GO MINI-KALENDER (v467)

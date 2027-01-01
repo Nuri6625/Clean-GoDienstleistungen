@@ -18,13 +18,13 @@
   var SYNC_KEYS = [
     "cg_v208_worker_multi_v1",
     "cg_v336_local_appointments_v1",
-    "cg_v337_appointments_v1",
+    "cg_v338_appointments_v1", "cg_v337_appointments_v1",
     "cg_v336_local_customers_v1",
-    "cg_v337_customers_v1",
+    "cg_v338_customers_v1", "cg_v337_customers_v1",
     "cg_v346_wa_by_cust_v1",
     "cg_v347_phones_by_cust_v1",
     "cg_v352_phones_v1",
-    "cg_v452_cust_seq_v1", "cg_v474_sup_perms_v1", "cg_v475_demo_state_v1", "cg_v476_cust_clear_ts", "cg_v471_routes_v1",
+    "cg_v452_cust_seq_v1", "cg_v474_sup_perms_v1", "cg_v475_demo_state_v1", "cg_v477_clean_v1", "cg_v476_cust_clear_ts", "cg_v471_routes_v1",
     META_KEY
   ];
 
@@ -257,7 +257,7 @@
   }
   function getStoredAppointments(){
     var out = [], seen = {};
-    ["cg_v337_appointments_v1", "cg_v336_local_appointments_v1"].forEach(function(k){
+    ["cg_v338_appointments_v1", "cg_v337_appointments_v1", "cg_v336_local_appointments_v1"].forEach(function(k){
       try {
         var raw = localStorage.getItem(k);
         if (!raw) return;

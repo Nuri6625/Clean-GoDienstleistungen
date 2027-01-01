@@ -274,3 +274,215 @@ html.cg-iphone-13-pro #cgV476AdminLaunchBtn.cg-v476-adminfab {
 html.cg-iphone-13-pro .cg-v476-hd h3 { font-size: 14px; }
 html.cg-iphone-13-pro .cg-v474-st { display: none; }
 html.cg-iphone-13-pro .cg-v475-dmbtn { height: 28px; padding: 0 8px; font-size: 10.2px; }
+
+/* === CG_V477_OVERHAUL_CSS === */
+/* 1) TERMIN & KUNDENDATENBANK (#cgV323ApptModal): FLUESSIGES SCROLLEN & KOMPAKTE OBERE LEISTE */
+#cgV323ApptModal .cg-v323-card,
+#cgV323ApptModal .modal-card {
+  display: flex !important;
+  flex-direction: column !important;
+  max-height: min(90dvh, 840px) !important;
+  overflow: hidden !important;
+}
+#cgV323ApptModal .cg-v323-body,
+#cgV323ApptModal .modal-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  padding-bottom: 22px !important;
+}
+
+/* Schlanke Aktionsleiste direkt unter den 3 Tabs (Tourenplan · Daten/Loeschen · Sync · Alle auf/zu) */
+.cg-v477-topbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 10px;
+  margin: 4px 10px 6px;
+  border-radius: 11px;
+  background: rgba(14, 116, 144, 0.08);
+  border: 1px solid rgba(14, 116, 144, 0.24);
+  flex: 0 0 auto;
+  box-sizing: border-box;
+}
+html[data-theme="dark"] .cg-v477-topbar {
+  background: rgba(15, 23, 42, 0.72);
+  border-color: rgba(92, 200, 223, 0.28);
+}
+.cg-v477-topbar .cg-v471-launch,
+.cg-v477-topbar .cg-v475-dmbtn,
+.cg-v477-topbar .cg-v468-syncbtn,
+.cg-v477-topbar .cg-v477-foldbtn {
+  height: 28px !important;
+  padding: 0 10px !important;
+  font-size: 11px !important;
+  border-radius: 8px !important;
+}
+.cg-v477-foldbtn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid rgba(148, 163, 184, 0.36);
+  background: #ffffff;
+  color: #0f172a;
+  font-family: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+html[data-theme="dark"] .cg-v477-foldbtn {
+  background: rgba(30, 41, 59, 0.92);
+  color: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.32);
+}
+
+/* 2) EINGEKLAPPTE TAGE IN "ALLE TERMINE" */
+.cg-v477-hidden { display: none !important; }
+.cg-v477-dayhd {
+  cursor: pointer !important;
+  user-select: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  transition: border-color 0.14s ease, background 0.14s ease !important;
+}
+.cg-v477-dayhd:hover { filter: brightness(1.06); }
+.cg-v477-daymeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+.cg-v477-daymeta em {
+  font-style: normal;
+  font-size: 10.4px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(44, 164, 190, 0.16);
+  color: #0e7490;
+  white-space: nowrap;
+}
+html[data-theme="dark"] .cg-v477-daymeta em {
+  background: rgba(44, 164, 190, 0.24);
+  color: #7dd3fc;
+}
+.cg-v477-chev {
+  font-style: normal;
+  font-size: 10px;
+  opacity: 0.85;
+  flex: 0 0 auto;
+}
+
+/* 3) EINGEKLAPPTE PRIORITAETS-GRUPPEN IN "KUNDENLISTE" */
+.cg-v477-pwrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 6px;
+}
+.cg-v477-pgrp {
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.30);
+  background: rgba(248, 250, 252, 0.85);
+  overflow: hidden;
+}
+html[data-theme="dark"] .cg-v477-pgrp {
+  background: rgba(15, 23, 42, 0.65);
+  border-color: rgba(148, 163, 184, 0.26);
+}
+.cg-v477-pgrp.is-p-vip     { border-color: rgba(217, 119, 6, 0.45); }
+.cg-v477-pgrp.is-p-stamm   { border-color: rgba(14, 116, 144, 0.42); }
+.cg-v477-pgrp.is-p-gewerbe { border-color: rgba(124, 58, 237, 0.40); }
+.cg-v477-pgrp.is-p-kita    { border-color: rgba(22, 163, 74, 0.42); }
+.cg-v477-pgrp.is-p-blacklist { border-color: rgba(220, 38, 38, 0.45); }
+
+.cg-v477-phd {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 12.2px;
+  cursor: pointer;
+  text-align: left;
+}
+.cg-v477-pl { display: inline-flex; align-items: center; gap: 6px; }
+.cg-v477-pr { display: inline-flex; align-items: center; gap: 7px; }
+.cg-v477-pr b {
+  min-width: 22px; height: 20px; padding: 0 6px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(14, 116, 144, 0.14); color: #0e7490; font-size: 10.6px; font-weight: 900;
+}
+html[data-theme="dark"] .cg-v477-pr b { background: rgba(44, 164, 190, 0.24); color: #7dd3fc; }
+.cg-v477-pbody {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 8px 8px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.30);
+}
+.cg-v477-pgrp.is-open > .cg-v477-pbody { display: flex; }
+
+/* 4) ECHTER SUPERVISOR-ZENTRALE TAB ("Mitarbeiter-Rechte") */
+.cg-v477-suptab.is-active {
+  background: #0e7490 !important;
+  color: #ffffff !important;
+  border-color: #2CA4BE !important;
+}
+.cg-v477-hubpane {
+  padding: 12px 4px 16px;
+  box-sizing: border-box;
+}
+.cg-v477-hubgrid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 14px;
+  align-items: start;
+}
+.cg-v477-hubgrid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(248, 250, 252, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.30);
+}
+html[data-theme="dark"] .cg-v477-hubgrid > div {
+  background: rgba(15, 23, 42, 0.78);
+  border-color: rgba(92, 200, 223, 0.28);
+}
+
+/* SCHICHT 2: S26 ULTRA & NEUE IPHONES (<= 768px) */
+@media (max-width: 768px) {
+  .cg-v477-hubgrid { grid-template-columns: 1fr; gap: 10px; }
+  .cg-v477-topbar { margin: 4px 6px 5px; padding: 5px 7px; gap: 4px; }
+  .cg-v477-topbar .cg-v471-launch,
+  .cg-v477-topbar .cg-v475-dmbtn,
+  .cg-v477-topbar .cg-v468-syncbtn,
+  .cg-v477-topbar .cg-v477-foldbtn { height: 27px !important; padding: 0 8px !important; font-size: 10.2px !important; }
+  .cg-v477-daymeta em { font-size: 9.4px; padding: 1.5px 5.5px; }
+}
+
+/* SCHICHT 3: IPHONE 13 PRO (html.cg-iphone-13-pro @ 430px) */
+html.cg-iphone-13-pro .cg-v477-topbar .cg-v471-launch,
+html.cg-iphone-13-pro .cg-v477-topbar .cg-v475-dmbtn,
+html.cg-iphone-13-pro .cg-v477-topbar .cg-v468-syncbtn,
+html.cg-iphone-13-pro .cg-v477-topbar .cg-v477-foldbtn {
+  height: 26px !important; padding: 0 7px !important; font-size: 9.8px !important;
+}
+html.cg-iphone-13-pro .cg-v477-daymeta em { font-size: 8.8px; }
+/* === /CG_V477_OVERHAUL_CSS === */

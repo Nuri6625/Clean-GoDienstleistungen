@@ -319,7 +319,7 @@
     return false;
   }
   function seedDemoAppointments(showFeedback){
-    ["cg_v337_appointments_v1", "cg_v336_local_appointments_v1"].forEach(function(k){
+    ["cg_v338_appointments_v1", "cg_v337_appointments_v1", "cg_v336_local_appointments_v1"].forEach(function(k){
       try {
         var raw = localStorage.getItem(k);
         var arr = raw ? JSON.parse(raw) : [];
@@ -337,7 +337,7 @@
     if (showFeedback) toast(T().demoLoadedMsg);
   }
   function clearDemoAppointments(showFeedback){
-    ["cg_v337_appointments_v1", "cg_v336_local_appointments_v1"].forEach(function(k){
+    ["cg_v338_appointments_v1", "cg_v337_appointments_v1", "cg_v336_local_appointments_v1"].forEach(function(k){
       try {
         var raw = localStorage.getItem(k);
         if (!raw) return;
@@ -646,7 +646,7 @@
 
   function readAllAppointments(){
     var out = [], seen = {};
-    ["cg_v337_appointments_v1", "cg_v336_local_appointments_v1"].forEach(function(k){
+    ["cg_v338_appointments_v1", "cg_v337_appointments_v1", "cg_v336_local_appointments_v1"].forEach(function(k){
       try {
         var raw = localStorage.getItem(k);
         if (!raw) return;
@@ -1609,7 +1609,7 @@
       if (apptModal) {
         var existing = apptModal.querySelector("#cgV471ApptRouteBtn");
         if (!existing) {
-          var host = apptModal.querySelector(".cg-v323-tools, .cg-v323-acts, .cg-v323-bar, .cg-v323-head, .modal-head, header") || apptModal.firstElementChild;
+          var host = apptModal.querySelector(".cg-v477-topbar");
           if (host) {
             var btn = document.createElement("button");
             btn.type = "button";

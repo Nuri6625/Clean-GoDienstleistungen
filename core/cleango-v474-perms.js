@@ -1,12 +1,14 @@
-/* Clean&Go Berlin - v479 Bereinigte Rechte-, Kunden- & Termin-Steuerung
-   - Oeffentliches Wetter-/Uhr-/Kalender-Popup bleibt zu 100% unberuehrt (0 Admin-Buttons fuer Besucher!)
-   - Supervisor-UI erscheint AUSSCHLIESSLICH bei aktivem Admin-/Supervisor-Login
-   - Kundenliste: Nur ganze direkte Kundenkarten nach Prioritaet eingeklappt (16 = 16, alle Klicks intakt)
-   - Alle Termine: Tage starten sauber eingeklappt mit Live-Umsatz, sofort anklickbar & fluessig scrollbar
+/* Clean&Go Berlin - v480 KISS Mobile & Staff UX Overhaul
+   - 0ms Microtask-Gruppierung (Kundenliste & Alle Termine blitzen NIE mehr ungruppiert auf!)
+   - Kugelsicheres Tages-Einklappen (Inline display:none !important -> 100% klickbar & geschlossen beim Start)
+   - Mitarbeiterzentrale (#cgWorkerProModal) Mobil: Kompakter Kopf, 0 Ueberlappung bei "+ Kunde",
+     einklappbare Filter-Leiste -> massiv groessere Scroll-Ebene auf S26 Ultra & iPhone 13 Pro!
+   - Oeffentliches Wetter-/Kalender-Popup bleibt zu 100% unberuehrt!
    - DE / TR / EN · Hell & Dunkel · Desktop/Laptop, S26 Ultra/neue iPhones & iPhone 13 Pro */
 (function(){
   "use strict";
-  if (window.__cgV479CleanInit) return;
+  if (window.__cgV480KissInit) return;
+  window.__cgV480KissInit        = true;
   window.__cgV479CleanInit       = true;
   window.__cgV478AdminStableInit = true;
   window.__cgV477OverhaulInit    = true;
@@ -70,6 +72,8 @@
       supTab: "\uD83D\uDEE1\uFE0F Mitarbeiter-Rechte",
       launchBtn: "\uD83D\uDEE1\uFE0F Rechte & Daten",
       launchShort: "\uD83D\uDEE1\uFE0F Rechte",
+      wpFiltOpen: "\uD83D\uDCC5 Filter \u25BE",
+      wpFiltClose: "\uD83D\uDCC5 Kompakt \u25B4",
       modalTitle: "\uD83D\uDEE1\uFE0F Supervisor Mitarbeiter-Zentrale",
       modalSub: "Rechte freischalten & Kunden/Termine sauber getrennt verwalten",
       tabPerms: "\uD83D\uDEE1\uFE0F Mitarbeiter-Rechte",
@@ -129,6 +133,8 @@
       supTab: "\uD83D\uDEE1\uFE0F \u00C7al\u0131\u015Fan Yetkileri",
       launchBtn: "\uD83D\uDEE1\uFE0F Yetki & Veri",
       launchShort: "\uD83D\uDEE1\uFE0F Yetki",
+      wpFiltOpen: "\uD83D\uDCC5 Filtre \u25BE",
+      wpFiltClose: "\uD83D\uDCC5 Kompakt \u25B4",
       modalTitle: "\uD83D\uDEE1\uFE0F Supervisor \u00C7al\u0131\u015Fan Merkezi",
       modalSub: "Yetkileri y\u00F6netin & m\u00FC\u015Fteri/randevular\u0131 ayr\u0131 temizleyin",
       tabPerms: "\uD83D\uDEE1\uFE0F \u00C7al\u0131\u015Fan Yetkileri",
@@ -188,6 +194,8 @@
       supTab: "\uD83D\uDEE1\uFE0F Staff Rights",
       launchBtn: "\uD83D\uDEE1\uFE0F Rights & Data",
       launchShort: "\uD83D\uDEE1\uFE0F Rights",
+      wpFiltOpen: "\uD83D\uDCC5 Filter \u25BE",
+      wpFiltClose: "\uD83D\uDCC5 Compact \u25B4",
       modalTitle: "\uD83D\uDEE1\uFE0F Supervisor Staff Center",
       modalSub: "Toggle staff permissions & manage customers/appointments separately",
       tabPerms: "\uD83D\uDEE1\uFE0F Staff Permissions",
@@ -258,6 +266,8 @@
   function T(){ return I18N[getLang()] || I18N.de; }
   function esc(s){ return String(s || "").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
   function isVis(el){ return !!(el && el.offsetParent !== null); }
+  function setCls(el, cls, want){ if (el && el.classList.contains(cls) !== !!want) el.classList.toggle(cls, !!want); }
+  function setTxt(el, val){ if (el && el.textContent !== val) el.textContent = val; }
 
   function toast(msg){
     var box = document.getElementById("cgV468Toast");
@@ -532,7 +542,6 @@
     return pushAndReload(!!reloadAfter, pIdb);
   }
 
-  /* 100 % GETRENNTES LOESCHEN */
   function clearDemoBoth(showMsg, reloadAfter){
     var c = normalizeAndDedupeCustomers(readAllMerged(ALL_CUST_KEYS).filter(function(x){ return !isDemoRec(x); }));
     var a = normalizeAndDedupeAppointments(readAllMerged(ALL_APPT_KEYS).filter(function(x){ return !isDemoRec(x); }), c);
@@ -625,11 +634,10 @@
     }
     clean.updatedAt = Date.now();
     try { localStorage.setItem(PERMS_KEY, JSON.stringify(clean)); } catch (_) {}
-    schedApply();
+    runApplyNow();
     if (showToast) toast(T().savedToast);
   }
 
-  /* STRIKTE Admin-Erkennung: Niemals fuer normale Besucher aktiv! */
   function isSupervisorActive(){
     try {
       if (localStorage.getItem("cg_v242_sup_tok") || localStorage.getItem("cg_v242_sup_idtok") ||
@@ -646,16 +654,138 @@
     return !!(hdr && /Mitarbeiter[\s\S]{0,20}Logout/i.test(String(hdr.textContent || "")));
   }
 
-  function setCls(el, cls, want){ if (el && el.classList.contains(cls) !== !!want) el.classList.toggle(cls, !!want); }
-  function setTxt(el, val){ if (el && el.textContent !== val) el.textContent = val; }
+  /* ================= 3) KISS MOBIL-KOPF FUER MITARBEITERZENTRALE (#cgWorkerProModal) ================= */
+  var wpFiltersExpanded = false;
 
-  /* ================= 3) TERMIN & KUNDENDATENBANK (100% INTACT CARDS, SCROLLBAR & EINGEKLAPPT) ================= */
+  function enhanceWorkerModalKiss(wpM){
+    if (!wpM || !wpM.classList.contains("is-open")) return;
+    var isMob = (window.innerWidth || 1024) <= 768 || document.documentElement.classList.contains("cg-iphone-13-pro");
+
+    var topBox = wpM.querySelector(".cg-modal-fixed-top") || wpM.firstElementChild;
+    if (!topBox) return;
+
+    // 1) Hinweis-Zeile ("Fuer diesen Tag noch keine Termine - tippe + Kunde") markieren -> 0% Ueberlappung!
+    var hintNodes = topBox.querySelectorAll("div, p, span");
+    for (var i = 0; i < hintNodes.length; i++) {
+      var hn = hintNodes[i];
+      if (!hn || hn.children.length > 4) continue;
+      var ht = String(hn.textContent || "").replace(/\s+/g, " ").trim();
+      if (/tippe\s*\+\s*Kunde|noch\s+keine\s+Termine|hen\u00FCz\s+randevu\s+yok|no\s+appointments\s+for\s+this\s+day/i.test(ht) && ht.length < 130) {
+        var row = hn;
+        while (row.parentElement && row.parentElement !== topBox && !row.querySelector("button")) row = row.parentElement;
+        if (row.getAttribute("data-cg-v480-hintrow") !== "1") row.setAttribute("data-cg-v480-hintrow", "1");
+        if (hn !== row && hn.getAttribute("data-cg-v480-hinttxt") !== "1") hn.setAttribute("data-cg-v480-hinttxt", "1");
+        break;
+      }
+    }
+
+    // 2) Sekundaere Filter-Bloecke (TAG/FILTER-Zeile + 0/15 Kapazitaets-Balken) fuer Mobil-Kompaktmodus markieren!
+    var selTools = topBox.querySelector(".cg-wp450-tools, .cg-wp450-selgrid");
+    if (!selTools) {
+      var wpSel = topBox.querySelector("select.cg-wp450-sel");
+      if (wpSel) {
+        selTools = wpSel.parentElement;
+        while (selTools && selTools.parentElement && selTools.parentElement !== topBox) {
+          if (selTools.parentElement.querySelectorAll("select.cg-wp450-sel").length >= 2) selTools = selTools.parentElement;
+          else break;
+        }
+      }
+    }
+    if (selTools && selTools.getAttribute("data-cg-v480-wpfold") !== "1") {
+      selTools.setAttribute("data-cg-v480-wpfold", "1");
+      // Falls direkt darunter der 0/15 Kapazitaets-Balken liegt (mit "⇄"), ebenfalls mitklappen!
+      var nxt = selTools.nextElementSibling;
+      if (nxt && !nxt.querySelector("input[type='text'], input[type='tel']") && /\/15|\u21C4/.test(String(nxt.textContent || "")) && String(nxt.textContent || "").length < 60) {
+        nxt.setAttribute("data-cg-v480-wpfold", "1");
+      }
+    }
+
+    // 3) 1-Klick-Schalter "📅 Filter ▾ / Kompakt ▴" im Kopf auf Mobil einfuegen
+    var hdr = topBox.querySelector(".modal-head, .wp-head, .cg-wp-head") || topBox.firstElementChild;
+    var togBtn = wpM.querySelector("#cgV480WpFiltBtn");
+    if (hdr && selTools) {
+      if (!togBtn) {
+        togBtn = document.createElement("button");
+        togBtn.type = "button";
+        togBtn.id = "cgV480WpFiltBtn";
+        togBtn.className = "cg-v480-wpfilt-btn";
+        togBtn.addEventListener("click", function(e){
+          e.preventDefault(); e.stopPropagation();
+          wpFiltersExpanded = !wpFiltersExpanded;
+          syncWpCompactState(wpM);
+        });
+        var closeOrAct = hdr.querySelector("button");
+        if (closeOrAct && closeOrAct.parentElement) closeOrAct.parentElement.insertBefore(togBtn, closeOrAct);
+        else hdr.appendChild(togBtn);
+      }
+      setTxt(togBtn, wpFiltersExpanded ? T().wpFiltClose : T().wpFiltOpen);
+    }
+
+    syncWpCompactState(wpM, isMob);
+  }
+
+  function syncWpCompactState(wpM, forceIsMob){
+    var isMob = (forceIsMob !== undefined) ? forceIsMob : ((window.innerWidth || 1024) <= 768 || document.documentElement.classList.contains("cg-iphone-13-pro"));
+    var compactOn = isMob && !wpFiltersExpanded;
+    setCls(wpM, "cg-v480-wp-compact", compactOn);
+    wpM.querySelectorAll('[data-cg-v480-wpfold="1"]').forEach(function(el){
+      if (compactOn) el.style.setProperty("display", "none", "important");
+      else el.style.removeProperty("display");
+    });
+    var btn = wpM.querySelector("#cgV480WpFiltBtn");
+    if (btn) setTxt(btn, wpFiltersExpanded ? T().wpFiltClose : T().wpFiltOpen);
+  }
+
+  /* ================= 4) TERMIN & KUNDENDATENBANK: 0ms EINGEKLAPPTE TAGE & PRIORITAETEN ================= */
   var openDayKeys = {}, openPrioKeys = {};
   var allDaysExpanded = false, allPriosExpanded = false;
+  var RX_DAY = /(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag|Pazartesi|Sal\u0131|\u00C7ar\u015Famba|Per\u015Fembe|Cuma|Cumartesi|Pazar|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s*\d{2}\.\d{2}\.\d{4}/i;
 
   function isCustTabVisible(modal){
-    var s = modal.querySelector("#cgV327CustSearch");
-    return isVis(s);
+    return isVis(modal.querySelector("#cgV327CustSearch"));
+  }
+
+  function setNodeFolded(el, shouldHide){
+    if (!el) return;
+    var cur = el.getAttribute("data-cg-folded") === "1";
+    if (cur === !!shouldHide) {
+      if (shouldHide && el.style.getPropertyValue("display") !== "none") {
+        el.style.setProperty("display", "none", "important");
+      }
+      return;
+    }
+    if (shouldHide) {
+      el.setAttribute("data-cg-folded", "1");
+      el.classList.add("cg-v477-hidden");
+      el.style.setProperty("display", "none", "important");
+    } else {
+      el.removeAttribute("data-cg-folded");
+      el.classList.remove("cg-v477-hidden");
+      el.style.removeProperty("display");
+    }
+  }
+
+  function setDayHeaderOpen(hd, isOpen){
+    if (!hd) return;
+    setCls(hd, "is-open", isOpen);
+    setTxt(hd.querySelector(".cg-v477-chev"), isOpen ? "\u25BC" : "\u25B6");
+
+    var mode = hd.getAttribute("data-cg-dmode") || "flat";
+    if (mode === "wrap" && hd.parentElement) {
+      var kids = hd.parentElement.children;
+      for (var c = 0; c < kids.length; c++) {
+        if (kids[c] !== hd) setNodeFolded(kids[c], !isOpen);
+      }
+    } else {
+      var sib = hd.nextElementSibling;
+      while (sib) {
+        if (sib.classList.contains("cg-v477-dayhd") || sib.querySelector(".cg-v477-dayhd")) break;
+        var sTxt = String(sib.textContent || "").replace(/\s+/g, " ").trim();
+        if (sTxt.length < 115 && RX_DAY.test(sTxt)) break;
+        setNodeFolded(sib, !isOpen);
+        sib = sib.nextElementSibling;
+      }
+    }
   }
 
   function ensureApptModalTopbar(modal){
@@ -716,30 +846,6 @@
     setTxt(btn, (inCust ? allPriosExpanded : allDaysExpanded) ? tr.foldCloseAll : tr.foldOpenAll);
   }
 
-  /* A) ALLE TERMINE: Tag fuer Tag sauber eingeklappt (mit Sichtbarkeits-Pruefung -> funktioniert 100%!) */
-  var RX_DAY = /(?:Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag|Pazartesi|Sal\u0131|\u00C7ar\u015Famba|Per\u015Fembe|Cuma|Cumartesi|Pazar|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),\s*\d{2}\.\d{2}\.\d{4}/i;
-
-  function setDayHeaderOpen(hd, isOpen){
-    if (!hd) return;
-    setCls(hd, "is-open", isOpen);
-    setTxt(hd.querySelector(".cg-v477-chev"), isOpen ? "\u25BC" : "\u25B6");
-
-    var mode = hd.getAttribute("data-cg-dmode") || "flat";
-    if (mode === "wrap" && hd.parentElement) {
-      var kids = hd.parentElement.children;
-      for (var c = 0; c < kids.length; c++) {
-        if (kids[c] !== hd) setCls(kids[c], "cg-v477-hidden", !isOpen);
-      }
-    } else {
-      var sib = hd.nextElementSibling;
-      while (sib && !sib.classList.contains("cg-v477-dayhd") && !sib.querySelector(".cg-v477-dayhd")) {
-        if (RX_DAY.test(String(sib.textContent || "").slice(0, 75)) && sib.textContent.length < 110) break;
-        setCls(sib, "cg-v477-hidden", !isOpen);
-        sib = sib.nextElementSibling;
-      }
-    }
-  }
-
   function applyDayAccordions(modal){
     if (!modal || !modal.classList.contains("is-open")) return;
     if (isCustTabVisible(modal)) return;
@@ -748,33 +854,29 @@
     modal.querySelectorAll('input[type="search"]').forEach(function(inp){ if (inp.id !== "cgV327CustSearch" && isVis(inp)) searchInp = inp; });
     var isSearching = !!(searchInp && String(searchInp.value || "").trim().length > 0);
 
-    // 1) Finde tiefste sichtbare Elemente mit Tagesdatum -> hochsteigen zum eigentlichen Tages-Header-Balken!
     var rawHits = [];
     var all = modal.querySelectorAll("div, span, strong, b, h3, h4, header");
     for (var i = 0; i < all.length; i++) {
       var el = all[i];
       if (!isVis(el) || el.closest(".cg-v477-topbar, .cg-v477-pwrap")) continue;
       var txt = String(el.textContent || "").replace(/\s+/g, " ").trim();
-      if (txt.length > 110 || !RX_DAY.test(txt)) continue;
-      // Tiefstes Element: kein Kind darf ebenfalls RX_DAY matchen
+      if (txt.length > 115 || !RX_DAY.test(txt)) continue;
       var childMatches = false;
       for (var k = 0; k < el.children.length; k++) {
         if (RX_DAY.test(String(el.children[k].textContent || ""))) { childMatches = true; break; }
       }
       if (childMatches) continue;
 
-      // Zum umgebenden Tages-Balken (mit Zaehler-Badge rechts) hochsteigen, ohne in eine Termin-Zeile zu geraten
       var bar = el;
       while (bar.parentElement && bar.parentElement !== modal) {
         var pTxt = String(bar.parentElement.textContent || "").replace(/\s+/g, " ").trim();
-        if (pTxt.length > 105 || /\d{2}:\d{2}/.test(pTxt) || bar.parentElement.querySelector("input, button.cg-v326-mini")) break;
+        if (pTxt.length > 115 || /\d{2}:\d{2}/.test(pTxt) || bar.parentElement.querySelector("input, button.cg-v326-mini")) break;
         bar = bar.parentElement;
       }
       if (rawHits.indexOf(bar) === -1) rawHits.push(bar);
     }
     if (!rawHits.length) return;
 
-    // Tages-Umsatz & Erledigt-Map berechnen
     var dayMeta = {};
     getDataStats().appts.forEach(function(it){
       var p = String(it.dateIso || "").split("-");
@@ -791,15 +893,12 @@
       var mDate = String(hd.textContent || "").match(/\d{2}\.\d{2}\.\d{4}/);
       var dayKey = mDate ? mDate[0] : ("d_" + h);
 
-      // Pruefen ob flache Liste (mehrere dayHeaders im selben Parent) oder eigener Tages-Wrapper
       var sameParentCount = 0;
       for (var q = 0; q < rawHits.length; q++) if (rawHits[q].parentElement === hd.parentElement) sameParentCount++;
-      var mode = (sameParentCount >= 2 || (hd.nextElementSibling && !hd.parentElement.querySelector(".cg-v477-dayhd"))) ? "flat" : "wrap";
-      if (sameParentCount === 1 && hd.parentElement && hd.parentElement.children.length >= 2 && hd.parentElement.children[0] === hd) {
-        // Testen ob das naechste Geschwister ein weiteres Tages-Wrapper-Element ist -> dann ist hd.parentElement ein Wrapper!
-        var pSib = hd.parentElement.nextElementSibling || hd.parentElement.previousElementSibling;
-        if (pSib && RX_DAY.test(String(pSib.textContent || ""))) mode = "wrap";
-      }
+      var isOwnWrap = (sameParentCount === 1 && hd.parentElement && hd.parentElement.children[0] === hd &&
+                       hd.parentElement.children.length >= 2 &&
+                       !hd.parentElement.querySelector("input, #cgV327CustSearch, .cg-v477-topbar"));
+      var mode = isOwnWrap ? "wrap" : "flat";
 
       setCls(hd, "cg-v477-dayhd", true);
       if (hd.getAttribute("data-cg-dayk") !== dayKey) hd.setAttribute("data-cg-dayk", dayKey);
@@ -816,22 +915,21 @@
         hd.appendChild(metaSpan);
       }
 
-      if (!hd.__cgV479Bound) {
-        hd.__cgV479Bound = true;
+      if (!hd.__cgV480Bound) {
+        hd.__cgV480Bound = true;
         hd.addEventListener("click", function(e){
           if (e.target && e.target.closest && e.target.closest("button, a, input")) return;
+          e.stopPropagation();
           var dk = this.getAttribute("data-cg-dayk");
           openDayKeys[dk] = !openDayKeys[dk];
           setDayHeaderOpen(this, !!openDayKeys[dk]);
         });
       }
 
-      var isOpen = isSearching || !!openDayKeys[dayKey];
-      setDayHeaderOpen(hd, isOpen);
+      setDayHeaderOpen(hd, isSearching || !!openDayKeys[dayKey]);
     }
   }
 
-  /* B) KUNDENLISTE: NUR ganze direkte Kundenkarten nach Prioritaet gruppieren (16 = 16, NIE zerrissen!) */
   function toggleAllPriorityGroups(modal, openState){
     var wrap = modal.querySelector(".cg-v477-pwrap");
     if (!wrap) return;
@@ -842,17 +940,14 @@
   }
 
   function detectCardPriority(cardEl, custBySeq, custByName){
-    // 1) Zuerst exakt ueber CG-B-Nummer aus unserer DB (100% praezise!)
     var seq = parseCgbSeq(cardEl.textContent || "");
     if (seq && custBySeq[seq]) return custBySeq[seq].status || "normal";
-    // 2) Ueber Status-Klasse/Badge auf der Karte
     var cls = String(cardEl.className || "") + " " + String(cardEl.innerHTML || "").slice(0, 700);
     if (/st-vip/i.test(cls)) return "vip";
     if (/st-stamm/i.test(cls)) return "stamm";
     if (/st-gewerbe/i.test(cls)) return "gewerbe";
     if (/st-kita/i.test(cls)) return "kita";
     if (/st-blacklist/i.test(cls)) return "blacklist";
-    // 3) Ueber Kundenname
     var txt = normName(cardEl.textContent || "");
     for (var nm in custByName) if (nm.length >= 4 && txt.indexOf(nm) !== -1) return custByName[nm].status || "normal";
     return "normal";
@@ -866,7 +961,6 @@
     var filterSel = modal.querySelector("#cgV327CustStatusFilter");
     var isSearching = !!(searchEl && String(searchEl.value || "").trim().length > 0) || !!(filterSel && filterSel.value && filterSel.value !== "all");
 
-    // Wenn bereits gruppiert -> nur Open/Close-Zustand aktualisieren (Karten nie erneut verschieben!)
     var existingWrap = modal.querySelector(".cg-v477-pwrap");
     if (existingWrap && isVis(existingWrap)) {
       existingWrap.querySelectorAll(".cg-v477-pgrp").forEach(function(grp){
@@ -878,7 +972,6 @@
       return;
     }
 
-    // 1) Finde exakt die tiefsten CG-B-Leaf-Elemente (genau 1 Leaf pro Kundenkarte!)
     var rxCgb = /CG-B\s*\d{3}-\d{3}-\d{3}/i;
     var leaves = [];
     var allNodes = modal.querySelectorAll("span, div, small, strong, b, code, p");
@@ -895,23 +988,15 @@
     }
     if (leaves.length < 2) return;
 
-    // 2) Exakten gemeinsamen Listen-Container (Lowest Common Ancestor von leaf[0] und leaf[1]) finden!
     var listHost = leaves[0].parentElement;
-    while (listHost && listHost !== modal && !listHost.contains(leaves[1])) {
-      listHost = listHost.parentElement;
-    }
+    while (listHost && listHost !== modal && !listHost.contains(leaves[1])) listHost = listHost.parentElement;
     if (!listHost || listHost === modal || listHost.querySelector("#cgV327CustSearch")) return;
 
-    // 3) Fuer jedes Leaf exakt das DIREKTE Kind von listHost nehmen (= die komplette, unversehrte Kundenkarte!)
     var cards = [];
     for (var l = 0; l < leaves.length; l++) {
       var cur = leaves[l];
-      while (cur && cur.parentElement && cur.parentElement !== listHost) {
-        cur = cur.parentElement;
-      }
-      if (cur && cur.parentElement === listHost && cards.indexOf(cur) === -1) {
-        cards.push(cur);
-      }
+      while (cur && cur.parentElement && cur.parentElement !== listHost) cur = cur.parentElement;
+      if (cur && cur.parentElement === listHost && cards.indexOf(cur) === -1) cards.push(cur);
     }
     if (cards.length < 2) return;
 
@@ -924,7 +1009,6 @@
 
     var buckets = {};
     PRIO_ORDER.forEach(function(p){ buckets[p.id] = []; });
-
     cards.sort(function(a, b){ return (parseCgbSeq(a.textContent) || 999999999) - (parseCgbSeq(b.textContent) || 999999999); });
     cards.forEach(function(card){
       var pid = detectCardPriority(card, custBySeq, custByName);
@@ -964,7 +1048,7 @@
     });
   }
 
-  /* ================= 4) SUPERVISOR ADMIN-PANEL (STRIKT NUR BEI ADMIN-LOGIN!) ================= */
+  /* ================= 5) SUPERVISOR ADMIN-PANEL (STRIKT NUR BEI ADMIN-LOGIN!) ================= */
   function buildPermsInnerHtml(){
     var tr = T(), p = getPerms();
     function renderGrp(grpId, title){
@@ -1047,15 +1131,11 @@
     });
   }
 
-  /* NUR in echtes #cgSupervisorModal UND NUR wenn Supervisor wirklich angemeldet ist!
-     Oeffentliches Wetter-/Kalender-Modal wird NIEMALS angefasst! */
   function injectRealSupervisorTab(){
-    // Sicherheits-Bereinigung: Falls irgendwo ausserhalb von #cgSupervisorModal alte Tab-Reste liegen -> weg!
     document.querySelectorAll("#cgV477SupTabBtn, #cgV477SupTabPane").forEach(function(n){
       if (!n.closest("#cgSupervisorModal") || !isSupervisorActive()) n.remove();
     });
     if (!isSupervisorActive()) return;
-
     var hub = document.getElementById("cgSupervisorModal");
     if (!hub || !isVis(hub)) return;
     if (/(?:Uhr,\s*Kalender|Kalender\s*&\s*Wetter|Gef\u00FChlt:)/i.test(String(hub.textContent || ""))) return;
@@ -1150,8 +1230,9 @@
     render();
   }
 
-  /* ================= 5) GEDROSSELTER, CRASH-FREIER DOM-CONTROLLER ================= */
+  /* ================= 6) 0ms MICROTASK-CONTROLLER MIT CIRCUIT-BREAKER (0 FLICKER, 0 CRASH!) ================= */
   var pObs = null, pTmr = 0, isMutating = false;
+  var runWindowTs = 0, runWindowCnt = 0;
 
   function applyPermsToDom(){
     if (isMutating) return;
@@ -1167,7 +1248,6 @@
       if (!p.damagePhotos) { var dm = document.getElementById("cgV468DamageModal"); if (dm) dm.remove(); }
       if (!p.orderWorkflow) { var sp = document.getElementById("cgV468StagePop"); if (sp) sp.classList.remove("is-open"); }
 
-      // Supervisor Admin-Button NUR wenn Admin angemeldet ist!
       var fab = document.getElementById("cgV476AdminLaunchBtn");
       if (!supOn) {
         if (fab) fab.remove();
@@ -1183,13 +1263,14 @@
         setTxt(fab, (window.innerWidth || 1024) <= 768 ? T().launchShort : T().launchBtn);
       }
 
-      // Rechte-Tags im Mitarbeiter-Rechner & Pin-Dock
-      [document.getElementById("cgWorkerProModal"), document.getElementById("cgWpMultiDock")].forEach(function(root){
+      var wpM = document.getElementById("cgWorkerProModal");
+      var dockM = document.getElementById("cgWpMultiDock");
+      [wpM, dockM].forEach(function(root){
         if (!root) return;
         var btns = root.querySelectorAll("button, a");
         for (var b = 0; b < btns.length; b++) {
           var el = btns[b];
-          if (!el || el.hasAttribute("data-cg-perm-grp") || el.id === "cgV473WpRouteBtn" || el.id === "cgV471DockRouteBtn" || el.closest(".cg-v468-obar, .cg-v468-wpstrip")) continue;
+          if (!el || el.hasAttribute("data-cg-perm-grp") || el.id === "cgV473WpRouteBtn" || el.id === "cgV471DockRouteBtn" || el.id === "cgV480WpFiltBtn" || el.closest(".cg-v468-obar, .cg-v468-wpstrip")) continue;
           var txt = String(el.textContent || "").replace(/\s+/g, " ").trim();
           var idc = String((el.id || "") + " " + (el.className || "") + " " + (el.getAttribute("title") || ""));
           if (/Angebot\s+an\s+Kunden|Terminbest\u00E4tig|Randevu\s+Onay|Teklif\s+G\u00F6nder|Send\s+Offer|Confirm\s+Appoint/i.test(txt)) continue;
@@ -1204,6 +1285,10 @@
         }
       });
 
+      if (wpM && wpM.classList.contains("is-open")) {
+        enhanceWorkerModalKiss(wpM);
+      }
+
       var apptM = document.getElementById("cgV323ApptModal");
       if (apptM && apptM.classList.contains("is-open")) {
         ensureApptModalTopbar(apptM);
@@ -1217,20 +1302,32 @@
     isMutating = false;
   }
 
+  function runApplyNow(){
+    var now = Date.now();
+    if (now - runWindowTs > 1000) { runWindowTs = now; runWindowCnt = 0; }
+    runWindowCnt++;
+    // Sicherheits-Bremse: ueber 18 Aufrufe/Sekunde automatisch sanft drosseln -> Absturz unmoeglich!
+    if (runWindowCnt > 18) {
+      clearTimeout(pTmr);
+      pTmr = setTimeout(applyPermsToDom, 90);
+      return;
+    }
+    applyPermsToDom();
+  }
+
   function schedApply(){
     if (isMutating) return;
     clearTimeout(pTmr);
-    pTmr = setTimeout(applyPermsToDom, 70);
+    pTmr = setTimeout(runApplyNow, 40);
   }
 
   window.CG_STAFF_PERMS = {
     KEY: PERMS_KEY, CATALOG: CATALOG, get: getPerms, set: savePerms,
-    isEnabled: isEnabled, apply: schedApply,
+    isEnabled: isEnabled, apply: runApplyNow,
     lockedMessage: function(){ return T().lockedMsg; },
     openAdminPanel: function(){ if (isSupervisorActive()) openUnifiedAdminModal("perms", true); }
   };
 
-  /* Einmalige stille Daten-Bereinigung nach erstem Cloud-Pull (0 Auto-Reload!) */
   var autoRan = false;
   function runSilentRepairOnce(){
     if (autoRan) return;
@@ -1250,14 +1347,15 @@
   setTimeout(runSilentRepairOnce, 1800);
 
   document.addEventListener("input", function(e){
-    if (e.target && e.target.closest && e.target.closest("#cgV323ApptModal")) schedApply();
+    if (e.target && e.target.closest && e.target.closest("#cgV323ApptModal")) runApplyNow();
   }, true);
   document.addEventListener("click", function(e){
     var trg = e.target;
-    if (trg && trg.closest && trg.closest("#cgV476AdminModal, #cgV476AdminLaunchBtn, .cg-v477-hubpane, .cg-v477-phd, .cg-v477-dayhd")) return;
+    if (trg && trg.closest && trg.closest("#cgV476AdminModal, #cgV476AdminLaunchBtn, .cg-v477-hubpane, .cg-v477-phd, .cg-v477-dayhd, #cgV480WpFiltBtn")) return;
     if (trg && trg.closest && trg.closest("#cgV323ApptModal, #cgWorkerProModal, #cgSupervisorModal, button")) schedApply();
   }, { passive: true, capture: true });
 
+  /* Synchron im Microtask (VOR Browser-Paint -> 0ms Flackern!) + takeRecords() gegen jede Schleife */
   try {
     pObs = new MutationObserver(function(muts){
       if (isMutating) return;
@@ -1266,7 +1364,7 @@
         if (!t || (t.closest && t.closest("#cgHeader, #cgV476AdminModal, #cgV476AdminLaunchBtn, .cg-v474-ov, .cg-v477-hubpane, .cg-v477-topbar, .cg-v477-pwrap"))) continue;
         if (t.id === "cgV323ApptModal" || t.id === "cgWorkerProModal" || t.id === "cgSupervisorModal" ||
             (t.closest && t.closest("#cgV323ApptModal, #cgWorkerProModal, #cgSupervisorModal"))) {
-          schedApply();
+          runApplyNow();
           break;
         }
       }
@@ -1274,11 +1372,11 @@
     pObs.observe(document.body || document.documentElement, { childList: true, subtree: true });
   } catch (_) {}
 
-  window.addEventListener("storage", function(ev){ if (ev && ev.key === PERMS_KEY) schedApply(); });
+  window.addEventListener("storage", function(ev){ if (ev && ev.key === PERMS_KEY) runApplyNow(); });
   window.addEventListener("resize", schedApply, { passive: true });
   setInterval(function(){
     var sOn = isSupervisorActive();
-    if (document.documentElement.classList.contains("cg-v476-sup-on") !== sOn) schedApply();
+    if (document.documentElement.classList.contains("cg-v476-sup-on") !== sOn) runApplyNow();
   }, 1500);
 
   function boot(){
@@ -1287,7 +1385,7 @@
       if (sp) { sp.classList.add("is-hidden", "is-gone"); sp.style.display = "none"; }
       document.body.classList.remove("splash-lock", "is-splash-open");
     }
-    schedApply();
+    runApplyNow();
     if (window.__cgV470FirstSyncDone) runSilentRepairOnce();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);

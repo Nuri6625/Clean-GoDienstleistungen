@@ -463,3 +463,182 @@ html.cg-iphone-13-pro .cg-v477-topbar .cg-v477-foldbtn {
 }
 html.cg-iphone-13-pro .cg-v477-daymeta em { font-size: 8.8px; }
 /* === /CG_V477_OVERHAUL_CSS === */
+
+/* === CG_V480_KISS_UX_CSS === */
+/* 1) KUGELSICHERES EINKLAPPEN IN "ALLE TERMINE" (HOECHSTE SPEZIFITAET!) */
+html body #cgV323ApptModal .cg-v477-hidden,
+html body #cgV323ApptModal [data-cg-folded="1"] {
+  display: none !important;
+}
+
+/* 2) KISS FILTER-SCHALTER IM MITARBEITERZENTRALE-KOPF (NUR MOBIL SICHTBAR) */
+.cg-v480-wpfilt-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(14, 116, 144, 0.34);
+  background: rgba(14, 116, 144, 0.10);
+  color: #0e7490;
+  font-family: inherit;
+  font-size: 10.6px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+html[data-theme="dark"] .cg-v480-wpfilt-btn {
+  background: rgba(44, 164, 190, 0.20);
+  border-color: rgba(92, 200, 223, 0.42);
+  color: #7dd3fc;
+}
+
+/* Hinweis-Zeile ("tippe + Kunde") auf allen Geraeten gegen Ueberlappung gesichert! */
+#cgWorkerProModal [data-cg-v480-hintrow="1"] {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+#cgWorkerProModal [data-cg-v480-hinttxt="1"] {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+#cgWorkerProModal [data-cg-v480-hintrow="1"] button {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+
+/* 3) SCHICHT 2: SAMSUNG S26 ULTRA & NEUE IPHONES (<= 768px) — KISS KOMPAKT & RIESEN-SCROLLBEREICH! */
+@media (max-width: 768px) {
+  .cg-v480-wpfilt-btn { display: inline-flex; }
+
+  /* Mitarbeiterzentrale (#cgWorkerProModal): Kompakter Kopf + riesige Scroll-Ebene */
+  #cgWorkerProModal .cg-modal-fixed-top {
+    padding: 6px 9px 5px !important;
+    gap: 4px !important;
+  }
+  #cgWorkerProModal .cg-modal-fixed-top h2,
+  #cgWorkerProModal .cg-modal-fixed-top h3 {
+    font-size: 14.5px !important;
+    line-height: 1.15 !important;
+    margin: 0 !important;
+  }
+  /* Doppelte kleine Ueberzeile auf Mobil ausblenden -> spart sofort 16px Hoehe! */
+  #cgWorkerProModal .cg-modal-fixed-top .wp-eyebrow,
+  #cgWorkerProModal .cg-modal-fixed-top .cg-wp-eyebrow,
+  #cgWorkerProModal .cg-modal-fixed-top .eyebrow {
+    display: none !important;
+  }
+  #cgWorkerProModal [data-cg-v480-hintrow="1"] {
+    padding: 3px 6px !important;
+    min-height: 28px !important;
+    font-size: 10.2px !important;
+  }
+  #cgWorkerProModal .cg-v468-wpstrip {
+    margin-top: 3px !important;
+    padding: 3.5px 5px !important;
+    gap: 4px !important;
+  }
+  #cgWorkerProModal .cg-v468-chip,
+  #cgWorkerProModal .cg-v468-syncbtn {
+    height: 23px !important;
+    padding: 0 6.5px !important;
+    font-size: 9.8px !important;
+  }
+
+  /* Grosszuegiger Scroll-Bereich inkl. freiem Platz ueber dem unteren Icon-Dock */
+  #cgWorkerProModal .modal-body,
+  #cgWorkerProModal .wp-body,
+  #cgWorkerProModal .cg-wp-body {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding-top: 7px !important;
+    padding-bottom: calc(94px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Service-Tabs ("Winterdienst" & "Entruempelung" voll lesbar ohne Abschneiden!) */
+  #cgWorkerProModal .cg-wp-svc-tabs,
+  #cgWorkerProModal .wp-svc-tabs,
+  #cgWorkerProModal [role="tablist"] {
+    gap: 4px !important;
+    overflow-x: auto !important;
+    flex-wrap: nowrap !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+  }
+  #cgWorkerProModal .cg-wp-svc-tabs > button,
+  #cgWorkerProModal .wp-svc-tabs > button,
+  #cgWorkerProModal [role="tablist"] > button {
+    flex: 0 0 auto !important;
+    padding: 5px 8px !important;
+    font-size: 10.8px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Termin & Kundendatenbank (#cgV323ApptModal): Kompakter Kopf -> mehr Listen-Platz! */
+  #cgV323ApptModal .cg-v323-head,
+  #cgV323ApptModal .modal-head {
+    padding: 8px 10px !important;
+  }
+  #cgV323ApptModal .cg-v323-tabs {
+    padding: 4px 8px 3px !important;
+    gap: 4px !important;
+  }
+  #cgV323ApptModal .cg-v323-tabs > button {
+    height: 30px !important;
+    font-size: 11px !important;
+    padding: 0 6px !important;
+  }
+  #cgV323ApptModal .cg-v477-topbar {
+    margin: 2px 8px 4px !important;
+    padding: 4px 6px !important;
+    gap: 4px !important;
+  }
+  #cgV323ApptModal input[type="search"] {
+    height: 33px !important;
+    font-size: 12px !important;
+  }
+  #cgV323ApptModal .cg-v477-dayhd {
+    padding: 7px 9px !important;
+    font-size: 12px !important;
+  }
+  #cgV323ApptModal .cg-v477-phd {
+    padding: 8px 10px !important;
+    font-size: 12px !important;
+  }
+}
+
+/* 4) SCHICHT 3: IPHONE 13 PRO (html.cg-iphone-13-pro @ 430px) — EIGENE FEINABSTIMMUNG */
+html.cg-iphone-13-pro .cg-v480-wpfilt-btn {
+  display: inline-flex;
+  height: 26px;
+  padding: 0 7.5px;
+  font-size: 9.8px;
+}
+html.cg-iphone-13-pro #cgWorkerProModal .cg-modal-fixed-top {
+  padding: 5px 8px 4px !important;
+}
+html.cg-iphone-13-pro #cgWorkerProModal .cg-modal-fixed-top h2,
+html.cg-iphone-13-pro #cgWorkerProModal .cg-modal-fixed-top h3 {
+  font-size: 13.6px !important;
+}
+html.cg-iphone-13-pro #cgWorkerProModal [data-cg-v480-hintrow="1"] {
+  font-size: 9.6px !important;
+}
+html.cg-iphone-13-pro #cgWorkerProModal .modal-body,
+html.cg-iphone-13-pro #cgWorkerProModal .wp-body,
+html.cg-iphone-13-pro #cgWorkerProModal .cg-wp-body {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+}
+/* === /CG_V480_KISS_UX_CSS === */

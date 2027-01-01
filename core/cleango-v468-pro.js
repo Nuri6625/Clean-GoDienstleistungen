@@ -24,7 +24,7 @@
     "cg_v346_wa_by_cust_v1",
     "cg_v347_phones_by_cust_v1",
     "cg_v352_phones_v1",
-    "cg_v452_cust_seq_v1", "cg_v474_sup_perms_v1", "cg_v475_demo_state_v1", "cg_v471_routes_v1",
+    "cg_v452_cust_seq_v1", "cg_v474_sup_perms_v1", "cg_v475_demo_state_v1", "cg_v476_cust_clear_ts", "cg_v471_routes_v1",
     META_KEY
   ];
 

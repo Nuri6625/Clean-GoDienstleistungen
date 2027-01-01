@@ -1,182 +1,101 @@
 /* ==========================================================================
-   Clean&Go Berlin — v474 Supervisor Rechte-Regeln & Admin-Schaltzentrale
-   - 0ms Durchsetzung ueber html.cg-perm-no-* (kein Flackern beim Laden!)
+   Clean&Go Berlin — v476 Sauberes Supervisor Admin-Modal, Header-Fix & Rechte-Regeln
    - Hell- & Dunkelmodus · Desktop/Laptop, S26 Ultra/neue iPhones & iPhone 13 Pro
+   - 0% Einfluss auf LIVE-Button oder oeffentliche Besucher!
    ========================================================================== */
 
-/* 1) SOFORTIGE RECHTE-DURCHSETZUNG FUER MITARBEITER-MODULE */
-
-/* Tourenplan & Routen (Standard: AUS -> erst nach Supervisor-Freigabe sichtbar!) */
+/* 1) SOFORTIGE RECHTE-DURCHSETZUNG (0ms) */
 html.cg-perm-no-routes #cgV471ApptRouteBtn,
 html.cg-perm-no-routes #cgV473WpRouteBtn,
 html.cg-perm-no-routes #cgV471DockRouteBtn,
-html.cg-perm-no-routes #cgV471RouteModal {
-  display: none !important;
-}
+html.cg-perm-no-routes #cgV471RouteModal { display: none !important; }
 
-/* 4-Stufen-Auftragsstatus & 1-Klick-Maps (Standard: AUS) */
 html.cg-perm-no-workflow .cg-v468-chip.is-st,
 html.cg-perm-no-workflow .cg-v468-chip.is-nav,
 html.cg-perm-no-workflow .cg-v468-addrnav,
-html.cg-perm-no-workflow #cgV468StagePop {
-  display: none !important;
-}
+html.cg-perm-no-workflow #cgV468StagePop { display: none !important; }
 
-/* Schadens-Notiz & Beweisfotos (Standard: AUS) */
 html.cg-perm-no-damage .cg-v468-chip.is-dmg,
-html.cg-perm-no-damage #cgV468DamageModal {
-  display: none !important;
-}
+html.cg-perm-no-damage #cgV468DamageModal { display: none !important; }
 
-/* Wenn beide neuen Auftrags-Module AUS sind -> Auftrags-Zeile spurlos ausblenden (kein leerer Strich!) */
-html.cg-perm-no-workflow.cg-perm-no-damage .cg-v468-obar {
-  display: none !important;
-}
+html.cg-perm-no-workflow.cg-perm-no-damage .cg-v468-obar { display: none !important; }
 html.cg-perm-no-workflow.cg-perm-no-damage .cg-v468-wpstrip {
-  justify-content: flex-end !important;
-  padding: 3px 6px !important;
-  background: transparent !important;
-  border-color: transparent !important;
+  justify-content: flex-end !important; padding: 3px 6px !important;
+  background: transparent !important; border-color: transparent !important;
 }
 
-/* Kundenliste & Kundenaufnahme (Standard: EIN -> vom Supervisor abschaltbar!) */
 html.cg-perm-no-customers [data-cg-perm-grp="customers"],
-html.cg-perm-no-customers #cgV327CustModal {
-  display: none !important;
-}
+html.cg-perm-no-customers #cgV327CustModal { display: none !important; }
 
-/* Termine & Terminkalender (Standard: EIN -> vom Supervisor abschaltbar!) */
 html.cg-perm-no-appointments [data-cg-perm-grp="appointments"],
 html.cg-perm-no-appointments #cgV323ApptModal,
-html.cg-perm-no-appointments #cgApptModal {
-  display: none !important;
-}
+html.cg-perm-no-appointments #cgApptModal { display: none !important; }
 
-/* Multi-Pins / Pin-Dock (Standard: EIN -> vom Supervisor abschaltbar, dann bleibt reiner Preisrechner!) */
 html.cg-perm-no-pins #cgWpMultiDock,
-html.cg-perm-no-pins #cgV250MiniPinOrb {
-  display: none !important;
+html.cg-perm-no-pins #cgV250MiniPinOrb { display: none !important; }
+
+html.cg-perm-no-deltools .cg-v475-dmbtn { display: none !important; }
+
+/* 2) DESKTOP-HEADER-ENTLASTUNG BEI GLEICHZEITIGER ANMELDUNG (MITARBEITER + ADMIN)
+      -> Verhindert Abschneiden von "Clean&Go Berlin" und gequetschte Pills oben! */
+@media (min-width: 1024px) {
+  html.cg-v476-both-on header.site-header .header-inner,
+  html.cg-v476-sup-on header.site-header .header-inner {
+    gap: 6px !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  html.cg-v476-both-on header.site-header .brand-link,
+  html.cg-v476-sup-on header.site-header .brand-link {
+    flex: 0 0 auto !important;
+    min-width: max-content !important;
+    overflow: visible !important;
+  }
+  html.cg-v476-both-on header.site-header .brand-name,
+  html.cg-v476-sup-on header.site-header .brand-name {
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: nowrap !important;
+  }
+  html.cg-v476-both-on header.site-header nav a,
+  html.cg-v476-both-on header.site-header nav button {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+    font-size: 12px !important;
+  }
 }
 
-/* 2) SUPERVISOR ADMIN-SCHALTZENTRALE (.cg-v474-adminbox) */
-.cg-v474-adminbox {
-  display: flex; flex-direction: column; gap: 9px;
-  padding: 13px 14px; margin: 0 0 12px 0; border-radius: 15px;
-  background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
-  color: #0f172a; border: 1.5px solid rgba(14, 116, 144, 0.36);
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08); box-sizing: border-box;
+/* 3) GENAU 1 EDLER SUPERVISOR-ADMIN-BUTTON (SCHWEBEND UNTEN LINKS — 0 HEADER-UEBERLADUNG!) */
+#cgV476AdminLaunchBtn.cg-v476-adminfab {
+  position: fixed;
+  left: 14px;
+  bottom: 18px;
+  z-index: 2147483640;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(92, 200, 223, 0.72);
+  background: linear-gradient(135deg, #0f172a 0%, #0e7490 100%);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.34);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
-html[data-theme="dark"] .cg-v474-adminbox {
-  background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 41, 59, 0.92) 100%);
-  color: #f1f5f9; border-color: rgba(92, 200, 223, 0.40);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-}
-
-.cg-v474-hd h4 { margin: 0; font-size: 14.2px; font-weight: 900; line-height: 1.25; }
-.cg-v474-hd p  { margin: 2px 0 0; font-size: 11px; color: #64748b; line-height: 1.3; }
-html[data-theme="dark"] .cg-v474-hd p { color: #94a3b8; }
-
-.cg-v474-base {
-  padding: 6px 10px; border-radius: 9px; font-size: 10.8px; font-weight: 800; line-height: 1.3;
-  background: rgba(22, 163, 74, 0.11); border: 1px solid rgba(22, 163, 74, 0.34); color: #166534;
-}
-html[data-theme="dark"] .cg-v474-base {
-  background: rgba(34, 197, 94, 0.18); border-color: rgba(74, 222, 128, 0.42); color: #bbf7d0;
-}
-
-.cg-v474-presets { display: flex; flex-wrap: wrap; gap: 6px; }
-.cg-v474-pbtn {
-  flex: 1 1 auto; height: 29px; padding: 0 10px; border-radius: 9px;
-  border: 1px solid rgba(14, 116, 144, 0.30); background: #ffffff; color: #0e7490;
-  font-family: inherit; font-size: 10.8px; font-weight: 800; cursor: pointer; white-space: nowrap;
-}
-.cg-v474-pbtn.is-all { background: #0e7490; border-color: #0e7490; color: #ffffff; }
-html[data-theme="dark"] .cg-v474-pbtn { background: rgba(15, 23, 42, 0.85); color: #7dd3fc; border-color: rgba(92, 200, 223, 0.38); }
-html[data-theme="dark"] .cg-v474-pbtn.is-all { background: #2CA4BE; border-color: #2CA4BE; color: #0b1122; }
-
-.cg-v474-grp { display: flex; flex-direction: column; gap: 5px; }
-.cg-v474-glbl {
-  font-size: 9.8px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em;
-  color: #0e7490; padding: 2px 2px 0;
-}
-html[data-theme="dark"] .cg-v474-glbl { color: #7dd3fc; }
-
-.cg-v474-row {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: 8px 10px; border-radius: 11px; cursor: pointer; user-select: none;
-  background: #ffffff; border: 1px solid rgba(148, 163, 184, 0.30);
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-.cg-v474-row.is-on { border-color: rgba(14, 116, 144, 0.45); background: rgba(14, 116, 144, 0.05); }
-html[data-theme="dark"] .cg-v474-row { background: rgba(15, 23, 42, 0.72); border-color: rgba(148, 163, 184, 0.26); }
-html[data-theme="dark"] .cg-v474-row.is-on { border-color: rgba(92, 200, 223, 0.48); background: rgba(44, 164, 190, 0.14); }
-
-.cg-v474-rl { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1 1 auto; }
-.cg-v474-ico { font-size: 16px; line-height: 1; flex: 0 0 auto; }
-.cg-v474-txt { display: flex; flex-direction: column; gap: 1.5px; min-width: 0; }
-.cg-v474-txt strong { font-size: 12px; font-weight: 900; line-height: 1.2; }
-.cg-v474-txt small  { font-size: 10.2px; color: #64748b; line-height: 1.25; }
-html[data-theme="dark"] .cg-v474-txt small { color: #94a3b8; }
-
-.cg-v474-rr { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; }
-.cg-v474-st {
-  font-size: 9.6px; font-weight: 900; letter-spacing: 0.04em; color: #64748b; min-width: 34px; text-align: right;
-}
-.cg-v474-row.is-on .cg-v474-st { color: #0e7490; }
-html[data-theme="dark"] .cg-v474-row.is-on .cg-v474-st { color: #7dd3fc; }
-
-.cg-v474-chk { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
-.cg-v474-sw {
-  position: relative; display: inline-flex; align-items: center;
-  width: 40px; height: 22px; border-radius: 999px;
-  background: #cbd5e1; transition: background 0.18s ease;
-}
-html[data-theme="dark"] .cg-v474-sw { background: #334155; }
-.cg-v474-sw i {
-  display: block; width: 18px; height: 18px; border-radius: 50%; margin-left: 2px;
-  background: #ffffff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-  transition: transform 0.18s ease;
-}
-.cg-v474-chk:checked + .cg-v474-sw { background: #0e7490; }
-html[data-theme="dark"] .cg-v474-chk:checked + .cg-v474-sw { background: #2CA4BE; }
-.cg-v474-chk:checked + .cg-v474-sw i { transform: translateX(18px); }
-
-/* Eigenstaendiges Fallback-Modal fuer direkten Aufruf */
-.cg-v474-ov {
-  position: fixed; inset: 0; z-index: 2147483646; display: flex; align-items: center; justify-content: center;
-  padding: 12px; background: rgba(15, 23, 42, 0.62); backdrop-filter: blur(6px);
-}
-.cg-v474-mdlg { position: relative; width: 100%; max-width: 520px; max-height: 90dvh; overflow-y: auto; }
-.cg-v474-mdlg .cg-v474-adminbox { margin: 0; }
-.cg-v474-mx {
-  position: absolute; top: 10px; right: 10px; z-index: 2; width: 28px; height: 28px;
-  border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.35); background: transparent;
-  color: inherit; font-weight: 900; cursor: pointer;
+#cgV476AdminLaunchBtn.cg-v476-adminfab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(14, 116, 144, 0.42);
 }
 
-/* SCHICHT 2: S26 ULTRA & NEUE IPHONES (<= 768px) */
-@media (max-width: 768px) {
-  .cg-v474-adminbox { padding: 10px 11px; gap: 7px; border-radius: 13px; }
-  .cg-v474-row { padding: 7px 9px; gap: 8px; }
-  .cg-v474-txt strong { font-size: 11.4px; }
-  .cg-v474-txt small  { font-size: 9.8px; }
-}
-
-/* SCHICHT 3: IPHONE 13 PRO (html.cg-iphone-13-pro @ 430px) */
-html.cg-iphone-13-pro .cg-v474-adminbox { padding: 9px 10px; }
-html.cg-iphone-13-pro .cg-v474-hd h4 { font-size: 13.2px; }
-html.cg-iphone-13-pro .cg-v474-pbtn { height: 27px; font-size: 10px; padding: 0 7px; }
-html.cg-iphone-13-pro .cg-v474-txt strong { font-size: 11px; }
-html.cg-iphone-13-pro .cg-v474-st { display: none; }
-
-/* === CG_V475_DATA_TOOLS_CSS === */
-/* Mitarbeiter-Button ausblenden, falls Supervisor "deleteTools" abschaltet */
-html.cg-perm-no-deltools .cg-v475-dmbtn,
-html.cg-perm-no-deltools #cgV475DataModal {
-  display: none !important;
-}
-
-/* Mitarbeiter-Button in Termin-/Kunden-Kopfzeile */
+/* 4) MITARBEITER-BUTTON "DATEN / LOESCHEN" IN TERMIN-/KUNDEN-MODAL */
 .cg-v475-dmbtn {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
   height: 30px; padding: 0 10px; border-radius: 9px;
@@ -187,44 +106,128 @@ html[data-theme="dark"] .cg-v475-dmbtn {
   background: rgba(239, 68, 68, 0.20); border-color: rgba(248, 113, 113, 0.45); color: #fca5a5;
 }
 
-/* Daten- & Loesch-Bereich im Supervisor-Menue & Mitarbeiter-Dialog */
-.cg-v475-dm {
-  display: flex; flex-direction: column; gap: 8px;
-  margin-top: 6px; padding-top: 10px; border-top: 1.5px dashed rgba(148, 163, 184, 0.38);
+/* 5) AUFGERAEUMTES 2-TAB ADMIN- & DATEN-FENSTER (#cgV476AdminModal) */
+.cg-v474-ov {
+  position: fixed; inset: 0; z-index: 2147483645; display: flex; align-items: center; justify-content: center;
+  padding: 14px; background: rgba(15, 23, 42, 0.64); backdrop-filter: blur(7px); box-sizing: border-box;
 }
-.cg-v475-dmhd { display: flex; flex-direction: column; gap: 2px; }
-.cg-v475-dmhd strong { font-size: 13px; font-weight: 900; }
-.cg-v475-dmhd small  { font-size: 10.6px; color: #64748b; line-height: 1.3; }
-html[data-theme="dark"] .cg-v475-dmhd small { color: #94a3b8; }
+.cg-v474-ov.is-top { z-index: 2147483647; }
 
+.cg-v476-dlg {
+  width: 100%; max-width: 560px; max-height: min(90vh, 740px);
+  display: flex; flex-direction: column; overflow: hidden; border-radius: 18px;
+  background: #ffffff; color: #0f172a; border: 1.5px solid rgba(44, 164, 190, 0.48);
+  box-shadow: 0 24px 64px rgba(15, 23, 42, 0.38);
+}
+html[data-theme="dark"] .cg-v476-dlg {
+  background: #0f172a; color: #f1f5f9; border-color: rgba(92, 200, 223, 0.42);
+  box-shadow: 0 26px 68px rgba(0, 0, 0, 0.80);
+}
+.cg-v476-hd {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  padding: 13px 16px; border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+}
+.cg-v476-hd h3 { margin: 0; font-size: 15.5px; font-weight: 900; line-height: 1.2; }
+.cg-v476-hd p  { margin: 3px 0 0; font-size: 11px; color: #64748b; }
+html[data-theme="dark"] .cg-v476-hd p { color: #94a3b8; }
+.cg-v476-x {
+  width: 30px; height: 30px; border-radius: 9px; border: 1px solid rgba(148, 163, 184, 0.35);
+  background: transparent; color: inherit; font-size: 14px; font-weight: 900; cursor: pointer; flex: 0 0 30px;
+}
+.cg-v476-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  padding: 8px 16px 0;
+}
+.cg-v476-tab {
+  height: 34px; border-radius: 10px; border: 1px solid rgba(148, 163, 184, 0.30);
+  background: #f8fafc; color: #475569; font-family: inherit; font-size: 12px; font-weight: 900; cursor: pointer;
+}
+.cg-v476-tab.is-on { background: #0e7490; border-color: #0e7490; color: #ffffff; }
+html[data-theme="dark"] .cg-v476-tab { background: rgba(30, 41, 59, 0.80); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.28); }
+html[data-theme="dark"] .cg-v476-tab.is-on { background: #2CA4BE; border-color: #2CA4BE; color: #0b1122; }
+
+.cg-v476-bd { padding: 12px 16px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+
+.cg-v474-base {
+  padding: 7px 10px; border-radius: 10px; font-size: 11px; font-weight: 800; line-height: 1.3;
+  background: rgba(22, 163, 74, 0.11); border: 1px solid rgba(22, 163, 74, 0.34); color: #166534;
+}
+html[data-theme="dark"] .cg-v474-base { background: rgba(34, 197, 94, 0.18); border-color: rgba(74, 222, 128, 0.42); color: #bbf7d0; }
+
+.cg-v476-hint {
+  padding: 7px 10px; border-radius: 10px; font-size: 11px; line-height: 1.35;
+  background: rgba(14, 165, 233, 0.10); border: 1px solid rgba(14, 165, 233, 0.30); color: #075985;
+}
+html[data-theme="dark"] .cg-v476-hint { background: rgba(14, 165, 233, 0.18); color: #bae6fd; }
+
+.cg-v474-presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.cg-v474-pbtn {
+  flex: 1 1 auto; height: 30px; padding: 0 10px; border-radius: 9px;
+  border: 1px solid rgba(14, 116, 144, 0.30); background: #ffffff; color: #0e7490;
+  font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.cg-v474-pbtn.is-all { background: #0e7490; border-color: #0e7490; color: #ffffff; }
+html[data-theme="dark"] .cg-v474-pbtn { background: rgba(30, 41, 59, 0.88); color: #7dd3fc; border-color: rgba(92, 200, 223, 0.38); }
+html[data-theme="dark"] .cg-v474-pbtn.is-all { background: #2CA4BE; border-color: #2CA4BE; color: #0b1122; }
+
+.cg-v474-grp { display: flex; flex-direction: column; gap: 6px; }
+.cg-v474-glbl { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.05em; color: #0e7490; padding: 2px 2px 0; }
+html[data-theme="dark"] .cg-v474-glbl { color: #7dd3fc; }
+
+.cg-v474-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 10px; border-radius: 11px; cursor: pointer; user-select: none;
+  background: #f8fafc; border: 1px solid rgba(148, 163, 184, 0.30);
+}
+.cg-v474-row.is-on { border-color: rgba(14, 116, 144, 0.45); background: rgba(14, 116, 144, 0.06); }
+html[data-theme="dark"] .cg-v474-row { background: rgba(30, 41, 59, 0.65); border-color: rgba(148, 163, 184, 0.26); }
+html[data-theme="dark"] .cg-v474-row.is-on { border-color: rgba(92, 200, 223, 0.48); background: rgba(44, 164, 190, 0.16); }
+.cg-v474-rl { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1 1 auto; }
+.cg-v474-ico { font-size: 16px; line-height: 1; flex: 0 0 auto; }
+.cg-v474-txt { display: flex; flex-direction: column; gap: 1.5px; min-width: 0; }
+.cg-v474-txt strong { font-size: 12px; font-weight: 900; line-height: 1.2; }
+.cg-v474-txt small  { font-size: 10.2px; color: #64748b; line-height: 1.25; }
+html[data-theme="dark"] .cg-v474-txt small { color: #94a3b8; }
+.cg-v474-rr { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; }
+.cg-v474-st { font-size: 9.6px; font-weight: 900; letter-spacing: 0.04em; color: #64748b; min-width: 34px; text-align: right; }
+.cg-v474-row.is-on .cg-v474-st { color: #0e7490; }
+html[data-theme="dark"] .cg-v474-row.is-on .cg-v474-st { color: #7dd3fc; }
+.cg-v474-chk { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+.cg-v474-sw { position: relative; display: inline-flex; align-items: center; width: 40px; height: 22px; border-radius: 999px; background: #cbd5e1; transition: background 0.18s ease; }
+html[data-theme="dark"] .cg-v474-sw { background: #334155; }
+.cg-v474-sw i { display: block; width: 18px; height: 18px; border-radius: 50%; margin-left: 2px; background: #ffffff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); transition: transform 0.18s ease; }
+.cg-v474-chk:checked + .cg-v474-sw { background: #0e7490; }
+html[data-theme="dark"] .cg-v474-chk:checked + .cg-v474-sw { background: #2CA4BE; }
+.cg-v474-chk:checked + .cg-v474-sw i { transform: translateX(18px); }
+
+/* Daten-Manager Statistik & Buttons */
 .cg-v475-stats { display: flex; flex-wrap: wrap; gap: 6px; }
 .cg-v475-stats span {
   padding: 3.5px 9px; border-radius: 999px; font-size: 10.6px; font-weight: 800;
   background: rgba(14, 116, 144, 0.10); color: #0e7490; border: 1px solid rgba(14, 116, 144, 0.25);
 }
-.cg-v475-stats span.is-demo {
-  background: rgba(245, 158, 11, 0.14); color: #92400e; border-color: rgba(217, 119, 6, 0.38);
-}
+.cg-v475-stats span.is-demo { background: rgba(245, 158, 11, 0.14); color: #92400e; border-color: rgba(217, 119, 6, 0.38); }
 html[data-theme="dark"] .cg-v475-stats span { background: rgba(44, 164, 190, 0.20); color: #7dd3fc; border-color: rgba(92, 200, 223, 0.35); }
 html[data-theme="dark"] .cg-v475-stats span.is-demo { background: rgba(245, 158, 11, 0.24); color: #fde68a; }
 
 .cg-v475-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .cg-v475-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-  min-height: 33px; padding: 6px 10px; border-radius: 10px; text-align: center;
+  min-height: 34px; padding: 6px 10px; border-radius: 10px; text-align: center;
   border: 1px solid rgba(15, 23, 42, 0.16); background: #ffffff; color: #0f172a;
   font-family: inherit; font-size: 11px; font-weight: 800; line-height: 1.2; cursor: pointer;
 }
 .cg-v475-btn.is-pri  { grid-column: 1 / -1; background: #0e7490; border-color: #0e7490; color: #ffffff; }
+.cg-v475-btn.is-sec  { grid-column: 1 / -1; background: rgba(14, 116, 144, 0.11); border-color: rgba(14, 116, 144, 0.36); color: #0e7490; }
 .cg-v475-btn.is-warn { grid-column: 1 / -1; background: rgba(245, 158, 11, 0.14); border-color: rgba(217, 119, 6, 0.44); color: #92400e; }
 .cg-v475-btn.is-dan  { background: rgba(239, 68, 68, 0.10); border-color: rgba(239, 68, 68, 0.36); color: #b91c1c; }
 html[data-theme="dark"] .cg-v475-btn { background: rgba(30, 41, 59, 0.92); color: #f1f5f9; border-color: rgba(148, 163, 184, 0.32); }
 html[data-theme="dark"] .cg-v475-btn.is-pri  { background: #2CA4BE; border-color: #2CA4BE; color: #0b1122; }
+html[data-theme="dark"] .cg-v475-btn.is-sec  { background: rgba(44, 164, 190, 0.22); color: #7dd3fc; }
 html[data-theme="dark"] .cg-v475-btn.is-warn { background: rgba(245, 158, 11, 0.24); color: #fde68a; }
 html[data-theme="dark"] .cg-v475-btn.is-dan  { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
 
 /* Sicherheits-Bestaetigungs-Dialog */
-.cg-v474-ov.is-top { z-index: 2147483647; }
 .cg-v474-cdlg {
   width: 100%; max-width: 390px; padding: 15px 16px; border-radius: 15px;
   background: #ffffff; color: #0f172a; border: 1.5px solid rgba(239, 68, 68, 0.48);
@@ -243,9 +246,31 @@ html[data-theme="dark"] .cg-v474-cdlg p { color: #cbd5e1; }
 html[data-theme="dark"] .cg-v474-cbtn { background: rgba(30, 41, 59, 0.92); color: #f1f5f9; }
 html[data-theme="dark"] .cg-v474-cbtn.is-dan { background: #ef4444; border-color: #ef4444; color: #ffffff; }
 
+/* SCHICHT 2: S26 ULTRA & NEUE IPHONES (<= 768px) */
 @media (max-width: 768px) {
+  #cgV476AdminLaunchBtn.cg-v476-adminfab {
+    left: 10px;
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    height: 32px;
+    padding: 0 11px;
+    font-size: 11px;
+  }
+  .cg-v474-ov { padding: 8px; }
+  .cg-v476-dlg { max-width: calc(100vw - 16px); max-height: 90dvh; border-radius: 15px; }
+  .cg-v476-hd { padding: 11px 12px; }
+  .cg-v476-tabs { padding: 7px 12px 0; }
+  .cg-v476-bd { padding: 10px 12px 14px; }
   .cg-v475-grid { grid-template-columns: 1fr; }
 }
-html.cg-iphone-13-pro .cg-v475-dmbtn { height: 28px; padding: 0 8px; font-size: 10.2px; }
-html.cg-iphone-13-pro .cg-v475-btn { font-size: 10.4px; padding: 5px 8px; }
-/* === /CG_V475_DATA_TOOLS_CSS === */
+
+/* SCHICHT 3: IPHONE 13 PRO (html.cg-iphone-13-pro @ 430px) */
+html.cg-iphone-13-pro #cgV476AdminLaunchBtn.cg-v476-adminfab {
+  left: 8px;
+  bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  height: 30px;
+  padding: 0 10px;
+  font-size: 10.4px;
+}
+html.cg-iphone-13-pro .cg-v476-hd h3 { font-size: 14px; }
+html.cg-iphone-13-pro .cg-v474-st { display: none; }
+html.cg-iphone-13-pro .cg-v475-dmbtn { height: 28px; padding: 0 8px; font-size: 10.2px; }

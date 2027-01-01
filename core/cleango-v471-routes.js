@@ -1125,7 +1125,9 @@
       driver: (prevVan && prevVan.driver !== undefined) ? prevVan.driver : ((savedDrivers && savedDrivers[idx]) || ""),
       driverPhone: (prevVan && prevVan.driverPhone) ? prevVan.driverPhone : "",
       startAddr: (prevVan && prevVan.startAddr) ? prevVan.startAddr : "",
-      endAddr: (prevVan && prevVan.endAddr) ? prevVan.endAddr : "",
+      endAddr: (prevVan && prevVan.endAddr) ? prevVan.endAddr : "",
+      timeStart: (prevVan && prevVan.timeStart) ? prevVan.timeStart : "",
+      timeEnd: (prevVan && prevVan.timeEnd) ? prevVan.timeEnd : "",
       expanded: false, // Standardmaessig EINGEKLAPPT!
       stops: stops || []
     };
@@ -1256,7 +1258,7 @@
       stopMin: curState.stopMin,
       waNumber: curState.waNumber || DEFAULT_WA_NO,
       vans: curState.vans.map(function(v){
-        return { title: v.title, driver: v.driver, driverPhone: v.driverPhone, startAddr: v.startAddr, endAddr: v.endAddr, stops: v.stops };
+        return { title: v.title, driver: v.driver, driverPhone: v.driverPhone, startAddr: v.startAddr, endAddr: v.endAddr, timeStart: v.timeStart || "", timeEnd: v.timeEnd || "", stops: v.stops };
       }),
       savedAt: Date.now()
     };
@@ -1360,7 +1362,7 @@
       ov = document.createElement("div");
       ov.id = "cgV471RouteModal";
       ov.className = "cg-v471-ov is-open";
-      ov.addEventListener("click", function(e){ if (e.target === ov) { closePop(); ov.remove(); } });
+      document.documentElement.classList.add("cg-v481-modal-open"); ov.addEventListener("click", function(e){ if (e.target === ov) { closePop(); ov.remove(); document.documentElement.classList.remove("cg-v481-modal-open"); } });
       document.body.appendChild(ov);
     }
     var prevScroll = 0;
@@ -1451,7 +1453,7 @@
     if (newBd && prevScroll) newBd.scrollTop = prevScroll;
 
     ov.querySelector(".cg-v471-dlg").addEventListener("click", function(e){ e.stopPropagation(); closePop(); });
-    ov.querySelector(".cg-v471-x").addEventListener("click", function(){ closePop(); ov.remove(); });
+    ov.querySelector(".cg-v471-x").addEventListener("click", function(){ closePop(); ov.remove(); document.documentElement.classList.remove("cg-v481-modal-open"); });
 
     function syncInputs(){
       curState.routeName = ov.querySelector("#cgV473RName").value.trim();
@@ -1517,6 +1519,7 @@
         var f  = inp.getAttribute("data-vfld");
         if (curState.vans[vi]) curState.vans[vi][f] = inp.value;
       });
+      inp.addEventListener("change", function(){ if (inp.type === "time") renderRouteModal(); });
       inp.addEventListener("blur", function(){ renderRouteModal(); });
     });
 

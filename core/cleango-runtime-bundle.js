@@ -14138,11 +14138,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
   var TIME_SLOTS = [
     "07:00 \u2013 12:00",
     "08:00 \u2013 12:00",
-    "09:00 \u2013 11:00",
-    "11:00 \u2013 13:00",
-    "13:00 \u2013 15:00",
-    "15:00 \u2013 18:00",
-    "10:00 \u2013 14:00"
+    "09:00 \u2013 12:00"
   ];
 
   var st = {
@@ -14159,7 +14155,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     delivWithDate: true,
     delivDateIso: "",
     delivWithTime: false,
-    delivSlot: "08:00 \u2013 12:00",
+    delivSlot: "12:00 \u2013 17:00",
     customer: "",
     customerNo: "",
     phone: "",

@@ -279,3 +279,11 @@ html.cg-iphone-13-pro .cg-v471-hd h3 { font-size: 14px; }
 html.cg-iphone-13-pro .cg-v471-btn { height: 31px; font-size: 10.6px; padding: 0 8px; }
 html.cg-iphone-13-pro .cg-v471-launch { height: 28px; font-size: 10.6px; padding: 0 9px; }
 html.cg-iphone-13-pro .cg-v471-launch.is-wpfull { height: 35px; font-size: 11.6px; }
+
+/* === CG_V481_VANTIME === */
+.cg-v481-vtime { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.cg-v481-vtime label { display: flex; align-items: center; gap: 6px; font-size: 10.4px; font-weight: 800; color: #475569; }
+html[data-theme="dark"] .cg-v481-vtime label { color: #cbd5e1; }
+.cg-v481-vtime label span { white-space: nowrap; flex: 0 0 auto; }
+.cg-v481-vtime input { flex: 1 1 auto; min-width: 0; }
+/* === /CG_V481_VANTIME === */

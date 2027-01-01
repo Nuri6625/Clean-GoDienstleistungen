@@ -4716,3 +4716,162 @@ html[data-theme="dark"] #cgV323ApptModal select#cgV327NcStatus {
   }
 }
 /* === /CG_V456_FINAL_POLISH_CSS === */
+
+/* === CG_V466_COMPACT_SELECT_CSS === */
+/* Design-passendes Clean&Go-Dropdown fuer Pin-Dock, Rechner & Kundenliste (Hell & Dunkel) */
+
+select.cg-v466-sel-hidden {
+  display: none;
+}
+
+button.cg-v466-selbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  border-radius: 9px;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  background: #ffffff;
+  color: #0f172a;
+  font-family: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+button.cg-v466-selbtn.is-dock {
+  height: 26px;
+  padding: 0 8px;
+  font-size: 10.6px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(14, 116, 144, 0.28);
+}
+button.cg-v466-selbtn.is-wp {
+  height: 28px;
+  padding: 0 9px;
+  font-size: 11px;
+  border-radius: 8px;
+  border-color: rgba(14, 116, 144, 0.30);
+}
+button.cg-v466-selbtn.is-modal {
+  height: 36px;
+  padding: 0 11px;
+  font-size: 12.4px;
+  border-radius: 10px;
+}
+button.cg-v466-selbtn.is-open {
+  border-color: #2CA4BE;
+  box-shadow: 0 0 0 2px rgba(44, 164, 190, 0.22);
+}
+button.cg-v466-selbtn .cg-v466-seltxt {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+button.cg-v466-selbtn .cg-v466-selarr {
+  flex: 0 0 auto;
+  font-size: 11px;
+  line-height: 1;
+  color: #0e7490;
+  transition: transform 0.16s ease;
+}
+button.cg-v466-selbtn.is-open .cg-v466-selarr {
+  transform: rotate(180deg);
+}
+
+html[data-theme="dark"] button.cg-v466-selbtn {
+  background: rgba(15, 23, 42, 0.92);
+  color: #f1f5f9;
+  border-color: rgba(92, 200, 223, 0.32);
+}
+html[data-theme="dark"] button.cg-v466-selbtn .cg-v466-selarr {
+  color: #5CC8DF;
+}
+
+/* Schwebendes Clean&Go-Auswahlmenue (#cgV466SelPop) */
+#cgV466SelPop.cg-v466-selpop {
+  position: fixed;
+  z-index: 2147483645;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px;
+  max-height: min(270px, 45vh);
+  overflow-y: auto;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 1.5px solid rgba(44, 164, 190, 0.48);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.24), 0 2px 8px rgba(14, 116, 144, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-sizing: border-box;
+}
+#cgV466SelPop.cg-v466-selpop.is-open {
+  display: flex;
+}
+html[data-theme="dark"] #cgV466SelPop.cg-v466-selpop {
+  background: rgba(15, 23, 42, 0.98);
+  border-color: rgba(92, 200, 223, 0.45);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.62);
+}
+
+#cgV466SelPop .cg-v466-selopt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 12.2px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+#cgV466SelPop .cg-v466-selopt:hover {
+  background: rgba(14, 116, 144, 0.09);
+}
+#cgV466SelPop .cg-v466-selopt.is-cur {
+  background: rgba(14, 116, 144, 0.14);
+  color: #0e7490;
+  font-weight: 900;
+}
+#cgV466SelPop .cg-v466-optlbl {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#cgV466SelPop .cg-v466-optchk {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 900;
+  color: #0e7490;
+}
+
+html[data-theme="dark"] #cgV466SelPop .cg-v466-selopt {
+  color: #e2e8f0;
+}
+html[data-theme="dark"] #cgV466SelPop .cg-v466-selopt:hover {
+  background: rgba(92, 200, 223, 0.14);
+}
+html[data-theme="dark"] #cgV466SelPop .cg-v466-selopt.is-cur {
+  background: rgba(44, 164, 190, 0.24);
+  color: #7dd3fc;
+}
+html[data-theme="dark"] #cgV466SelPop .cg-v466-optchk {
+  color: #7dd3fc;
+}
+/* === /CG_V466_COMPACT_SELECT_CSS === */

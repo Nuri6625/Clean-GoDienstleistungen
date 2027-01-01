@@ -653,3 +653,74 @@ html.cg-iphone-13-pro body [data-cg-ip-b2bs="1"] {
   white-space: nowrap !important;
 }
 /* === /CG_V465_LAST2 === */
+
+/* === CG_V466_B2B_CSS === */
+/* Antik & Perser 20%+ exakt 1-zeilig wie Direkt-Start 20% & Flex-Staffel 5-20% (nur iPhone 13 Pro) */
+html.cg-iphone-13-pro body [data-cg-ip-b2bcards="1"] {
+  display: grid !important;
+  grid-template-columns: 0.94fr 0.94fr 1.14fr !important;
+  gap: 5px !important;
+  align-items: stretch !important;
+  width: 100% !important;
+}
+html.cg-iphone-13-pro body [data-cg-ip-b2bbox] {
+  min-width: 0 !important;
+  padding: 9px 4px !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
+}
+html.cg-iphone-13-pro body [data-cg-ip-b2bbox][data-cg-ip-b2blayout="2"] {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+}
+html.cg-iphone-13-pro body [data-cg-ip-b2bbox][data-cg-ip-b2blayout="3"] {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: baseline !important;
+  align-content: center !important;
+  justify-content: center !important;
+  column-gap: 3px !important;
+  row-gap: 3px !important;
+}
+html.cg-iphone-13-pro body [data-cg-ip-b2bbox] [data-cg-ip-b2bt="1"],
+html.cg-iphone-13-pro body [data-cg-ip-b2bbox] [data-cg-ip-b2bt="1"] *,
+html.cg-iphone-13-pro body [data-cg-ip-b2bbox] [data-cg-ip-b2bp="1"] {
+  font-size: 9.6px !important;
+  line-height: 1.15 !important;
+  letter-spacing: -0.025em !important;
+  white-space: nowrap !important;
+}
+html.cg-iphone-13-pro body [data-cg-ip-b2bbox="3"] [data-cg-ip-b2bt="1"],
+html.cg-iphone-13-pro body [data-cg-ip-b2bbox="3"] [data-cg-ip-b2bt="1"] *,
+html.cg-iphone-13-pro body [data-cg-ip-b2bbox="3"] [data-cg-ip-b2bp="1"] {
+  font-size: 8.4px !important;
+  letter-spacing: -0.03em !important;
+  white-space: nowrap !important;
+}
+html.cg-iphone-13-pro body [data-cg-ip-b2bbox] [data-cg-ip-b2bt="1"] br {
+  display: none !important;
+}
+html.cg-iphone-13-pro body [data-cg-ip-b2bbox][data-cg-ip-b2blayout="2"] [data-cg-ip-b2bt="1"] {
+  display: inline-flex !important;
+  align-items: baseline !important;
+  justify-content: center !important;
+  flex-wrap: nowrap !important;
+  gap: 2.5px !important;
+}
+html.cg-iphone-13-pro body [data-cg-ip-b2bbox][data-cg-ip-b2blayout="3"] [data-cg-ip-b2bs="1"] {
+  flex: 0 0 100% !important;
+}
+html.cg-iphone-13-pro body [data-cg-ip-b2bbox] [data-cg-ip-b2bs="1"] {
+  font-size: 8.6px !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.015em !important;
+  white-space: nowrap !important;
+}
+html.cg-iphone-13-pro body [data-cg-ip-b2bbox="3"] [data-cg-ip-b2bs="1"] {
+  font-size: 8px !important;
+  letter-spacing: -0.025em !important;
+}
+/* === /CG_V466_B2B_CSS === */

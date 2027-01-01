@@ -10100,7 +10100,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       '<\/script></body></html>';
   }
 
-  function openFallbackPreview(htmlDoc){
+  function openFallbackPreview(htmlDoc){ if(typeof window.__cgV466EnhancePdfHtml==='function') htmlDoc=window.__cgV466EnhancePdfHtml(htmlDoc);
     var dlg = document.getElementById("cgV344PdfFallbackDlg");
     if (!dlg) {
       dlg = document.createElement("dialog");
@@ -10459,7 +10459,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     var win = null;
     try { win = window.open("", "cg_cust_pdf_v455", "width=1220,height=790,scrollbars=yes,resizable=yes"); } catch (_) { win = null; }
     if (win && !win.closed) {
-      try { win.document.open(); win.document.write(makeDoc(false)); win.document.close(); win.focus(); return; } catch (_) {}
+      try { win.document.open(); win.document.write((window.__cgV466EnhancePdfHtml||function(x){return x;})(makeDoc(false))); win.document.close(); win.focus(); return; } catch (_) {}
     }
     openFallbackPreview(makeDoc(true));
   };
@@ -12394,7 +12394,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     return txt;
   }
 
-  function openFallbackPreview(htmlDoc){
+  function openFallbackPreview(htmlDoc){ if(typeof window.__cgV466EnhancePdfHtml==='function') htmlDoc=window.__cgV466EnhancePdfHtml(htmlDoc);
     var dlg = document.getElementById("cgV361PdfFallbackDlg");
     if (!dlg) {
       dlg = document.createElement("dialog");
@@ -12663,7 +12663,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
       var w = window.open("", "_blank");
       if (w && w.document) {
         w.document.open();
-        w.document.write(buildDoc(false));
+        w.document.write((window.__cgV466EnhancePdfHtml||function(x){return x;})(buildDoc(false)));
         w.document.close();
         try { w.focus(); } catch (_) {}
         return;
@@ -12739,7 +12739,7 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
     var win = null;
     try { win = window.open("", "cg_appt_one_pdf_v361", "width=920,height=780,scrollbars=yes,resizable=yes"); } catch (_) { win = null; }
     if (win && !win.closed) {
-      try { win.document.open(); win.document.write(buildOne(false)); win.document.close(); win.focus(); return; } catch (_) {}
+      try { win.document.open(); win.document.write((window.__cgV466EnhancePdfHtml||function(x){return x;})(buildOne(false))); win.document.close(); win.focus(); return; } catch (_) {}
     }
     openFallbackPreview(buildOne(true));
   };
@@ -16645,3 +16645,295 @@ orbBtn.addEventListener("lostpointercapture", endOrbDrag);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootAuthGuard);
   else bootAuthGuard();
 })();
+
+/* === CG_V466_MOBILE_PDF_AND_SELECT_START === */
+(function(){
+  "use strict";
+
+  /* -----------------------------------------------------------------------
+     1) MOBILE PDF-VORSCHAU (Terminplan + Kundenliste) & A4-QUERFORMAT-DRUCK
+        - Auf Handy (<= 860px): saubere, 100% vollbreite Karten-Ansicht ohne Abschneiden!
+        - Optionaler Button "A4" / "Handy" direkt in der Kopfleiste.
+        - Beim Drucken (@media print): schaltet IMMER automatisch auf A4-Querformat-Tabelle!
+     ----------------------------------------------------------------------- */
+  window.__cgV466EnhancePdfHtml = function(htmlStr){
+    var s = String(htmlStr || "");
+    if (!s || s.indexOf("CG_V466_PDF_MOB_CSS") !== -1) return s;
+    if (s.indexOf("</style>") === -1 || s.indexOf("</body>") === -1) return s;
+
+    var mobCss =
+      "\n/* CG_V466_PDF_MOB_CSS */\n" +
+      ".desk{display:block !important;overflow-x:auto !important;-webkit-overflow-scrolling:touch}\n" +
+      ".paper{margin:0 auto 14px auto !important}\n" +
+      ".btn.cg-v466-viewtog{display:none;background:#e0f2fe;color:#0c4a6e;border-color:#2CA4BE}\n" +
+      "@media screen and (max-width:860px){\n" +
+      "  .btn.cg-v466-viewtog{display:inline-flex !important}\n" +
+      "  .ctrl-bar{padding:8px 10px !important;gap:6px !important}\n" +
+      "  .ctrl-left{flex:1 1 100% !important;gap:6px !important}\n" +
+      "  .ctrl-left input[type='search']{max-width:none !important;flex:1 1 100% !important;width:100% !important}\n" +
+      "  .pv-tag{font-size:.66rem !important;white-space:normal !important;line-height:1.2 !important}\n" +
+      "  .stat-tog{width:100% !important;justify-content:flex-start !important;font-size:.72rem !important}\n" +
+      "  .ctrl-acts{width:100% !important;display:flex !important;flex-wrap:wrap !important;gap:5px !important}\n" +
+      "  .ctrl-acts .btn{flex:1 1 auto !important;justify-content:center !important;font-size:.72rem !important;padding:0 9px !important}\n" +
+      "  body:not(.cg-pdf-force-a4) .desk{padding:8px 7px 26px !important;overflow-x:hidden !important}\n" +
+      "  body:not(.cg-pdf-force-a4) .paper{width:100% !important;min-width:0 !important;max-width:100% !important;min-height:0 !important;border-radius:12px !important;margin:0 0 12px 0 !important}\n" +
+      "  body:not(.cg-pdf-force-a4) .p-head{flex-direction:column !important;align-items:flex-start !important;gap:7px !important;padding:10px 11px !important}\n" +
+      "  body:not(.cg-pdf-force-a4) .brand{width:100% !important;min-width:0 !important}\n" +
+      "  body:not(.cg-pdf-force-a4) .brand h1{font-size:.94rem !important;line-height:1.2 !important;white-space:normal !important}\n" +
+      "  body:not(.cg-pdf-force-a4) .brand p{font-size:.68rem !important;line-height:1.28 !important;white-space:normal !important}\n" +
+      "  body:not(.cg-pdf-force-a4) .meta{width:100% !important;justify-content:flex-start !important}\n" +
+      "  body:not(.cg-pdf-force-a4) .p-body{padding:8px !important}\n" +
+      "  body:not(.cg-pdf-force-a4) table,body:not(.cg-pdf-force-a4) tbody,body:not(.cg-pdf-force-a4) tfoot{display:block !important;width:100% !important}\n" +
+      "  body:not(.cg-pdf-force-a4) thead{display:none !important}\n" +
+      "  body:not(.cg-pdf-force-a4) tbody tr{display:flex !important;flex-direction:column !important;gap:2px !important;width:100% !important;padding:8px 10px !important;margin-bottom:8px !important;border:1px solid #cbd5e1 !important;border-radius:10px !important;background:#ffffff !important;box-shadow:0 2px 7px rgba(15,23,42,.06) !important}\n" +
+      "  body:not(.cg-pdf-force-a4) tbody tr.is-bl{background:#fee2e2 !important;border-color:#fca5a5 !important}\n" +
+      "  body:not(.cg-pdf-force-a4) tbody tr td{display:flex !important;align-items:flex-start !important;justify-content:space-between !important;gap:10px !important;width:100% !important;max-width:100% !important;padding:4px 0 !important;border-bottom:1px dashed #e2e8f0 !important;font-size:.77rem !important;line-height:1.32 !important;white-space:normal !important;overflow:visible !important;text-overflow:clip !important;text-align:right !important;word-break:break-word !important}\n" +
+      "  body:not(.cg-pdf-force-a4) tbody tr td:last-child{border-bottom:none !important}\n" +
+      "  body:not(.cg-pdf-force-a4) tbody tr td[data-mlbl]:not(.cg-m-span)::before{content:attr(data-mlbl);font-weight:800;font-size:.66rem;text-transform:uppercase;letter-spacing:.03em;color:#0c4a6e;text-align:left;flex:0 0 auto;max-width:44%;padding-top:1px}\n" +
+      "  body:not(.cg-pdf-force-a4) tbody tr td.cg-m-span{justify-content:center !important;text-align:center !important;font-weight:800 !important}\n" +
+      "  body:not(.cg-pdf-force-a4):not(.with-stats) tbody tr td.col-stat{display:none !important}\n" +
+      "  body:not(.cg-pdf-force-a4).with-stats tbody tr td.c-em,body:not(.cg-pdf-force-a4).with-stats tbody tr td.c-nt{display:none !important}\n" +
+      "  body:not(.cg-pdf-force-a4) tfoot tr{display:flex !important;flex-wrap:wrap !important;align-items:center !important;justify-content:space-between !important;gap:6px !important;padding:8px 10px !important;border-radius:10px !important;background:#e0f2fe !important;border:1.5px solid #2CA4BE !important}\n" +
+      "  body:not(.cg-pdf-force-a4) tfoot td{display:inline-flex !important;width:auto !important;border:none !important;background:transparent !important;padding:0 !important;font-size:.78rem !important}\n" +
+      "  body:not(.cg-pdf-force-a4) tfoot td:empty{display:none !important}\n" +
+      "  body:not(.cg-pdf-force-a4) .p-foot{flex-direction:column !important;align-items:flex-start !important;gap:3px !important;padding:8px 10px !important}\n" +
+      "}\n";
+
+    var mobJs =
+      "\n<script>(function(){\n" +
+      "  try{\n" +
+      "    var tbls=document.querySelectorAll('table');\n" +
+      "    for(var t=0;t<tbls.length;t++){\n" +
+      "      var ths=tbls[t].querySelectorAll('thead th');\n" +
+      "      var hdrs=[];\n" +
+      "      for(var h=0;h<ths.length;h++) hdrs.push((ths[h].textContent||'').replace(/\\s+/g,' ').trim());\n" +
+      "      var trs=tbls[t].querySelectorAll('tbody tr');\n" +
+      "      for(var r=0;r<trs.length;r++){\n" +
+      "        var tds=trs[r].children;\n" +
+      "        for(var c=0;c<tds.length;c++){\n" +
+      "          if(tds[c].hasAttribute('colspan')){ tds[c].classList.add('cg-m-span'); continue; }\n" +
+      "          if(hdrs[c]) tds[c].setAttribute('data-mlbl', hdrs[c]);\n" +
+      "        }\n" +
+      "      }\n" +
+      "    }\n" +
+      "    var acts=document.querySelector('.ctrl-acts');\n" +
+      "    if(acts && !document.getElementById('cgV466ViewTog')){\n" +
+      "      var lg=(document.documentElement.getAttribute('lang')||'de').slice(0,2).toLowerCase();\n" +
+      "      var lA4=(lg==='tr')?'\\uD83D\\uDCC4 A4':((lg==='en')?'\\uD83D\\uDCC4 A4':'\\uD83D\\uDCC4 A4');\n" +
+      "      var lMob=(lg==='tr')?'\\uD83D\\uDCF1 Mobil':((lg==='en')?'\\uD83D\\uDCF1 Mobile':'\\uD83D\\uDCF1 Handy');\n" +
+      "      var b=document.createElement('button');\n" +
+      "      b.type='button'; b.id='cgV466ViewTog'; b.className='btn cg-v466-viewtog'; b.textContent=lA4;\n" +
+      "      b.addEventListener('click',function(){\n" +
+      "        var on=document.body.classList.toggle('cg-pdf-force-a4');\n" +
+      "        b.textContent=on?lMob:lA4;\n" +
+      "      });\n" +
+      "      acts.insertBefore(b, acts.firstChild);\n" +
+      "    }\n" +
+      "  }catch(_){}\n" +
+      "})();<" + "/script>\n";
+
+    var styleIdx = s.lastIndexOf("</style>");
+    s = s.slice(0, styleIdx) + mobCss + s.slice(styleIdx);
+    var bodyIdx = s.lastIndexOf("</body>");
+    s = s.slice(0, bodyIdx) + mobJs + s.slice(bodyIdx);
+    return s;
+  };
+
+  /* -----------------------------------------------------------------------
+     2) DESIGN-PASSENDES COMPACT-SELECT (Pin-Dock, Rechner & Kundenliste)
+        Ersetzt haessliche dunkle OS-System-Popups durch Clean&Go-Dropdown!
+     ----------------------------------------------------------------------- */
+  if (window.__cgV466CompactSelectInit) return;
+  window.__cgV466CompactSelectInit = true;
+
+  var SEL_QUERY = "select.cg-fs453-sel, select.cg-wp450-sel, select.cg-v452-cstatus-filt, select.cg-v452-cstatus-sel, select#cgV327NcStatus";
+  var popEl = null;
+  var activeSel = null;
+  var activeBtn = null;
+
+  function ensurePop(){
+    if (popEl && document.body.contains(popEl)) return popEl;
+    popEl = document.createElement("div");
+    popEl.id = "cgV466SelPop";
+    popEl.className = "cg-v466-selpop";
+    popEl.setAttribute("role", "listbox");
+    popEl.addEventListener("pointerdown", function(e){ e.stopPropagation(); }, false);
+    popEl.addEventListener("click", function(e){ e.stopPropagation(); }, false);
+    document.body.appendChild(popEl);
+    return popEl;
+  }
+
+  function closePop(){
+    if (popEl) popEl.classList.remove("is-open");
+    if (activeBtn) activeBtn.classList.remove("is-open");
+    activeSel = null;
+    activeBtn = null;
+  }
+
+  function syncBtnLabel(sel, btn){
+    if (!sel || !btn) return;
+    var opt = sel.options && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
+    var txt = opt ? String(opt.textContent || "").trim() : "";
+    var span = btn.querySelector(".cg-v466-seltxt");
+    if (span && span.textContent !== txt) span.textContent = txt;
+    btn.title = txt;
+  }
+
+  function positionPop(btn){
+    var pop = ensurePop();
+    var r = btn.getBoundingClientRect();
+    var vw = window.innerWidth || 390;
+    var vh = window.innerHeight || 780;
+    var minW = Math.max(Math.round(r.width), 178);
+    var maxW = Math.min(vw - 16, 300);
+    var w = Math.min(Math.max(minW, Math.round(r.width)), maxW);
+    var left = Math.round(r.left);
+    if (left + w > vw - 8) left = Math.max(8, vw - w - 8);
+    if (left < 8) left = 8;
+
+    pop.style.width = w + "px";
+    pop.style.left = left + "px";
+    pop.style.top = "0px";
+    pop.style.bottom = "auto";
+
+    var ph = Math.min(pop.scrollHeight || 220, Math.round(vh * 0.45), 270);
+    var spaceBelow = vh - r.bottom - 12;
+    var spaceAbove = r.top - 12;
+    if (spaceBelow >= ph || spaceBelow >= spaceAbove) {
+      pop.style.top = Math.min(vh - ph - 8, Math.round(r.bottom + 5)) + "px";
+    } else {
+      pop.style.top = Math.max(8, Math.round(r.top - ph - 5)) + "px";
+    }
+  }
+
+  function openPop(sel, btn){
+    if (activeSel === sel && popEl && popEl.classList.contains("is-open")) {
+      closePop();
+      return;
+    }
+    var pop = ensurePop();
+    activeSel = sel;
+    activeBtn = btn;
+    pop.innerHTML = "";
+
+    var opts = sel.options || [];
+    for (var i = 0; i < opts.length; i++) {
+      (function(opt, idx){
+        var item = document.createElement("button");
+        item.type = "button";
+        var isCur = (idx === sel.selectedIndex);
+        item.className = "cg-v466-selopt" + (isCur ? " is-cur" : "");
+        item.setAttribute("role", "option");
+        item.setAttribute("aria-selected", isCur ? "true" : "false");
+        item.innerHTML =
+          '<span class="cg-v466-optlbl"></span>' +
+          (isCur ? '<span class="cg-v466-optchk" aria-hidden="true">\u2713</span>' : '');
+        item.querySelector(".cg-v466-optlbl").textContent = String(opt.textContent || "").trim();
+        item.addEventListener("pointerdown", function(e){ e.stopPropagation(); }, false);
+        item.addEventListener("click", function(e){
+          e.preventDefault();
+          e.stopPropagation();
+          var changed = (sel.selectedIndex !== idx) || (opt.value === "__pick__");
+          sel.selectedIndex = idx;
+          sel.value = opt.value;
+          syncBtnLabel(sel, btn);
+          closePop();
+          if (changed) {
+            try { sel.dispatchEvent(new Event("change", { bubbles: true })); } catch (_) {}
+          }
+        }, false);
+        pop.appendChild(item);
+      })(opts[i], i);
+    }
+
+    pop.classList.add("is-open");
+    btn.classList.add("is-open");
+    positionPop(btn);
+  }
+
+  function enhanceOne(sel){
+    if (!sel || !sel.parentElement) return;
+    sel.setAttribute("data-cg-sel-bound", "1");
+
+    // Falls alter globaler .cg-sel-wrap drum ist, sauber entfernen
+    var p = sel.parentElement;
+    if (p.classList && p.classList.contains("cg-sel-wrap") && p.parentElement) {
+      p.parentElement.insertBefore(sel, p);
+      p.parentElement.removeChild(p);
+    }
+
+    var next = sel.nextElementSibling;
+    if (next && next.classList && next.classList.contains("cg-v466-selbtn")) {
+      syncBtnLabel(sel, next);
+      return;
+    }
+
+    sel.classList.add("cg-v466-sel-hidden");
+    var btn = document.createElement("button");
+    btn.type = "button";
+    var modeCls = sel.classList.contains("cg-fs453-sel") ? " is-dock" : (sel.classList.contains("cg-wp450-sel") ? " is-wp" : " is-modal");
+    btn.className = "cg-v466-selbtn" + modeCls;
+    btn.setAttribute("aria-haspopup", "listbox");
+    btn.innerHTML = '<span class="cg-v466-seltxt"></span><span class="cg-v466-selarr" aria-hidden="true">\u25BE</span>';
+
+    btn.addEventListener("pointerdown", function(e){ e.stopPropagation(); }, false);
+    btn.addEventListener("click", function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      openPop(sel, btn);
+    }, false);
+    sel.addEventListener("change", function(){ syncBtnLabel(sel, btn); }, false);
+
+    sel.parentElement.insertBefore(btn, sel.nextSibling);
+    syncBtnLabel(sel, btn);
+  }
+
+  function syncAllCompactSelects(){
+    var sels = document.querySelectorAll(SEL_QUERY);
+    for (var i = 0; i < sels.length; i++) enhanceOne(sels[i]);
+  }
+  window.__cgV466SyncCompactSelects = syncAllCompactSelects;
+
+  document.addEventListener("click", function(e){
+    if (!popEl || !popEl.classList.contains("is-open")) return;
+    if (e.target && e.target.closest && e.target.closest("#cgV466SelPop, .cg-v466-selbtn")) return;
+    closePop();
+  }, true);
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape") closePop();
+  });
+  window.addEventListener("resize", closePop, { passive: true });
+
+  var stmr = null;
+  function schedSync(){
+    if (stmr) clearTimeout(stmr);
+    stmr = setTimeout(syncAllCompactSelects, 55);
+  }
+
+  document.addEventListener("click", function(e){
+    if (e.target && e.target.closest && e.target.closest("#cgWpMultiDock, #cgWorkerProModal, #cgV323ApptModal, #cgV250MiniPinOrb")) {
+      schedSync();
+    }
+  }, { passive: true, capture: true });
+
+  try {
+    var obs = new MutationObserver(function(muts){
+      for (var i = 0; i < muts.length; i++) {
+        var t = muts[i].target;
+        if (t && t.closest && t.closest("#cgWpMultiDock, #cgWorkerProModal, #cgV323ApptModal")) {
+          schedSync();
+          break;
+        }
+      }
+    });
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+  } catch (_) {}
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function(){ syncAllCompactSelects(); setTimeout(syncAllCompactSelects, 500); });
+  } else {
+    syncAllCompactSelects();
+    setTimeout(syncAllCompactSelects, 500);
+  }
+})();
+/* === CG_V466_MOBILE_PDF_AND_SELECT_END === */

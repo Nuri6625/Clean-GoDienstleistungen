@@ -360,4 +360,45 @@
   document.addEventListener("click", function(){
     setTimeout(tagCalendarModal, 120);
   }, { passive: true, capture: true });
+
+/* === CG_V466_B2B_FIX === */
+  function tagB2bCardsV466(){
+    if (!document.documentElement.classList.contains("cg-iphone-13-pro")) return;
+    var containers = document.querySelectorAll("main div, section div, main ul, section ul");
+    for (var i = 0; i < containers.length; i++) {
+      var bc = containers[i];
+      if (!bc || bc.children.length !== 3) continue;
+      if (bc.closest("#cgHeader, #cgWorkerProModal, #cgV323ApptModal, footer")) continue;
+      if (bc.querySelector("h2, img, table")) continue;
+      var txt = String(bc.textContent || "");
+      if (txt.length > 260) continue;
+      if (/(?:Direkt-Start|Direct-Start|Direkt\s+Ba\u015Flang)/i.test(txt) &&
+          /(?:Flex-Staffel|Staffel|Kademeli|Flex-Tier)/i.test(txt) &&
+          /(?:Antik|Perser|Antika|Antique)/i.test(txt)) {
+        bc.setAttribute("data-cg-ip-b2bcards", "1");
+        for (var c = 0; c < 3; c++) {
+          var box = bc.children[c];
+          box.setAttribute("data-cg-ip-b2bbox", String(c + 1));
+          if (box.children.length === 2) {
+            box.setAttribute("data-cg-ip-b2blayout", "2");
+            box.children[0].setAttribute("data-cg-ip-b2bt", "1");
+            box.children[1].setAttribute("data-cg-ip-b2bs", "1");
+          } else if (box.children.length >= 3) {
+            box.setAttribute("data-cg-ip-b2blayout", "3");
+            box.children[0].setAttribute("data-cg-ip-b2bt", "1");
+            box.children[1].setAttribute("data-cg-ip-b2bp", "1");
+            box.children[box.children.length - 1].setAttribute("data-cg-ip-b2bs", "1");
+          }
+        }
+        break;
+      }
+    }
+  }
+  try {
+    setTimeout(tagB2bCardsV466, 120);
+    setTimeout(tagB2bCardsV466, 750);
+    setTimeout(tagB2bCardsV466, 1800);
+    document.addEventListener("DOMContentLoaded", function(){ setTimeout(tagB2bCardsV466, 200); });
+  } catch (_) {}
+/* === /CG_V466_B2B_FIX === */
 })();

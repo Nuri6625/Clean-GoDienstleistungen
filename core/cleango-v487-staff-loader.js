@@ -1,12 +1,13 @@
-/* Clean&Go Berlin - v487 Public vs. Staff/Supervisor Strict Gatekeeper
-   - Oeffentliche Besucher laden 0 KB an Mitarbeiter-, Tourenplan- & Admin-Dateien!
-   - Sobald Mitarbeiter- oder Supervisor-Login aktiv ist, werden alle 6 Pro-Module sauber nachgeladen. */
+/* Clean&Go Berlin - v492 Public vs. Driver vs. Staff/Supervisor Strict Gatekeeper
+   - Oeffentliche Besucher laden 0 KB an Mitarbeiter-, Fahrer-, Routen- & Admin-Dateien!
+   - Fahrer (?driver=1..6 oder Fahrer-Session) laden NUR die Berlin-Karte + das isolierte Fahrer-Portal.
+   - Mitarbeiter & Supervisor laden die volle Suite inkl. Live-Fahrer-Benachrichtigungen. */
 (function(){
   "use strict";
   if (window.__cgV487StaffLoaderInit) return;
   window.__cgV487StaffLoaderInit = true;
 
-  var VER = "491";
+  var VER = "492";
   var loaded = false;
   var pollTmr = 0;
 
@@ -16,6 +17,14 @@
     "cg_v246_reftok_worker", "cg_v246_reftok_supervisor",
     "cg_v208_worker_unlocked", "cg_worker_unlocked"
   ];
+
+  function isDriverAccess(){
+    try {
+      if (/[?&]driver(?:=|\b)/i.test(location.search || "")) return true;
+      if (sessionStorage.getItem("cg_v492_drv_idtok") || localStorage.getItem("cg_v492_drv_idtok") || localStorage.getItem("cg_v492_drv_reftok")) return true;
+    } catch (_) {}
+    return false;
+  }
 
   function hasStaffOrSupSession(){
     try {
@@ -60,6 +69,18 @@
     (document.head || document.documentElement).appendChild(s);
   }
 
+  function loadDriverOnlyNow(){
+    if (loaded) return;
+    loaded = true;
+    clearInterval(pollTmr);
+    document.documentElement.classList.add("cg-v492-driver-only");
+    addCss("cg-v471-routes-css", "./core/cleango-v471-routes.css?v=" + VER);
+    loadScriptsSeq([
+      "./core/cleango-v471-routes.js?v=" + VER,
+      "./core/cleango-v492-driver.js?v=" + VER
+    ], 0);
+  }
+
   function loadStaffSuiteNow(){
     if (loaded) return;
     loaded = true;
@@ -71,14 +92,20 @@
     loadScriptsSeq([
       "./core/cleango-v468-pro.js?v=" + VER,
       "./core/cleango-v471-routes.js?v=" + VER,
-      "./core/cleango-v474-perms.js?v=" + VER
+      "./core/cleango-v474-perms.js?v=" + VER,
+      "./core/cleango-v492-driver.js?v=" + VER
     ], 0);
   }
 
   window.CG_LOAD_STAFF_SUITE = loadStaffSuiteNow;
 
+  /* 1) Fahrer-Portal hat Vorrang bei ?driver=... oder aktiver Fahrer-Session */
+  if (isDriverAccess()) { loadDriverOnlyNow(); return; }
+
+  /* 2) Mitarbeiter / Supervisor */
   if (hasStaffOrSupSession()) { loadStaffSuiteNow(); return; }
 
+  /* 3) Oeffentlicher Besucher: 0 KB Ballast, wartet leicht auf spaeteren Login */
   try {
     var origSet = Storage.prototype.setItem;
     Storage.prototype.setItem = function(k, v){

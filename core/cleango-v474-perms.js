@@ -1434,16 +1434,17 @@
             '<div class="cg-v483-mobtabs">' +
               '<button type="button" class="cg-v476-tab' + (activeMobTab === "perms" ? " is-on" : "") + '" data-mtab="perms">' + esc(tr.tabPerms) + "</button>" +
               '<button type="button" class="cg-v476-tab' + (activeMobTab === "site" ? " is-on" : "") + '" data-mtab="site">' + esc(siteLbl) + "</button>" +
-              '<button type="button" class="cg-v476-tab' + (activeMobTab === "data" ? " is-on" : "") + '" data-mtab="data">' + esc(tr.tabData) + "</button>" +
+              '<button type="button" class="cg-v476-tab' + (activeMobTab === "drivers" ? " is-on" : "") + '" data-mtab="drivers">\uD83D\uDE90 Fahrer</button>' + '<button type="button" class="cg-v476-tab' + (activeMobTab === "data" ? " is-on" : "") + '" data-mtab="data">' + esc(tr.tabData) + "</button>" +
             '</div>' +
             '<div class="cg-v483-split" data-mob="' + esc(activeMobTab) + '">' +
               '<div class="cg-v483-col is-left" id="cgV483CockpitLeft"></div>' +
               '<div class="cg-v483-col is-right">' +
-                '<div class="cg-v476-tabs is-inline">' +
+                '<div class="cg-v476-tabs is-inline is-3col">' +
                   '<button type="button" class="cg-v476-tab' + (activeRightTab === "perms" ? " is-on" : "") + '" data-rtab="perms">' + esc(tr.tabPerms) + "</button>" +
+                  '<button type="button" class="cg-v476-tab' + (activeRightTab === "drivers" ? " is-on" : "") + '" data-rtab="drivers">\uD83D\uDE90 Fahrer (1\u20136)</button>' +
                   '<button type="button" class="cg-v476-tab' + (activeRightTab === "data" ? " is-on" : "") + '" data-rtab="data">' + esc(tr.tabData) + "</button>" +
                 "</div>" +
-                '<div class="cg-v483-rbody">' + (activeRightTab === "perms" ? buildPermsInnerHtml() : buildDataInnerHtml()) + "</div>" +
+                '<div class="cg-v483-rbody">' + (activeRightTab === "perms" ? buildPermsInnerHtml() : (activeRightTab === "drivers" ? (window.CG_DRIVER_SYSTEM ? window.CG_DRIVER_SYSTEM.buildSupHtml() : "") : buildDataInnerHtml())) + "</div>" +
               "</div>" +
             "</div>" +
           "</div>";
@@ -1455,7 +1456,7 @@
         ov.querySelectorAll("[data-mtab]").forEach(function(tb){
           tb.addEventListener("click", function(){
             activeMobTab = tb.getAttribute("data-mtab");
-            if (activeMobTab === "perms" || activeMobTab === "data") activeRightTab = activeMobTab;
+            if (activeMobTab === "perms" || activeMobTab === "data" || activeMobTab === "drivers") activeRightTab = activeMobTab;
             render();
           });
         });
@@ -1463,8 +1464,8 @@
         ov.innerHTML =
           '<div class="cg-v476-dlg" role="document">' +
             '<div class="cg-v476-hd"><div><h3>' + esc(canPerms ? tr.modalTitle : tr.dmTitle) + "</h3><p>" + esc(tr.modalSub) + '</p></div><button type="button" class="cg-v476-x" aria-label="Close">\u2715</button></div>' +
-            (canPerms ? ('<div class="cg-v476-tabs"><button type="button" class="cg-v476-tab' + (activeRightTab === "perms" ? " is-on" : "") + '" data-rtab="perms">' + esc(tr.tabPerms) + '</button><button type="button" class="cg-v476-tab' + (activeRightTab === "data" ? " is-on" : "") + '" data-rtab="data">' + esc(tr.tabData) + "</button></div>") : "") +
-            '<div class="cg-v476-bd">' + (activeRightTab === "perms" ? buildPermsInnerHtml() : buildDataInnerHtml()) + "</div>" +
+            (canPerms ? ('<div class="cg-v476-tabs is-3col"><button type="button" class="cg-v476-tab' + (activeRightTab === "perms" ? " is-on" : "") + '" data-rtab="perms">' + esc(tr.tabPerms) + '</button><button type="button" class="cg-v476-tab' + (activeRightTab === "drivers" ? " is-on" : "") + '" data-rtab="drivers">\uD83D\uDE90 Fahrer (1\u20136)</button><button type="button" class="cg-v476-tab' + (activeRightTab === "data" ? " is-on" : "") + '" data-rtab="data">' + esc(tr.tabData) + "</button></div>") : "") +
+            '<div class="cg-v476-bd">' + (activeRightTab === "perms" ? buildPermsInnerHtml() : (activeRightTab === "drivers" ? (window.CG_DRIVER_SYSTEM ? window.CG_DRIVER_SYSTEM.buildSupHtml() : "") : buildDataInnerHtml())) + "</div>" +
           "</div>";
         ov.querySelectorAll("[data-rtab]").forEach(function(tb){
           tb.addEventListener("click", function(){ activeRightTab = tb.getAttribute("data-rtab"); render(); });
@@ -1473,7 +1474,7 @@
 
       ov.querySelector(".cg-v476-dlg").addEventListener("click", function(e){ e.stopPropagation(); });
       ov.querySelector(".cg-v476-x").addEventListener("click", closeAdm);
-      wirePanelEvents(ov, render);
+      wirePanelEvents(ov, render); if (activeRightTab === "drivers" && window.CG_DRIVER_SYSTEM) window.CG_DRIVER_SYSTEM.wireSupPanel(ov, render);
     }
     render();
   }

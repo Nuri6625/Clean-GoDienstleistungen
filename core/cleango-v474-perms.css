@@ -664,3 +664,6 @@ html.cg-iphone-13-pro #cgWorkerProModal [data-cg-v485-custrow="1"] input {
   }
 }
 /* === /CG_V488_DESKTOP_ONLY_ONELINE === */
+
+.cg-v476-tabs.is-3col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 920px) { .cg-v483-mobtabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } .cg-v483-split[data-mob="drivers"] .cg-v483-col.is-left { display: none; } }

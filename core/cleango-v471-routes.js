@@ -108,7 +108,7 @@
       pdfA4: "\uD83D\uDCC4 A4 Quer",
       pdfMob: "\uD83D\uDCF1 Mobil Hoch",
       pdfMapOn: "\uD83D\uDDFA\uFE0F Karte: EIN",
-      pdfMapOff: "\uD83D\uDDFA\uFE0F Karte: AUS", fleetMapBtn: "\uD83D\uDDFA\uFE0F Alle Wagen auf 1 Karte", fleetMapTitle: "\uD83D\uDDFA\uFE0F Berlin & Luckenwalde \u2013 Dispo-Gesamtkarte", mapZoomBtn: "\uD83D\uDD0D Tour-Zoom", mapFullBtn: "\uD83D\uDDFA\uFE0F Berlin + Luckenwalde", pdfCoverOn: "\uD83D\uDCCB Dispo-Blatt: EIN", pdfCoverOff: "\uD83D\uDCCB Dispo-Blatt: AUS", searchPh: "\uD83D\uDD0D Kunde, Stra\u00DFe, Bezirk oder PLZ suchen...", filtAll: "Alle", filtOpen: "Offen", filtDone: "Erledigt", slotLate: "Sp\u00E4t", slotOk: "Im Fenster", cashLine: "Bar: ________ \u20AC  \u00B7  EC/Karte: ________ \u20AC  \u00B7  Fahrer-Unterschrift: ____________________"
+      pdfMapOff: "\uD83D\uDDFA\uFE0F Karte: AUS", fleetMapBtn: "\uD83D\uDDFA\uFE0F Alle Wagen auf 1 Karte", fleetMapTitle: "\uD83D\uDDFA\uFE0F Berlin & Luckenwalde \u2013 Dispo-Gesamtkarte", mapZoomBtn: "\uD83D\uDD0D Tour-Zoom", mapBigBtn: "\u26F6 Vergr\u00F6\u00DFern", mapFullBtn: "\uD83D\uDDFA\uFE0F Berlin + Luckenwalde", pdfCoverOn: "\uD83D\uDCCB Dispo-Blatt: EIN", pdfCoverOff: "\uD83D\uDCCB Dispo-Blatt: AUS", searchPh: "\uD83D\uDD0D Kunde, Stra\u00DFe, Bezirk oder PLZ suchen...", filtAll: "Alle", filtOpen: "Offen", filtDone: "Erledigt", slotLate: "Sp\u00E4t", slotOk: "Im Fenster", cashLine: "Bar: ________ \u20AC  \u00B7  EC/Karte: ________ \u20AC  \u00B7  Fahrer-Unterschrift: ____________________"
     },
     tr: {
       openBtn: "\uD83D\uDE90 Rota Plan\u0131",
@@ -199,7 +199,7 @@
       pdfA4: "\uD83D\uDCC4 A4 Yatay",
       pdfMob: "\uD83D\uDCF1 Mobil Dikey",
       pdfMapOn: "\uD83D\uDDFA\uFE0F Harita: A\u00C7IK",
-      pdfMapOff: "\uD83D\uDDFA\uFE0F Harita: KAPALI", fleetMapBtn: "\uD83D\uDDFA\uFE0F T\u00FCm Ara\u00E7lar Tek Harita", fleetMapTitle: "\uD83D\uDDFA\uFE0F Berlin Genel Filo Haritas\u0131", mapZoomBtn: "\uD83D\uDD0D Tur Yak\u0131n", mapFullBtn: "\uD83D\uDDFA\uFE0F Berlin + Luckenwalde", pdfCoverOn: "\uD83D\uDCCB \u00D6zet Sayfa: A\u00C7IK", pdfCoverOff: "\uD83D\uDCCB \u00D6zet Sayfa: KAPALI", searchPh: "\uD83D\uDD0D M\u00FC\u015Fteri, sokak, b\u00F6lge veya PLZ ara...", filtAll: "T\u00FCm\u00FC", filtOpen: "A\u00E7\u0131k", filtDone: "Tamam", slotLate: "Ge\u00E7", slotOk: "Zaman\u0131nda", cashLine: "Nakit: ________ \u20AC  \u00B7  Kart: ________ \u20AC  \u00B7  \u015Eof\u00F6r \u0130mza: ____________________"
+      pdfMapOff: "\uD83D\uDDFA\uFE0F Harita: KAPALI", fleetMapBtn: "\uD83D\uDDFA\uFE0F T\u00FCm Ara\u00E7lar Tek Harita", fleetMapTitle: "\uD83D\uDDFA\uFE0F Berlin Genel Filo Haritas\u0131", mapZoomBtn: "\uD83D\uDD0D Tur Yak\u0131n", mapBigBtn: "\u26F6 B\u00FCy\u00FCt", mapFullBtn: "\uD83D\uDDFA\uFE0F Berlin + Luckenwalde", pdfCoverOn: "\uD83D\uDCCB \u00D6zet Sayfa: A\u00C7IK", pdfCoverOff: "\uD83D\uDCCB \u00D6zet Sayfa: KAPALI", searchPh: "\uD83D\uDD0D M\u00FC\u015Fteri, sokak, b\u00F6lge veya PLZ ara...", filtAll: "T\u00FCm\u00FC", filtOpen: "A\u00E7\u0131k", filtDone: "Tamam", slotLate: "Ge\u00E7", slotOk: "Zaman\u0131nda", cashLine: "Nakit: ________ \u20AC  \u00B7  Kart: ________ \u20AC  \u00B7  \u015Eof\u00F6r \u0130mza: ____________________"
     },
     en: {
       openBtn: "\uD83D\uDE90 Route Plan",
@@ -290,7 +290,7 @@
       pdfA4: "\uD83D\uDCC4 A4 Landscape",
       pdfMob: "\uD83D\uDCF1 Mobile Portrait",
       pdfMapOn: "\uD83D\uDDFA\uFE0F Map: ON",
-      pdfMapOff: "\uD83D\uDDFA\uFE0F Map: OFF", fleetMapBtn: "\uD83D\uDDFA\uFE0F All Vans Map", fleetMapTitle: "\uD83D\uDDFA\uFE0F Berlin Fleet Overview Map", mapZoomBtn: "\uD83D\uDD0D Tour Zoom", mapFullBtn: "\uD83D\uDDFA\uFE0F Berlin + Luckenwalde", pdfCoverOn: "\uD83D\uDCCB Cover Sheet: ON", pdfCoverOff: "\uD83D\uDCCB Cover Sheet: OFF", searchPh: "\uD83D\uDD0D Search customer, street, district or ZIP...", filtAll: "All", filtOpen: "Open", filtDone: "Done", slotLate: "Late", slotOk: "On time", cashLine: "Cash: ________ \u20AC  \u00B7  Card: ________ \u20AC  \u00B7  Driver Signature: ____________________"
+      pdfMapOff: "\uD83D\uDDFA\uFE0F Map: OFF", fleetMapBtn: "\uD83D\uDDFA\uFE0F All Vans Map", fleetMapTitle: "\uD83D\uDDFA\uFE0F Berlin Fleet Overview Map", mapZoomBtn: "\uD83D\uDD0D Tour Zoom", mapBigBtn: "\u26F6 Enlarge", mapFullBtn: "\uD83D\uDDFA\uFE0F Berlin + Luckenwalde", pdfCoverOn: "\uD83D\uDCCB Cover Sheet: ON", pdfCoverOff: "\uD83D\uDCCB Cover Sheet: OFF", searchPh: "\uD83D\uDD0D Search customer, street, district or ZIP...", filtAll: "All", filtOpen: "Open", filtDone: "Done", slotLate: "Late", slotOk: "On time", cashLine: "Cash: ________ \u20AC  \u00B7  Card: ________ \u20AC  \u00B7  Driver Signature: ____________________"
     }
   };
 
@@ -871,63 +871,94 @@
     return { coords: coords, junctions: chain, roads: roads };
   }
 
-  /* Atlas-Kartenhintergrund im klaren Vorlagen-Stil (Berlin 12 Bezirke + Umland bis Luckenwalde!) */
+  /* Einheitlich getoente Brandenburg-/Anfahrts-Zonen rund um Berlin bis Luckenwalde (ruhige Umland-Farbe!) */
+  var UMLAND_REGIONS = [
+    /* Nord-Umland: Hohen Neuendorf, Hennigsdorf, Bernau */
+    { fill: "#ebe7dc", pts: [[52.735,12.960],[52.735,13.840],[52.575,13.840],[52.575,13.495],[52.625,13.300],[52.595,12.960]] },
+    /* West-Umland: Falkensee, Potsdam, Kleinmachnow, Teltow */
+    { fill: "#ede9df", pts: [[52.595,12.920],[52.565,13.160],[52.425,13.215],[52.385,13.295],[52.310,13.225],[52.310,12.920]] },
+    /* Sued-Korridor Nord: Grossbeeren, Blankenfelde, Ludwigsfelde, Rangsdorf */
+    { fill: "#e8e3d5", pts: [[52.420,13.205],[52.415,13.495],[52.275,13.515],[52.268,13.120],[52.325,13.120]] },
+    /* Sued-Ost: Schoenefeld / BER, Koenigs Wusterhausen */
+    { fill: "#eae6da", pts: [[52.485,13.480],[52.485,13.860],[52.255,13.860],[52.260,13.480]] },
+    /* Sued-Korridor Firma: Trebbin, Zossen & Luckenwalde (Anfahrt zur Firma 37) */
+    { fill: "#e5dfd0", pts: [[52.275,12.940],[52.275,13.640],[52.015,13.640],[52.015,12.940]] }
+  ];
+
+  var UMLAND_PARKS = [
+    /* Nuthe-Nieplitz / Naturpark-Akzent zwischen Trebbin & Luckenwalde */
+    [[52.215,13.065],[52.230,13.175],[52.145,13.155],[52.140,13.055]],
+    /* Dahme-Heideseen Akzent oestlich Zossen */
+    [[52.255,13.505],[52.255,13.610],[52.170,13.595],[52.175,13.495]]
+  ];
+
+  /* Atlas-Kartenhintergrund im edlen Vorlagen-Stil (Berlin fett schwarz umrandet + flaechendeckendes Umland bis Luckenwalde!) */
   function renderBerlinBaseLayers(proj, pxPerKm, W, mapH, clipId, isRegionMode){
     function polyStr(arr){ return arr.map(function(p){ var xy = proj(p[0], p[1]); return xy[0] + "," + xy[1]; }).join(" "); }
 
     var bg = '<g clip-path="url(#' + clipId + ')">' +
-      '<rect x="1" y="1" width="' + (W - 2) + '" height="' + (mapH - 2) + '" fill="#f8f6f0"/>';
+      '<rect x="1" y="1" width="' + (W - 2) + '" height="' + (mapH - 2) + '" fill="#ece8dd"/>';
 
-    /* 1) Dezenter Brandenburg-Hintergrund-Schriftzug bei Umland-Ansicht */
+    /* 1) Einheitliche, ruhige Brandenburg- & Anfahrts-Flaechen (Ludwigsfelde, Trebbin, Zossen, Luckenwalde!) */
+    UMLAND_REGIONS.forEach(function(ur){
+      bg += '<polygon points="' + polyStr(ur.pts) + '" fill="' + ur.fill + '" stroke="#c7c1b0" stroke-width="0.95" stroke-dasharray="4,3" stroke-linejoin="round"/>';
+    });
+    UMLAND_PARKS.forEach(function(up){
+      bg += '<polygon points="' + polyStr(up) + '" fill="#d9ead3" stroke="#b6d7a8" stroke-width="0.7" opacity="0.58"/>';
+    });
+
     if (isRegionMode) {
-      var bbPos = proj(52.26, 13.56);
+      var bbPos = proj(52.165, 13.430);
       if (bbPos[0] > 40 && bbPos[0] < W - 40 && bbPos[1] > 30 && bbPos[1] < mapH - 20) {
-        bg += '<text x="' + bbPos[0] + '" y="' + bbPos[1] + '" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="800" letter-spacing="0.16em">BRANDENBURG</text>';
+        bg += '<text x="' + bbPos[0] + '" y="' + bbPos[1] + '" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-weight="800" letter-spacing="0.18em" opacity="0.75">UMLAND \u00B7 BRANDENBURG</text>';
       }
     }
 
-    /* 2) Gewaesser (Havel, Spree, Kanaele, Wannsee, Tegeler See, Mueggelsee) */
+    /* 2) Gewaesser (Havel, Spree, Kanaele) */
     BERLIN_WATERS.forEach(function(wt){
-      bg += '<polyline points="' + polyStr(wt.pts) + '" fill="none" stroke="#93c5fd" stroke-width="' + wt.w + '" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>';
+      bg += '<polyline points="' + polyStr(wt.pts) + '" fill="none" stroke="#93c5fd" stroke-width="' + wt.w + '" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>';
     });
 
-    /* 3) 12 farblich getrennte Berliner Bezirke (Vorlagen-Farben + feine innere Grenzen) */
+    /* 3) Edler Schatten unter Berlin + 12 farblich getrennte Berliner Bezirke */
+    var berlinPts = polyStr(BERLIN_OUTER_BORDER);
+    bg += '<polygon points="' + berlinPts + '" fill="rgba(15,23,42,0.14)" transform="translate(2.2,2.4)"/>';
+
     BERLIN_DIST_POLYS.forEach(function(d){
       bg += '<polygon points="' + polyStr(d.pts) + '" fill="' + d.fill + '" stroke="#475569" stroke-width="0.85" stroke-linejoin="round"/>';
     });
 
-    /* 4) Seen ueber den Bezirksflaechen + deutliche schwarze Berliner Aussengrenze (wie Vorlage!) */
+    /* 4) Seen + FETTE SCHWARZE BERLINER STADTGRENZE (klar & edel abgehoben!) */
     BERLIN_LAKES.forEach(function(lk){
-      bg += '<polygon points="' + polyStr(lk) + '" fill="#93c5fd" stroke="#60a5fa" stroke-width="0.8" opacity="0.85"/>';
+      bg += '<polygon points="' + polyStr(lk) + '" fill="#93c5fd" stroke="#60a5fa" stroke-width="0.85" opacity="0.88"/>';
     });
-    bg += '<polygon points="' + polyStr(BERLIN_OUTER_BORDER) + '" fill="none" stroke="#1e293b" stroke-width="1.65" stroke-linejoin="round"/>';
+    bg += '<polygon points="' + berlinPts + '" fill="none" stroke="#0f172a" stroke-width="2.55" stroke-linejoin="round"/>';
 
     /* 5) Hauptstrassen-, Bundesstrassen- & Autobahn-Netz (A10, A100, A115, A113, B101, B96!) */
     ROAD_EDGES.forEach(function(e){
       var a = ROAD_NODES[e[0]], b = ROAD_NODES[e[1]]; if (!a || !b) return;
       var p1 = proj(a.lat, a.lon), p2 = proj(b.lat, b.lon);
       if (e[3] === "hwy") {
-        bg += '<line x1="' + p1[0] + '" y1="' + p1[1] + '" x2="' + p2[0] + '" y2="' + p2[1] + '" stroke="#ffffff" stroke-width="3.2" opacity="0.8"/>';
-        bg += '<line x1="' + p1[0] + '" y1="' + p1[1] + '" x2="' + p2[0] + '" y2="' + p2[1] + '" stroke="#3b82f6" stroke-width="1.75" opacity="0.62"/>';
+        bg += '<line x1="' + p1[0] + '" y1="' + p1[1] + '" x2="' + p2[0] + '" y2="' + p2[1] + '" stroke="#ffffff" stroke-width="3.2" opacity="0.82"/>';
+        bg += '<line x1="' + p1[0] + '" y1="' + p1[1] + '" x2="' + p2[0] + '" y2="' + p2[1] + '" stroke="#2563eb" stroke-width="1.75" opacity="0.65"/>';
       } else if (e[3] === "fed") {
-        bg += '<line x1="' + p1[0] + '" y1="' + p1[1] + '" x2="' + p2[0] + '" y2="' + p2[1] + '" stroke="#f59e0b" stroke-width="1.5" opacity="0.60"/>';
+        bg += '<line x1="' + p1[0] + '" y1="' + p1[1] + '" x2="' + p2[0] + '" y2="' + p2[1] + '" stroke="#d97706" stroke-width="1.55" opacity="0.65"/>';
       } else if (pxPerKm > 12) {
-        bg += '<line x1="' + p1[0] + '" y1="' + p1[1] + '" x2="' + p2[0] + '" y2="' + p2[1] + '" stroke="#ffffff" stroke-width="1.05" opacity="0.65"/>';
+        bg += '<line x1="' + p1[0] + '" y1="' + p1[1] + '" x2="' + p2[0] + '" y2="' + p2[1] + '" stroke="#ffffff" stroke-width="1.05" opacity="0.68"/>';
       }
     });
 
-    /* 6) Ortsteile im Nah-Zoom (dezent grau wie in der Vorlage) */
-    if (pxPerKm >= 15) {
+    /* 6) Ortsteile im Nah-Zoom (dezent grau wie in der Atlas-Vorlage) */
+    if (pxPerKm >= 14.5) {
       BERLIN_ORTSTEILE.forEach(function(o){
         var op = proj(o.lat, o.lon);
         if (op[0] < 24 || op[0] > W - 24 || op[1] < 14 || op[1] > mapH - 12) return;
-        bg += '<text x="' + op[0] + '" y="' + op[1] + '" text-anchor="middle" fill="#475569" font-size="7.0" font-weight="600" opacity="0.72">' + esc(o.n) + '</text>';
+        bg += '<text x="' + op[0] + '" y="' + op[1] + '" text-anchor="middle" fill="#475569" font-size="7.1" font-weight="600" opacity="0.74">' + esc(o.n) + '</text>';
       });
     }
 
-    /* 7) Bezirksnamen mit Kollisionspruefung (keine ueberlappenden Woerter mehr!) */
+    /* 7) Bezirksnamen mit Kollisionsschutz */
     var distBoxes = [];
-    var dFont = pxPerKm >= 14 ? 8.6 : (pxPerKm >= 8 ? 7.4 : 6.4);
+    var dFont = pxPerKm >= 14 ? 8.8 : (pxPerKm >= 8 ? 7.6 : 6.6);
     BERLIN_DIST_POLYS.forEach(function(d){
       var lp = proj(d.lbl[0], d.lbl[1]);
       if (lp[0] < 26 || lp[0] > W - 26 || lp[1] < 14 || lp[1] > mapH - 12) return;
@@ -939,21 +970,22 @@
       if (hit && pxPerKm < 10) return;
       distBoxes.push({ x: bx, y: by, w: bw, h: bh });
       lines.forEach(function(ln, li){
-        bg += '<text x="' + lp[0] + '" y="' + (lp[1] + li * (dFont + 1.3)) + '" text-anchor="middle" fill="#1e293b" stroke="rgba(255,255,255,0.82)" stroke-width="2.2" paint-order="stroke" font-size="' + dFont + '" font-weight="800">' + esc(ln) + '</text>';
+        bg += '<text x="' + lp[0] + '" y="' + (lp[1] + li * (dFont + 1.3)) + '" text-anchor="middle" fill="#0f172a" stroke="rgba(255,255,255,0.86)" stroke-width="2.3" paint-order="stroke" font-size="' + dFont + '" font-weight="800">' + esc(ln) + '</text>';
       });
     });
 
-    /* 8) Umland-Orte (Hohen Neuendorf, Potsdam, Teltow, Ludwigsfelde, Trebbin, Zossen, Luckenwalde!) */
+    /* 8) Umland-Orte & Firma Luckenwalde klar hervorgehoben */
     UMLAND_TOWNS.forEach(function(tw){
       if (!isRegionMode && tw.imp < 1 && pxPerKm < 11) return;
       var tp = proj(tw.lat, tw.lon);
       if (tp[0] < 22 || tp[0] > W - 22 || tp[1] < 14 || tp[1] > mapH - 12) return;
       if (tw.home) {
-        bg += '<circle cx="' + tp[0] + '" cy="' + tp[1] + '" r="4.8" fill="#0f172a" stroke="#ffffff" stroke-width="1.6"/>';
-        bg += '<text x="' + (tp[0] + 8) + '" y="' + (tp[1] + 3) + '" fill="#0f172a" stroke="rgba(255,255,255,0.9)" stroke-width="2.4" paint-order="stroke" font-size="8.8" font-weight="900">Luckenwalde (Firma)</text>';
+        bg += '<circle cx="' + tp[0] + '" cy="' + tp[1] + '" r="6.2" fill="#0f172a" stroke="#ffffff" stroke-width="2"/>';
+        bg += '<text x="' + tp[0] + '" y="' + (tp[1] + 2.6) + '" text-anchor="middle" fill="#ffffff" font-size="7.4" font-weight="900">\u2691</text>';
+        bg += '<text x="' + (tp[0] + 10) + '" y="' + (tp[1] + 3.2) + '" fill="#0f172a" stroke="rgba(255,255,255,0.94)" stroke-width="2.6" paint-order="stroke" font-size="9.2" font-weight="900">Luckenwalde (Firma 37)</text>';
       } else {
-        bg += '<circle cx="' + tp[0] + '" cy="' + tp[1] + '" r="' + (tw.imp ? 2.6 : 1.9) + '" fill="#475569" stroke="#ffffff" stroke-width="1"/>';
-        bg += '<text x="' + (tp[0] + 5.5) + '" y="' + (tp[1] + 2.8) + '" fill="#334155" stroke="rgba(255,255,255,0.85)" stroke-width="2" paint-order="stroke" font-size="' + (tw.imp ? 7.8 : 6.8) + '" font-weight="' + (tw.imp ? 800 : 700) + '">' + esc(tw.n) + '</text>';
+        bg += '<circle cx="' + tp[0] + '" cy="' + tp[1] + '" r="' + (tw.imp ? 2.8 : 2.0) + '" fill="#334155" stroke="#ffffff" stroke-width="1.1"/>';
+        bg += '<text x="' + (tp[0] + 6) + '" y="' + (tp[1] + 2.8) + '" fill="#1e293b" stroke="rgba(255,255,255,0.90)" stroke-width="2.2" paint-order="stroke" font-size="' + (tw.imp ? 8.1 : 7.0) + '" font-weight="' + (tw.imp ? 800 : 700) + '">' + esc(tw.n) + '</text>';
       }
     });
 
@@ -981,8 +1013,8 @@
       if (km[0] < minX) minX = km[0]; if (km[0] > maxX) maxX = km[0];
       if (km[1] < minY) minY = km[1]; if (km[1] > maxY) maxY = km[1];
     });
-    var spanX = (mode === "zoom") ? Math.max(15.0, (maxX - minX) + 8.0) : ((maxX - minX) + 3.5);
-    var spanY = (mode === "zoom") ? Math.max(8.5,  (maxY - minY) + 5.2) : ((maxY - minY) + 3.0);
+    var spanX = (mode === "zoom") ? Math.max(10.8, (maxX - minX) + 5.2) : ((maxX - minX) + 3.2);
+    var spanY = (mode === "zoom") ? Math.max(6.4,  (maxY - minY) + 3.6) : ((maxY - minY) + 2.6);
     var midX = (minX + maxX) / 2, midY = (minY + maxY) / 2;
 
     var padL = 18, padR = 18, padT = 16, padB = 22;
@@ -1032,8 +1064,8 @@
     if (!van.stops.length) return "";
     var accent = VAN_COLORS[idx % VAN_COLORS.length];
     var isRegion = (mapView === "berlin");
-    var W = forPrint ? 820 : 780;
-    var H = isRegion ? (forPrint ? 360 : 410) : (forPrint ? 295 : 310);
+    var W = forPrint ? 840 : 800;
+    var H = isRegion ? (forPrint ? 375 : 440) : (forPrint ? 320 : 345);
 
     var berlinRef = [52.505, 13.390];
     var startFar = !!(sch.hasCustomStart && sch.startCoord && distKm(sch.startCoord, berlinRef) > 25);
@@ -1223,7 +1255,8 @@
     var viaLine = drivenRoads.length ? ('<div class="cg-v486-via">\uD83D\uDEE3\uFE0F <b>Strecke \u00FCber:</b> ' + esc(drivenRoads.slice(0, 10).join(" \u2192 ")) + '</div>') : '';
 
     var viewSwitchHtml = !forPrint
-      ? '<button type="button" class="cg-v490-mvbtn" data-act="mapview" data-van="' + idx + '">' + esc(isRegion ? (tr.mapZoomBtn || "\uD83D\uDD0D Tour-Zoom") : (tr.mapFullBtn || "\uD83D\uDDFA\uFE0F Berlin + Luckenwalde")) + '</button>'
+      ? '<button type="button" class="cg-v490-mvbtn" data-act="mapview" data-van="' + idx + '">' + esc(isRegion ? (tr.mapZoomBtn || "\uD83D\uDD0D Tour-Zoom") : (tr.mapFullBtn || "\uD83D\uDDFA\uFE0F Berlin + Luckenwalde")) + '</button>' +
+        '<button type="button" class="cg-v490-mvbtn is-big" data-cg-mapbig="1">' + esc(tr.mapBigBtn || "\u26F6 Vergr\u00F6\u00DFern") + '</button>'
       : '';
 
     return '<div class="cg-v484-sketchbox">' +
@@ -1288,15 +1321,90 @@
       '</svg>';
 
     return '<div class="cg-v490-fleetbox">' +
-      '<div class="cg-v484-skhd"><strong>' + esc(tr.fleetMapTitle || "Berlin & Luckenwalde \u2013 Dispo-Gesamtkarte") + '</strong><span>' + esc(fmtDateDe(state.dateIso)) + ' \u00B7 ' + active.length + ' ' + esc(tr.vanWord) + '</span></div>' +
+      '<div class="cg-v484-skhd"><strong>' + esc(tr.fleetMapTitle || "Berlin & Luckenwalde \u2013 Dispo-Gesamtkarte") + '</strong><div class="cg-v490-skhd-r"><span>' + esc(fmtDateDe(state.dateIso)) + ' \u00B7 ' + active.length + ' ' + esc(tr.vanWord) + '</span>' + (!forPrint ? ('<button type="button" class="cg-v490-mvbtn is-big" data-cg-mapbig="1">' + esc(tr.mapBigBtn || "\u26F6 Vergr\u00F6\u00DFern") + '</button>') : '') + '</div></div>' +
       svgHtml +
       '<div class="cg-v490-flegs">' + legendItems.join("") + '</div>' +
     '</div>';
   }
 
+  /* Interaktive Vollbild-Karten-Lightbox (+ / - / 100 % Zoom, fuer Mitarbeiter & Fahrer!) */
+  function openMapZoomLightbox(sourceBox){
+    if (!sourceBox) return;
+    var svg = sourceBox.querySelector("svg.cg-v484-svg");
+    if (!svg) return;
+    var titleEl = sourceBox.querySelector(".cg-v484-skhd strong");
+    var titleTxt = titleEl ? titleEl.textContent : "Berlin & Luckenwalde Karte";
+    var old = document.getElementById("cgV492MapLight"); if (old) old.remove();
+
+    var zoom = 1.0;
+    var ov = document.createElement("div");
+    ov.id = "cgV492MapLight"; ov.className = "cg-v492-mlov";
+    ov.innerHTML =
+      '<div class="cg-v492-mldlg" role="dialog" aria-modal="true">' +
+        '<div class="cg-v492-mlhd">' +
+          '<strong>' + esc(titleTxt) + '</strong>' +
+          '<div class="cg-v492-mlctrls">' +
+            '<button type="button" class="cg-v471-btn is-sm" data-mz="-0.25">\u2212</button>' +
+            '<button type="button" class="cg-v471-btn is-sm" data-mz="0" id="cgV492MzLbl">100%</button>' +
+            '<button type="button" class="cg-v471-btn is-sm" data-mz="0.25">+</button>' +
+            '<button type="button" class="cg-v471-x" aria-label="Close">\u2715</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="cg-v492-mlbody"><div class="cg-v492-mlstage">' + svg.outerHTML + '</div></div>' +
+      '</div>';
+    document.body.appendChild(ov);
+
+    var stage = ov.querySelector(".cg-v492-mlstage");
+    var lbl   = ov.querySelector("#cgV492MzLbl");
+    function applyZoom(){
+      stage.style.width = Math.round(zoom * 100) + "%";
+      if (lbl) lbl.textContent = Math.round(zoom * 100) + "%";
+    }
+    ov.addEventListener("click", function(e){ if (e.target === ov) ov.remove(); });
+    ov.querySelector(".cg-v492-mldlg").addEventListener("click", function(e){ e.stopPropagation(); });
+    ov.querySelector(".cg-v471-x").addEventListener("click", function(){ ov.remove(); });
+    ov.querySelectorAll("[data-mz]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var d = parseFloat(b.getAttribute("data-mz"));
+        zoom = (d === 0) ? 1.0 : Math.max(1.0, Math.min(2.6, zoom + d));
+        applyZoom();
+      });
+    });
+  }
+
+  document.addEventListener("click", function(e){
+    var btn = e.target && e.target.closest && e.target.closest('[data-cg-mapbig="1"]');
+    if (!btn) return;
+    e.preventDefault(); e.stopPropagation();
+    openMapZoomLightbox(btn.closest(".cg-v484-sketchbox, .cg-v490-fleetbox"));
+  }, true);
+
+  /* Globale Bruecke fuer das Fahrer-Portal (Teil 2): Karten-Generator, Geo, Maps & Lightbox wiederverwendbar! */
+  window.CG_ROUTES_API = {
+    STORE_KEY: STORE_KEY,
+    DEFAULT_END: DEFAULT_END,
+    readStore: readStore,
+    writeStore: writeStore,
+    computeVanSchedule: computeVanSchedule,
+    buildRouteSketchBlock: buildRouteSketchBlock,
+    buildFleetOverviewMapBlock: buildFleetOverviewMapBlock,
+    buildMapsUrl: buildMapsUrl,
+    openVanMaps: openVanMaps,
+    openSingleStopMaps: openSingleStopMaps,
+    sendCustomerOmw: sendCustomerOmw,
+    openMapZoomLightbox: openMapZoomLightbox,
+    extractStreet: extractStreet,
+    extractRestAddr: extractRestAddr,
+    fmtKm: fmtKm,
+    fmtDateDe: fmtDateDe,
+    fmtEuro: fmtEuro,
+    vanDisplayName: vanDisplayName,
+    checkSlotConflict: checkSlotConflict
+  };
+
   /* ================= 5) SPEICHER & TERMINE ================= */
   function readStore(){
-    var def = { startAddr: "", endAddr: DEFAULT_END, vanMode: "auto", timeStart: "08:30", timeEnd: "17:00", stopMin: 8, waNumber: DEFAULT_WA_NO, includePdfMap: true, vanNames: [], drivers: [], driverPhones: [], routes: [] };
+    var def = { startAddr: "", endAddr: DEFAULT_END, vanMode: "auto", timeStart: "08:30", timeEnd: "17:00", stopMin: 8, waNumber: DEFAULT_WA_NO, includePdfMap: true, vanNames: [], drivers: [], driverPhones: [], driverEmails: [], routes: [] };
     try {
       var raw = localStorage.getItem(STORE_KEY);
       if (!raw) return def;
@@ -1308,7 +1416,7 @@
         waNumber: o.waNumber || DEFAULT_WA_NO, includePdfMap: o.includePdfMap !== false,
         vanNames: Array.isArray(o.vanNames) ? o.vanNames : [],
         drivers: Array.isArray(o.drivers) ? o.drivers : [],
-        driverPhones: Array.isArray(o.driverPhones) ? o.driverPhones : [],
+        driverPhones: Array.isArray(o.driverPhones) ? o.driverPhones : [], driverEmails: Array.isArray(o.driverEmails) ? o.driverEmails : [],
         routes: Array.isArray(o.routes) ? o.routes : []
       };
     } catch (_) { return def; }
@@ -1548,7 +1656,7 @@
       'body.no-map-sketch .pdf-map-wrap{display:none!important}body.no-cover .cover-page{display:none!important}' +
       '.cg-v484-sketchbox,.cg-v490-fleetbox{padding:7px 9px;border-radius:9px;border:1.2px solid #cbd5e1;background:#fff}' +
       '.cg-v484-skhd{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;font-size:10.2px;color:#0f172a}.cg-v484-skhd span{font-size:8.6px;color:#64748b;font-weight:700}' +
-      '.cg-v484-svg{width:100%;height:auto;max-height:285px;display:block}.cg-v484-svg.is-region{max-height:350px}.cg-v484-svg.is-fleet{max-height:375px}' +
+      '.cg-v484-svg{width:100%;height:auto;max-height:325px;display:block}.cg-v484-svg.is-region{max-height:365px}.cg-v484-svg.is-fleet{max-height:340px}' +
       '.cg-v486-via{margin-top:4px;padding:3px 6px;border-radius:6px;background:#f0f9ff;font-size:9px;color:#0c4a6e}' +
       '.cg-v484-chain,.cg-v490-flegs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:5px;padding-top:5px;border-top:1px dashed #cbd5e1;font-size:9.2px;line-height:1.3}' +
       '.cg-v484-leg,.cg-v490-fleg{display:inline-flex;align-items:center;gap:3.5px;padding:2px 6px;border-radius:6px;background:#f1f5f9;color:#0f172a;font-weight:700}' +
@@ -1577,7 +1685,7 @@
       '<script>(function(){' +
         'var pr=document.getElementById("cgV472PageRule"),btn=document.getElementById("cgV472ModeBtn"),mbtn=document.getElementById("cgV484MapBtn"),vbtn=document.getElementById("cgV490ViewBtn"),cbtn=document.getElementById("cgV490CovBtn"),tag=document.getElementById("cgV472PvTag");' +
         'var lA4=' + JSON.stringify(tr.pdfA4) + ',lMob=' + JSON.stringify(tr.pdfMob) + ',lMOn=' + JSON.stringify(tr.pdfMapOn) + ',lMOff=' + JSON.stringify(tr.pdfMapOff) + ',lZm=' + JSON.stringify(tr.mapZoomBtn || "Zoom") + ',lFl=' + JSON.stringify(tr.mapFullBtn || "Ganz Berlin") + ',lCOn=' + JSON.stringify(tr.pdfCoverOn || "Dispo-Blatt: EIN") + ',lCOff=' + JSON.stringify(tr.pdfCoverOff || "Dispo-Blatt: AUS") + ';' +
-        'function fit(){var m=document.body.classList.contains("is-mob"),mh=m?980:695;document.querySelectorAll(".van-page .van-inner").forEach(function(el){el.style.zoom="";var h=el.scrollHeight;if(h>mh)el.style.zoom=Math.max(0.48,mh/h).toFixed(3);});}' +
+        'function fit(){var m=document.body.classList.contains("is-mob"),mh=m?985:690;document.querySelectorAll(".van-page .van-inner").forEach(function(el){el.style.zoom="";var h=el.scrollHeight;if(h>mh)el.style.zoom=Math.max(0.46,(mh/h)*0.985).toFixed(3);});}' +
         'function syncBtns(){var mOn=!document.body.classList.contains("no-map-sketch");mbtn.textContent=mOn?lMOn:lMOff;mbtn.classList.toggle("is-on",mOn);var bOn=document.body.classList.contains("mv-berlin");vbtn.textContent=bOn?lFl:lZm;vbtn.style.display=mOn?"":"none";if(cbtn){var cOn=!document.body.classList.contains("no-cover");cbtn.textContent=cOn?lCOn:lCOff;cbtn.classList.toggle("is-on",cOn);}}' +
         'function setM(m){document.body.classList.toggle("is-mob",!!m);pr.textContent=m?"@page{size:A4 portrait;margin:6mm}":"@page{size:A4 landscape;margin:6mm}";btn.textContent=m?lA4:lMob;tag.textContent=(m?lMob:lA4)+" \u00B7 1 Tour = 1 Seite";}' +
         'btn.addEventListener("click",function(){setM(!document.body.classList.contains("is-mob"));});' +
@@ -1887,6 +1995,7 @@
           '<div class="cg-v471-vroute">' + esc(dists.length ? dists.join(" \u2192 ") : "\u2014") + '</div>' +
         '</div>' +
         '<div class="cg-v473-vsum-r">' +
+          (function(){ var ack = window.CG_DRIVER_ACKS && window.CG_DRIVER_ACKS[idx]; return '<span class="cg-v471-pill is-ack" data-vack="' + idx + '"' + (ack ? (' title="' + esc(ack.detail || '') + '">\u2713 ' + esc(ack.timeStr || '')) : ' style="display:none">') + '</span>'; })() +
           '<span class="cg-v471-pill">' + (sch.doneCount > 0 ? (sch.doneCount + '/' + v.stops.length + ' ' + esc(tr.doneShort)) : (v.stops.length + ' ' + esc(tr.stopsUnit))) + '</span>' +
           (lateCount ? ('<span class="cg-v471-pill is-late">\u26A0 ' + lateCount + ' ' + esc(tr.slotLate || "Sp\u00E4t") + '</span>') : '') +
           (v.stops.length ? ('<span class="cg-v471-pill is-tm">\u23F0 ' + esc(sch.startTime) + '\u2013' + esc(sch.endTime) + '</span>') : '') +
@@ -1909,7 +2018,7 @@
         '<div class="cg-v473-vbody">' +
           '<div class="cg-v473-vedit">' +
             '<input type="text" class="cg-v473-minp" data-vfld="title" data-van="' + idx + '" placeholder="' + esc(tr.vanTitlePh) + '" value="' + esc(dispTitle) + '">' +
-            '<input type="text" class="cg-v473-minp" data-vfld="driver" data-van="' + idx + '" placeholder="' + esc(tr.driverPh) + '" value="' + esc(v.driver) + '">' +
+            (function(){ var isSupOnlyDrv = document.documentElement.classList.contains("cg-v476-sup-on"); return '<input type="text" class="cg-v473-minp' + (isSupOnlyDrv ? '' : ' is-locked') + '" data-vfld="driver" data-van="' + idx + '" placeholder="' + esc(tr.driverPh) + '" value="' + esc(v.driver) + '"' + (isSupOnlyDrv ? '' : ' readonly title="Nur Supervisor"') + '>'; })() +
             '<input type="tel" class="cg-v473-minp" data-vfld="driverPhone" data-van="' + idx + '" placeholder="' + esc(tr.driverWaPh) + '" value="' + esc(v.driverPhone) + '">' +
           '</div>' +
           '<div class="cg-v481-vtime">' +

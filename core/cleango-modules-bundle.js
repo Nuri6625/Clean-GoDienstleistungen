@@ -4711,7 +4711,7 @@ docAntikBullets: [
     var advent1 = calcFirstAdventUtc(year);
 
     return [
-      { id: 'neujahr',     icon: 'spark',  preStart: utcDate(year, 1, 1),       start: utcDate(year, 1, 1),   end: utcDate(year, 1, 3),   dateKey: '01.01.' },
+      { id: 'neujahr',     icon: 'spark',  preStart: utcDate(year, 1, 1),       start: utcDate(year, 1, 1),   end: utcDate(year, 1, 1),   dateKey: '01.01.' },
       { id: 'frauentag',   icon: 'flower', preStart: utcDate(year, 3, 4),       start: utcDate(year, 3, 8),   end: utcDate(year, 3, 8),   dateKey: '08.03.', isBerlinOnly: true },
       { id: 'ostern',      icon: 'spring', preStart: addUtcDays(karfreitag,-7), start: karfreitag,            end: ostermontag,           dateKey: fmtDateDe(karfreitag) + '\u2013' + fmtDateDe(ostermontag) },
       { id: 'mai',         icon: 'berlin', preStart: utcDate(year, 4, 26),      start: utcDate(year, 5, 1),   end: utcDate(year, 5, 1),   dateKey: '01.05.' },

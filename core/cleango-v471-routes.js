@@ -108,7 +108,7 @@
       pdfA4: "\uD83D\uDCC4 A4 Quer",
       pdfMob: "\uD83D\uDCF1 Mobil Hoch",
       pdfMapOn: "\uD83D\uDDFA\uFE0F Karte: EIN",
-      pdfMapOff: "\uD83D\uDDFA\uFE0F Karte: AUS", fleetMapBtn: "\uD83D\uDDFA\uFE0F Alle Wagen auf 1 Karte", fleetMapTitle: "\uD83D\uDDFA\uFE0F Berlin & Luckenwalde \u2013 Dispo-Gesamtkarte", mapZoomBtn: "\uD83D\uDD0D Tour-Zoom", mapBigBtn: "\u26F6 Vergr\u00F6\u00DFern", mapFullBtn: "\uD83D\uDDFA\uFE0F Berlin + Luckenwalde", pdfCoverOn: "\uD83D\uDCCB Dispo-Blatt: EIN", pdfCoverOff: "\uD83D\uDCCB Dispo-Blatt: AUS", searchPh: "\uD83D\uDD0D Kunde, Stra\u00DFe, Bezirk oder PLZ suchen...", filtAll: "Alle", filtOpen: "Offen", filtDone: "Erledigt", slotLate: "Sp\u00E4t", slotOk: "Im Fenster", cashLine: "Bar: ________ \u20AC  \u00B7  EC/Karte: ________ \u20AC  \u00B7  Fahrer-Unterschrift: ____________________"
+      pdfMapOff: "\uD83D\uDDFA\uFE0F Karte: AUS", fleetMapBtn: "\uD83D\uDDFA\uFE0F Alle Wagen auf 1 Karte", fleetMapTitle: "\uD83D\uDDFA\uFE0F Berlin & Luckenwalde \u2013 Dispo-Gesamtkarte", mapZoomBtn: "\uD83D\uDD0D Tour-Zoom", mapBigBtn: "\u26F6 Vergr\u00F6\u00DFern", backAllVans: "\u2190 Zur\u00FCck zu allen Wagen", mapFullBtn: "\uD83D\uDDFA\uFE0F Berlin + Luckenwalde", pdfCoverOn: "\uD83D\uDCCB Dispo-Blatt: EIN", pdfCoverOff: "\uD83D\uDCCB Dispo-Blatt: AUS", searchPh: "\uD83D\uDD0D Kunde, Stra\u00DFe, Bezirk oder PLZ suchen...", filtAll: "Alle", filtOpen: "Offen", filtDone: "Erledigt", slotLate: "Sp\u00E4t", slotOk: "Im Fenster", cashLine: "Bar: ________ \u20AC  \u00B7  EC/Karte: ________ \u20AC  \u00B7  Fahrer-Unterschrift: ____________________"
     },
     tr: {
       openBtn: "\uD83D\uDE90 Rota Plan\u0131",
@@ -199,7 +199,7 @@
       pdfA4: "\uD83D\uDCC4 A4 Yatay",
       pdfMob: "\uD83D\uDCF1 Mobil Dikey",
       pdfMapOn: "\uD83D\uDDFA\uFE0F Harita: A\u00C7IK",
-      pdfMapOff: "\uD83D\uDDFA\uFE0F Harita: KAPALI", fleetMapBtn: "\uD83D\uDDFA\uFE0F T\u00FCm Ara\u00E7lar Tek Harita", fleetMapTitle: "\uD83D\uDDFA\uFE0F Berlin Genel Filo Haritas\u0131", mapZoomBtn: "\uD83D\uDD0D Tur Yak\u0131n", mapBigBtn: "\u26F6 B\u00FCy\u00FCt", mapFullBtn: "\uD83D\uDDFA\uFE0F Berlin + Luckenwalde", pdfCoverOn: "\uD83D\uDCCB \u00D6zet Sayfa: A\u00C7IK", pdfCoverOff: "\uD83D\uDCCB \u00D6zet Sayfa: KAPALI", searchPh: "\uD83D\uDD0D M\u00FC\u015Fteri, sokak, b\u00F6lge veya PLZ ara...", filtAll: "T\u00FCm\u00FC", filtOpen: "A\u00E7\u0131k", filtDone: "Tamam", slotLate: "Ge\u00E7", slotOk: "Zaman\u0131nda", cashLine: "Nakit: ________ \u20AC  \u00B7  Kart: ________ \u20AC  \u00B7  \u015Eof\u00F6r \u0130mza: ____________________"
+      pdfMapOff: "\uD83D\uDDFA\uFE0F Harita: KAPALI", fleetMapBtn: "\uD83D\uDDFA\uFE0F T\u00FCm Ara\u00E7lar Tek Harita", fleetMapTitle: "\uD83D\uDDFA\uFE0F Berlin Genel Filo Haritas\u0131", mapZoomBtn: "\uD83D\uDD0D Tur Yak\u0131n", mapBigBtn: "\u26F6 B\u00FCy\u00FCt", backAllVans: "\u2190 T\u00FCm Ara\u00E7lara D\u00F6n", mapFullBtn: "\uD83D\uDDFA\uFE0F Berlin + Luckenwalde", pdfCoverOn: "\uD83D\uDCCB \u00D6zet Sayfa: A\u00C7IK", pdfCoverOff: "\uD83D\uDCCB \u00D6zet Sayfa: KAPALI", searchPh: "\uD83D\uDD0D M\u00FC\u015Fteri, sokak, b\u00F6lge veya PLZ ara...", filtAll: "T\u00FCm\u00FC", filtOpen: "A\u00E7\u0131k", filtDone: "Tamam", slotLate: "Ge\u00E7", slotOk: "Zaman\u0131nda", cashLine: "Nakit: ________ \u20AC  \u00B7  Kart: ________ \u20AC  \u00B7  \u015Eof\u00F6r \u0130mza: ____________________"
     },
     en: {
       openBtn: "\uD83D\uDE90 Route Plan",
@@ -290,7 +290,7 @@
       pdfA4: "\uD83D\uDCC4 A4 Landscape",
       pdfMob: "\uD83D\uDCF1 Mobile Portrait",
       pdfMapOn: "\uD83D\uDDFA\uFE0F Map: ON",
-      pdfMapOff: "\uD83D\uDDFA\uFE0F Map: OFF", fleetMapBtn: "\uD83D\uDDFA\uFE0F All Vans Map", fleetMapTitle: "\uD83D\uDDFA\uFE0F Berlin Fleet Overview Map", mapZoomBtn: "\uD83D\uDD0D Tour Zoom", mapBigBtn: "\u26F6 Enlarge", mapFullBtn: "\uD83D\uDDFA\uFE0F Berlin + Luckenwalde", pdfCoverOn: "\uD83D\uDCCB Cover Sheet: ON", pdfCoverOff: "\uD83D\uDCCB Cover Sheet: OFF", searchPh: "\uD83D\uDD0D Search customer, street, district or ZIP...", filtAll: "All", filtOpen: "Open", filtDone: "Done", slotLate: "Late", slotOk: "On time", cashLine: "Cash: ________ \u20AC  \u00B7  Card: ________ \u20AC  \u00B7  Driver Signature: ____________________"
+      pdfMapOff: "\uD83D\uDDFA\uFE0F Map: OFF", fleetMapBtn: "\uD83D\uDDFA\uFE0F All Vans Map", fleetMapTitle: "\uD83D\uDDFA\uFE0F Berlin Fleet Overview Map", mapZoomBtn: "\uD83D\uDD0D Tour Zoom", mapBigBtn: "\u26F6 Enlarge", backAllVans: "\u2190 Back to all vans", mapFullBtn: "\uD83D\uDDFA\uFE0F Berlin + Luckenwalde", pdfCoverOn: "\uD83D\uDCCB Cover Sheet: ON", pdfCoverOff: "\uD83D\uDCCB Cover Sheet: OFF", searchPh: "\uD83D\uDD0D Search customer, street, district or ZIP...", filtAll: "All", filtOpen: "Open", filtDone: "Done", slotLate: "Late", slotOk: "On time", cashLine: "Cash: ________ \u20AC  \u00B7  Card: ________ \u20AC  \u00B7  Driver Signature: ____________________"
     }
   };
 
@@ -1013,8 +1013,8 @@
       if (km[0] < minX) minX = km[0]; if (km[0] > maxX) maxX = km[0];
       if (km[1] < minY) minY = km[1]; if (km[1] > maxY) maxY = km[1];
     });
-    var spanX = (mode === "zoom") ? Math.max(10.8, (maxX - minX) + 5.2) : ((maxX - minX) + 3.2);
-    var spanY = (mode === "zoom") ? Math.max(6.4,  (maxY - minY) + 3.6) : ((maxY - minY) + 2.6);
+    var spanX = (mode === "zoom") ? Math.max(13.8, (maxX - minX) + 6.6) : ((maxX - minX) + 3.2);
+    var spanY = (mode === "zoom") ? Math.max(7.8,  (maxY - minY) + 4.4) : ((maxY - minY) + 2.6);
     var midX = (minX + maxX) / 2, midY = (minY + maxY) / 2;
 
     var padL = 18, padR = 18, padT = 16, padB = 22;
@@ -1065,13 +1065,12 @@
     var accent = VAN_COLORS[idx % VAN_COLORS.length];
     var isRegion = (mapView === "berlin");
     var W = forPrint ? 840 : 800;
-    var H = isRegion ? (forPrint ? 375 : 440) : (forPrint ? 320 : 345);
+    var H = isRegion ? (forPrint ? 360 : 415) : (forPrint ? 285 : 300);
 
     var berlinRef = [52.505, 13.390];
     var startFar = !!(sch.hasCustomStart && sch.startCoord && distKm(sch.startCoord, berlinRef) > 25);
     var endFar   = !!(sch.endCoord && distKm(sch.endCoord, berlinRef) > 25);
 
-    /* Echte Geo-Koordinaten fuer ALLE Wegpunkte (inkl. echtem Luckenwalde 52.089, 13.165!) */
     var wayCoords = [];
     if (sch.hasCustomStart && sch.startCoord) {
       wayCoords.push({ kind: "start", lat: sch.startCoord[0], lon: sch.startCoord[1], isFar: startFar, num: "S", street: extractStreetShort(sch.effectiveStart), sub: tr.startTag });
@@ -1093,19 +1092,21 @@
       });
     }
 
-    /* Echtes Strassen-Routing ueber Berlin -> A10/B101/A115 -> Luckenwalde! */
     var legPaths = [], drivenRoads = [];
     for (var s = 0; s < wayCoords.length - 1; s++) {
       var w1 = wayCoords[s], w2 = wayCoords[s + 1];
+      var isLong = !!(w1.isFar || w2.isFar);
+      /* Im normalen Tour-Zoom NUR die Berliner Tour zeichnen (kein Weg nach Luckenwalde!) */
+      if (!isRegion && isLong) continue;
       var rp = findRoadPath(w1.lat, w1.lon, w2.lat, w2.lon);
-      legPaths.push({ path: rp, from: w1, to: w2, isLong: !!(w1.isFar || w2.isFar) });
+      legPaths.push({ path: rp, from: w1, to: w2, isLong: isLong });
       rp.roads.forEach(function(rn){ if (rn && drivenRoads.indexOf(rn) === -1) drivenRoads.push(rn); });
     }
 
     var focusPts = [];
     if (!isRegion) {
       wayCoords.forEach(function(w){ if (!w.isFar) focusPts.push([w.lat, w.lon]); });
-      legPaths.forEach(function(lp){ if (!lp.isLong) lp.path.coords.forEach(function(c){ focusPts.push(c); }); });
+      legPaths.forEach(function(lp){ lp.path.coords.forEach(function(c){ focusPts.push(c); }); });
     }
 
     var mapH = H;
@@ -1113,20 +1114,17 @@
     var proj = mp.proj;
 
     var uid = idx + "_" + (forPrint ? "p" : "l") + "_" + (isRegion ? "r" : "z");
-    var clipId = "cgV491Clip" + uid;
+    var clipId = "cgV493Clip" + uid;
     var mapBg = renderBerlinBaseLayers(proj, mp.pxPerKm, W, mapH, clipId, isRegion);
 
-    /* Routen-Linien & Kreuzungen zeichnen */
     var routeSvg = "", juncSvg = "", juncBadges = [];
     legPaths.forEach(function(lp){
       var pts = lp.path.coords.map(function(c){ return proj(c[0], c[1]); });
       var pStr = pts.map(function(p){ return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ");
-      var isDash = lp.isLong && !isRegion;
 
       routeSvg += '<polyline points="' + pStr + '" fill="none" stroke="#ffffff" stroke-width="' + (lp.isLong ? "5.6" : "7.0") + '" stroke-linecap="round" stroke-linejoin="round" opacity="0.94"/>';
-      routeSvg += '<polyline points="' + pStr + '" fill="none" stroke="' + (lp.isLong ? "#1e293b" : accent) + '" stroke-width="' + (lp.isLong ? "3.0" : "3.8") + '"' + (isDash ? ' stroke-dasharray="6,4"' : '') + ' stroke-linecap="round" stroke-linejoin="round"/>';
+      routeSvg += '<polyline points="' + pStr + '" fill="none" stroke="' + (lp.isLong ? "#1e293b" : accent) + '" stroke-width="' + (lp.isLong ? "3.0" : "3.8") + '"' + (lp.isLong ? ' stroke-dasharray="6,4"' : '') + ' stroke-linecap="round" stroke-linejoin="round"/>';
 
-      /* Richtungspfeil in der Mitte des laengsten sichtbaren Abschnitts */
       var bestSeg = -1, bestLen = 0;
       for (var k = 0; k < pts.length - 1; k++) {
         var mx = (pts[k][0] + pts[k + 1][0]) / 2, my = (pts[k][1] + pts[k + 1][1]) / 2;
@@ -1154,7 +1152,6 @@
 
     mapBg += routeSvg + juncSvg + '</g>';
 
-    /* Sichtbare Pins + 8-Wege kollisionsfreie Schilder */
     var visiblePins = [];
     wayCoords.forEach(function(w){
       var p = proj(w.lat, w.lon);
@@ -1163,7 +1160,7 @@
       }
     });
 
-    var placedBoxes = [{ x: 6, y: 6, w: 46, h: 46 }, { x: W / 2 - 90, y: mapH - 24, w: 180, h: 22 }];
+    var placedBoxes = [{ x: 6, y: 6, w: 46, h: 46 }, { x: W / 2 - 92, y: mapH - 26, w: 184, h: 24 }];
     var labelsSvg = "", pinsSvg = "";
 
     visiblePins.forEach(function(nd, ni){
@@ -1178,7 +1175,7 @@
       var best = cands[0], bestPen = 1e9;
       for (var c = 0; c < cands.length; c++) {
         var bx = Math.max(6, Math.min(W - lblW - 6, cands[c][0]));
-        var by = Math.max(6, Math.min(mapH - lblH - 24, cands[c][1]));
+        var by = Math.max(6, Math.min(mapH - lblH - 26, cands[c][1]));
         var pen = c * 1.5;
         for (var on = 0; on < visiblePins.length; on++) {
           var rad = (on === ni) ? 15 : 14;
@@ -1209,12 +1206,11 @@
       pinsSvg += '<text x="' + nd.x.toFixed(1) + '" y="' + (nd.y + 3.6).toFixed(1) + '" text-anchor="middle" fill="#ffffff" font-size="9.8" font-weight="900">' + esc(nd.num) + '</text>';
     });
 
-    /* Kompakte Autobahn-/Bundesstrassen-Schilder entlang der Strecke */
     var roadBadgesSvg = "";
     juncBadges.forEach(function(jb){
       var bw = Math.min(82, Math.max(32, jb.lbl.length * 4.7 + 10)), bh = 13.5;
       var bx = Math.max(6, Math.min(W - bw - 6, jb.x - bw / 2));
-      var by = Math.max(6, Math.min(mapH - bh - 24, jb.y - 16));
+      var by = Math.max(6, Math.min(mapH - bh - 26, jb.y - 16));
       var collides = placedBoxes.some(function(o){ return bx < o.x + o.w + 3 && bx + bw + 3 > o.x && by < o.y + o.h + 2 && by + bh + 2 > o.y; });
       if (collides) return;
       placedBoxes.push({ x: bx, y: by, w: bw, h: bh });
@@ -1224,20 +1220,10 @@
       roadBadgesSvg += '<g transform="translate(' + bx.toFixed(1) + ',' + by.toFixed(1) + ')"><rect x="0" y="0" width="' + bw.toFixed(0) + '" height="' + bh + '" rx="4" fill="' + bgC + '" stroke="' + stC + '" stroke-width="0.95"/><text x="' + (bw / 2).toFixed(1) + '" y="9.6" text-anchor="middle" fill="' + txC + '" font-size="7.3" font-weight="900">' + esc(jb.lbl) + '</text></g>';
     });
 
-    /* Im Tour-Zoom: dezentes Sued-Ausfahrt-Hinweis-Badge rechts unten Richtung Luckenwalde */
-    var exitHintSvg = "";
-    if (!isRegion && endFar) {
-      exitHintSvg =
-        '<g transform="translate(' + (W - 216) + ',' + (mapH - 28) + ')">' +
-          '<rect x="0" y="0" width="208" height="22" rx="6" fill="rgba(15,23,42,0.90)" stroke="#38bdf8" stroke-width="1"/>' +
-          '<text x="8" y="14" fill="#ffffff" font-size="8.2" font-weight="800">\uD83C\uDFC1 B101/A10 \u2193 Luckenwalde (+' + esc(fmtKm(sch.endLegKm)) + ' km)</text>' +
-        '</g>';
-    }
-
     var svgHtml =
-      '<svg class="cg-v484-svg' + (isRegion ? ' is-region' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Berlin & Luckenwalde Routenkarte">' +
+      '<svg class="cg-v484-svg' + (isRegion ? ' is-region' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Berlin Routenkarte">' +
         '<defs><clipPath id="' + clipId + '"><rect x="1" y="1" width="' + (W - 2) + '" height="' + (H - 2) + '" rx="8"/></clipPath></defs>' +
-        mapBg + roadBadgesSvg + labelsSvg + pinsSvg + exitHintSvg + renderMapHud(W, mapH, mp.pxPerKm) +
+        mapBg + roadBadgesSvg + labelsSvg + pinsSvg + renderMapHud(W, mapH, mp.pxPerKm) +
         '<rect x="1" y="1" width="' + (W - 2) + '" height="' + (H - 2) + '" rx="8" fill="none" stroke="#94a3b8" stroke-width="1.2"/>' +
       '</svg>';
 
@@ -1249,8 +1235,10 @@
       var dLbl = st.district ? (st.district + (st.zip ? (" " + st.zip) : "")) : (st.zip || "");
       chainParts.push('<span class="cg-v484-leg"><b>' + (i + 1) + '</b> ' + esc(extractStreet(st.address)) + (dLbl ? (' <em>' + esc(dLbl) + '</em>') : '') + legMeta + '</span>');
     });
-    var endMeta = sch.endLegKm > 0.3 ? (' <small>(+' + fmtKm(sch.endLegKm) + ' km \u00B7 ' + sch.endLegMin + 'm)</small>') : '';
-    chainParts.push('<span class="cg-v484-leg is-end"><b>\uD83C\uDFC1</b> ' + esc(extractStreet(sch.effectiveEnd)) + (endFar ? ' <em>Luckenwalde</em>' : '') + endMeta + '</span>');
+    if (isRegion || !endFar) {
+      var endMeta = sch.endLegKm > 0.3 ? (' <small>(+' + fmtKm(sch.endLegKm) + ' km \u00B7 ' + sch.endLegMin + 'm)</small>') : '';
+      chainParts.push('<span class="cg-v484-leg is-end"><b>\uD83C\uDFC1</b> ' + esc(extractStreet(sch.effectiveEnd)) + (endFar ? ' <em>Luckenwalde</em>' : '') + endMeta + '</span>');
+    }
 
     var viaLine = drivenRoads.length ? ('<div class="cg-v486-via">\uD83D\uDEE3\uFE0F <b>Strecke \u00FCber:</b> ' + esc(drivenRoads.slice(0, 10).join(" \u2192 ")) + '</div>') : '';
 
@@ -1777,9 +1765,9 @@
     });
   }
 
-  /* ================= 8) HAUPT-ZUSTAND, DISPO-UEBERSICHT & KOMPAKTES MODAL (v490) ================= */
+  /* ================= 8) HAUPT-ZUSTAND, KARTEN-FOKUSMODUS & HAENGERFREIES MODAL (v493) ================= */
   var curState = null, routeDirty = false, optsExpanded = false, showFleetMap = false;
-  var stopSearch = "", stopFilter = "all";
+  var stopSearch = "", stopFilter = "all", focusedVanIdx = -1;
 
   function markRouteDirty(vanIdx){
     routeDirty = true;
@@ -1826,6 +1814,7 @@
 
   function closeRouteModal(){
     closePop();
+    focusedVanIdx = -1;
     var ov = document.getElementById("cgV471RouteModal"); if (ov) ov.remove();
     document.documentElement.classList.remove("cg-v481-modal-open");
   }
@@ -1835,7 +1824,7 @@
     closePop();
     var st = readStore(), cmap = getDateCountMap(), dates = Object.keys(cmap).sort();
     var initDate = cmap["2027-01-04"] ? "2027-01-04" : (dates.length ? dates[0] : todayIso());
-    optsExpanded = false; showFleetMap = false; stopSearch = ""; stopFilter = "all";
+    optsExpanded = false; showFleetMap = false; stopSearch = ""; stopFilter = "all"; focusedVanIdx = -1;
     curState = {
       mode: "pickup", dateIso: initDate, routeName: "", vanMode: st.vanMode || "auto",
       timeStart: st.timeStart || "08:30", timeEnd: st.timeEnd || "17:00", stopMin: st.stopMin || 8,
@@ -1849,6 +1838,7 @@
 
   function loadSavedOrCalc(forceCalc){
     var st = readStore();
+    focusedVanIdx = -1;
     if (!forceCalc) {
       for (var i = 0; i < st.routes.length; i++) {
         var r = st.routes[i];
@@ -1885,7 +1875,7 @@
       v.expanded = false; v.showSketch = false; v.mapView = "zoom";
       vans.push(v);
     }
-    curState.vans = vans;
+    curState.vans = vans; focusedVanIdx = -1;
     st.startAddr = curState.startAddr; st.endAddr = curState.endAddr || DEFAULT_END; st.vanMode = curState.vanMode;
     st.timeStart = curState.timeStart; st.timeEnd = curState.timeEnd; st.stopMin = curState.stopMin;
     st.waNumber = curState.waNumber || DEFAULT_WA_NO; st.includePdfMap = curState.includePdfMap !== false;
@@ -1943,7 +1933,8 @@
       if (checkSlotConflict(sch.stopEtas[c].arr, v.stops[c].slot).state === "late") lateCount++;
       if (matchesStopFilter(v.stops[c], q)) matchCount++;
     }
-    var isOpen = v.expanded || (filterActive && matchCount > 0);
+    /* Fix gegen Einklapp-Haenger: v.expanded steuert IMMER direkt Auf/Zu! */
+    var isOpen = !!v.expanded;
     var pct = v.stops.length ? Math.round((sch.doneCount / v.stops.length) * 100) : 0;
 
     var stopsHtml = "";
@@ -1988,6 +1979,9 @@
       ? ('<div class="cg-v484-livesk">' + buildRouteSketchBlock(v, idx, curState, false, v.mapView || "zoom") + '</div>')
       : '';
 
+    var ack = window.CG_DRIVER_ACKS && window.CG_DRIVER_ACKS[idx];
+    var isSupOnlyDrv = document.documentElement.classList.contains("cg-v476-sup-on");
+
     return '<section class="cg-v471-van is-v' + ((idx % 4) + 1) + (isOpen ? ' is-open' : ' is-folded') + (v.showSketch ? ' has-sketch' : '') + (filterActive && !matchCount ? ' is-dim' : '') + '">' +
       '<div class="cg-v473-vsum" data-act="toggle" data-van="' + idx + '">' +
         '<div class="cg-v473-vsum-l">' +
@@ -1995,7 +1989,7 @@
           '<div class="cg-v471-vroute">' + esc(dists.length ? dists.join(" \u2192 ") : "\u2014") + '</div>' +
         '</div>' +
         '<div class="cg-v473-vsum-r">' +
-          (function(){ var ack = window.CG_DRIVER_ACKS && window.CG_DRIVER_ACKS[idx]; return '<span class="cg-v471-pill is-ack" data-vack="' + idx + '"' + (ack ? (' title="' + esc(ack.detail || '') + '">\u2713 ' + esc(ack.timeStr || '')) : ' style="display:none">') + '</span>'; })() +
+          '<span class="cg-v471-pill is-ack" data-vack="' + idx + '"' + (ack ? (' title="' + esc(ack.detail || '') + '">\u2713 ' + esc(ack.timeStr || '')) : ' style="display:none">') + '</span>' +
           '<span class="cg-v471-pill">' + (sch.doneCount > 0 ? (sch.doneCount + '/' + v.stops.length + ' ' + esc(tr.doneShort)) : (v.stops.length + ' ' + esc(tr.stopsUnit))) + '</span>' +
           (lateCount ? ('<span class="cg-v471-pill is-late">\u26A0 ' + lateCount + ' ' + esc(tr.slotLate || "Sp\u00E4t") + '</span>') : '') +
           (v.stops.length ? ('<span class="cg-v471-pill is-tm">\u23F0 ' + esc(sch.startTime) + '\u2013' + esc(sch.endTime) + '</span>') : '') +
@@ -2018,7 +2012,7 @@
         '<div class="cg-v473-vbody">' +
           '<div class="cg-v473-vedit">' +
             '<input type="text" class="cg-v473-minp" data-vfld="title" data-van="' + idx + '" placeholder="' + esc(tr.vanTitlePh) + '" value="' + esc(dispTitle) + '">' +
-            (function(){ var isSupOnlyDrv = document.documentElement.classList.contains("cg-v476-sup-on"); return '<input type="text" class="cg-v473-minp' + (isSupOnlyDrv ? '' : ' is-locked') + '" data-vfld="driver" data-van="' + idx + '" placeholder="' + esc(tr.driverPh) + '" value="' + esc(v.driver) + '"' + (isSupOnlyDrv ? '' : ' readonly title="Nur Supervisor"') + '>'; })() +
+            '<input type="text" class="cg-v473-minp' + (isSupOnlyDrv ? '' : ' is-locked') + '" data-vfld="driver" data-van="' + idx + '" placeholder="' + esc(tr.driverPh) + '" value="' + esc(v.driver) + '"' + (isSupOnlyDrv ? '' : ' readonly title="Nur Supervisor"') + '>' +
             '<input type="tel" class="cg-v473-minp" data-vfld="driverPhone" data-van="' + idx + '" placeholder="' + esc(tr.driverWaPh) + '" value="' + esc(v.driverPhone) + '">' +
           '</div>' +
           '<div class="cg-v481-vtime">' +
@@ -2053,6 +2047,9 @@
     var wasSearchFocused = !!(document.activeElement && document.activeElement.id === "cgV490StopSearch");
     var searchSelPos = wasSearchFocused ? (document.activeElement.selectionStart || stopSearch.length) : 0;
 
+    if (focusedVanIdx >= curState.vans.length) focusedVanIdx = -1;
+    var inFocus = (focusedVanIdx >= 0 && !!curState.vans[focusedVanIdx]);
+
     var curVanLbl = tr.vanOpts[0].l;
     for (var vo = 0; vo < tr.vanOpts.length; vo++) if (String(tr.vanOpts[vo].v) === String(curState.vanMode)) curVanLbl = tr.vanOpts[vo].l;
 
@@ -2065,7 +2062,7 @@
       for (var j = 0; j < v.stops.length; j++) if (checkSlotConflict(s.stopEtas[j].arr, v.stops[j].slot).state === "late") totalLate++;
     });
     var totalOpen = Math.max(0, totalStops - totalDone);
-    var anyExpanded = curState.vans.some(function(v){ return v.expanded; });
+    var anyOpen = inFocus || showFleetMap || curState.vans.some(function(v){ return v.expanded || v.showSketch; });
 
     var presetChips = tr.startPresets.map(function(pr){
       var isOn = cleanAddr(curState.startAddr) === cleanAddr(pr.addr);
@@ -2085,9 +2082,17 @@
         '</div></div>';
     }).join("");
 
-    var fleetBlockHtml = (showFleetMap && totalStops) ? buildFleetOverviewMapBlock(curState, false) : '';
+    var focusBarHtml = inFocus ? (
+      '<div class="cg-v493-focusbar">' +
+        '<button type="button" class="cg-v471-btn is-pri" data-act="exitfocus">' + esc(tr.backAllVans || "\u2190 Zur\u00FCck zu allen Wagen") + '</button>' +
+        '<span>\uD83D\uDE90 <b>' + esc(vanDisplayName(curState.vans[focusedVanIdx], focusedVanIdx)) + '</b></span>' +
+        '<button type="button" class="cg-v471-x" data-act="exitfocus" aria-label="Zur\u00FCck">\u2715</button>' +
+      '</div>'
+    ) : '';
 
-    var filterBarHtml = totalStops ? (
+    var fleetBlockHtml = (!inFocus && showFleetMap && totalStops) ? buildFleetOverviewMapBlock(curState, false) : '';
+
+    var filterBarHtml = (!inFocus && totalStops) ? (
       '<div class="cg-v490-filterbar">' +
         '<div class="cg-v490-searchwrap">' +
           '<input type="search" id="cgV490StopSearch" placeholder="' + esc(tr.searchPh || "Suchen...") + '" value="' + esc(stopSearch) + '">' +
@@ -2101,75 +2106,84 @@
       '</div>'
     ) : '';
 
+    var vansHtml = "";
+    if (inFocus) {
+      vansHtml = '<div class="cg-v473-vangrid is-single">' + renderVanCardHtml(curState.vans[focusedVanIdx], focusedVanIdx) + '</div>';
+    } else if (curState.vans.length) {
+      vansHtml = '<div class="cg-v473-vangrid">' + curState.vans.map(function(v, i){ return renderVanCardHtml(v, i); }).join("") + '</div>';
+    } else {
+      vansHtml = '<div class="cg-v471-empty">' + esc(tr.emptyDay) + '</div>';
+    }
+
     ov.innerHTML =
       '<div class="cg-v471-dlg" role="dialog" aria-modal="true">' +
-        '<div class="cg-v471-hd"><div><h3>' + esc(tr.title) + '</h3><p>' + esc(tr.sub) + '</p></div><button type="button" class="cg-v471-x" aria-label="Close">\u2715</button></div>' +
+        '<div class="cg-v471-hd"><div><h3>' + esc(tr.title) + '</h3><p>' + esc(tr.sub) + '</p></div><button type="button" class="cg-v471-x" id="cgV471CloseX" aria-label="Close">\u2715</button></div>' +
         '<div class="cg-v471-bd">' +
-          '<div class="cg-v471-tabs">' +
-            '<button type="button" class="cg-v471-tab' + (curState.mode === "pickup" ? ' is-on' : '') + '" data-mode="pickup">' + esc(tr.tabPickup) + '</button>' +
-            '<button type="button" class="cg-v471-tab' + (curState.mode === "delivery" ? ' is-on' : '') + '" data-mode="delivery">' + esc(tr.tabDelivery) + '</button>' +
-          '</div>' +
-
-          (totalStops ? (
-            '<div class="cg-v484-kpi">' +
-              '<span>\uD83D\uDE90 <b>' + activeVans + '</b> ' + esc(tr.vanWord) + '</span>' +
-              '<span>\uD83D\uDCCD <b>' + totalDone + '/' + totalStops + '</b> ' + esc(tr.doneShort) + '</span>' +
-              '<span>\uD83D\uDEE3\uFE0F <b>~' + totalKm + ' km</b></span>' +
-              (totalEuro > 0 ? ('<span class="is-eur">\uD83D\uDCB6 <b>' + esc(fmtEuro(totalEuro)) + '</b></span>') : '') +
-              (totalLate > 0 ? ('<span class="is-warn">\u26A0 <b>' + totalLate + ' ' + esc(tr.slotLate || "Sp\u00E4t") + '</b></span>') : '') +
-              '<span>\uD83C\uDFC1 ' + esc(extractStreetShort(curState.endAddr || DEFAULT_END)) + '</span>' +
+          (!inFocus ? (
+            '<div class="cg-v471-tabs">' +
+              '<button type="button" class="cg-v471-tab' + (curState.mode === "pickup" ? ' is-on' : '') + '" data-mode="pickup">' + esc(tr.tabPickup) + '</button>' +
+              '<button type="button" class="cg-v471-tab' + (curState.mode === "delivery" ? ' is-on' : '') + '" data-mode="delivery">' + esc(tr.tabDelivery) + '</button>' +
+            '</div>' +
+            (totalStops ? (
+              '<div class="cg-v484-kpi">' +
+                '<span>\uD83D\uDE90 <b>' + activeVans + '</b> ' + esc(tr.vanWord) + '</span>' +
+                '<span>\uD83D\uDCCD <b>' + totalDone + '/' + totalStops + '</b> ' + esc(tr.doneShort) + '</span>' +
+                '<span>\uD83D\uDEE3\uFE0F <b>~' + totalKm + ' km</b></span>' +
+                (totalEuro > 0 ? ('<span class="is-eur">\uD83D\uDCB6 <b>' + esc(fmtEuro(totalEuro)) + '</b></span>') : '') +
+                (totalLate > 0 ? ('<span class="is-warn">\u26A0 <b>' + totalLate + ' ' + esc(tr.slotLate || "Sp\u00E4t") + '</b></span>') : '') +
+                '<span>\uD83C\uDFC1 ' + esc(extractStreetShort(curState.endAddr || DEFAULT_END)) + '</span>' +
+              '</div>'
+            ) : '') +
+            '<div class="cg-v471-cfg">' +
+              '<div class="cg-v484-quickbar">' +
+                '<button type="button" class="cg-v473-cbtn is-q" id="cgV473DateBtn"><span>\uD83D\uDCC5 ' + esc(fmtDateDe(curState.dateIso)) + '</span><i>\u25BE</i></button>' +
+                '<button type="button" class="cg-v473-cbtn is-q" id="cgV473VanBtn"><span>\uD83D\uDE90 ' + esc(curVanLbl) + '</span><i>\u25BE</i></button>' +
+                '<button type="button" class="cg-v471-btn is-pri" id="cgV471CalcBtn">' + esc(tr.calcBtn) + '</button>' +
+                '<button type="button" class="cg-v471-btn is-ok' + (routeDirty ? ' is-dirty' : '') + '" id="cgV471SaveBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.saveBtn) + '</button>' +
+                '<span id="cgV482DirtyTag" class="cg-v482-dtag' + (routeDirty ? ' is-dirty' : ' is-saved') + '">' + esc(routeDirty ? tr.dirtyBadge : tr.savedBadge) + '</span>' +
+                '<button type="button" class="cg-v471-btn is-fleet' + (showFleetMap ? ' is-on' : '') + '" id="cgV490FleetBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.fleetMapBtn || "\uD83D\uDDFA\uFE0F Gesamtkarte") + '</button>' +
+                '<button type="button" class="cg-v471-btn is-pdf" id="cgV471PrintBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.pdfAllBtn) + '</button>' +
+                '<button type="button" class="cg-v471-btn is-wamsg" id="cgV473WaAllBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.waAllBtn) + '</button>' +
+                (curState.vans.length ? ('<button type="button" class="cg-v471-btn" id="cgV473TogAllBtn">' + esc(anyOpen ? tr.togAllClose : tr.togAllOpen) + '</button>') : '') +
+                '<button type="button" class="cg-v471-btn is-opt' + (optsExpanded ? ' is-on' : '') + '" id="cgV484OptsBtn">' + esc(optsExpanded ? tr.optsClose : tr.optsOpen) + '</button>' +
+              '</div>' +
+              '<div class="cg-v484-optbox' + (optsExpanded ? ' is-open' : '') + '">' +
+                '<div class="cg-v473-row4">' +
+                  '<label class="cg-v471-fld"><span>' + esc(tr.routeNameLbl) + '</span><input type="text" id="cgV473RName" placeholder="' + esc(tr.routeNamePh) + '" value="' + esc(curState.routeName) + '"></label>' +
+                  '<label class="cg-v471-fld"><span>' + esc(tr.timeStartLbl) + '</span><input type="time" id="cgV473TStart" value="' + esc(curState.timeStart) + '"></label>' +
+                  '<label class="cg-v471-fld"><span>' + esc(tr.timeEndLbl) + '</span><input type="time" id="cgV473TEnd" value="' + esc(curState.timeEnd) + '"></label>' +
+                  '<label class="cg-v471-fld"><span>' + esc(tr.stopMinLbl) + '</span><div class="cg-v473-smin"><input type="number" min="1" max="90" id="cgV473StopMin" value="' + esc(curState.stopMin) + '"><button type="button" data-smin="5">5</button><button type="button" data-smin="8">8</button><button type="button" data-smin="10">10</button></div></label>' +
+                '</div>' +
+                '<div class="cg-v473-row3">' +
+                  '<label class="cg-v471-fld"><span>' + esc(tr.startLbl) + '</span><input type="text" id="cgV473Start" placeholder="' + esc(tr.startPh) + '" value="' + esc(curState.startAddr) + '"></label>' +
+                  '<label class="cg-v471-fld"><span>' + esc(tr.endLbl) + '</span><input type="text" id="cgV473End" placeholder="' + esc(tr.endPh) + '" value="' + esc(curState.endAddr) + '"></label>' +
+                  '<label class="cg-v471-fld"><span>' + esc(tr.waGlobalLbl) + '</span><input type="tel" id="cgV473WaNo" value="' + esc(curState.waNumber) + '" placeholder="' + esc(DEFAULT_WA_NO) + '"></label>' +
+                '</div>' +
+                '<div class="cg-v471-chips">' + presetChips + '<button type="button" class="cg-v471-pchip is-swap" id="cgV473SwapSE">' + esc(tr.swapSeBtn) + '</button><button type="button" class="cg-v471-dchip is-demo" id="cgV472DemoBtn">' + esc(demoActive ? tr.demoClearBtn : tr.demoLoadBtn) + '</button></div>' +
+                '<div class="cg-v484-chkrow">' +
+                  '<label class="cg-v471-chk"><input type="checkbox" id="cgV484PdfMapChk"' + (curState.includePdfMap !== false ? ' checked' : '') + '><span>' + esc(tr.pdfMapLbl) + '</span></label>' +
+                  '<label class="cg-v471-chk"><input type="checkbox" id="cgV471IncPins"' + (curState.includePins ? ' checked' : '') + '><span>' + esc(tr.incPinsLbl) + '</span></label>' +
+                '</div>' +
+              '</div>' +
             '</div>'
           ) : '') +
-
-          '<div class="cg-v471-cfg">' +
-            '<div class="cg-v484-quickbar">' +
-              '<button type="button" class="cg-v473-cbtn is-q" id="cgV473DateBtn"><span>\uD83D\uDCC5 ' + esc(fmtDateDe(curState.dateIso)) + '</span><i>\u25BE</i></button>' +
-              '<button type="button" class="cg-v473-cbtn is-q" id="cgV473VanBtn"><span>\uD83D\uDE90 ' + esc(curVanLbl) + '</span><i>\u25BE</i></button>' +
-              '<button type="button" class="cg-v471-btn is-pri" id="cgV471CalcBtn">' + esc(tr.calcBtn) + '</button>' +
-              '<button type="button" class="cg-v471-btn is-ok' + (routeDirty ? ' is-dirty' : '') + '" id="cgV471SaveBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.saveBtn) + '</button>' +
-              '<span id="cgV482DirtyTag" class="cg-v482-dtag' + (routeDirty ? ' is-dirty' : ' is-saved') + '">' + esc(routeDirty ? tr.dirtyBadge : tr.savedBadge) + '</span>' +
-              '<button type="button" class="cg-v471-btn is-fleet' + (showFleetMap ? ' is-on' : '') + '" id="cgV490FleetBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.fleetMapBtn || "\uD83D\uDDFA\uFE0F Gesamtkarte") + '</button>' +
-              '<button type="button" class="cg-v471-btn is-pdf" id="cgV471PrintBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.pdfAllBtn) + '</button>' +
-              '<button type="button" class="cg-v471-btn is-wamsg" id="cgV473WaAllBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.waAllBtn) + '</button>' +
-              (curState.vans.length ? ('<button type="button" class="cg-v471-btn" id="cgV473TogAllBtn">' + esc(anyExpanded ? tr.togAllClose : tr.togAllOpen) + '</button>') : '') +
-              '<button type="button" class="cg-v471-btn is-opt' + (optsExpanded ? ' is-on' : '') + '" id="cgV484OptsBtn">' + esc(optsExpanded ? tr.optsClose : tr.optsOpen) + '</button>' +
-            '</div>' +
-
-            '<div class="cg-v484-optbox' + (optsExpanded ? ' is-open' : '') + '">' +
-              '<div class="cg-v473-row4">' +
-                '<label class="cg-v471-fld"><span>' + esc(tr.routeNameLbl) + '</span><input type="text" id="cgV473RName" placeholder="' + esc(tr.routeNamePh) + '" value="' + esc(curState.routeName) + '"></label>' +
-                '<label class="cg-v471-fld"><span>' + esc(tr.timeStartLbl) + '</span><input type="time" id="cgV473TStart" value="' + esc(curState.timeStart) + '"></label>' +
-                '<label class="cg-v471-fld"><span>' + esc(tr.timeEndLbl) + '</span><input type="time" id="cgV473TEnd" value="' + esc(curState.timeEnd) + '"></label>' +
-                '<label class="cg-v471-fld"><span>' + esc(tr.stopMinLbl) + '</span><div class="cg-v473-smin"><input type="number" min="1" max="90" id="cgV473StopMin" value="' + esc(curState.stopMin) + '"><button type="button" data-smin="5">5</button><button type="button" data-smin="8">8</button><button type="button" data-smin="10">10</button></div></label>' +
-              '</div>' +
-              '<div class="cg-v473-row3">' +
-                '<label class="cg-v471-fld"><span>' + esc(tr.startLbl) + '</span><input type="text" id="cgV473Start" placeholder="' + esc(tr.startPh) + '" value="' + esc(curState.startAddr) + '"></label>' +
-                '<label class="cg-v471-fld"><span>' + esc(tr.endLbl) + '</span><input type="text" id="cgV473End" placeholder="' + esc(tr.endPh) + '" value="' + esc(curState.endAddr) + '"></label>' +
-                '<label class="cg-v471-fld"><span>' + esc(tr.waGlobalLbl) + '</span><input type="tel" id="cgV473WaNo" value="' + esc(curState.waNumber) + '" placeholder="' + esc(DEFAULT_WA_NO) + '"></label>' +
-              '</div>' +
-              '<div class="cg-v471-chips">' + presetChips + '<button type="button" class="cg-v471-pchip is-swap" id="cgV473SwapSE">' + esc(tr.swapSeBtn) + '</button><button type="button" class="cg-v471-dchip is-demo" id="cgV472DemoBtn">' + esc(demoActive ? tr.demoClearBtn : tr.demoLoadBtn) + '</button></div>' +
-              '<div class="cg-v484-chkrow">' +
-                '<label class="cg-v471-chk"><input type="checkbox" id="cgV484PdfMapChk"' + (curState.includePdfMap !== false ? ' checked' : '') + '><span>' + esc(tr.pdfMapLbl) + '</span></label>' +
-                '<label class="cg-v471-chk"><input type="checkbox" id="cgV471IncPins"' + (curState.includePins ? ' checked' : '') + '><span>' + esc(tr.incPinsLbl) + '</span></label>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
-
+          focusBarHtml +
           fleetBlockHtml +
           filterBarHtml +
-          (curState.vans.length ? ('<div class="cg-v473-vangrid">' + curState.vans.map(function(v, i){ return renderVanCardHtml(v, i); }).join("") + '</div>') : ('<div class="cg-v471-empty">' + esc(tr.emptyDay) + '</div>')) +
-          '<div class="cg-v471-saved"><h4>\uD83D\uDCC2 ' + esc(tr.savedListTitle) + '</h4>' + savedHtml + '</div>' +
+          vansHtml +
+          (!inFocus ? ('<div class="cg-v471-saved"><h4>\uD83D\uDCC2 ' + esc(tr.savedListTitle) + '</h4>' + savedHtml + '</div>') : '') +
         '</div>' +
       '</div>';
 
-    var newBd = ov.querySelector(".cg-v471-bd"); if (newBd && prevScroll) newBd.scrollTop = prevScroll;
+    var newBd = ov.querySelector(".cg-v471-bd"); if (newBd && prevScroll && !inFocus) newBd.scrollTop = prevScroll;
     if (wasSearchFocused) {
       var sInp = ov.querySelector("#cgV490StopSearch");
       if (sInp) { sInp.focus(); try { sInp.setSelectionRange(searchSelPos, searchSelPos); } catch (_) {} }
     }
 
-    ov.querySelector(".cg-v471-dlg").addEventListener("click", function(e){ e.stopPropagation(); closePop(); });
-    ov.querySelector(".cg-v471-x").addEventListener("click", closeRouteModal);
+    function onEl(sel, ev, fn){ var e = ov.querySelector(sel); if (e) e.addEventListener(ev, fn); }
+    onEl(".cg-v471-dlg", "click", function(e){ e.stopPropagation(); closePop(); });
+    onEl("#cgV471CloseX", "click", closeRouteModal);
 
     function syncInputs(){
       var rn = ov.querySelector("#cgV473RName"); if (rn) curState.routeName = rn.value.trim();
@@ -2183,31 +2197,38 @@
       var pm = ov.querySelector("#cgV484PdfMapChk"); if (pm) curState.includePdfMap = !!pm.checked;
     }
 
-    var searchEl = ov.querySelector("#cgV490StopSearch");
-    if (searchEl) searchEl.addEventListener("input", function(){ stopSearch = searchEl.value; renderRouteModal(); });
-    var clearSEl = ov.querySelector("#cgV490SClear");
-    if (clearSEl) clearSEl.addEventListener("click", function(){ stopSearch = ""; renderRouteModal(); });
+    onEl("#cgV490StopSearch", "input", function(){
+      stopSearch = this.value;
+      var qNow = String(stopSearch || "").trim().toLowerCase();
+      if (qNow) curState.vans.forEach(function(v){ v.expanded = v.stops.some(function(s){ return matchesStopFilter(s, qNow); }); });
+      renderRouteModal();
+    });
+    onEl("#cgV490SClear", "click", function(){ stopSearch = ""; renderRouteModal(); });
     ov.querySelectorAll("[data-sfilt]").forEach(function(fb){
-      fb.addEventListener("click", function(){ stopFilter = fb.getAttribute("data-sfilt") || "all"; renderRouteModal(); });
+      fb.addEventListener("click", function(){
+        stopFilter = fb.getAttribute("data-sfilt") || "all";
+        if (stopFilter !== "all") curState.vans.forEach(function(v){ v.expanded = v.stops.some(function(s){ return matchesStopFilter(s, String(stopSearch || "").trim().toLowerCase()); }); });
+        renderRouteModal();
+      });
     });
 
-    ov.querySelector("#cgV490FleetBtn").addEventListener("click", function(){ syncInputs(); showFleetMap = !showFleetMap; renderRouteModal(); });
-    ov.querySelector("#cgV484OptsBtn").addEventListener("click", function(){ syncInputs(); optsExpanded = !optsExpanded; renderRouteModal(); });
-    ov.querySelector("#cgV473DateBtn").addEventListener("click", function(e){ e.stopPropagation(); syncInputs(); openDateCalPop(this); });
-    ov.querySelector("#cgV473VanBtn").addEventListener("click", function(e){ e.stopPropagation(); syncInputs(); openVanSelectPop(this); });
-    ["#cgV473TStart", "#cgV473TEnd", "#cgV473StopMin"].forEach(function(sel){ ov.querySelector(sel).addEventListener("change", function(){ syncInputs(); routeDirty = true; renderRouteModal(); }); });
-    ["#cgV473RName", "#cgV473WaNo", "#cgV473Start", "#cgV473End"].forEach(function(sel){ ov.querySelector(sel).addEventListener("input", function(){ syncInputs(); markRouteDirty(); }); });
+    onEl("#cgV490FleetBtn", "click", function(){ syncInputs(); showFleetMap = !showFleetMap; renderRouteModal(); });
+    onEl("#cgV484OptsBtn",  "click", function(){ syncInputs(); optsExpanded = !optsExpanded; renderRouteModal(); });
+    onEl("#cgV473DateBtn",  "click", function(e){ e.stopPropagation(); syncInputs(); openDateCalPop(this); });
+    onEl("#cgV473VanBtn",   "click", function(e){ e.stopPropagation(); syncInputs(); openVanSelectPop(this); });
+    ["#cgV473TStart", "#cgV473TEnd", "#cgV473StopMin"].forEach(function(sel){ onEl(sel, "change", function(){ syncInputs(); routeDirty = true; renderRouteModal(); }); });
+    ["#cgV473RName", "#cgV473WaNo", "#cgV473Start", "#cgV473End"].forEach(function(sel){ onEl(sel, "input", function(){ syncInputs(); markRouteDirty(); }); });
     ov.querySelectorAll("[data-smin]").forEach(function(b){ b.addEventListener("click", function(){ syncInputs(); curState.stopMin = parseInt(b.getAttribute("data-smin"), 10) || 8; routeDirty = true; renderRouteModal(); }); });
-    ov.querySelector("#cgV484PdfMapChk").addEventListener("change", function(){ syncInputs(); var s = readStore(); s.includePdfMap = curState.includePdfMap; writeStore(s); });
-    ov.querySelector("#cgV473SwapSE").addEventListener("click", function(){
+    onEl("#cgV484PdfMapChk", "change", function(){ syncInputs(); var s = readStore(); s.includePdfMap = curState.includePdfMap; writeStore(s); });
+    onEl("#cgV473SwapSE", "click", function(){
       syncInputs();
       var tmp = curState.startAddr; curState.startAddr = curState.endAddr || DEFAULT_END; curState.endAddr = tmp || DEFAULT_END;
       curState.vans.forEach(function(v){ v.stops.reverse(); }); routeDirty = true; renderRouteModal();
     });
     ov.querySelectorAll("[data-mode]").forEach(function(b){ b.addEventListener("click", function(){ syncInputs(); curState.mode = b.getAttribute("data-mode"); loadSavedOrCalc(false); renderRouteModal(); }); });
-    ov.querySelector("#cgV471IncPins").addEventListener("change", function(){ syncInputs(); calculateCurrentRoutes(false); renderRouteModal(); });
+    onEl("#cgV471IncPins", "change", function(){ syncInputs(); calculateCurrentRoutes(false); renderRouteModal(); });
     ov.querySelectorAll("[data-preset]").forEach(function(b){ b.addEventListener("click", function(){ syncInputs(); curState.startAddr = b.getAttribute("data-preset") || ""; calculateCurrentRoutes(false); renderRouteModal(); }); });
-    ov.querySelector("#cgV472DemoBtn").addEventListener("click", function(){
+    onEl("#cgV472DemoBtn", "click", function(){
       syncInputs();
       if (window.CG_DATA_TOOLS) {
         if (window.CG_DATA_TOOLS.hasDemo()) window.CG_DATA_TOOLS.clearDemo(true, false);
@@ -2215,13 +2236,22 @@
       }
       calculateCurrentRoutes(false); renderRouteModal();
     });
-    ov.querySelector("#cgV471CalcBtn").addEventListener("click", function(){ syncInputs(); calculateCurrentRoutes(true); renderRouteModal(); });
-    ov.querySelector("#cgV471SaveBtn").addEventListener("click", function(){ syncInputs(); saveCurrentRoute(); });
-    ov.querySelector("#cgV471PrintBtn").addEventListener("click", function(){ syncInputs(); openRoutePdf(curState, null); });
-    ov.querySelector("#cgV473WaAllBtn").addEventListener("click", function(){ syncInputs(); sendAllVansWhatsApp(curState); });
+    onEl("#cgV471CalcBtn", "click", function(){ syncInputs(); calculateCurrentRoutes(true); renderRouteModal(); });
+    onEl("#cgV471SaveBtn", "click", function(){ syncInputs(); saveCurrentRoute(); });
+    onEl("#cgV471PrintBtn", "click", function(){ syncInputs(); openRoutePdf(curState, null); });
+    onEl("#cgV473WaAllBtn", "click", function(){ syncInputs(); sendAllVansWhatsApp(curState); });
 
-    var togBtn = ov.querySelector("#cgV473TogAllBtn");
-    if (togBtn) togBtn.addEventListener("click", function(){ syncInputs(); var open = !curState.vans.some(function(v){ return v.expanded; }); curState.vans.forEach(function(v){ v.expanded = open; }); renderRouteModal(); });
+    onEl("#cgV473TogAllBtn", "click", function(){
+      syncInputs();
+      var shouldClose = inFocus || showFleetMap || curState.vans.some(function(v){ return v.expanded || v.showSketch; });
+      if (shouldClose) {
+        focusedVanIdx = -1; showFleetMap = false;
+        curState.vans.forEach(function(v){ v.expanded = false; v.showSketch = false; });
+      } else {
+        curState.vans.forEach(function(v){ v.expanded = true; });
+      }
+      renderRouteModal();
+    });
 
     ov.querySelectorAll("[data-vfld]").forEach(function(inp){
       inp.addEventListener("input", function(){
@@ -2242,11 +2272,27 @@
     ov.querySelectorAll("[data-act]").forEach(function(b){
       b.addEventListener("click", function(e){
         e.stopPropagation(); syncInputs();
-        var act = b.getAttribute("data-act"), vi = parseInt(b.getAttribute("data-van"), 10), si = parseInt(b.getAttribute("data-idx"), 10), v = curState.vans[vi];
+        var act = b.getAttribute("data-act");
+        if (act === "exitfocus") {
+          focusedVanIdx = -1;
+          curState.vans.forEach(function(x){ x.showSketch = false; });
+          renderRouteModal();
+          return;
+        }
+        var vi = parseInt(b.getAttribute("data-van"), 10), si = parseInt(b.getAttribute("data-idx"), 10), v = curState.vans[vi];
         if (!v) return;
         if (act === "savevan")  { saveCurrentRoute(); return; }
         if (act === "toggle")   { v.expanded = !v.expanded; renderRouteModal(); return; }
-        if (act === "sketch")   { v.showSketch = !v.showSketch; renderRouteModal(); return; }
+        if (act === "sketch")   {
+          if (focusedVanIdx === vi && v.showSketch) {
+            focusedVanIdx = -1; v.showSketch = false;
+          } else {
+            focusedVanIdx = vi; showFleetMap = false;
+            curState.vans.forEach(function(x, i){ x.showSketch = (i === vi); });
+          }
+          renderRouteModal();
+          return;
+        }
         if (act === "mapview")  { v.mapView = (v.mapView === "berlin") ? "zoom" : "berlin"; renderRouteModal(); return; }
         if (act === "optvan")   {
           var sStr = cleanAddr(v.startAddr || curState.startAddr), eStr = cleanAddr(v.endAddr || curState.endAddr) || DEFAULT_END;
@@ -2275,6 +2321,7 @@
         var id = b.getAttribute("data-sload"), store = readStore();
         for (var i = 0; i < store.routes.length; i++) if (store.routes[i].id === id) {
           var r = store.routes[i];
+          focusedVanIdx = -1;
           curState.mode = r.mode || "pickup"; curState.dateIso = r.dateIso; curState.routeName = r.routeName || "";
           curState.startAddr = r.startAddr || ""; curState.endAddr = r.endAddr || DEFAULT_END;
           curState.timeStart = r.timeStart || curState.timeStart; curState.timeEnd = r.timeEnd || curState.timeEnd;
@@ -2290,6 +2337,7 @@
         var isRev = b.hasAttribute("data-scopyrev"), id = b.getAttribute(isRev ? "data-scopyrev" : "data-scopy"), store = readStore();
         for (var i = 0; i < store.routes.length; i++) if (store.routes[i].id === id) {
           var r = store.routes[i];
+          focusedVanIdx = -1;
           curState.mode = "delivery"; curState.dateIso = plusDaysIso(r.dateIso, 2);
           curState.routeName = r.routeName ? (r.routeName + " (Lieferung)") : "";
           curState.startAddr = isRev ? (r.endAddr || DEFAULT_END) : (r.startAddr || "");
@@ -2387,7 +2435,7 @@
   document.addEventListener("keydown", function(e){
     if (e.key === "Escape") {
       if (activePop) closePop();
-      else if (document.getElementById("cgV471RouteModal")) closeRouteModal();
+      else if (focusedVanIdx >= 0 && curState) { focusedVanIdx = -1; curState.vans.forEach(function(v){ v.showSketch = false; }); renderRouteModal(); } else if (document.getElementById("cgV471RouteModal")) closeRouteModal();
     }
   });
 

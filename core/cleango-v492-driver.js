@@ -279,7 +279,7 @@
 
   function buildDriverUrl(slot){
     var base = (location.origin && location.origin !== "null") ? (location.origin + location.pathname) : "https://www.cleanandgo-berlin.de/";
-    return base + "?driver=" + slot;
+    return base + "?driver";
   }
 
   function detectSlotFromEmail(email){

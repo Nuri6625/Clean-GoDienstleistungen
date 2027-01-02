@@ -108,7 +108,7 @@
       pdfA4: "\uD83D\uDCC4 A4 Quer",
       pdfMob: "\uD83D\uDCF1 Mobil Hoch",
       pdfMapOn: "\uD83D\uDDFA\uFE0F Karte: EIN",
-      pdfMapOff: "\uD83D\uDDFA\uFE0F Karte: AUS", fleetMapBtn: "\uD83D\uDDFA\uFE0F Alle Wagen auf 1 Karte", fleetMapTitle: "\uD83D\uDDFA\uFE0F Berlin & Luckenwalde \u2013 Dispo-Gesamtkarte", mapZoomBtn: "\uD83D\uDD0D Tour-Zoom", mapBigBtn: "\u26F6 Vergr\u00F6\u00DFern", backAllVans: "\u2190 Zur\u00FCck zu allen Wagen", mapFullBtn: "\uD83D\uDDFA\uFE0F Berlin + Luckenwalde", pdfCoverOn: "\uD83D\uDCCB Dispo-Blatt: EIN", pdfCoverOff: "\uD83D\uDCCB Dispo-Blatt: AUS", searchPh: "\uD83D\uDD0D Kunde, Stra\u00DFe, Bezirk oder PLZ suchen...", filtAll: "Alle", filtOpen: "Offen", filtDone: "Erledigt", slotLate: "Sp\u00E4t", slotOk: "Im Fenster", cashLine: "Bar: ________ \u20AC  \u00B7  EC/Karte: ________ \u20AC  \u00B7  Fahrer-Unterschrift: ____________________"
+      pdfMapOff: "\uD83D\uDDFA\uFE0F Karte: AUS", fleetMapBtn: "\uD83D\uDDFA\uFE0F Alle Wagen auf 1 Karte", fleetMapTitle: "\uD83D\uDDFA\uFE0F Berlin & Luckenwalde \u2013 Dispo-Gesamtkarte", mapZoomBtn: "\uD83D\uDD0D Tour-Zoom", mapBigBtn: "\u26F6 Vergr\u00F6\u00DFern", backAllVans: "\u2190 Zur\u00FCck zu allen Wagen", sendDrvBtn: "An Fahrer", sendAllDrvBtn: "Alle an Fahrer", mapFullBtn: "\uD83D\uDDFA\uFE0F Berlin + Luckenwalde", pdfCoverOn: "\uD83D\uDCCB Dispo-Blatt: EIN", pdfCoverOff: "\uD83D\uDCCB Dispo-Blatt: AUS", searchPh: "\uD83D\uDD0D Kunde, Stra\u00DFe, Bezirk oder PLZ suchen...", filtAll: "Alle", filtOpen: "Offen", filtDone: "Erledigt", slotLate: "Sp\u00E4t", slotOk: "Im Fenster", cashLine: "Bar: ________ \u20AC  \u00B7  EC/Karte: ________ \u20AC  \u00B7  Fahrer-Unterschrift: ____________________"
     },
     tr: {
       openBtn: "\uD83D\uDE90 Rota Plan\u0131",
@@ -199,7 +199,7 @@
       pdfA4: "\uD83D\uDCC4 A4 Yatay",
       pdfMob: "\uD83D\uDCF1 Mobil Dikey",
       pdfMapOn: "\uD83D\uDDFA\uFE0F Harita: A\u00C7IK",
-      pdfMapOff: "\uD83D\uDDFA\uFE0F Harita: KAPALI", fleetMapBtn: "\uD83D\uDDFA\uFE0F T\u00FCm Ara\u00E7lar Tek Harita", fleetMapTitle: "\uD83D\uDDFA\uFE0F Berlin Genel Filo Haritas\u0131", mapZoomBtn: "\uD83D\uDD0D Tur Yak\u0131n", mapBigBtn: "\u26F6 B\u00FCy\u00FCt", backAllVans: "\u2190 T\u00FCm Ara\u00E7lara D\u00F6n", mapFullBtn: "\uD83D\uDDFA\uFE0F Berlin + Luckenwalde", pdfCoverOn: "\uD83D\uDCCB \u00D6zet Sayfa: A\u00C7IK", pdfCoverOff: "\uD83D\uDCCB \u00D6zet Sayfa: KAPALI", searchPh: "\uD83D\uDD0D M\u00FC\u015Fteri, sokak, b\u00F6lge veya PLZ ara...", filtAll: "T\u00FCm\u00FC", filtOpen: "A\u00E7\u0131k", filtDone: "Tamam", slotLate: "Ge\u00E7", slotOk: "Zaman\u0131nda", cashLine: "Nakit: ________ \u20AC  \u00B7  Kart: ________ \u20AC  \u00B7  \u015Eof\u00F6r \u0130mza: ____________________"
+      pdfMapOff: "\uD83D\uDDFA\uFE0F Harita: KAPALI", fleetMapBtn: "\uD83D\uDDFA\uFE0F T\u00FCm Ara\u00E7lar Tek Harita", fleetMapTitle: "\uD83D\uDDFA\uFE0F Berlin Genel Filo Haritas\u0131", mapZoomBtn: "\uD83D\uDD0D Tur Yak\u0131n", mapBigBtn: "\u26F6 B\u00FCy\u00FCt", backAllVans: "\u2190 T\u00FCm Ara\u00E7lara D\u00F6n", sendDrvBtn: "\u015Eof\u00F6re G\u00F6nder", sendAllDrvBtn: "T\u00FCm \u015Eof\u00F6rlere", mapFullBtn: "\uD83D\uDDFA\uFE0F Berlin + Luckenwalde", pdfCoverOn: "\uD83D\uDCCB \u00D6zet Sayfa: A\u00C7IK", pdfCoverOff: "\uD83D\uDCCB \u00D6zet Sayfa: KAPALI", searchPh: "\uD83D\uDD0D M\u00FC\u015Fteri, sokak, b\u00F6lge veya PLZ ara...", filtAll: "T\u00FCm\u00FC", filtOpen: "A\u00E7\u0131k", filtDone: "Tamam", slotLate: "Ge\u00E7", slotOk: "Zaman\u0131nda", cashLine: "Nakit: ________ \u20AC  \u00B7  Kart: ________ \u20AC  \u00B7  \u015Eof\u00F6r \u0130mza: ____________________"
     },
     en: {
       openBtn: "\uD83D\uDE90 Route Plan",
@@ -290,7 +290,7 @@
       pdfA4: "\uD83D\uDCC4 A4 Landscape",
       pdfMob: "\uD83D\uDCF1 Mobile Portrait",
       pdfMapOn: "\uD83D\uDDFA\uFE0F Map: ON",
-      pdfMapOff: "\uD83D\uDDFA\uFE0F Map: OFF", fleetMapBtn: "\uD83D\uDDFA\uFE0F All Vans Map", fleetMapTitle: "\uD83D\uDDFA\uFE0F Berlin Fleet Overview Map", mapZoomBtn: "\uD83D\uDD0D Tour Zoom", mapBigBtn: "\u26F6 Enlarge", backAllVans: "\u2190 Back to all vans", mapFullBtn: "\uD83D\uDDFA\uFE0F Berlin + Luckenwalde", pdfCoverOn: "\uD83D\uDCCB Cover Sheet: ON", pdfCoverOff: "\uD83D\uDCCB Cover Sheet: OFF", searchPh: "\uD83D\uDD0D Search customer, street, district or ZIP...", filtAll: "All", filtOpen: "Open", filtDone: "Done", slotLate: "Late", slotOk: "On time", cashLine: "Cash: ________ \u20AC  \u00B7  Card: ________ \u20AC  \u00B7  Driver Signature: ____________________"
+      pdfMapOff: "\uD83D\uDDFA\uFE0F Map: OFF", fleetMapBtn: "\uD83D\uDDFA\uFE0F All Vans Map", fleetMapTitle: "\uD83D\uDDFA\uFE0F Berlin Fleet Overview Map", mapZoomBtn: "\uD83D\uDD0D Tour Zoom", mapBigBtn: "\u26F6 Enlarge", backAllVans: "\u2190 Back to all vans", sendDrvBtn: "Send to Driver", sendAllDrvBtn: "Send All to Drivers", mapFullBtn: "\uD83D\uDDFA\uFE0F Berlin + Luckenwalde", pdfCoverOn: "\uD83D\uDCCB Cover Sheet: ON", pdfCoverOff: "\uD83D\uDCCB Cover Sheet: OFF", searchPh: "\uD83D\uDD0D Search customer, street, district or ZIP...", filtAll: "All", filtOpen: "Open", filtDone: "Done", slotLate: "Late", slotOk: "On time", cashLine: "Cash: ________ \u20AC  \u00B7  Card: ________ \u20AC  \u00B7  Driver Signature: ____________________"
     }
   };
 
@@ -1792,7 +1792,7 @@
 
   function makeVanObj(idx, stops, prevVan, store){
     return {
-      title: (prevVan && prevVan.title) || (store && store.vanNames && store.vanNames[idx]) || (T().vanWord + " " + (idx + 1)),
+      title: (function(raw){ var s = String(raw || "").trim(); return (!s || /^Wagen\s*[1-6]$/i.test(s)) ? ("CG-K0" + (idx + 1) + "S") : s; })((prevVan && prevVan.title) || (store && store.vanNames && store.vanNames[idx])),
       driver: (prevVan && prevVan.driver !== undefined) ? prevVan.driver : ((store && store.drivers && store.drivers[idx]) || ""),
       driverPhone: (prevVan && prevVan.driverPhone !== undefined) ? prevVan.driverPhone : ((store && store.driverPhones && store.driverPhones[idx]) || ""),
       startAddr: (prevVan && prevVan.startAddr) ? prevVan.startAddr : "",
@@ -1851,7 +1851,7 @@
             curState.vans = r.vans.map(function(v, idx){
               var cp = JSON.parse(JSON.stringify(v));
               cp.expanded = false; cp.showSketch = false; cp.mapView = "zoom";
-              if (!cp.title) cp.title = (st.vanNames && st.vanNames[idx]) || (T().vanWord + " " + (idx + 1));
+              if (!cp.title || /^Wagen\s*[1-6]$/i.test(String(cp.title).trim())) { var sn = st.vanNames && st.vanNames[idx]; cp.title = (sn && !/^Wagen\s*[1-6]$/i.test(sn)) ? sn : ("CG-K0" + (idx + 1) + "S"); }
               return cp;
             });
             routeDirty = false; return;
@@ -1924,7 +1924,7 @@
   function renderVanCardHtml(v, idx){
     var tr = T(), sch = computeVanSchedule(v, curState), dists = [];
     v.stops.forEach(function(s){ if (s.district && dists.indexOf(s.district) === -1) dists.push(s.district); });
-    var vanCount = curState.vans.length, dispTitle = vanDisplayName(v, idx);
+    var vanCount = curState.vans.length, rawDisp = vanDisplayName(v, idx), dispTitle = (!rawDisp || /^Wagen\s*[1-6]$/i.test(String(rawDisp).trim())) ? ("CG-K0" + (idx + 1) + "S") : rawDisp;
     var q = String(stopSearch || "").trim().toLowerCase();
     var filterActive = !!(q || stopFilter !== "all");
 
@@ -1989,7 +1989,7 @@
           '<div class="cg-v471-vroute">' + esc(dists.length ? dists.join(" \u2192 ") : "\u2014") + '</div>' +
         '</div>' +
         '<div class="cg-v473-vsum-r">' +
-          '<span class="cg-v471-pill is-ack" data-vack="' + idx + '"' + (ack ? (' title="' + esc(ack.detail || '') + '">\u2713 ' + esc(ack.timeStr || '')) : ' style="display:none">') + '</span>' +
+          '<span class="cg-v471-pill is-sent" data-vsent="' + idx + '"' + ((window.CG_DRIVER_SENT && window.CG_DRIVER_SENT[idx]) ? ('>\uD83D\uDCE4 ' + esc(window.CG_DRIVER_SENT[idx])) : ' style="display:none">') + '</span>' + '<span class="cg-v471-pill is-ack" data-vack="' + idx + '"' + (ack ? (' title="' + esc(ack.detail || '') + '">\u2713 ' + esc(ack.timeStr || '')) : ' style="display:none">') + '</span>' +
           '<span class="cg-v471-pill">' + (sch.doneCount > 0 ? (sch.doneCount + '/' + v.stops.length + ' ' + esc(tr.doneShort)) : (v.stops.length + ' ' + esc(tr.stopsUnit))) + '</span>' +
           (lateCount ? ('<span class="cg-v471-pill is-late">\u26A0 ' + lateCount + ' ' + esc(tr.slotLate || "Sp\u00E4t") + '</span>') : '') +
           (v.stops.length ? ('<span class="cg-v471-pill is-tm">\u23F0 ' + esc(sch.startTime) + '\u2013' + esc(sch.endTime) + '</span>') : '') +
@@ -2003,7 +2003,7 @@
       '<div class="cg-v473-vquick">' +
         '<button type="button" class="cg-v471-btn is-sm is-pri" data-act="maps" data-van="' + idx + '"' + (!v.stops.length ? ' disabled' : '') + '>' + esc(tr.mapsBtn) + '</button>' +
         '<button type="button" class="cg-v471-btn is-sm is-sk' + (v.showSketch ? ' is-on' : '') + '" data-act="sketch" data-van="' + idx + '"' + (!v.stops.length ? ' disabled' : '') + '>' + esc(tr.sketchBtn) + '</button>' +
-        '<button type="button" class="cg-v471-btn is-sm is-wamsg" data-act="wa" data-van="' + idx + '"' + (!v.stops.length ? ' disabled' : '') + '>' + esc(tr.waBtn) + '</button>' +
+        '<button type="button" class="cg-v471-btn is-sm is-senddrv" data-act="senddrv" data-van="' + idx + '"' + (!v.stops.length ? ' disabled' : '') + '>\uD83D\uDCE4 ' + esc(tr.sendDrvBtn || "An Fahrer") + '</button>' + '<button type="button" class="cg-v471-btn is-sm is-wamsg" data-act="wa" data-van="' + idx + '"' + (!v.stops.length ? ' disabled' : '') + '>' + esc(tr.waBtn) + '</button>' +
         '<button type="button" class="cg-v471-btn is-sm is-pdf" data-act="pdf1" data-van="' + idx + '"' + (!v.stops.length ? ' disabled' : '') + '>' + esc(tr.pdfVanBtn) + '</button>' +
         '<button type="button" class="cg-v471-btn is-sm" data-act="addstop" data-van="' + idx + '">' + esc(tr.addStopBtn) + '</button>' +
       '</div>' +
@@ -2143,7 +2143,7 @@
                 '<span id="cgV482DirtyTag" class="cg-v482-dtag' + (routeDirty ? ' is-dirty' : ' is-saved') + '">' + esc(routeDirty ? tr.dirtyBadge : tr.savedBadge) + '</span>' +
                 '<button type="button" class="cg-v471-btn is-fleet' + (showFleetMap ? ' is-on' : '') + '" id="cgV490FleetBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.fleetMapBtn || "\uD83D\uDDFA\uFE0F Gesamtkarte") + '</button>' +
                 '<button type="button" class="cg-v471-btn is-pdf" id="cgV471PrintBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.pdfAllBtn) + '</button>' +
-                '<button type="button" class="cg-v471-btn is-wamsg" id="cgV473WaAllBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.waAllBtn) + '</button>' +
+                '<button type="button" class="cg-v471-btn is-senddrv" id="cgV494SendAllDrvBtn"' + (!totalStops ? ' disabled' : '') + '>\uD83D\uDCE4 ' + esc(tr.sendAllDrvBtn || "Alle an Fahrer") + '</button>' + '<button type="button" class="cg-v471-btn is-wamsg" id="cgV473WaAllBtn"' + (!totalStops ? ' disabled' : '') + '>' + esc(tr.waAllBtn) + '</button>' +
                 (curState.vans.length ? ('<button type="button" class="cg-v471-btn" id="cgV473TogAllBtn">' + esc(anyOpen ? tr.togAllClose : tr.togAllOpen) + '</button>') : '') +
                 '<button type="button" class="cg-v471-btn is-opt' + (optsExpanded ? ' is-on' : '') + '" id="cgV484OptsBtn">' + esc(optsExpanded ? tr.optsClose : tr.optsOpen) + '</button>' +
               '</div>' +
@@ -2239,6 +2239,7 @@
     onEl("#cgV471CalcBtn", "click", function(){ syncInputs(); calculateCurrentRoutes(true); renderRouteModal(); });
     onEl("#cgV471SaveBtn", "click", function(){ syncInputs(); saveCurrentRoute(); });
     onEl("#cgV471PrintBtn", "click", function(){ syncInputs(); openRoutePdf(curState, null); });
+    onEl("#cgV494SendAllDrvBtn", "click", function(){ syncInputs(); saveCurrentRoute(); if (window.CG_DRIVER_SYSTEM && window.CG_DRIVER_SYSTEM.pushAllVansToDrivers) window.CG_DRIVER_SYSTEM.pushAllVansToDrivers(curState); });
     onEl("#cgV473WaAllBtn", "click", function(){ syncInputs(); sendAllVansWhatsApp(curState); });
 
     onEl("#cgV473TogAllBtn", "click", function(){
@@ -2282,6 +2283,7 @@
         var vi = parseInt(b.getAttribute("data-van"), 10), si = parseInt(b.getAttribute("data-idx"), 10), v = curState.vans[vi];
         if (!v) return;
         if (act === "savevan")  { saveCurrentRoute(); return; }
+        if (act === "senddrv")  { saveCurrentRoute(); if (window.CG_DRIVER_SYSTEM && window.CG_DRIVER_SYSTEM.pushVanToDriver) window.CG_DRIVER_SYSTEM.pushVanToDriver(v, vi, curState); return; }
         if (act === "toggle")   { v.expanded = !v.expanded; renderRouteModal(); return; }
         if (act === "sketch")   {
           if (focusedVanIdx === vi && v.showSketch) {

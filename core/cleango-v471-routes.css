@@ -499,3 +499,21 @@ html[data-theme="dark"] .cg-v493-focusbar {
   grid-template-columns: 1fr !important;
 }
 /* === /CG_V493_FOCUS_BAR === */
+
+/* === CG_V494_SEND_DRIVER_BTN === */
+.cg-v471-btn.is-senddrv {
+  background: linear-gradient(135deg, #2563eb, #0e7490);
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+.cg-v471-btn.is-senddrv:hover:not(:disabled) { filter: brightness(1.08); }
+.cg-v471-pill.is-sent {
+  background: rgba(37, 99, 235, 0.14);
+  color: #1d4ed8;
+  border: 1px solid rgba(37, 99, 235, 0.34);
+}
+html[data-theme="dark"] .cg-v471-pill.is-sent {
+  background: rgba(59, 130, 246, 0.24);
+  color: #bfdbfe;
+}
+/* === /CG_V494_SEND_DRIVER_BTN === */

@@ -1,7 +1,7 @@
 /* Clean&Go Berlin - Stabiler PWA Service Worker (v442 - Persistenter Bild-Cache + Retry) */
-const SHELL_CACHE   = "cleanandgo-shell-v488";
+const SHELL_CACHE   = "cleanandgo-shell-v489";
 const IMAGE_CACHE   = "cleanandgo-images-v1";
-const RUNTIME_CACHE = "cleanandgo-runtime-v488";
+const RUNTIME_CACHE = "cleanandgo-runtime-v489";
 const SHELL_ASSETS  = [
   "./",
   "./index.html",
@@ -16,7 +16,7 @@ const SHELL_ASSETS  = [
   "./core/cleango-launch-gate.js?v=440",
   "./core/cleango-v336-splash.js?v=416",
   "./core/cleango-core-bundle.js?v=440",
-  "./core/cleango-modules-bundle.js?v=466",
+  "./core/cleango-modules-bundle.js?v=489", "./core/cleango-v489-seasons.js?v=489",
   "./core/cleango-runtime-bundle.js?v=481",
   "./core/cleango-v365-features.js?v=416",
   "./assets/logo.png?v=431"

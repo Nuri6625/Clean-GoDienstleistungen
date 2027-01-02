@@ -1,9 +1,8 @@
-/* Clean&Go Berlin - v494 Professionelles 6-Fahrer-System
+/* Clean&Go Berlin - v495 Professionelles 6-Fahrer-System
+   - Diskrete Zero-Leak Anmeldung: Keine vorausgefuellten Daten, kein Fahrzeug-Select, keine Hinweise
+   - Checkbox "Auf diesem Geraet angemeldet bleiben" (dauerhaft vs. nur Sitzung)
    - Fahrer-Pin unten links, per Maus/Touch frei bewegbar & merkt sich Position
-   - Flotten-Kennungen: CG-K01S bis CG-K06S
-   - 1-Klick Live-Versand aus dem Mitarbeiter-Tourenplan (/cg_team_sync/driver_dispatch/van_N.json)
-   - Fahrer-Ansicht aktualisiert sich automatisch live (alle 15 Sek. & bei Fokus)
-   - Live-Uebernahme-Quittung an Mitarbeiter & Supervisor (/cg_team_sync/driver_ack/van_N.json) */
+   - Flotten-Kennungen: CG-K01S bis CG-K06S · 1-Klick Live-Versand & Live-Quittung */
 (function(){
   "use strict";
   if (window.__cgV492DriverInit) return;
@@ -20,6 +19,7 @@
   var DRV_REF_KEY   = "cg_v492_drv_reftok";
   var DRV_MAIL_KEY  = "cg_v492_drv_email";
   var DRV_SLOT_KEY  = "cg_v492_drv_slot";
+  var DRV_KEEP_KEY  = "cg_v495_drv_keep";
   var DRV_STATE_KEY = "cg_v492_drv_local_v1";
   var DRV_POS_KEY   = "cg_v494_pin_pos_v1";
   var ACK_SEEN_KEY  = "cg_v492_ack_seen_v1";
@@ -37,16 +37,18 @@
 
   var I18N = {
     de: {
-      loginTitle: "\uD83D\uDE90 Fahrer-Anmeldung",
-      loginSub: "Clean&Go Berlin \u00B7 Pers\u00F6nlicher Touren-Zugang (CG-K01S \u2013 CG-K06S)",
-      slotLbl: "Fahrzeug / Fahrer-Slot",
-      emailLbl: "Fahrer-E-Mail",
+      loginTitle: "Clean&Go Portal",
+      loginSub: "Gesch\u00FCtzter Fahrer-Zugang",
+      emailLbl: "E-Mail-Adresse",
+      emailPh: "Zugangs-E-Mail eingeben",
       passLbl: "Passwort",
-      passPh: "Pers\u00F6nliches Fahrer-Passwort",
-      loginBtn: "\uD83D\uDD13 Route laden & anmelden",
-      loginErr: "E-Mail oder Passwort nicht korrekt. Bitte beim Supervisor pr\u00FCfen.",
-      loginRoleErr: "Bitte mit einem Fahrer-Konto (CG-K01S \u2013 CG-K06S) anmelden.",
-      netErr: "Keine Verbindung zu Firebase. Bitte Internet pr\u00FCfen.",
+      passPh: "Passwort eingeben",
+      keepLbl: "Auf diesem Ger\u00E4t angemeldet bleiben",
+      loginBtn: "Anmelden",
+      loginBusy: "Pr\u00FCfe Zugang\u2026",
+      loginErr: "Anmeldung fehlgeschlagen. Bitte Zugangsdaten pr\u00FCfen.",
+      loginRoleErr: "Dieses Konto ist f\u00FCr diesen Bereich nicht freigegeben.",
+      netErr: "Keine Verbindung zum Server. Bitte Internet pr\u00FCfen.",
       acceptBtn: "\u2705 Route \u00FCbernehmen",
       acceptedLbl: "\u2713 \u00DCbernommen",
       mapsRouteBtn: "\uD83D\uDDFA\uFE0F Google Maps (Route)",
@@ -81,16 +83,18 @@
       supWaInvite: "Hallo {drv}, hier ist dein Clean&Go Berlin Fahrer-Zugang f\u00FCr {van}:\n{url}\nAnmelde-E-Mail: {mail}"
     },
     tr: {
-      loginTitle: "\uD83D\uDE90 \u015Eof\u00F6r Giri\u015Fi",
-      loginSub: "Clean&Go Berlin \u00B7 Ki\u015Fisel Rota Eri\u015Fimi (CG-K01S \u2013 CG-K06S)",
-      slotLbl: "Ara\u00E7 / \u015Eof\u00F6r Slotu",
-      emailLbl: "\u015Eof\u00F6r E-Posta",
+      loginTitle: "Clean&Go Portal",
+      loginSub: "Korumal\u0131 \u015Eof\u00F6r Eri\u015Fimi",
+      emailLbl: "E-Posta Adresi",
+      emailPh: "Giri\u015F e-postas\u0131n\u0131 girin",
       passLbl: "\u015Eifre",
-      passPh: "Ki\u015Fisel \u015Fof\u00F6r \u015Fifresi",
-      loginBtn: "\uD83D\uDD13 Rotay\u0131 A\u00E7 & Giri\u015F Yap",
-      loginErr: "E-posta veya \u015Fifre hatal\u0131. L\u00FCtfen Supervisor ile kontrol edin.",
-      loginRoleErr: "L\u00FCtfen bir \u015Fof\u00F6r hesab\u0131 (CG-K01S \u2013 CG-K06S) ile giri\u015F yap\u0131n.",
-      netErr: "Firebase ba\u011Flant\u0131s\u0131 yok. \u0130nterneti kontrol edin.",
+      passPh: "\u015Eifrenizi girin",
+      keepLbl: "Bu cihazda oturumu a\u00E7\u0131k tut",
+      loginBtn: "Giri\u015F Yap",
+      loginBusy: "Kontrol ediliyor\u2026",
+      loginErr: "Giri\u015F ba\u015Far\u0131s\u0131z. L\u00FCtfen bilgilerinizi kontrol edin.",
+      loginRoleErr: "Bu hesap bu alan i\u00E7in yetkilendirilmemi\u015F.",
+      netErr: "Sunucu ba\u011Flant\u0131s\u0131 yok. \u0130nterneti kontrol edin.",
       acceptBtn: "\u2705 Rotay\u0131 Teslim Al",
       acceptedLbl: "\u2713 Teslim Al\u0131nd\u0131",
       mapsRouteBtn: "\uD83D\uDDFA\uFE0F Google Maps (Rota)",
@@ -125,16 +129,18 @@
       supWaInvite: "Merhaba {drv}, {van} i\u00E7in Clean&Go Berlin \u015Fof\u00F6r eri\u015Fimin:\n{url}\nGiri\u015F E-Posta: {mail}"
     },
     en: {
-      loginTitle: "\uD83D\uDE90 Driver Login",
-      loginSub: "Clean&Go Berlin \u00B7 Personal Route Access (CG-K01S \u2013 CG-K06S)",
-      slotLbl: "Vehicle / Driver Slot",
-      emailLbl: "Driver Email",
+      loginTitle: "Clean&Go Portal",
+      loginSub: "Protected Driver Access",
+      emailLbl: "Email Address",
+      emailPh: "Enter login email",
       passLbl: "Password",
-      passPh: "Personal driver password",
-      loginBtn: "\uD83D\uDD13 Sign In & Load Route",
-      loginErr: "Invalid email or password. Please check with Supervisor.",
-      loginRoleErr: "Please sign in with a Driver account (CG-K01S \u2013 CG-K06S).",
-      netErr: "No connection to Firebase. Check internet.",
+      passPh: "Enter password",
+      keepLbl: "Keep me signed in on this device",
+      loginBtn: "Sign In",
+      loginBusy: "Verifying\u2026",
+      loginErr: "Sign-in failed. Please check your credentials.",
+      loginRoleErr: "This account is not authorized for this portal.",
+      netErr: "No connection to server. Check internet.",
       acceptBtn: "\u2705 Accept Route",
       acceptedLbl: "\u2713 Accepted",
       mapsRouteBtn: "\uD83D\uDDFA\uFE0F Google Maps (Route)",
@@ -222,7 +228,7 @@
       "html.cg-v492-driver-only #cgWpMultiDock,html.cg-v492-driver-only #cgV250MiniPinOrb,html.cg-v492-driver-only #cgWorkerProModal,html.cg-v492-driver-only #cgV323ApptModal,html.cg-v492-driver-only #cgSupervisorModal,html.cg-v492-driver-only #cgV476AdminLaunchBtn,html.cg-v492-driver-only #cgLiveBar{display:none!important;}" +
       ".cg-v492-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(18px);z-index:2147483647;padding:10px 16px;border-radius:999px;background:#0f172a;color:#fff;border:1.5px solid #2CA4BE;font-size:12.4px;font-weight:800;box-shadow:0 12px 32px rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:all .22s ease;max-width:92vw;text-align:center;}" +
       ".cg-v492-toast.is-on{opacity:1;transform:translateX(-50%) translateY(0);}" +
-      /* Fahrer-Pin: Standard UNTEN LINKS + frei bewegbar (Drag & Drop!) */
+      /* Fahrer-Pin: Standard UNTEN LINKS + frei bewegbar */
       "#cgV492DriverPin{position:fixed;left:16px;bottom:18px;z-index:2147483644;display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 14px 0 11px;border-radius:999px;border:2px solid #2CA4BE;background:linear-gradient(135deg,#0f172a,#0e7490);color:#fff;font-family:inherit;font-size:12.5px;font-weight:900;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:0 10px 28px rgba(15,23,42,.42);transition:box-shadow .18s ease,transform .12s ease;}" +
       "#cgV492DriverPin:hover{box-shadow:0 12px 32px rgba(14,116,144,.52);}" +
       "#cgV492DriverPin.is-dragging{cursor:grabbing;transform:scale(1.04);box-shadow:0 16px 38px rgba(0,0,0,.55);}" +
@@ -230,21 +236,37 @@
       "@keyframes cgV494Pulse{0%,100%{box-shadow:0 0 0 0 rgba(34,197,94,.75)}50%{box-shadow:0 0 0 12px rgba(34,197,94,0)}}" +
       "#cgV492DriverPin .cg-pin-grip{opacity:.58;font-size:11px;letter-spacing:-1px;line-height:1;}" +
       "#cgV492DriverPin i{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#22c55e;color:#052e16;font-style:normal;font-size:10.5px;font-weight:900;}" +
-      /* Fahrer-Login & Fahrer-Cockpit Modal */
-      ".cg-v492-ov{position:fixed;inset:0;z-index:2147483645;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(15,23,42,.74);backdrop-filter:blur(8px);box-sizing:border-box;}" +
-      ".cg-v492-card{width:100%;max-width:860px;max-height:min(94dvh,880px);display:flex;flex-direction:column;overflow:hidden;border-radius:18px;background:#fff;color:#0f172a;border:1.5px solid #2CA4BE;box-shadow:0 24px 64px rgba(0,0,0,.45);}" +
-      ".cg-v492-card.is-login{max-width:410px;}" +
-      "html[data-theme='dark'] .cg-v492-card{background:#0f172a;color:#f1f5f9;border-color:rgba(92,200,223,.48);}" +
-      ".cg-v492-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px 15px;border-bottom:1px solid rgba(148,163,184,.28);background:linear-gradient(135deg,rgba(14,116,144,.10),rgba(44,164,190,.04));}" +
-      ".cg-v492-hd h3{margin:0;font-size:15.5px;font-weight:900;line-height:1.2;}" +
-      ".cg-v492-hd p{margin:3px 0 0;font-size:11px;color:#64748b;}" +
+      /* Premium Zero-Leak Login & Fahrer-Cockpit */
+      ".cg-v492-ov{position:fixed;inset:0;z-index:2147483645;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(9,15,28,.78);backdrop-filter:blur(10px);box-sizing:border-box;}" +
+      ".cg-v492-card{width:100%;max-width:860px;max-height:min(94dvh,880px);display:flex;flex-direction:column;overflow:hidden;border-radius:20px;background:#fff;color:#0f172a;border:1px solid rgba(14,116,144,.32);box-shadow:0 28px 72px rgba(0,0,0,.48);}" +
+      ".cg-v492-card.is-login{max-width:392px;border-top:3.5px solid #0e7490;}" +
+      "html[data-theme='dark'] .cg-v492-card{background:#0f172a;color:#f1f5f9;border-color:rgba(92,200,223,.34);}" +
+      "html[data-theme='dark'] .cg-v492-card.is-login{border-top-color:#2CA4BE;}" +
+      ".cg-v492-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;border-bottom:1px solid rgba(148,163,184,.22);background:linear-gradient(135deg,rgba(14,116,144,.08),rgba(44,164,190,.02));}" +
+      ".cg-v492-hd-l{display:flex;align-items:center;gap:11px;min-width:0;}" +
+      ".cg-v492-shield{width:38px;height:38px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 38px;background:linear-gradient(135deg,#0f172a,#0e7490);color:#fff;font-size:17px;box-shadow:0 6px 16px rgba(14,116,144,.28);}" +
+      ".cg-v492-hd h3{margin:0;font-size:15.5px;font-weight:900;line-height:1.2;letter-spacing:-.01em;}" +
+      ".cg-v492-hd p{margin:2px 0 0;font-size:11.2px;color:#64748b;font-weight:600;}" +
       "html[data-theme='dark'] .cg-v492-hd p{color:#94a3b8;}" +
-      ".cg-v492-bd{padding:12px 15px 18px;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:10px;}" +
-      ".cg-v492-fld{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:800;color:#475569;}" +
+      ".cg-v492-bd{padding:16px 17px 18px;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:12px;}" +
+      ".cg-v492-fld{display:flex;flex-direction:column;gap:5px;font-size:11.2px;font-weight:800;color:#334155;}" +
       "html[data-theme='dark'] .cg-v492-fld{color:#cbd5e1;}" +
-      ".cg-v492-fld input,.cg-v492-fld select{height:38px;padding:0 11px;border-radius:10px;border:1px solid rgba(148,163,184,.42);background:#f8fafc;color:#0f172a;font-family:inherit;font-size:13px;font-weight:700;}" +
-      "html[data-theme='dark'] .cg-v492-fld input,html[data-theme='dark'] .cg-v492-fld select{background:#1e293b;color:#f8fafc;border-color:rgba(148,163,184,.34);}" +
-      ".cg-v492-err{padding:8px 10px;border-radius:9px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.38);color:#b91c1c;font-size:11.6px;font-weight:800;}" +
+      ".cg-v492-inpw{position:relative;display:flex;align-items:center;}" +
+      ".cg-v492-fld input{width:100%;height:42px;padding:0 13px;border-radius:11px;border:1.5px solid rgba(148,163,184,.38);background:#f8fafc;color:#0f172a;font-family:inherit;font-size:13.2px;font-weight:600;box-sizing:border-box;transition:border-color .16s ease,box-shadow .16s ease,background .16s ease;}" +
+      ".cg-v492-fld input.has-eye{padding-right:42px;}" +
+      ".cg-v492-fld input:focus{outline:none;border-color:#0e7490;background:#fff;box-shadow:0 0 0 3px rgba(14,116,144,.15);}" +
+      "html[data-theme='dark'] .cg-v492-fld input{background:#1e293b;color:#f8fafc;border-color:rgba(148,163,184,.30);}" +
+      "html[data-theme='dark'] .cg-v492-fld input:focus{border-color:#2CA4BE;background:#0b1324;box-shadow:0 0 0 3px rgba(44,164,190,.22);}" +
+      ".cg-v492-eye{position:absolute;right:6px;width:30px;height:30px;border:none;border-radius:8px;background:transparent;color:#64748b;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:14px;}" +
+      ".cg-v492-eye:hover{background:rgba(148,163,184,.18);color:#0f172a;}" +
+      "html[data-theme='dark'] .cg-v492-eye:hover{color:#f8fafc;}" +
+      ".cg-v492-keep{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;background:rgba(14,116,144,.06);border:1px solid rgba(14,116,144,.16);cursor:pointer;user-select:none;font-size:12px;font-weight:700;color:#1e293b;}" +
+      "html[data-theme='dark'] .cg-v492-keep{background:rgba(44,164,190,.10);border-color:rgba(44,164,190,.24);color:#e2e8f0;}" +
+      ".cg-v492-keep input{width:17px;height:17px;margin:0;accent-color:#0e7490;cursor:pointer;flex:0 0 17px;}" +
+      ".cg-v492-submit{height:43px;border:none;border-radius:11px;background:linear-gradient(135deg,#0f172a,#0e7490);color:#fff;font-family:inherit;font-size:13.4px;font-weight:900;letter-spacing:.01em;cursor:pointer;box-shadow:0 8px 20px rgba(14,116,144,.28);transition:filter .15s ease,transform .12s ease;}" +
+      ".cg-v492-submit:hover:not(:disabled){filter:brightness(1.08);}" +
+      ".cg-v492-submit:disabled{opacity:.65;cursor:wait;}" +
+      ".cg-v492-err{padding:9px 11px;border-radius:10px;background:rgba(239,68,68,.11);border:1px solid rgba(239,68,68,.36);color:#b91c1c;font-size:11.6px;font-weight:800;}" +
       "html[data-theme='dark'] .cg-v492-err{color:#fecaca;}" +
       ".cg-v492-acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}" +
       ".cg-v492-acts .cg-v471-btn{flex:1 1 auto;min-height:36px;}" +
@@ -264,11 +286,11 @@
       ".cg-v492-supinps input{height:31px;padding:0 8px;border-radius:8px;border:1px solid rgba(148,163,184,.36);background:#fff;color:#0f172a;font-family:inherit;font-size:11.2px;font-weight:700;width:100%;box-sizing:border-box;}" +
       "html[data-theme='dark'] .cg-v492-supinps input{background:#0f172a;color:#f1f5f9;border-color:rgba(148,163,184,.32);}" +
       ".cg-v492-supacts{display:flex;gap:5px;flex-wrap:wrap;}" +
-      "@media(max-width:768px){.cg-v492-ov{padding:6px;}.cg-v492-card{max-height:94dvh;border-radius:15px;}.cg-v492-supinps{grid-template-columns:1fr;}#cgV492DriverPin{bottom:calc(16px + env(safe-area-inset-bottom,0px));left:10px;height:40px;padding:0 12px 0 9px;font-size:11.6px;}}";
+      "@media(max-width:768px){.cg-v492-ov{padding:8px;}.cg-v492-card{max-height:94dvh;border-radius:16px;}.cg-v492-supinps{grid-template-columns:1fr;}#cgV492DriverPin{bottom:calc(16px + env(safe-area-inset-bottom,0px));left:10px;height:40px;padding:0 12px 0 9px;font-size:11.6px;}}";
     (document.head || document.documentElement).appendChild(st);
   }
 
-  /* ================= 1) GEMEINSAME KONFIG & DRIVER-LINK HELPER ================= */
+  /* ================= 1) KONFIG & SLOT-ERKENNUNG ================= */
   function readRouteStoreSafe(){
     if (window.CG_ROUTES_API && typeof window.CG_ROUTES_API.readStore === "function") return window.CG_ROUTES_API.readStore();
     try {
@@ -304,12 +326,31 @@
     return base + "?driver";
   }
 
-  function detectSlotFromEmail(email){
+  function detectSlotFromEmail(email, extraEmails){
     var em = String(email || "").trim().toLowerCase();
+    if (!em) return 0;
+    if (Array.isArray(extraEmails)) {
+      for (var k = 0; k < extraEmails.length; k++) {
+        if (extraEmails[k] && String(extraEmails[k]).trim().toLowerCase() === em) return k + 1;
+      }
+    }
     var roster = getDriverRoster();
     for (var i = 0; i < roster.length; i++) if (roster[i].email === em) return i + 1;
     var m = em.match(/driver0?([1-6])\b/);
     return m ? parseInt(m[1], 10) : 0;
+  }
+
+  function resolveSlotWithCloud(email, idToken){
+    var localSlot = detectSlotFromEmail(email);
+    if (localSlot >= 1 && localSlot <= 6) return Promise.resolve(localSlot);
+    if (!idToken) return Promise.resolve(0);
+    return fetch(DB_BASE + SYNC_NODE + "?auth=" + encodeURIComponent(idToken), { cache: "no-store" })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(remote){
+        if (!remote || !remote.data || !remote.data[ROUTE_STORE]) return 0;
+        var rs = JSON.parse(remote.data[ROUTE_STORE]);
+        return detectSlotFromEmail(email, rs && rs.driverEmails);
+      }).catch(function(){ return 0; });
   }
 
   function getUrlDriverParam(){
@@ -319,6 +360,19 @@
       var v = parseInt(qs.get("driver"), 10);
       return (v >= 1 && v <= 6) ? v : 0;
     } catch (_) { return null; }
+  }
+
+  function clearDriverSessionStorage(){
+    try {
+      sessionStorage.removeItem(DRV_TOK_KEY);
+      sessionStorage.removeItem(DRV_MAIL_KEY);
+      sessionStorage.removeItem(DRV_SLOT_KEY);
+      localStorage.removeItem(DRV_TOK_KEY);
+      localStorage.removeItem(DRV_REF_KEY);
+      localStorage.removeItem(DRV_MAIL_KEY);
+      localStorage.removeItem(DRV_SLOT_KEY);
+      localStorage.removeItem(DRV_KEEP_KEY);
+    } catch (_) {}
   }
 
   /* ================= 2) FIREBASE TOKEN HELPER ================= */
@@ -357,7 +411,13 @@
     var rt = "";
     try { rt = localStorage.getItem(DRV_REF_KEY) || ""; } catch (_) {}
     return refreshTokenGeneric(rt, function(idT, refT){
-      try { sessionStorage.setItem(DRV_TOK_KEY, idT); localStorage.setItem(DRV_TOK_KEY, idT); localStorage.setItem(DRV_REF_KEY, refT); } catch (_) {}
+      try {
+        sessionStorage.setItem(DRV_TOK_KEY, idT);
+        if (localStorage.getItem(DRV_KEEP_KEY) === "1") {
+          localStorage.setItem(DRV_TOK_KEY, idT);
+          localStorage.setItem(DRV_REF_KEY, refT);
+        }
+      } catch (_) {}
     });
   }
 
@@ -487,7 +547,7 @@
     });
   }
 
-  /* ================= 4) FAHRER-PIN DRAG & DROP (FREI BEWEGBAR + POSITION MERKEN) ================= */
+  /* ================= 4) FAHRER-PIN DRAG & DROP ================= */
   var pinSuppressClickUntil = 0;
 
   function clampPinPos(pin, left, top){
@@ -568,7 +628,7 @@
   }
 
   /* ================= 5) FAHRER-MODUS: LIVE-EMPFAENGER, PIN & COCKPIT ================= */
-  var drvState = null; /* { slot, email, routeMeta, van, showMap, mapView, acceptedAt, lastSentAt, modalOpen } */
+  var drvState = null;
   var drvPollTimer = 0;
 
   function readSavedDrvLocal(){
@@ -615,12 +675,11 @@
     });
   }
 
-  function applyIncomingDriverTour(routeMeta, rawVan, sentAt, isAutoPoll){
+  function applyIncomingDriverTour(routeMeta, rawVan, sentAt, isAutoPoll, showManualToast){
     var slot = drvState.slot || 1;
     var vCopy = JSON.parse(JSON.stringify(rawVan));
     vCopy.title = normalizeVanCode(vCopy.title, slot - 1);
 
-    /* Bereits abgehakte Stopps derselben Tour uebernehmen (nach ID) */
     var prevDoneById = {};
     if (drvState.van && drvState.routeMeta && drvState.routeMeta.id === routeMeta.id) {
       drvState.van.stops.forEach(function(s){ if (s && s.id && s.done) prevDoneById[s.id] = true; });
@@ -635,7 +694,7 @@
 
     var isNewPush = !!(sentAt && drvState.lastSentAt && sentAt > drvState.lastSentAt);
     if (sentAt) drvState.lastSentAt = sentAt;
-    if (isNewPush) drvState.acceptedAt = 0; /* Neu gesendete Route kann frisch uebernommen werden */
+    if (isNewPush) drvState.acceptedAt = 0;
 
     drvState.routeMeta = routeMeta;
     drvState.van = vCopy;
@@ -646,7 +705,7 @@
       toast(T().toastLiveNew);
       var pin = document.getElementById("cgV492DriverPin");
       if (pin) { pin.classList.remove("is-fresh"); void pin.offsetWidth; pin.classList.add("is-fresh"); }
-    } else if (!isAutoPoll && arguments[4]) {
+    } else if (!isAutoPoll && showManualToast) {
       toast(T().toastSynced);
     }
   }
@@ -657,7 +716,6 @@
 
     return getDriverAuthToken(false).then(function(tok){
       if (!tok) return false;
-      /* 1) Vorrangig direkten 1-Klick-Dispatch-Kanal pruefen (/driver_dispatch/van_N.json) */
       return fetch(DB_BASE + DISPATCH_BASE + "/van_" + slot + ".json?auth=" + encodeURIComponent(tok), { cache: "no-store" })
         .then(function(r){ return r.ok ? r.json() : null; })
         .then(function(disp){
@@ -666,7 +724,6 @@
             applyIncomingDriverTour(disp.routeMeta, disp.van, disp.sentAt || 0, isAutoPoll, showMsg);
             return true;
           }
-          /* 2) Fallback: Standard-Sync-Knoten prod_v2.json */
           return fetch(DB_BASE + SYNC_NODE + "?auth=" + encodeURIComponent(tok), { cache: "no-store" })
             .then(function(r2){ return r2.ok ? r2.json() : null; })
             .then(function(remote){
@@ -716,7 +773,6 @@
     document.documentElement.classList.add("cg-v492-driver-only");
     var tr = T();
 
-    /* 1) Schwebender, frei bewegbarer Fahrer-Pin (Standard: UNTEN LINKS!) */
     var pin = document.getElementById("cgV492DriverPin");
     if (!pin) {
       pin = document.createElement("button");
@@ -738,7 +794,6 @@
     var doneCnt = (drvState && drvState.van) ? drvState.van.stops.filter(function(s){ return !!s.done; }).length : 0;
     pin.innerHTML = '<span class="cg-pin-grip" aria-hidden="true">\u22EE\u22EE</span>\uD83D\uDE90 <span>' + esc(vTitle) + '</span><i>' + (stopCnt ? (doneCnt + '/' + stopCnt) : '0') + '</i>';
 
-    /* 2) Fahrer-Cockpit Modal */
     var ov = document.getElementById("cgV492DriverModal");
     if (!drvState || !drvState.modalOpen) { if (ov) ov.remove(); return; }
     if (!ov) {
@@ -807,7 +862,7 @@
 
     ov.innerHTML =
       '<div class="cg-v492-card" role="dialog" aria-modal="true">' +
-        '<div class="cg-v492-hd"><div><h3>\uD83D\uDE90 ' + esc(vTitle) + (drvState.van && drvState.van.driver ? (' \u00B7 \uD83D\uDC64 ' + esc(drvState.van.driver)) : '') + '</h3><p>' + esc(drvState.email) + '</p></div><button type="button" class="cg-v471-x" id="cgD_min" title="Minimieren (Pin)">\u2014</button></div>' +
+        '<div class="cg-v492-hd"><div class="cg-v492-hd-l"><span class="cg-v492-shield">\uD83D\uDE90</span><div><h3>' + esc(vTitle) + (drvState.van && drvState.van.driver ? (' \u00B7 ' + esc(drvState.van.driver)) : '') + '</h3><p>' + esc(drvState.email) + '</p></div></div><button type="button" class="cg-v471-x" id="cgD_min" title="Minimieren (Pin)">\u2014</button></div>' +
         '<div class="cg-v492-bd">' + bodyHtml + '</div>' +
       '</div>';
 
@@ -818,11 +873,7 @@
     if (bRef) bRef.addEventListener("click", function(){ fetchDriverRouteFromCloud(true, false); });
     var bOut = ov.querySelector("#cgD_out");
     if (bOut) bOut.addEventListener("click", function(){
-      try {
-        sessionStorage.removeItem(DRV_TOK_KEY); localStorage.removeItem(DRV_TOK_KEY);
-        localStorage.removeItem(DRV_REF_KEY); localStorage.removeItem(DRV_MAIL_KEY);
-        localStorage.removeItem(DRV_SLOT_KEY);
-      } catch (_) {}
+      clearDriverSessionStorage();
       location.href = location.pathname;
     });
     var bAcc = ov.querySelector("#cgD_acc");
@@ -876,66 +927,120 @@
     window.addEventListener("focus", function(){ fetchDriverRouteFromCloud(false, true); });
   }
 
-  function openDriverLoginModal(prefSlot){
+  /* DISKRETE ZERO-LEAK ANMELDUNG: Keine Vorausfuellung, kein Fahrzeug-Dropdown, keine Hinweise! */
+  function openDriverLoginModal(){
     injectDriverCssOnce();
     document.documentElement.classList.add("cg-v492-driver-only");
-    var tr = T(), roster = getDriverRoster();
-    var slot = (prefSlot >= 1 && prefSlot <= 6) ? prefSlot : 1;
+    var tr = T();
 
     var old = document.getElementById("cgV492DriverLogin"); if (old) old.remove();
     var ov = document.createElement("div");
     ov.id = "cgV492DriverLogin"; ov.className = "cg-v492-ov";
 
-    var optsHtml = roster.map(function(r){
-      return '<option value="' + r.slot + '"' + (r.slot === slot ? ' selected' : '') + '>' + esc(r.vanName) + (r.driverName ? (" (" + esc(r.driverName) + ")") : "") + '</option>';
-    }).join("");
-
     ov.innerHTML =
-      '<form class="cg-v492-card is-login" id="cgV492DrvForm">' +
-        '<div class="cg-v492-hd"><div><h3>' + esc(tr.loginTitle) + '</h3><p>' + esc(tr.loginSub) + '</p></div></div>' +
+      '<form class="cg-v492-card is-login" id="cgV492DrvForm" autocomplete="off">' +
+        '<div class="cg-v492-hd">' +
+          '<div class="cg-v492-hd-l">' +
+            '<span class="cg-v492-shield" aria-hidden="true">\uD83D\uDD10</span>' +
+            '<div><h3>' + esc(tr.loginTitle) + '</h3><p>' + esc(tr.loginSub) + '</p></div>' +
+          '</div>' +
+          '<button type="button" class="cg-v471-x" id="cgDL_close" aria-label="Close">\u2715</button>' +
+        '</div>' +
         '<div class="cg-v492-bd">' +
-          '<label class="cg-v492-fld"><span>' + esc(tr.slotLbl) + '</span><select id="cgDL_slot">' + optsHtml + '</select></label>' +
-          '<label class="cg-v492-fld"><span>' + esc(tr.emailLbl) + '</span><input type="email" id="cgDL_mail" required value="' + esc(roster[slot - 1].email) + '"></label>' +
-          '<label class="cg-v492-fld"><span>' + esc(tr.passLbl) + '</span><input type="password" id="cgDL_pass" required autocomplete="current-password" placeholder="' + esc(tr.passPh) + '"></label>' +
+          '<label class="cg-v492-fld">' +
+            '<span>' + esc(tr.emailLbl) + '</span>' +
+            '<input type="email" id="cgDL_mail" required value="" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="' + esc(tr.emailPh) + '">' +
+          '</label>' +
+          '<label class="cg-v492-fld">' +
+            '<span>' + esc(tr.passLbl) + '</span>' +
+            '<div class="cg-v492-inpw">' +
+              '<input type="password" id="cgDL_pass" class="has-eye" required value="" autocomplete="off" placeholder="' + esc(tr.passPh) + '">' +
+              '<button type="button" class="cg-v492-eye" id="cgDL_eye" aria-label="Passwort anzeigen">\uD83D\uDC41</button>' +
+            '</div>' +
+          '</label>' +
+          '<label class="cg-v492-keep">' +
+            '<input type="checkbox" id="cgDL_keep" checked>' +
+            '<span>' + esc(tr.keepLbl) + '</span>' +
+          '</label>' +
           '<div class="cg-v492-err" id="cgDL_err" style="display:none"></div>' +
-          '<button type="submit" class="cg-v471-btn is-pri" id="cgDL_go" style="height:40px">' + esc(tr.loginBtn) + '</button>' +
+          '<button type="submit" class="cg-v492-submit" id="cgDL_go">' + esc(tr.loginBtn) + '</button>' +
         '</div>' +
       '</form>';
     document.body.appendChild(ov);
 
-    var selEl = ov.querySelector("#cgDL_slot"), mailEl = ov.querySelector("#cgDL_mail"), passEl = ov.querySelector("#cgDL_pass"), errEl = ov.querySelector("#cgDL_err");
-    selEl.addEventListener("change", function(){
-      var s = parseInt(selEl.value, 10) || 1;
-      mailEl.value = (roster[s - 1] && roster[s - 1].email) || DEFAULT_EMAILS[s - 1];
-    });
+    var mailEl = ov.querySelector("#cgDL_mail");
+    var passEl = ov.querySelector("#cgDL_pass");
+    var keepEl = ov.querySelector("#cgDL_keep");
+    var errEl  = ov.querySelector("#cgDL_err");
+    var eyeBtn = ov.querySelector("#cgDL_eye");
+    var goBtn  = ov.querySelector("#cgDL_go");
+
+    if (eyeBtn) {
+      eyeBtn.addEventListener("click", function(){
+        var show = (passEl.type === "password");
+        passEl.type = show ? "text" : "password";
+        eyeBtn.textContent = show ? "\uD83D\uDE48" : "\uD83D\uDC41";
+      });
+    }
+
+    var closeBtn = ov.querySelector("#cgDL_close");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", function(){
+        ov.remove();
+        document.documentElement.classList.remove("cg-v492-driver-only");
+        try {
+          if (/[?&]driver(?:=|\b)/i.test(location.search || "")) {
+            history.replaceState(null, "", location.pathname);
+          }
+        } catch (_) {}
+      });
+    }
 
     ov.querySelector("#cgV492DrvForm").addEventListener("submit", function(e){
       e.preventDefault();
       errEl.style.display = "none";
-      var mail = mailEl.value.trim().toLowerCase(), pass = passEl.value;
-      var chosenSlot = parseInt(selEl.value, 10) || detectSlotFromEmail(mail) || 1;
-      var mailSlot = detectSlotFromEmail(mail);
-      if (mailSlot) chosenSlot = mailSlot;
-      if (!mailSlot && !/^cg-driver/i.test(mail)) {
-        errEl.textContent = tr.loginRoleErr; errEl.style.display = "block"; return;
-      }
-      var btn = ov.querySelector("#cgDL_go"); btn.disabled = true;
+      var mail = mailEl.value.trim().toLowerCase();
+      var pass = passEl.value;
+      var keep = !!(keepEl && keepEl.checked);
+      if (!mail || !pass) return;
+
+      goBtn.disabled = true;
+      goBtn.textContent = tr.loginBusy;
 
       driverSignIn(mail, pass).then(function(d){
-        try {
-          sessionStorage.setItem(DRV_TOK_KEY, d.idToken);
-          localStorage.setItem(DRV_TOK_KEY, d.idToken);
-          if (d.refreshToken) localStorage.setItem(DRV_REF_KEY, d.refreshToken);
-          localStorage.setItem(DRV_MAIL_KEY, mail);
-          localStorage.setItem(DRV_SLOT_KEY, String(chosenSlot));
-        } catch (_) {}
-        ov.remove();
-        drvState = { slot: chosenSlot, email: mail, routeMeta: null, van: null, showMap: false, mapView: "zoom", acceptedAt: 0, lastSentAt: 0, modalOpen: true };
-        fetchDriverRouteFromCloud(false, false);
-        startDriverAutoPolling();
+        return resolveSlotWithCloud(mail, d.idToken).then(function(slot){
+          if (!slot || slot < 1 || slot > 6) {
+            throw new Error("NOT_DRIVER");
+          }
+          clearDriverSessionStorage();
+          try {
+            sessionStorage.setItem(DRV_TOK_KEY, d.idToken);
+            sessionStorage.setItem(DRV_MAIL_KEY, mail);
+            sessionStorage.setItem(DRV_SLOT_KEY, String(slot));
+            if (keep) {
+              localStorage.setItem(DRV_KEEP_KEY, "1");
+              localStorage.setItem(DRV_TOK_KEY, d.idToken);
+              if (d.refreshToken) localStorage.setItem(DRV_REF_KEY, d.refreshToken);
+              localStorage.setItem(DRV_MAIL_KEY, mail);
+              localStorage.setItem(DRV_SLOT_KEY, String(slot));
+            }
+          } catch (_) {}
+          ov.remove();
+          var loc = readSavedDrvLocal();
+          drvState = {
+            slot: slot, email: mail, routeMeta: null, van: null, showMap: false, mapView: "zoom",
+            acceptedAt: (loc && loc.slot === slot && loc.acceptedAt) || 0,
+            lastSentAt: (loc && loc.slot === slot && loc.lastSentAt) || 0,
+            modalOpen: true
+          };
+          fetchDriverRouteFromCloud(false, false);
+          startDriverAutoPolling();
+        });
       }).catch(function(err){
-        btn.disabled = false;
-        errEl.textContent = (err && err.message === "NO_KEY") ? tr.netErr : tr.loginErr;
+        goBtn.disabled = false;
+        goBtn.textContent = tr.loginBtn;
+        var code = err && err.message ? err.message : "";
+        errEl.textContent = (code === "NO_KEY") ? tr.netErr : ((code === "NOT_DRIVER") ? tr.loginRoleErr : tr.loginErr);
         errEl.style.display = "block";
       });
     });
@@ -1108,15 +1213,15 @@
     try {
       savedTok  = sessionStorage.getItem(DRV_TOK_KEY) || localStorage.getItem(DRV_TOK_KEY) || "";
       savedRef  = localStorage.getItem(DRV_REF_KEY) || "";
-      savedMail = localStorage.getItem(DRV_MAIL_KEY) || "";
-      savedSlot = parseInt(localStorage.getItem(DRV_SLOT_KEY) || "0", 10) || 0;
+      savedMail = sessionStorage.getItem(DRV_MAIL_KEY) || localStorage.getItem(DRV_MAIL_KEY) || "";
+      savedSlot = parseInt(sessionStorage.getItem(DRV_SLOT_KEY) || localStorage.getItem(DRV_SLOT_KEY) || "0", 10) || 0;
     } catch (_) {}
 
     if (urlDrv !== null || savedTok || savedRef) {
       if ((savedTok || savedRef) && savedSlot >= 1 && (urlDrv === null || urlDrv === 0 || urlDrv === savedSlot)) {
         var loc = readSavedDrvLocal();
         drvState = {
-          slot: savedSlot, email: savedMail || DEFAULT_EMAILS[savedSlot - 1],
+          slot: savedSlot, email: savedMail || "",
           routeMeta: null, van: null, showMap: false, mapView: "zoom",
           acceptedAt: (loc && loc.slot === savedSlot && loc.acceptedAt) || 0,
           lastSentAt: (loc && loc.slot === savedSlot && loc.lastSentAt) || 0,
@@ -1126,7 +1231,7 @@
         fetchDriverRouteFromCloud(false, false);
         startDriverAutoPolling();
       } else {
-        openDriverLoginModal(urlDrv || savedSlot || 1);
+        openDriverLoginModal();
       }
       return;
     }

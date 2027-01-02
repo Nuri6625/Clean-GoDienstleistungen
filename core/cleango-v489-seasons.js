@@ -105,9 +105,9 @@
     },
     winter: {
       theme: "season", ico: "\u2744\uFE0F",
-      de: { badge: "WINTER-SERVICE BERLIN", text: "Streusalz, N\u00E4sse & Matsch im Teppich? Bio-Tiefenw\u00E4sche mit kostenloser Abholung ab Mindestwert \u00B7 Zuverl\u00E4ssiger Winterdienst in Berlin.", cta: "Anfragen", wa: "Hallo Clean&Go Berlin, ich m\u00F6chte eine Winter-Teppichreinigung / einen Winterdienst anfragen." },
-      tr: { badge: "KI\u015E H\u0130ZMET\u0130 \u00B7 BERL\u0130N", text: "Hal\u0131larda k\u0131\u015F tuzu, nem ve lekeler mi var? Berlin genelinde derin eko y\u0131kama, al\u0131m & teslimat ve k\u0131\u015F bak\u0131m hizmeti.", cta: "Bilgi al", wa: "Merhaba Clean&Go Berlin, k\u0131\u015F d\u00F6nemi hal\u0131 y\u0131kama / temizlik hizmeti i\u00E7in bilgi almak istiyorum." },
-      en: { badge: "WINTER CARE \u00B7 BERLIN", text: "Road salt & winter moisture in your rugs? Eco deep washing with pickup & delivery \u2013 plus reliable Berlin winter service.", cta: "Request now", wa: "Hello Clean&Go Berlin, I would like to inquire about winter carpet cleaning or winter service." }
+      de: { badge: "TEPPICHREINIGUNG BERLIN", text: "Auch im Winter holen wir Ihre Teppiche in ganz Berlin genauso schnell & zuverl\u00E4ssig ab und liefern sie dank Profi-Trocknung strahlend sauber zur\u00FCck \u2013 genau wie im Sommer!", cta: "Abholung anfragen", wa: "Hallo Clean&Go Berlin, ich m\u00F6chte eine Teppichreinigung mit Abholung & Lieferung in Berlin anfragen." },
+      tr: { badge: "HALI YIKAMA \u00B7 BERL\u0130N", text: "K\u0131\u015F aylar\u0131nda da hal\u0131lar\u0131n\u0131z\u0131 Berlin genelinde yaz\u0131n oldu\u011Fu gibi ayn\u0131 h\u0131z ve g\u00FCvenle kap\u0131n\u0131zdan al\u0131yor, profesyonel kurutma ile tertemiz teslim ediyoruz!", cta: "Al\u0131m talep et", wa: "Merhaba Clean&Go Berlin, Berlin'de hal\u0131 y\u0131kama al\u0131m ve teslimat randevusu almak istiyorum." },
+      en: { badge: "CARPET CLEANING \u00B7 BERLIN", text: "Even in winter, we pick up your carpets across Berlin just as fast and reliably and return them hygienically clean & dry \u2013 just like in summer!", cta: "Book pickup", wa: "Hello Clean&Go Berlin, I would like to book carpet cleaning with pickup & delivery in Berlin." }
     },
     fruehling: {
       theme: "season", ico: "\uD83C\uDF38",

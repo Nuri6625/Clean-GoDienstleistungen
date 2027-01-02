@@ -423,3 +423,15 @@ html[data-theme="dark"] .cg-v484-kpi span.is-warn { background: rgba(239, 68, 68
 }
 html.cg-iphone-13-pro .cg-v490-fpill { font-size: 9.6px; height: 27px; }
 /* === /CG_V490_DISPO_MAP_UI === */
+
+/* === CG_V491_FULLWIDTH_MAP === */
+@media (min-width: 769px) {
+  .cg-v473-vangrid .cg-v471-van.has-sketch {
+    grid-column: 1 / -1;
+  }
+}
+.cg-v484-svg.is-region,
+.cg-v484-svg.is-fleet {
+  max-height: 460px;
+}
+/* === /CG_V491_FULLWIDTH_MAP === */

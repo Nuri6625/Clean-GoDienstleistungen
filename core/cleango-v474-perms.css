@@ -667,3 +667,13 @@ html.cg-iphone-13-pro #cgWorkerProModal [data-cg-v485-custrow="1"] input {
 
 .cg-v476-tabs.is-3col { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 920px) { .cg-v483-mobtabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } .cg-v483-split[data-mob="drivers"] .cg-v483-col.is-left { display: none; } }
+
+/* === CG_V497_PROMO_TAB === */
+.cg-v476-tabs.is-4col { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.cg-v476-tabs.is-4col .cg-v476-tab { padding: 7px 4px; font-size: 11px; white-space: nowrap; }
+@media (max-width: 920px) {
+  .cg-v483-mobtabs { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 3px; }
+  .cg-v483-mobtabs .cg-v476-tab { font-size: 10px; padding: 6px 2px; }
+  .cg-v483-split[data-mob="promo"] .cg-v483-col.is-left { display: none; }
+}
+/* === /CG_V497_PROMO_TAB === */

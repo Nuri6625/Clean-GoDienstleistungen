@@ -7,7 +7,7 @@
   if (window.__cgV487StaffLoaderInit) return;
   window.__cgV487StaffLoaderInit = true;
 
-  var VER = "497";
+  var VER = "498";
   var loaded = false;
   var pollTmr = 0;
 

@@ -1,10 +1,8 @@
-/* Clean&Go Berlin - v497 Cleany Tages-Rabatt & Kampagnen-System
-   - Taegliche Teppichreinigung-Aktion (Standard: 3x 3% & 2x 5% = 5x pro Tag, jeden Tag neu in Firebase)
-   - Anonyme Besucher-Analyse (ohne Cookies): Bei ruhigen Tagen erscheint Cleany frueher & oefter
-   - Cleany poppt abwechselnd oben rechts & oben links mit farbigem Rabatt-Plakat auf
-   - Code-Einloesung direkt pruefbar gegen Firebase-Tageslimit (ab dem 6. Versuch: Limit erreicht!)
-   - Live-Ticker Anreiz-Meldung mit Cleany-Sticker
-   - Voll editierbare Supervisor-Zusatzaktionen fuer ALLE Leistungen (%, Tageslimit, Zeitraum Von-Bis) */
+/* Clean&Go Berlin - v498 Cleany Tages-Rabatt & Kampagnen-System
+   - STANDARDMAESSIG AUSGESCHALTET (enabled: false) bis Supervisor im Tab "Cleany" freigibt!
+   - 45-Minuten-Intervall (pro Besucher & editierbar im Supervisor)
+   - Rabattcode-Einloesung direkt unter dem oeffentlichen Quadratmeter-Rechner (inkl. Teppich-Auswahl & Rabattpreis)
+   - Garantierter Supervisor-Tab "🎁 Cleany" direkt neben "Mitarbeiter-Rechte" */
 (function(){
   "use strict";
   if (window.__cgV497CleanyPromoInit) return;
@@ -19,7 +17,7 @@
 
   var CORNER_KEY   = "cg_v497_corner_side";
   var VISIT_KEY    = "cg_v497_visit_counted_";
-  var SHOWN_KEY    = "cg_v497_shown_cnt_";
+  var LAST_POP_KEY = "cg_v498_last_pop_ts";
   var REDEEMED_KEY = "cg_v497_my_code_";
   var STYLE_ID     = "cgV497PromoCss";
 
@@ -35,9 +33,11 @@
     { id: "alle",      de: "Alle Leistungen",     tr: "T\u00FCm Hizmetler",             en: "All Services" }
   ];
 
+  /* WICHTIG: Standardmaessig AUSGESCHALTET, bis Supervisor explizit freigibt! */
   var DEFAULT_CFG = {
-    enabled: true,
+    enabled: false,
     tickerEnabled: true,
+    intervalMinutes: 45,
     lowTrafficThreshold: 25,
     carpetEnabled: true,
     carpetCount3: 3,
@@ -53,46 +53,43 @@
       leftTxt: "Noch {left} von {max} heute frei!",
       copyBtn: "\uD83D\uDCCB Code kopieren",
       copiedBtn: "\u2705 Kopiert!",
-      redeemBtn: "\uD83C\uDF81 Jetzt einl\u00F6sen",
-      validFor: "G\u00FCltig f\u00FCr",
+      redeemBtn: "\uD83E\uDDEE Im Rechner anwenden",
       watchMore: "Weitere Aktionen folgen \u2013 regelm\u00E4\u00DFig reinschauen!",
       tickerMsg: "Cleany verteilt t\u00E4glich {max}\u00D7 3% & 5% Rabattcodes f\u00FCr Teppichreinigung \u2013 weitere Aktionen folgen, regelm\u00E4\u00DFig vorbeischauen!",
-      tickerExtra: "Cleany Extra-Aktion: {pct}% auf {svc} ({max}\u00D7 t\u00E4glich) \u2013 Augen auf!",
-      modalTitle: "\uD83C\uDF81 Cleany Rabattcode einl\u00F6sen",
-      modalSub: "Gilt bei Preisanfragen \u2013 solange das Tageslimit noch nicht erreicht ist.",
-      codeLbl: "Dein Cleany Rabattcode",
-      codePh: "z.B. CG5-XXXX",
-      svcLbl: "Gew\u00FCnschte Leistung",
-      priceLbl: "Gesch\u00E4tzter Betrag in \u20AC (optional)",
-      checkBtn: "\u2705 Code pr\u00FCfen & reservieren",
-      checking: "Pr\u00FCfe Tageslimit\u2026",
+      tickerExtra: "Cleany Extra-Aktion: {pct}% auf {svc} ({max}\u00D7 t\u00E4glich)!",
+      calcBoxTitle: "\uD83C\uDF81 Cleany Rabattcode (Teppich-Rechner)",
+      calcBoxSub: "Teppichart & m\u00B2 oben w\u00E4hlen, Code eingeben und mit Rabatt anfragen:",
+      calcCodePh: "Rabattcode (z.B. CG5-XXXX)",
+      calcApplyBtn: "\u2705 Pr\u00FCfen & Anwenden",
+      checking: "Pr\u00FCfe\u2026",
       errEmpty: "Bitte zuerst einen Rabattcode eingeben.",
       errInvalid: "Dieser Rabattcode ist heute leider nicht g\u00FCltig oder falsch geschrieben.",
-      errUsed: "Dieser Code wurde bereits eingel\u00F6st. Schau f\u00FCr neue Codes oder morgen wieder vorbei!",
-      errLimit: "\u23F3 F\u00FCr heute ist das Tageslimit ({max}\u00D7) leider erreicht \u2013 schau morgen wieder vorbei, dann startet Cleany neu!",
-      errSvc: "Dieser Code gilt nur f\u00FCr: {svc}. Bitte passende Leistung w\u00E4hlen.",
-      okTitle: "\uD83C\uDF89 {pct}% Rabatt erfolgreich reserviert!",
-      okDesc: "Code {code} gilt heute f\u00FCr {svc}. Zeige oder sende ihn direkt mit deiner Preisanfrage!",
-      okCalc: "Mit {pct}% Rabatt: {after} \u20AC statt {before} \u20AC (du sparst {save} \u20AC)",
-      waBtn: "Mit {pct}% Rabatt per WhatsApp anfragen",
-      openRedeemPill: "\uD83C\uDF81 Cleany Rabattcode einl\u00F6sen",
-      supHead: "\uD83C\uDF81 Cleany Tages-Rabatte & Sonderaktionen (Supervisor)",
-      supMasterOn: "Cleany Rabatt-System aktiv (An / Aus)",
+      errUsed: "Dieser Code wurde heute bereits eingel\u00F6st. Schau morgen wieder vorbei!",
+      errLimit: "\u23F3 F\u00FCr heute ist das Tageslimit ({max}\u00D7) leider erreicht \u2013 schau morgen wieder vorbei!",
+      errSvc: "Dieser Code gilt nur f\u00FCr: {svc}.",
+      okApplied: "\uD83C\uDF89 {pct}% Rabatt aktiv (Code {code})!",
+      okCalcLine: "Mit -{pct}% Rabatt: {after} \u20AC statt {before} \u20AC (Ersparnis: {save} \u20AC)",
+      okWaBtn: "Mit -{pct}% Rabatt & Teppich-Auswahl per WhatsApp anfragen",
+      supHead: "\uD83C\uDF81 Cleany Rabatt-Freigabe & Aktionen (Supervisor)",
+      supStatusOn: "\uD83D\uDFE2 AKTIV \u2013 f\u00FCr Besucher sichtbar",
+      supStatusOff: "\uD83D\uDD34 GESPERRT / AUS \u2013 f\u00FCr Besucher unsichtbar",
+      supMasterOn: "Cleany Rabatt-Aktion f\u00FCr Besucher freigeben (EIN / AUS)",
       supTickerOn: "Anreiz-Hinweis mit Cleany im Live-Ticker anzeigen",
-      supLowLbl: "Wenige-Besucher-Grenze (Aufrufe/Tag f\u00FCr h\u00E4ufigeres Aufpoppen)",
+      supIntLbl: "Anzeige-Intervall (Minuten, z.B. 45 Min.)",
+      supLowLbl: "Wenige-Besucher-Grenze (Aufrufe/Tag)",
       supCarpetHead: "1. T\u00E4gliche Teppichreinigung-Aktion (3% & 5%)",
       supCarpetOn: "Teppichreinigung-Tagescodes aktiv",
       supC3: "Anzahl 3%-Codes / Tag",
       supC5: "Anzahl 5%-Codes / Tag",
       supExtrasHead: "2. Zus\u00E4tzliche Sonderaktionen (Andere Leistungen & Zeitr\u00E4ume)",
-      supAddExtra: "+ Neue Sonderaktion hinzuf\u00FCgen",
-      supSaveBtn: "\uD83D\uDCBE Alle Aktionen in Firebase speichern",
-      supPreviewBtn: "\uD83D\uDC41 Cleany-Popup jetzt testen",
-      supSaved: "\u2705 Cleany-Aktionen gespeichert & live synchronisiert!",
+      supAddExtra: "+ Neue Sonderaktion",
+      supSaveBtn: "\uD83D\uDCBE Freigabe & Einstellungen in Firebase speichern",
+      supPreviewBtn: "\uD83D\uDC41 Vorschau testen",
+      supSaved: "\u2705 Cleany-Einstellungen gespeichert & sofort aktiv!",
       supSaveErr: "\u26A0 Speichern fehlgeschlagen \u2013 bitte Supervisor-Login & Firebase-Regeln pr\u00FCfen.",
       supStatVisits: "Besucher heute",
       supStatUsed: "Teppich-Codes heute",
-      supShowCodes: "\uD83D\uDD11 Heutige Codes anzeigen"
+      supShowCodes: "\uD83D\uDD11 Heutige Codes"
     },
     tr: {
       badgeDaily: "G\u00DCNL\u00DCK L\u0130M\u0130TL\u0130",
@@ -100,46 +97,43 @@
       leftTxt: "Bug\u00FCn son {left} / {max} hak!",
       copyBtn: "\uD83D\uDCCB Kodu Kopyala",
       copiedBtn: "\u2705 Kopyaland\u0131!",
-      redeemBtn: "\uD83C\uDF81 Hemen Kullan",
-      validFor: "Ge\u00E7erli hizmet",
+      redeemBtn: "\uD83E\uDDEE Hesaplay\u0131c\u0131da Uygula",
       watchMore: "Yeni kampanyalar i\u00E7in sitemizi takipte kal\u0131n!",
       tickerMsg: "Cleany her g\u00FCn hal\u0131 y\u0131kama i\u00E7in {max}\u00D7 %3 & %5 indirim kodu da\u011F\u0131t\u0131yor \u2013 s\u0131k s\u0131k ziyaret edin!",
       tickerExtra: "Cleany \u00D6zel: {svc} i\u00E7in %{pct} indirim (g\u00FCnde {max}\u00D7)!",
-      modalTitle: "\uD83C\uDF81 Cleany \u0130ndirim Kodu Kullan",
-      modalSub: "Fiyat taleplerinde g\u00FCnl\u00FCk limit dolana kadar ge\u00E7erlidir.",
-      codeLbl: "Cleany \u0130ndirim Kodunuz",
-      codePh: "\u00F6rn. CG5-XXXX",
-      svcLbl: "Hizmet Se\u00E7in",
-      priceLbl: "Tahmini Tutar \u20AC (opsiyonel)",
-      checkBtn: "\u2705 Kodu Do\u011Frula & Ay\u0131rt",
-      checking: "Kontrol ediliyor\u2026",
+      calcBoxTitle: "\uD83C\uDF81 Cleany \u0130ndirim Kodu (m\u00B2 Hesaplay\u0131c\u0131)",
+      calcBoxSub: "Yukar\u0131dan hal\u0131 & m\u00B2 se\u00E7in, kodu girin ve indirimle teklif isteyin:",
+      calcCodePh: "\u0130ndirim kodu (\u00F6rn. CG5-XXXX)",
+      calcApplyBtn: "\u2705 Do\u011Frula & Uygula",
+      checking: "Kontrol\u2026",
       errEmpty: "L\u00FCtfen bir indirim kodu girin.",
       errInvalid: "Bu kod bug\u00FCn ge\u00E7erli de\u011Fil veya hatal\u0131 yaz\u0131ld\u0131.",
-      errUsed: "Bu kod daha \u00F6nce kullan\u0131ld\u0131. Yar\u0131n tekrar kontrol edin!",
-      errLimit: "\u23F3 Bug\u00FCn i\u00E7in g\u00FCnl\u00FCk limit ({max}\u00D7) doldu \u2013 yar\u0131n tekrar u\u011Fray\u0131n, Cleany yeni kodlarla d\u00F6n\u00FCyor!",
+      errUsed: "Bu kod bug\u00FCn kullan\u0131ld\u0131. Yar\u0131n tekrar kontrol edin!",
+      errLimit: "\u23F3 Bug\u00FCn i\u00E7in g\u00FCnl\u00FCk limit ({max}\u00D7) doldu \u2013 yar\u0131n tekrar u\u011Fray\u0131n!",
       errSvc: "Bu kod sadece \u015Fu hizmette ge\u00E7erli: {svc}.",
-      okTitle: "\uD83C\uDF89 %{pct} \u0130ndirim Ay\u0131rt\u0131ld\u0131!",
-      okDesc: "{code} kodu bug\u00FCn {svc} i\u00E7in ge\u00E7erli.",
-      okCalc: "%{pct} indirimle: {after} \u20AC (normal: {before} \u20AC, kazan\u00E7: {save} \u20AC)",
-      waBtn: "%{pct} \u0130ndirimle WhatsApp'tan Sor",
-      openRedeemPill: "\uD83C\uDF81 Cleany \u0130ndirim Kodu",
-      supHead: "\uD83C\uDF81 Cleany G\u00FCnl\u00FCk \u0130ndirimler & Kampanyalar (Supervisor)",
-      supMasterOn: "Cleany \u0130ndirim Sistemi A\u00E7\u0131k / Kapal\u0131",
+      okApplied: "\uD83C\uDF89 %{pct} \u0130ndirim aktif (Kod {code})!",
+      okCalcLine: "-%{pct} indirimle: {after} \u20AC (normal: {before} \u20AC, kazan\u00E7: {save} \u20AC)",
+      okWaBtn: "-%{pct} \u0130ndirim & Hal\u0131 Se\u00E7imiyle WhatsApp'tan Sor",
+      supHead: "\uD83C\uDF81 Cleany \u0130ndirim Onay\u0131 & Kampanyalar (Supervisor)",
+      supStatusOn: "\uD83D\uDFE2 AKT\u0130F \u2013 ziyaret\u00E7ilere a\u00E7\u0131k",
+      supStatusOff: "\uD83D\uDD34 KAPALI / K\u0130L\u0130TL\u0130 \u2013 ziyaret\u00E7iler g\u00F6rmez",
+      supMasterOn: "Cleany indirim sistemini ziyaret\u00E7ilere a\u00E7 (A\u00C7IK / KAPALI)",
       supTickerOn: "Canl\u0131 Ticker'da Cleany duyurusunu g\u00F6ster",
-      supLowLbl: "D\u00FC\u015F\u00FCk ziyaret\u00E7i e\u015Fi\u011Fi (g\u00FCnl\u00FCk ziyaret)",
+      supIntLbl: "G\u00F6sterim aral\u0131\u011F\u0131 (dakika, \u00F6rn. 45 dk)",
+      supLowLbl: "D\u00FC\u015F\u00FCk ziyaret\u00E7i e\u015Fi\u011Fi (ziyaret/g\u00FCn)",
       supCarpetHead: "1. G\u00FCnl\u00FCk Hal\u0131 Y\u0131kama Kampanyas\u0131 (%3 & %5)",
       supCarpetOn: "Hal\u0131 y\u0131kama g\u00FCnl\u00FCk kodlar\u0131 aktif",
       supC3: "G\u00FCnl\u00FCk %3 kod adedi",
       supC5: "G\u00FCnl\u00FCk %5 kod adedi",
-      supExtrasHead: "2. Ek Kampanyalar (Di\u011Fer Hizmetler & Tarih Aral\u0131klar\u0131)",
-      supAddExtra: "+ Yeni Kampanya Ekle",
-      supSaveBtn: "\uD83D\uDCBE T\u00FCm Kampanyalar\u0131 Kaydet",
-      supPreviewBtn: "\uD83D\uDC41 Cleany \u00D6nizleme Test Et",
-      supSaved: "\u2705 Cleany kampanyalar\u0131 kaydedildi!",
-      supSaveErr: "\u26A0 Kay\u0131t ba\u015Far\u0131s\u0131z \u2013 Supervisor giri\u015Fi ve Firebase kurallar\u0131n\u0131 kontrol edin.",
+      supExtrasHead: "2. Ek Kampanyalar (Di\u011Fer Hizmetler & Tarihler)",
+      supAddExtra: "+ Yeni Kampanya",
+      supSaveBtn: "\uD83D\uDCBE Ayarlar\u0131 Firebase'e Kaydet",
+      supPreviewBtn: "\uD83D\uDC41 \u00D6nizleme",
+      supSaved: "\u2705 Cleany ayarlar\u0131 kaydedildi!",
+      supSaveErr: "\u26A0 Kay\u0131t ba\u015Far\u0131s\u0131z \u2013 Supervisor giri\u015Fi ve kurallar\u0131 kontrol edin.",
       supStatVisits: "Bug\u00FCn ziyaret",
-      supStatUsed: "Hal\u0131 kodlar\u0131 bug\u00FCn",
-      supShowCodes: "\uD83D\uDD11 Bug\u00FCnk\u00FC kodlar\u0131 g\u00F6ster"
+      supStatUsed: "Hal\u0131 kodlar\u0131",
+      supShowCodes: "\uD83D\uDD11 Bug\u00FCnk\u00FC kodlar"
     },
     en: {
       badgeDaily: "DAILY LIMITED",
@@ -147,46 +141,43 @@
       leftTxt: "{left} of {max} left today!",
       copyBtn: "\uD83D\uDCCB Copy Code",
       copiedBtn: "\u2705 Copied!",
-      redeemBtn: "\uD83C\uDF81 Redeem Now",
-      validFor: "Valid for",
+      redeemBtn: "\uD83E\uDDEE Apply in Calculator",
       watchMore: "More offers coming soon \u2013 check back regularly!",
-      tickerMsg: "Cleany drops {max}\u00D7 3% & 5% carpet cleaning codes daily \u2013 check back regularly for more deals!",
+      tickerMsg: "Cleany drops {max}\u00D7 3% & 5% carpet cleaning codes daily \u2013 check back regularly!",
       tickerExtra: "Cleany Special: {pct}% off {svc} ({max}\u00D7 daily)!",
-      modalTitle: "\uD83C\uDF81 Redeem Cleany Discount Code",
-      modalSub: "Valid on price inquiries while the daily limit lasts.",
-      codeLbl: "Your Cleany Discount Code",
-      codePh: "e.g. CG5-XXXX",
-      svcLbl: "Select Service",
-      priceLbl: "Estimated Amount in \u20AC (optional)",
-      checkBtn: "\u2705 Verify & Reserve Code",
-      checking: "Checking daily limit\u2026",
+      calcBoxTitle: "\uD83C\uDF81 Cleany Discount Code (Carpet Calculator)",
+      calcBoxSub: "Choose your carpet & m\u00B2 above, enter your code & inquire with discount:",
+      calcCodePh: "Discount code (e.g. CG5-XXXX)",
+      calcApplyBtn: "\u2705 Verify & Apply",
+      checking: "Checking\u2026",
       errEmpty: "Please enter a discount code first.",
       errInvalid: "This code is not valid today or misspelled.",
-      errUsed: "This code has already been used. Check back tomorrow!",
-      errLimit: "\u23F3 Today's limit ({max}\u00D7) has been reached \u2013 visit again tomorrow for fresh Cleany codes!",
+      errUsed: "This code has already been used today. Check back tomorrow!",
+      errLimit: "\u23F3 Today's limit ({max}\u00D7) has been reached \u2013 check back tomorrow!",
       errSvc: "This code is only valid for: {svc}.",
-      okTitle: "\uD83C\uDF89 {pct}% Discount Reserved!",
-      okDesc: "Code {code} is valid today for {svc}.",
-      okCalc: "With {pct}% off: {after} \u20AC instead of {before} \u20AC (save {save} \u20AC)",
-      waBtn: "Inquire on WhatsApp with {pct}% Off",
-      openRedeemPill: "\uD83C\uDF81 Redeem Cleany Code",
-      supHead: "\uD83C\uDF81 Cleany Daily Discounts & Campaigns (Supervisor)",
-      supMasterOn: "Cleany Discount System Active (On / Off)",
+      okApplied: "\uD83C\uDF89 {pct}% discount active (Code {code})!",
+      okCalcLine: "With -{pct}% off: {after} \u20AC instead of {before} \u20AC (save {save} \u20AC)",
+      okWaBtn: "Inquire on WhatsApp with -{pct}% Off & Carpet Details",
+      supHead: "\uD83C\uDF81 Cleany Release & Campaigns (Supervisor)",
+      supStatusOn: "\uD83D\uDFE2 ACTIVE \u2013 visible to visitors",
+      supStatusOff: "\uD83D\uDD34 LOCKED / OFF \u2013 hidden from visitors",
+      supMasterOn: "Enable Cleany Discount System for visitors (ON / OFF)",
       supTickerOn: "Show Cleany Promo Announcement in Live Ticker",
-      supLowLbl: "Low-traffic threshold (visits/day for faster popup)",
+      supIntLbl: "Display interval (minutes, e.g. 45 min)",
+      supLowLbl: "Low-traffic threshold (visits/day)",
       supCarpetHead: "1. Daily Carpet Cleaning Promo (3% & 5%)",
       supCarpetOn: "Daily carpet codes enabled",
       supC3: "Daily 3% codes",
       supC5: "Daily 5% codes",
-      supExtrasHead: "2. Additional Campaigns (Other Services & Schedules)",
-      supAddExtra: "+ Add Extra Campaign",
-      supSaveBtn: "\uD83D\uDCBE Save All Campaigns to Firebase",
-      supPreviewBtn: "\uD83D\uDC41 Preview Cleany Popup Now",
-      supSaved: "\u2705 Cleany campaigns saved & synced!",
+      supExtrasHead: "2. Additional Campaigns (Other Services & Dates)",
+      supAddExtra: "+ Add Campaign",
+      supSaveBtn: "\uD83D\uDCBE Save Release & Campaigns to Firebase",
+      supPreviewBtn: "\uD83D\uDC41 Test Preview",
+      supSaved: "\u2705 Cleany settings saved!",
       supSaveErr: "\u26A0 Save failed \u2013 check Supervisor login & Firebase rules.",
       supStatVisits: "Visits today",
-      supStatUsed: "Carpet codes today",
-      supShowCodes: "\uD83D\uDD11 Show today's codes"
+      supStatUsed: "Carpet codes",
+      supShowCodes: "\uD83D\uDD11 Today's codes"
     }
   };
 
@@ -275,7 +266,7 @@
     clearTimeout(b.__t); b.__t = setTimeout(function(){ b.classList.remove("is-on"); }, 4200);
   }
 
-  /* ================= 1) STYLES (HELL/DUNKEL, DESKTOP, S26 ULTRA & IPHONE 13 PRO) ================= */
+  /* ================= 1) STYLES ================= */
   function injectCssOnce(){
     if (document.getElementById(STYLE_ID)) return;
     var st = document.createElement("style");
@@ -283,7 +274,7 @@
     st.textContent =
       ".cg-v497-toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(16px);z-index:2147483647;padding:10px 16px;border-radius:999px;background:#0f172a;color:#fff;border:1.5px solid #2CA4BE;font-size:12.2px;font-weight:800;box-shadow:0 12px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:all .22s ease;max-width:92vw;text-align:center;}" +
       ".cg-v497-toast.is-on{opacity:1;transform:translateX(-50%) translateY(0);}" +
-      /* Cleany Ecken-Pop-In (oben rechts / oben links im Wechsel!) */
+      /* Cleany Ecken-Popup (oben rechts / oben links) */
       "#cgV497CleanyPop{position:fixed;top:76px;z-index:2147483640;width:min(338px,calc(100vw - 20px));border-radius:18px;background:linear-gradient(145deg,#ffffff,#f0f9ff);color:#0f172a;border:2px solid #0e7490;box-shadow:0 20px 48px rgba(15,23,42,.30);padding:11px 12px;box-sizing:border-box;font-family:inherit;transition:transform .42s cubic-bezier(.22,1,.36,1),opacity .32s ease;opacity:0;}" +
       "#cgV497CleanyPop.is-right{right:14px;left:auto;transform:translateX(120%);}" +
       "#cgV497CleanyPop.is-left{left:14px;right:auto;transform:translateX(-120%);}" +
@@ -295,11 +286,11 @@
       ".cg-v497-mascot{position:relative;flex:0 0 86px;display:flex;flex-direction:column;align-items:center;}" +
       ".cg-v497-mascot img{width:84px;height:auto;max-height:112px;object-fit:contain;filter:drop-shadow(0 6px 12px rgba(15,23,42,.22));}" +
       ".cg-v497-plakat{margin-top:-18px;z-index:2;min-width:78px;padding:3px 7px;border-radius:8px;background:#fff;border:2px solid #eab308;box-shadow:0 4px 12px rgba(0,0,0,.18);text-align:center;line-height:1.1;}" +
-      ".cg-v497-plakat b{display:block;font-size:16px;font-weight:900;letter-spacing:-.02em;}" +
+      ".cg-v497-plakat b{display:block;font-size:16px;font-weight:900;}" +
       ".cg-v497-plakat.is-p3 b{color:#0284c7;}.cg-v497-plakat.is-p5 b{color:#dc2626;}.cg-v497-plakat.is-px b{color:#059669;}" +
       ".cg-v497-plakat small{display:block;font-size:7.6px;font-weight:900;color:#0f172a;text-transform:uppercase;letter-spacing:.04em;}" +
       ".cg-v497-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px;padding-right:16px;}" +
-      ".cg-v497-badge{display:inline-flex;align-self:flex-start;padding:2px 7px;border-radius:999px;background:#0e7490;color:#fff;font-size:9px;font-weight:900;letter-spacing:.04em;}" +
+      ".cg-v497-badge{display:inline-flex;align-self:flex-start;padding:2px 7px;border-radius:999px;background:#0e7490;color:#fff;font-size:9px;font-weight:900;}" +
       ".cg-v497-badge.is-extra{background:#b45309;}" +
       ".cg-v497-title{font-size:13px;font-weight:900;line-height:1.2;}" +
       ".cg-v497-left{font-size:10.8px;font-weight:800;color:#dc2626;}" +
@@ -308,30 +299,34 @@
       ".cg-v497-note{font-size:9.8px;color:#475569;line-height:1.25;}" +
       "html[data-theme='dark'] .cg-v497-note{color:#94a3b8;}" +
       ".cg-v497-acts{display:flex;gap:6px;margin-top:8px;}" +
-      ".cg-v497-btn{flex:1 1 auto;height:33px;padding:0 10px;border-radius:9px;border:1px solid rgba(14,116,144,.36);background:#fff;color:#0e7490;font-family:inherit;font-size:11.2px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;text-decoration:none;}" +
+      ".cg-v497-btn{flex:1 1 auto;height:34px;padding:0 11px;border-radius:9px;border:1px solid rgba(14,116,144,.36);background:#fff;color:#0e7490;font-family:inherit;font-size:11.4px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;text-decoration:none;white-space:nowrap;}" +
       ".cg-v497-btn.is-pri{background:linear-gradient(135deg,#0e7490,#0284c7);border-color:#0e7490;color:#fff;}" +
       ".cg-v497-btn.is-wa{background:#16a34a;border-color:#15803d;color:#fff;}" +
       "html[data-theme='dark'] .cg-v497-btn{background:#1e293b;color:#7dd3fc;border-color:rgba(92,200,223,.38);}" +
       "html[data-theme='dark'] .cg-v497-btn.is-pri{background:linear-gradient(135deg,#0e7490,#2CA4BE);color:#fff;}" +
-      /* Einloese-Pill im Preisbereich + Einloese-Modal */
-      ".cg-v497-pillbtn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:999px;border:1.5px solid #0e7490;background:linear-gradient(135deg,rgba(14,116,144,.12),rgba(234,179,8,.14));color:#0f172a;font-family:inherit;font-size:11.5px;font-weight:900;cursor:pointer;margin:6px 0;}" +
-      "html[data-theme='dark'] .cg-v497-pillbtn{color:#f8fafc;border-color:#2CA4BE;}" +
       ".cg-v497-tk-ico{width:18px;height:18px;border-radius:50%;object-fit:cover;vertical-align:-4px;margin-right:5px;border:1px solid #2CA4BE;background:#fff;}" +
-      ".cg-v497-ov{position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(15,23,42,.74);backdrop-filter:blur(8px);box-sizing:border-box;}" +
-      ".cg-v497-dlg{width:min(440px,100%);max-height:92dvh;overflow-y:auto;border-radius:18px;background:#fff;color:#0f172a;border:1.5px solid #2CA4BE;box-shadow:0 24px 64px rgba(0,0,0,.45);}" +
-      "html[data-theme='dark'] .cg-v497-dlg{background:#0f172a;color:#f1f5f9;}" +
-      ".cg-v497-dhd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:13px 16px;border-bottom:1px solid rgba(148,163,184,.26);}" +
-      ".cg-v497-dhd h3{margin:0;font-size:15px;font-weight:900;}.cg-v497-dhd p{margin:3px 0 0;font-size:11px;color:#64748b;}" +
-      ".cg-v497-dbd{padding:14px 16px 18px;display:flex;flex-direction:column;gap:10px;}" +
-      ".cg-v497-fld{display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:800;}" +
-      ".cg-v497-fld input,.cg-v497-fld select{height:38px;padding:0 11px;border-radius:10px;border:1.5px solid rgba(148,163,184,.40);background:#f8fafc;color:#0f172a;font-family:inherit;font-size:13px;font-weight:700;box-sizing:border-box;}" +
-      "html[data-theme='dark'] .cg-v497-fld input,html[data-theme='dark'] .cg-v497-fld select{background:#1e293b;color:#f8fafc;border-color:rgba(148,163,184,.32);}" +
-      ".cg-v497-res{padding:10px 12px;border-radius:11px;font-size:12px;font-weight:700;line-height:1.35;}" +
+      /* Rabattcode-Box DIREKT unter dem Quadratmeter-Rechner */
+      "#cgV498CalcPromoBar{margin-top:12px;padding:11px 13px;border-radius:14px;background:linear-gradient(135deg,rgba(14,116,144,.08),rgba(234,179,8,.10));border:1.5px solid rgba(14,116,144,.36);display:flex;flex-direction:column;gap:8px;box-sizing:border-box;transition:box-shadow .25s ease;}" +
+      "#cgV498CalcPromoBar.is-hi{box-shadow:0 0 0 4px rgba(14,116,144,.34);}" +
+      "html[data-theme='dark'] #cgV498CalcPromoBar{background:linear-gradient(135deg,rgba(15,23,42,.88),rgba(14,116,144,.22));border-color:rgba(92,200,223,.44);color:#f1f5f9;}" +
+      ".cg-v498-cbhd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}" +
+      ".cg-v498-cbhd strong{font-size:12.6px;font-weight:900;}" +
+      ".cg-v498-cbhd span{font-size:11px;color:#475569;font-weight:600;}" +
+      "html[data-theme='dark'] .cg-v498-cbhd span{color:#cbd5e1;}" +
+      ".cg-v498-cbrow{display:flex;gap:7px;flex-wrap:wrap;align-items:center;}" +
+      ".cg-v498-cbrow input{flex:1 1 180px;height:36px;padding:0 11px;border-radius:9px;border:1.5px solid rgba(148,163,184,.44);background:#fff;color:#0f172a;font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;box-sizing:border-box;}" +
+      "html[data-theme='dark'] .cg-v498-cbrow input{background:#0f172a;color:#f8fafc;border-color:rgba(148,163,184,.36);}" +
+      ".cg-v497-res{padding:9px 11px;border-radius:10px;font-size:11.8px;font-weight:700;line-height:1.35;}" +
       ".cg-v497-res.is-err{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.38);color:#b91c1c;}" +
       ".cg-v497-res.is-ok{background:rgba(22,163,74,.12);border:1px solid rgba(22,163,74,.38);color:#166534;}" +
       "html[data-theme='dark'] .cg-v497-res.is-err{color:#fecaca;}html[data-theme='dark'] .cg-v497-res.is-ok{color:#bbf7d0;}" +
       /* Supervisor Kampagnen-UI */
       ".cg-v497-supbox{display:flex;flex-direction:column;gap:9px;}" +
+      ".cg-v498-statuspill{padding:8px 11px;border-radius:11px;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:space-between;gap:8px;}" +
+      ".cg-v498-statuspill.is-on{background:rgba(22,163,74,.14);border:1.5px solid rgba(22,163,74,.42);color:#166534;}" +
+      ".cg-v498-statuspill.is-off{background:rgba(220,38,38,.12);border:1.5px solid rgba(220,38,38,.38);color:#b91c1c;}" +
+      "html[data-theme='dark'] .cg-v498-statuspill.is-on{background:rgba(34,197,94,.22);color:#bbf7d0;}" +
+      "html[data-theme='dark'] .cg-v498-statuspill.is-off{background:rgba(239,68,68,.22);color:#fecaca;}" +
       ".cg-v497-supstats{display:flex;flex-wrap:wrap;gap:6px;}" +
       ".cg-v497-supstats span{padding:4px 9px;border-radius:999px;font-size:10.8px;font-weight:800;background:rgba(14,116,144,.12);color:#0e7490;}" +
       "html[data-theme='dark'] .cg-v497-supstats span{background:rgba(44,164,190,.22);color:#7dd3fc;}" +
@@ -340,7 +335,7 @@
       ".cg-v497-supg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;}" +
       ".cg-v497-supg3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;}" +
       ".cg-v497-supchk{display:flex;align-items:center;gap:7px;font-size:11.6px;font-weight:800;cursor:pointer;}" +
-      ".cg-v497-supchk input{width:16px;height:16px;accent-color:#0e7490;}" +
+      ".cg-v497-supchk input{width:17px;height:17px;accent-color:#0e7490;}" +
       ".cg-v497-supcard input[type=text],.cg-v497-supcard input[type=number],.cg-v497-supcard input[type=date],.cg-v497-supcard select{height:31px;padding:0 8px;border-radius:8px;border:1px solid rgba(148,163,184,.38);background:#fff;color:#0f172a;font-family:inherit;font-size:11.2px;font-weight:700;width:100%;box-sizing:border-box;}" +
       "html[data-theme='dark'] .cg-v497-supcard input[type=text],html[data-theme='dark'] .cg-v497-supcard input[type=number],html[data-theme='dark'] .cg-v497-supcard input[type=date],html[data-theme='dark'] .cg-v497-supcard select{background:#0f172a;color:#f8fafc;border-color:rgba(148,163,184,.32);}" +
       "@media(max-width:768px){#cgV497CleanyPop{top:62px;width:calc(100vw - 16px);right:8px!important;left:8px!important;}.cg-v497-supg2,.cg-v497-supg3{grid-template-columns:1fr;}}";
@@ -351,6 +346,7 @@
   var cachedCfg   = JSON.parse(JSON.stringify(DEFAULT_CFG));
   var cachedDaily = null;
   var todayVisits = 0;
+  var appliedPromo = null; /* { code, pct, service, dayIso } */
 
   function fetchConfig(){
     return fetch(CFG_URL, { cache: "no-store" })
@@ -358,7 +354,10 @@
       .then(function(d){
         if (d && typeof d === "object") {
           cachedCfg = Object.assign({}, DEFAULT_CFG, d);
+          cachedCfg.enabled = (d.enabled === true);
           if (!Array.isArray(cachedCfg.extras)) cachedCfg.extras = [];
+        } else {
+          cachedCfg = JSON.parse(JSON.stringify(DEFAULT_CFG));
         }
         return cachedCfg;
       }).catch(function(){ return cachedCfg; });
@@ -394,7 +393,6 @@
     }).catch(function(){ return 0; });
   }
 
-  /* Erzeugt die frischen Tages-Pools (Teppich 3x 3% + 2x 5% + alle heute laufenden Supervisor-Zusatzaktionen) */
   function buildFreshDailyNode(dayIso, cfg){
     var pools = {};
     if (cfg.carpetEnabled !== false) {
@@ -403,7 +401,6 @@
       var slots = [];
       for (var i = 0; i < c3; i++) slots.push({ code: randCode("CG3"), pct: 3, used: false, usedAt: 0 });
       for (var j = 0; j < c5; j++) slots.push({ code: randCode("CG5"), pct: 5, used: false, usedAt: 0 });
-      /* Zufalls-Mischung damit 3% und 5% spannend wechseln */
       for (var k = slots.length - 1; k > 0; k--) {
         var r = Math.floor(Math.random() * (k + 1));
         var tmp = slots[k]; slots[k] = slots[r]; slots[r] = tmp;
@@ -413,7 +410,6 @@
         limit: slots.length, usedCount: 0, slots: slots
       };
     }
-
     (cfg.extras || []).forEach(function(ex){
       if (!ex || ex.enabled === false) return;
       if (ex.startDate && dayIso < ex.startDate) return;
@@ -427,7 +423,6 @@
         limit: lim, usedCount: 0, slots: pSlots, isExtra: true, pct: pct
       };
     });
-
     return { day: dayIso, createdAt: Date.now(), pools: pools };
   }
 
@@ -437,7 +432,6 @@
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(d){
         if (d && d.pools && typeof d.pools === "object") {
-          /* Pruefen ob eine neu angelegte Supervisor-Zusatzaktion heute noch fehlt */
           var fresh = buildFreshDailyNode(dayIso, cfg);
           var needPatch = false;
           Object.keys(fresh.pools).forEach(function(pid){
@@ -457,7 +451,6 @@
       }).catch(function(){ return cachedDaily; });
   }
 
-  /* Waehlt das naechste freie Angebot (Teppich + aktive Zusatzaktionen im Wechsel) */
   function pickNextAvailableOffer(daily){
     if (!daily || !daily.pools) return null;
     var candidates = [];
@@ -473,7 +466,225 @@
     return candidates[Math.floor(Math.random() * candidates.length)];
   }
 
-  /* ================= 3) CLEANY ECKEN-POPUP (OBEN RECHTS & OBEN LINKS IM WECHSEL) ================= */
+  /* ================= 3) QUADRATMETER-RECHNER FINDEN & RABATTCODE-BOX DIREKT DARUNTER ================= */
+  function isInsideAdminModal(el){
+    return !!(el && el.closest && el.closest("#cgWorkerProModal, #cgSupervisorModal, #cgV471RouteModal, #cgV492DriverModal, #cgV476AdminOverlay, #cgV323ApptModal"));
+  }
+
+  function findPublicCarpetCalcContainer(){
+    /* 1) Direkte bekannte Rechner-IDs/-Container pruefen */
+    var directSels = [
+      "#cgTarifCalc", "#cgAreaCalc", "#cgCarpetCalc", "#tarifrechner", "#preisrechner",
+      "#teppichRechner", ".carpet-calc", ".calc-card", ".tarif-calc", "[data-calc='carpet']"
+    ];
+    for (var i = 0; i < directSels.length; i++) {
+      var el = document.querySelector(directSels[i]);
+      if (el && !isInsideAdminModal(el)) return el;
+    }
+
+    /* 2) Intelligente Suche ueber den oeffentlichen m2-Rechner (Laenge/Breite/m2 + Teppichart) */
+    var inputs = document.querySelectorAll("input[type='number'], input[type='range'], select");
+    for (var j = 0; j < inputs.length; j++) {
+      var inp = inputs[j];
+      if (isInsideAdminModal(inp)) continue;
+      var box = inp.closest("section, .card, .calc-box, .calc-wrap, .panel, form, div[id]");
+      while (box && box !== document.body) {
+        if (isInsideAdminModal(box)) break;
+        var txt = String(box.textContent || "");
+        var hasCarpet = /Maschinenteppich|Wollteppich|Perser|Hochflor|Seidenteppich|Teppichart/i.test(txt);
+        var hasArea   = /m\u00B2|Quadratmeter|L\u00E4nge|Breite|Tarifberechnung/i.test(txt);
+        if (hasCarpet && hasArea && box.offsetHeight > 120 && box.offsetHeight < 1800) {
+          return box;
+        }
+        box = box.parentElement;
+      }
+    }
+    return null;
+  }
+
+  /* Liest gewaehlte Teppichart, m2 & Gesamtpreis live aus dem Quadratmeter-Rechner aus */
+  function readPublicCalcSummary(calcRoot){
+    var res = { carpet: "Teppichreinigung", area: "", price: 0, priceText: "" };
+    if (!calcRoot) return res;
+
+    var sel = calcRoot.querySelector("select");
+    if (sel && sel.selectedIndex >= 0 && sel.options[sel.selectedIndex]) {
+      res.carpet = sel.options[sel.selectedIndex].text.trim();
+    } else {
+      var actBtns = calcRoot.querySelectorAll("button.active, button.is-on, button.selected, button[aria-pressed='true'], .is-active");
+      for (var i = 0; i < actBtns.length; i++) {
+        var t = String(actBtns[i].textContent || "").trim();
+        if (/teppich|perser|hochflor|woll|seiden|viskose|schmutzfang|designer/i.test(t)) {
+          res.carpet = t; break;
+        }
+      }
+    }
+
+    var fullTxt = String(calcRoot.textContent || "");
+    var mArea = fullTxt.match(/(\d+(?:[.,]\d+)?)\s*m\u00B2/i);
+    if (mArea) res.area = mArea[1] + " m\u00B2";
+
+    /* Hoechsten bzw. finalen Euro-Betrag im Rechner lesen (Gesamtpreis) */
+    var priceEls = calcRoot.querySelectorAll("[id*='total'], [id*='sum'], [id*='preis'], [id*='price'], [class*='total'], [class*='price'], [class*='sum'], strong, b");
+    var foundEur = 0;
+    for (var p = priceEls.length - 1; p >= 0; p--) {
+      if (priceEls[p].closest && priceEls[p].closest("#cgV498CalcPromoBar")) continue;
+      var pt = String(priceEls[p].textContent || "");
+      var mm = pt.match(/(\d{1,5}(?:[.,]\d{1,2})?)\s*\u20AC/);
+      if (mm) {
+        var val = parseFloat(mm[1].replace(",", "."));
+        if (val >= 5) { foundEur = val; res.priceText = mm[0]; break; }
+      }
+    }
+    res.price = foundEur;
+    return res;
+  }
+
+  function renderAppliedResultInCalc(calcRoot, outEl){
+    if (!outEl || !appliedPromo) return;
+    var tr = T();
+    var sum = readPublicCalcSummary(calcRoot);
+    var calcLine = "";
+    var discStr = "";
+    if (sum.price > 0) {
+      var save  = Math.round(sum.price * (appliedPromo.pct / 100) * 100) / 100;
+      var after = Math.round((sum.price - save) * 100) / 100;
+      discStr = after.toFixed(2).replace(".", ",") + " \u20AC (statt " + sum.price.toFixed(2).replace(".", ",") + " \u20AC)";
+      calcLine = '<div style="margin-top:4px;font-size:12.4px">' + esc(tr.okCalcLine
+        .replace("{pct}", String(appliedPromo.pct))
+        .replace("{after}", after.toFixed(2).replace(".", ","))
+        .replace("{before}", sum.price.toFixed(2).replace(".", ","))
+        .replace("{save}", save.toFixed(2).replace(".", ","))) + '</div>';
+    }
+    var waMsg = "Hallo Clean&Go Berlin, ich m\u00F6chte eine Teppichreinigung mit meinem Cleany Rabattcode anfragen:\n" +
+      "\u2022 Teppichart / Leistung: " + sum.carpet + "\n" +
+      (sum.area ? ("\u2022 Fl\u00E4che: " + sum.area + "\n") : "") +
+      (discStr ? ("\u2022 Rechner-Preis mit Rabatt: " + discStr + "\n") : "") +
+      "\u2022 Gepr\u00FCfter Cleany Code: " + appliedPromo.code + " (-" + appliedPromo.pct + "%)\n" +
+      "\u2022 Datum: " + appliedPromo.dayIso;
+    var waHref = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(waMsg);
+
+    outEl.innerHTML =
+      '<div class="cg-v497-res is-ok">' +
+        '<div><b>' + esc(tr.okApplied.replace("{pct}", String(appliedPromo.pct)).replace("{code}", appliedPromo.code)) + '</b></div>' +
+        calcLine +
+        '<a class="cg-v497-btn is-wa" style="margin-top:8px;width:100%" href="' + esc(waHref) + '" target="_blank" rel="noopener">' + esc(tr.okWaBtn.replace("{pct}", String(appliedPromo.pct))) + '</a>' +
+      '</div>';
+  }
+
+  function injectCalculatorPromoBar(prefCode){
+    if (!cachedCfg.enabled && !prefCode) return null;
+    injectCssOnce();
+    var calcRoot = findPublicCarpetCalcContainer();
+    if (!calcRoot) return null;
+
+    var bar = document.getElementById("cgV498CalcPromoBar");
+    if (!bar) {
+      var tr = T();
+      bar = document.createElement("div");
+      bar.id = "cgV498CalcPromoBar";
+      bar.innerHTML =
+        '<div class="cg-v498-cbhd">' +
+          '<strong>' + esc(tr.calcBoxTitle) + '</strong>' +
+          '<span>' + esc(tr.calcBoxSub) + '</span>' +
+        '</div>' +
+        '<div class="cg-v498-cbrow">' +
+          '<input type="text" id="cgV498CalcCodeInp" autocomplete="off" placeholder="' + esc(tr.calcCodePh) + '">' +
+          '<button type="button" class="cg-v497-btn is-pri" id="cgV498CalcApplyBtn">' + esc(tr.calcApplyBtn) + '</button>' +
+        '</div>' +
+        '<div id="cgV498CalcOut"></div>';
+      calcRoot.appendChild(bar);
+
+      var inp = bar.querySelector("#cgV498CalcCodeInp");
+      var btn = bar.querySelector("#cgV498CalcApplyBtn");
+      var out = bar.querySelector("#cgV498CalcOut");
+
+      /* Wenn Kunde oben im Quadratmeter-Rechner Masse/Teppichart aendert -> Rabattpreis live mitrechnen! */
+      calcRoot.addEventListener("input", function(){ if (appliedPromo) renderAppliedResultInCalc(calcRoot, out); });
+      calcRoot.addEventListener("click", function(e){
+        if (e.target && e.target.closest && e.target.closest("#cgV498CalcPromoBar")) return;
+        if (appliedPromo) setTimeout(function(){ renderAppliedResultInCalc(calcRoot, out); }, 60);
+      });
+
+      btn.addEventListener("click", function(){
+        var code = String(inp.value || "").trim().toUpperCase();
+        if (!code) { out.innerHTML = '<div class="cg-v497-res is-err">' + esc(T().errEmpty) + '</div>'; return; }
+        btn.disabled = true; btn.textContent = T().checking;
+        verifyAndReserveCode(code, "teppich").then(function(res){
+          btn.disabled = false; btn.textContent = T().calcApplyBtn;
+          if (!res.ok) {
+            out.innerHTML = '<div class="cg-v497-res is-err">' + esc(res.msg) + '</div>';
+            return;
+          }
+          appliedPromo = res.promo;
+          renderAppliedResultInCalc(calcRoot, out);
+        });
+      });
+    }
+
+    if (prefCode) {
+      var inp2 = bar.querySelector("#cgV498CalcCodeInp");
+      if (inp2) inp2.value = prefCode;
+      bar.scrollIntoView({ behavior: "smooth", block: "center" });
+      bar.classList.add("is-hi");
+      setTimeout(function(){ bar.classList.remove("is-hi"); }, 2200);
+    }
+    return bar;
+  }
+
+  function verifyAndReserveCode(code, svc){
+    var tr = T(), dayIso = getBerlinDateIso();
+    var url = DAILY_BASE + "/" + dayIso + ".json";
+    return fetch(url, { cache: "no-store" })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(daily){
+        if (!daily || !daily.pools) return { ok: false, msg: tr.errInvalid };
+
+        var foundPool = null, foundPoolId = "", foundIdx = -1;
+        Object.keys(daily.pools).forEach(function(pid){
+          var p = daily.pools[pid];
+          if (!p || !Array.isArray(p.slots)) return;
+          for (var i = 0; i < p.slots.length; i++) {
+            if (p.slots[i] && String(p.slots[i].code || "").toUpperCase() === code) {
+              foundPool = p; foundPoolId = pid; foundIdx = i;
+            }
+          }
+        });
+
+        if (!foundPool) {
+          var fullPool = null;
+          Object.keys(daily.pools).forEach(function(pid){
+            var p = daily.pools[pid];
+            if (p && (p.service === svc || p.service === "alle") && (p.usedCount || 0) >= (p.limit || 5)) fullPool = p;
+          });
+          return { ok: false, msg: fullPool ? tr.errLimit.replace("{max}", String(fullPool.limit || 5)) : tr.errInvalid };
+        }
+
+        var lim = foundPool.limit || foundPool.slots.length;
+        var usedNow = foundPool.slots.filter(function(s){ return s && s.used; }).length;
+        if (usedNow >= lim) return { ok: false, msg: tr.errLimit.replace("{max}", String(lim)) };
+        if (foundPool.slots[foundIdx].used) return { ok: false, msg: tr.errUsed };
+        if (foundPool.service !== "alle" && foundPool.service !== svc) {
+          return { ok: false, msg: tr.errSvc.replace("{svc}", serviceLabel(foundPool.service)) };
+        }
+
+        var pct = foundPool.slots[foundIdx].pct;
+        foundPool.slots[foundIdx].used = true;
+        foundPool.slots[foundIdx].usedAt = Date.now();
+        foundPool.usedCount = usedNow + 1;
+        cachedDaily = daily;
+
+        fetch(DAILY_BASE + "/" + dayIso + "/pools/" + encodeURIComponent(foundPoolId) + ".json", {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(foundPool)
+        }).catch(function(){});
+
+        var promoObj = { code: code, pct: pct, service: foundPool.service, dayIso: dayIso };
+        try { localStorage.setItem(REDEEMED_KEY + dayIso, JSON.stringify(promoObj)); } catch (_) {}
+        return { ok: true, promo: promoObj };
+      }).catch(function(){ return { ok: false, msg: tr.errInvalid }; });
+  }
+
+  /* ================= 4) CLEANY ECKEN-POPUP (OBEN RECHTS / LINKS, ALLE 45 MIN.) ================= */
   function showCleanyCornerPopup(forceOffer){
     injectCssOnce();
     var old = document.getElementById("cgV497CleanyPop"); if (old) old.remove();
@@ -485,6 +696,7 @@
       var prev = sessionStorage.getItem(CORNER_KEY) || "left";
       side = (prev === "right") ? "left" : "right";
       sessionStorage.setItem(CORNER_KEY, side);
+      localStorage.setItem(LAST_POP_KEY, String(Date.now()));
     } catch (_) {}
 
     var tr = T(), pool = offer.pool, sl = offer.slot;
@@ -494,7 +706,6 @@
     var pop = document.createElement("aside");
     pop.id = "cgV497CleanyPop";
     pop.className = (side === "left") ? "is-left" : "is-right";
-    pop.setAttribute("aria-label", "Cleany Rabatt-Aktion");
     pop.innerHTML =
       '<button type="button" class="cg-v497-x" aria-label="Schlie\u00DFen">\u2715</button>' +
       '<div class="cg-v497-row">' +
@@ -528,160 +739,14 @@
     });
     pop.querySelector("#cgP_use").addEventListener("click", function(){
       pop.remove();
-      openRedeemModal(sl.code, pool.service);
+      var bar = injectCalculatorPromoBar(sl.code);
+      if (!bar) {
+        try { navigator.clipboard.writeText(sl.code); } catch (_) {}
+        toast("\u2705 Code " + sl.code + " kopiert \u2013 im Quadratmeter-Rechner eingeben!");
+      }
     });
   }
 
-  /* ================= 4) CODE-EINLOESUNG & FIREBASE-LIMIT-PRUEFUNG ================= */
-  function openRedeemModal(prefCode, prefSvc){
-    injectCssOnce();
-    var tr = T(), old = document.getElementById("cgV497RedeemModal"); if (old) old.remove();
-
-    var svcOpts = SERVICE_LIST.map(function(s){
-      return '<option value="' + s.id + '"' + ((prefSvc || "teppich") === s.id ? ' selected' : '') + '>' + esc(serviceLabel(s.id)) + '</option>';
-    }).join("");
-
-    var ov = document.createElement("div");
-    ov.id = "cgV497RedeemModal"; ov.className = "cg-v497-ov";
-    ov.innerHTML =
-      '<div class="cg-v497-dlg" role="dialog" aria-modal="true">' +
-        '<div class="cg-v497-dhd"><div><h3>' + esc(tr.modalTitle) + '</h3><p>' + esc(tr.modalSub) + '</p></div><button type="button" class="cg-v497-x" style="position:static">\u2715</button></div>' +
-        '<form class="cg-v497-dbd" id="cgV497RedForm">' +
-          '<label class="cg-v497-fld"><span>' + esc(tr.codeLbl) + '</span><input type="text" id="cgRF_code" required placeholder="' + esc(tr.codePh) + '" value="' + esc(prefCode || "") + '" style="text-transform:uppercase;letter-spacing:.06em"></label>' +
-          '<label class="cg-v497-fld"><span>' + esc(tr.svcLbl) + '</span><select id="cgRF_svc">' + svcOpts + '</select></label>' +
-          '<label class="cg-v497-fld"><span>' + esc(tr.priceLbl) + '</span><input type="number" min="0" step="1" id="cgRF_eur" placeholder="z.B. 120"></label>' +
-          '<button type="submit" class="cg-v497-btn is-pri" id="cgRF_go" style="height:40px">' + esc(tr.checkBtn) + '</button>' +
-          '<div id="cgRF_out"></div>' +
-        '</form>' +
-      '</div>';
-    document.body.appendChild(ov);
-
-    ov.addEventListener("click", function(e){ if (e.target === ov) ov.remove(); });
-    ov.querySelector(".cg-v497-dlg").addEventListener("click", function(e){ e.stopPropagation(); });
-    ov.querySelector(".cg-v497-x").addEventListener("click", function(){ ov.remove(); });
-
-    ov.querySelector("#cgV497RedForm").addEventListener("submit", function(e){
-      e.preventDefault();
-      var code = ov.querySelector("#cgRF_code").value.trim().toUpperCase();
-      var svc  = ov.querySelector("#cgRF_svc").value || "teppich";
-      var eur  = parseFloat(ov.querySelector("#cgRF_eur").value || "0") || 0;
-      var out  = ov.querySelector("#cgRF_out");
-      var btn  = ov.querySelector("#cgRF_go");
-
-      if (!code) { out.innerHTML = '<div class="cg-v497-res is-err">' + esc(tr.errEmpty) + '</div>'; return; }
-      btn.disabled = true; btn.textContent = tr.checking;
-
-      var dayIso = getBerlinDateIso();
-      var url = DAILY_BASE + "/" + dayIso + ".json";
-
-      fetch(url, { cache: "no-store" })
-        .then(function(r){ return r.ok ? r.json() : null; })
-        .then(function(daily){
-          btn.disabled = false; btn.textContent = tr.checkBtn;
-          if (!daily || !daily.pools) {
-            out.innerHTML = '<div class="cg-v497-res is-err">' + esc(tr.errInvalid) + '</div>';
-            return;
-          }
-
-          /* 1) Code in allen Pools suchen */
-          var foundPool = null, foundPoolId = "", foundIdx = -1;
-          Object.keys(daily.pools).forEach(function(pid){
-            var p = daily.pools[pid];
-            if (!p || !Array.isArray(p.slots)) return;
-            for (var i = 0; i < p.slots.length; i++) {
-              if (p.slots[i] && String(p.slots[i].code || "").toUpperCase() === code) {
-                foundPool = p; foundPoolId = pid; foundIdx = i;
-              }
-            }
-          });
-
-          /* Falls Code nicht gefunden: pruefen ob das Tageslimit fuer die gewaehlte Leistung schon voll ist */
-          if (!foundPool) {
-            var fullPool = null;
-            Object.keys(daily.pools).forEach(function(pid){
-              var p = daily.pools[pid];
-              if (p && (p.service === svc || p.service === "alle") && (p.usedCount || 0) >= (p.limit || 5)) fullPool = p;
-            });
-            if (fullPool) {
-              out.innerHTML = '<div class="cg-v497-res is-err">' + esc(tr.errLimit.replace("{max}", String(fullPool.limit || 5))) + '</div>';
-            } else {
-              out.innerHTML = '<div class="cg-v497-res is-err">' + esc(tr.errInvalid) + '</div>';
-            }
-            return;
-          }
-
-          /* 2) Pruefen ob Tageslimit dieses Pools erreicht ist */
-          var lim = foundPool.limit || foundPool.slots.length;
-          var usedNow = foundPool.slots.filter(function(s){ return s && s.used; }).length;
-          if (usedNow >= lim) {
-            out.innerHTML = '<div class="cg-v497-res is-err">' + esc(tr.errLimit.replace("{max}", String(lim))) + '</div>';
-            return;
-          }
-          if (foundPool.slots[foundIdx].used) {
-            out.innerHTML = '<div class="cg-v497-res is-err">' + esc(tr.errUsed) + '</div>';
-            return;
-          }
-
-          /* 3) Pruefen ob gewaehlte Leistung passt */
-          if (foundPool.service !== "alle" && foundPool.service !== svc) {
-            out.innerHTML = '<div class="cg-v497-res is-err">' + esc(tr.errSvc.replace("{svc}", serviceLabel(foundPool.service))) + '</div>';
-            return;
-          }
-
-          /* 4) Gueltig! Slot in Firebase als eingeloest markieren + Zaehler hochsetzen */
-          var pct = foundPool.slots[foundIdx].pct;
-          foundPool.slots[foundIdx].used = true;
-          foundPool.slots[foundIdx].usedAt = Date.now();
-          foundPool.usedCount = usedNow + 1;
-          cachedDaily = daily;
-
-          fetch(DAILY_BASE + "/" + dayIso + "/pools/" + encodeURIComponent(foundPoolId) + ".json", {
-            method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(foundPool)
-          }).catch(function(){});
-
-          try { localStorage.setItem(REDEEMED_KEY + dayIso, JSON.stringify({ code: code, pct: pct, service: foundPool.service })); } catch (_) {}
-
-          var calcLine = "";
-          if (eur > 0) {
-            var save = Math.round(eur * (pct / 100) * 100) / 100;
-            var after = Math.round((eur - save) * 100) / 100;
-            calcLine = '<div style="margin-top:5px">' + esc(tr.okCalc.replace("{pct}", String(pct)).replace("{after}", after.toFixed(2).replace(".", ",")).replace("{before}", eur.toFixed(2).replace(".", ",")).replace("{save}", save.toFixed(2).replace(".", ","))) + '</div>';
-          }
-
-          var waMsg = "Hallo Clean&Go Berlin, ich m\u00F6chte meinen Cleany Tages-Rabattcode einl\u00F6sen:\n" +
-            "\u2022 Code: " + code + " (-" + pct + "%)\n" +
-            "\u2022 Leistung: " + serviceLabel(foundPool.service) + "\n" +
-            "\u2022 Datum: " + dayIso + (eur > 0 ? ("\n\u2022 Gesch\u00E4tzter Wert: " + eur + " \u20AC") : "");
-          var waHref = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(waMsg);
-
-          out.innerHTML =
-            '<div class="cg-v497-res is-ok">' +
-              '<div><b>' + esc(tr.okTitle.replace("{pct}", String(pct))) + '</b></div>' +
-              '<div style="margin-top:3px">' + esc(tr.okDesc.replace("{code}", code).replace("{svc}", serviceLabel(foundPool.service))) + '</div>' +
-              calcLine +
-              '<a class="cg-v497-btn is-wa" style="margin-top:9px;width:100%" href="' + esc(waHref) + '" target="_blank" rel="noopener">' + esc(tr.waBtn.replace("{pct}", String(pct))) + '</a>' +
-            '</div>';
-        }).catch(function(){
-          btn.disabled = false; btn.textContent = tr.checkBtn;
-          out.innerHTML = '<div class="cg-v497-res is-err">' + esc(tr.errInvalid) + '</div>';
-        });
-    });
-  }
-
-  /* Kleiner "Cleany Rabattcode einloesen"-Button dezent im Preisbereich einhaengen */
-  function injectPriceSectionRedeemButton(){
-    if (document.getElementById("cgV497RedeemTrigger")) return;
-    var anchor = document.getElementById("preise") || document.getElementById("prices") || document.querySelector("[data-section='preise'], #cgPriceGrid");
-    if (!anchor) return;
-    var head = anchor.querySelector(".sec-head, h2") || anchor.firstElementChild;
-    var btn = document.createElement("button");
-    btn.type = "button"; btn.id = "cgV497RedeemTrigger"; btn.className = "cg-v497-pillbtn";
-    btn.textContent = T().openRedeemPill;
-    btn.addEventListener("click", function(){ openRedeemModal("", "teppich"); });
-    if (head && head.parentNode) head.insertAdjacentElement("afterend", btn);
-  }
-
-  /* Live-Ticker Anreiz-Meldung mit kleinem Cleany-Sticker ergaenzen */
   function injectTickerAnnouncement(cfg){
     if (!cfg || !cfg.enabled || cfg.tickerEnabled === false) return;
     var track = document.querySelector("#cgFloatingTicker .ticker-track, #cgFloatingTicker .cg-ticker-track, [id*='TickerTrack']");
@@ -690,25 +755,20 @@
     var maxCarpet = (parseInt(cfg.carpetCount3, 10) || 0) + (parseInt(cfg.carpetCount5, 10) || 0);
     var msg = tr.tickerMsg.replace("{max}", String(maxCarpet || 5));
 
-    var activeExtra = (cfg.extras || []).find(function(ex){
-      var d = getBerlinDateIso();
-      return ex && ex.enabled !== false && (!ex.startDate || d >= ex.startDate) && (!ex.endDate || d <= ex.endDate);
-    });
-    if (activeExtra) {
-      msg += " \u2726 " + tr.tickerExtra.replace("{pct}", String(activeExtra.pct || 5)).replace("{svc}", serviceLabel(activeExtra.service)).replace("{max}", String(activeExtra.dailyLimit || 3));
-    }
-
     var sp = document.createElement("span");
     sp.setAttribute("data-cg-v497-tk", "1");
     sp.style.cursor = "pointer";
     sp.innerHTML = '<img class="cg-v497-tk-ico" src="' + CLEANY_IMG + '" alt="Cleany"><span class="tk-pill c-gold">CLEANY AKTION</span> ' + esc(msg);
-    sp.addEventListener("click", function(){ openRedeemModal("", "teppich"); });
+    sp.addEventListener("click", function(){
+      var bar = injectCalculatorPromoBar("");
+      if (bar) bar.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
     var sep = document.createElement("span"); sep.className = "ticker-sep"; sep.textContent = "\u2726";
     track.insertBefore(sep, track.firstChild);
     track.insertBefore(sp, track.firstChild);
   }
 
-  /* ================= 5) SUPERVISOR-PANEL (VOLL EDITIERBAR!) ================= */
+  /* ================= 5) SUPERVISOR-PANEL (VOLL EDITIERBAR + FREIGABE / SPERRE) ================= */
   var supDraft = null;
 
   function buildSupHtml(){
@@ -717,6 +777,7 @@
     if (!supDraft) supDraft = JSON.parse(JSON.stringify(cachedCfg || DEFAULT_CFG));
     if (!Array.isArray(supDraft.extras)) supDraft.extras = [];
 
+    var isOn = (supDraft.enabled === true);
     var cUsed = (cachedDaily && cachedDaily.pools && cachedDaily.pools.carpet) ? (cachedDaily.pools.carpet.usedCount || 0) : 0;
     var cLim  = (cachedDaily && cachedDaily.pools && cachedDaily.pools.carpet) ? (cachedDaily.pools.carpet.limit || 5) : ((parseInt(supDraft.carpetCount3, 10) || 0) + (parseInt(supDraft.carpetCount5, 10) || 0));
 
@@ -731,7 +792,7 @@
         '</div>' +
         '<div class="cg-v497-supg2">' +
           '<label class="cg-v492-fld"><span>Leistung</span><select data-exf="service">' + sOpts + '</select></label>' +
-          '<label class="cg-v492-fld"><span>Titel / Slogan</span><input type="text" data-exf="title" value="' + esc(ex.title || "") + '" placeholder="z.B. Fr\u00FChlings-Polsteraktion"></label>' +
+          '<label class="cg-v492-fld"><span>Titel / Slogan</span><input type="text" data-exf="title" value="' + esc(ex.title || "") + '" placeholder="z.B. Polster-Aktion"></label>' +
         '</div>' +
         '<div class="cg-v497-supg3">' +
           '<label class="cg-v492-fld"><span>Rabatt %</span><input type="number" min="1" max="50" data-exf="pct" value="' + esc(ex.pct || 5) + '"></label>' +
@@ -744,15 +805,19 @@
 
     return '<div class="cg-v497-supbox">' +
       '<div class="cg-v474-glbl">' + esc(tr.supHead) + '</div>' +
+      '<div class="cg-v498-statuspill ' + (isOn ? 'is-on' : 'is-off') + '">' + esc(isOn ? tr.supStatusOn : tr.supStatusOff) + '</div>' +
       '<div class="cg-v497-supstats">' +
         '<span>\uD83D\uDC40 ' + esc(tr.supStatVisits) + ': <b>' + todayVisits + '</b></span>' +
         '<span>\uD83C\uDF81 ' + esc(tr.supStatUsed) + ': <b>' + cUsed + '/' + cLim + '</b></span>' +
         '<button type="button" class="cg-v475-btn" style="min-height:24px;padding:1px 9px;font-size:10px" id="cgV497SupShowCodes">' + esc(tr.supShowCodes) + '</button>' +
       '</div>' +
       '<div class="cg-v497-supcard">' +
-        '<label class="cg-v497-supchk"><input type="checkbox" id="cgSP_enabled"' + (supDraft.enabled !== false ? ' checked' : '') + '><span>' + esc(tr.supMasterOn) + '</span></label>' +
+        '<label class="cg-v497-supchk"><input type="checkbox" id="cgSP_enabled"' + (isOn ? ' checked' : '') + '><span>' + esc(tr.supMasterOn) + '</span></label>' +
         '<label class="cg-v497-supchk"><input type="checkbox" id="cgSP_ticker"' + (supDraft.tickerEnabled !== false ? ' checked' : '') + '><span>' + esc(tr.supTickerOn) + '</span></label>' +
-        '<label class="cg-v492-fld"><span>' + esc(tr.supLowLbl) + '</span><input type="number" min="5" max="500" id="cgSP_low" value="' + esc(supDraft.lowTrafficThreshold || 25) + '"></label>' +
+        '<div class="cg-v497-supg2">' +
+          '<label class="cg-v492-fld"><span>' + esc(tr.supIntLbl) + '</span><input type="number" min="5" max="720" id="cgSP_int" value="' + esc(supDraft.intervalMinutes || 45) + '"></label>' +
+          '<label class="cg-v492-fld"><span>' + esc(tr.supLowLbl) + '</span><input type="number" min="5" max="500" id="cgSP_low" value="' + esc(supDraft.lowTrafficThreshold || 25) + '"></label>' +
+        '</div>' +
       '</div>' +
       '<div class="cg-v497-supcard">' +
         '<strong style="font-size:11.8px">' + esc(tr.supCarpetHead) + '</strong>' +
@@ -779,6 +844,7 @@
     var g = function(s){ return root.querySelector(s); };
     if (g("#cgSP_enabled")) supDraft.enabled = !!g("#cgSP_enabled").checked;
     if (g("#cgSP_ticker"))  supDraft.tickerEnabled = !!g("#cgSP_ticker").checked;
+    if (g("#cgSP_int"))     supDraft.intervalMinutes = Math.max(5, parseInt(g("#cgSP_int").value, 10) || 45);
     if (g("#cgSP_low"))     supDraft.lowTrafficThreshold = Math.max(5, parseInt(g("#cgSP_low").value, 10) || 25);
     if (g("#cgSP_cOn"))     supDraft.carpetEnabled = !!g("#cgSP_cOn").checked;
     if (g("#cgSP_c3"))      supDraft.carpetCount3 = Math.max(0, parseInt(g("#cgSP_c3").value, 10) || 0);
@@ -816,8 +882,7 @@
     root.querySelectorAll("[data-exdel]").forEach(function(b){
       b.addEventListener("click", function(){
         readSupDraftFromDom(root);
-        var i = parseInt(b.getAttribute("data-exdel"), 10);
-        supDraft.extras.splice(i, 1);
+        supDraft.extras.splice(parseInt(b.getAttribute("data-exdel"), 10), 1);
         if (rerenderFn) rerenderFn();
       });
     });
@@ -831,9 +896,7 @@
           Object.keys(d.pools).forEach(function(pid){
             var p = d.pools[pid];
             lines.push("[" + serviceLabel(p.service) + " - " + (p.usedCount || 0) + "/" + p.limit + " genutzt]");
-            (p.slots || []).forEach(function(s){
-              lines.push("  " + s.code + " (-" + s.pct + "%) -> " + (s.used ? "EINGELOEST" : "FREI"));
-            });
+            (p.slots || []).forEach(function(s){ lines.push("  " + s.code + " (-" + s.pct + "%) -> " + (s.used ? "EINGELOEST" : "FREI")); });
           });
           alert(lines.join("\n"));
         });
@@ -842,9 +905,8 @@
     var prevBtn = root.querySelector("#cgSP_prev");
     if (prevBtn) {
       prevBtn.addEventListener("click", function(){
-        ensureDailyNode(getBerlinDateIso(), cachedCfg).then(function(){
-          showCleanyCornerPopup();
-        });
+        readSupDraftFromDom(root);
+        ensureDailyNode(getBerlinDateIso(), supDraft).then(function(){ showCleanyCornerPopup(); });
       });
     }
     var saveBtn = root.querySelector("#cgSP_save");
@@ -853,7 +915,10 @@
         readSupDraftFromDom(root);
         saveConfigToCloud(supDraft).then(function(ok){
           if (!ok) { toast(tr.supSaveErr); return; }
-          /* Heutige Pools mit neuer Konfig abgleichen */
+          if (!supDraft.enabled) {
+            var p = document.getElementById("cgV497CleanyPop"); if (p) p.remove();
+            var cb = document.getElementById("cgV498CalcPromoBar"); if (cb) cb.remove();
+          }
           ensureDailyNode(getBerlinDateIso(), supDraft).then(function(){
             toast(tr.supSaved);
             if (rerenderFn) rerenderFn();
@@ -863,53 +928,93 @@
     }
   }
 
+  /* Fail-Safe Observer: Falls der Supervisor-Modal-Tab aus irgendeinem Grund noch nicht neben "Mitarbeiter-Rechte" steht -> sofort einsetzen! */
+  function ensureSupPromoTabInDom(){
+    var permTab = document.querySelector('#cgV476AdminOverlay [data-rtab="perms"], .cg-v476-tabs [data-rtab="perms"]');
+    if (!permTab || !permTab.parentNode) return;
+    var tabBar = permTab.parentNode;
+    if (tabBar.querySelector('[data-rtab="promo"]')) return;
+
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "cg-v476-tab";
+    b.setAttribute("data-rtab", "promo");
+    b.textContent = "\uD83C\uDF81 Cleany";
+    permTab.insertAdjacentElement("afterend", b);
+    tabBar.style.gridTemplateColumns = "repeat(" + tabBar.querySelectorAll(".cg-v476-tab").length + ", minmax(0, 1fr))";
+
+    b.addEventListener("click", function(e){
+      e.stopPropagation();
+      tabBar.querySelectorAll(".cg-v476-tab").forEach(function(t){ t.classList.remove("is-on"); });
+      b.classList.add("is-on");
+      var body = tabBar.parentNode && tabBar.parentNode.querySelector(".cg-v483-rbody, .cg-v476-bd");
+      if (body) {
+        var rerender = function(){
+          body.innerHTML = buildSupHtml();
+          wireSupPanel(body, rerender);
+        };
+        fetchConfig().then(function(){ supDraft = null; rerender(); });
+      }
+    });
+  }
+
   window.CG_CLEANY_PROMO = {
-    openRedeemModal: openRedeemModal,
     showPopupNow: function(){ ensureDailyNode(getBerlinDateIso(), cachedCfg).then(function(){ showCleanyCornerPopup(); }); },
     buildSupHtml: buildSupHtml,
     wireSupPanel: wireSupPanel,
     refreshData: function(){ return fetchConfig().then(function(c){ return ensureDailyNode(getBerlinDateIso(), c); }); }
   };
 
-  /* ================= 6) BOOT (TRAFFIC-ANALYSE + AUTOMATISCHER ECKEN-AUFTRITT) ================= */
+  /* ================= 6) BOOT (NUR AKTIV WENN SUPERVISOR FREIGEGEBEN HAT! 45-MIN-TAKT!) ================= */
+  var dropTimer = 0;
+
   function boot(){
     if (document.documentElement.classList.contains("cg-v492-driver-only")) return;
     if (/[?&]driver(?:=|\b)/i.test(location.search || "")) return;
 
     injectCssOnce();
+
+    /* Fail-Safe Observer fuer den Supervisor-Tab "🎁 Cleany" neben "Mitarbeiter-Rechte" */
+    if (typeof MutationObserver !== "undefined" && document.body) {
+      new MutationObserver(function(){ ensureSupPromoTabInDom(); }).observe(document.body, { childList: true, subtree: true });
+    }
+
     var dayIso = getBerlinDateIso();
     var forcePreview = false;
     try { forcePreview = /[?&]cleanypromo=1/i.test(location.search || ""); } catch (_) {}
 
     fetchConfig().then(function(cfg){
-      if (!cfg.enabled && !forcePreview) return;
-      injectPriceSectionRedeemButton();
+      /* Anonyme Besucher-Zaehlung laeuft unauffaellig im Hintergrund fuer das Supervisor-Dashboard */
+      recordAnonymousVisit(dayIso);
+
+      /* WICHTIG: Solange AUS -> KEIN Popup, KEIN Ticker, KEINE Rechner-Box fuer Besucher! */
+      if (cfg.enabled !== true && !forcePreview) return;
+
+      injectCalculatorPromoBar("");
+      setTimeout(function(){ injectCalculatorPromoBar(""); }, 1200);
       setTimeout(function(){ injectTickerAnnouncement(cfg); }, 1100);
 
-      Promise.all([
-        recordAnonymousVisit(dayIso),
-        ensureDailyNode(dayIso, cfg)
-      ]).then(function(res){
-        var visits = res[0] || 0, daily = res[1];
+      ensureDailyNode(dayIso, cfg).then(function(daily){
         if (!daily) return;
-        if (forcePreview) { setTimeout(function(){ showCleanyCornerPopup(); }, 600); return; }
+        if (forcePreview) { setTimeout(function(){ showCleanyCornerPopup(); }, 500); return; }
 
-        /* Wenn Besucher heute schon einen Code reserviert hat -> nicht mehr stoeren */
         try { if (localStorage.getItem(REDEEMED_KEY + dayIso)) return; } catch (_) {}
 
-        var lowDay = visits <= (parseInt(cfg.lowTrafficThreshold, 10) || 25);
-        var shownCnt = 0;
-        try { shownCnt = parseInt(sessionStorage.getItem(SHOWN_KEY + dayIso) || "0", 10) || 0; } catch (_) {}
-        var maxShows = lowDay ? 2 : 1;
-        if (shownCnt >= maxShows) return;
+        var intervalMs = Math.max(5, parseInt(cfg.intervalMinutes, 10) || 45) * 60000;
 
-        /* Wenige Besucher -> erscheint frueher (7 Sek.); viele Besucher -> dezenter (22 Sek.) */
-        var delayMs = lowDay ? 7000 : 22000;
-        setTimeout(function(){
+        function tryShowIfDue(){
+          if (cachedCfg.enabled !== true) return;
           if (document.querySelector(".cg-v471-ov.is-open, .cg-v492-ov, #cgSupervisorModal.is-open, #cgWorkerProModal.is-open")) return;
+          var lastTs = 0;
+          try { lastTs = parseInt(localStorage.getItem(LAST_POP_KEY) || "0", 10) || 0; } catch (_) {}
+          if (lastTs && (Date.now() - lastTs) < intervalMs) return;
           showCleanyCornerPopup();
-          try { sessionStorage.setItem(SHOWN_KEY + dayIso, String(shownCnt + 1)); } catch (_) {}
-        }, delayMs);
+        }
+
+        /* Erster Auftritt nach 9 Sek. (wenn 45 Min. seit letztem Mal vergangen sind), dann alle 45 Min. pruefen */
+        setTimeout(tryShowIfDue, 9000);
+        clearInterval(dropTimer);
+        dropTimer = setInterval(tryShowIfDue, 60000);
       });
     });
   }

@@ -371,14 +371,14 @@
 
   function writeAllCustomers(list){
     var json = JSON.stringify(list);
-    ALL_CUST_KEYS.forEach(function(k){ try { localStorage.setItem(k, json); } catch (_) {} });
+    try { localStorage.setItem("cg_v338_customers_v1", json); } catch (_) {} ALL_CUST_KEYS.slice(1).forEach(function(k){ try { localStorage.removeItem(k); } catch (_) {} });
     syncPhoneWaMaps(list);
     invalidateCache();
     return writeIndexedDbKv(list, null);
   }
   function writeAllAppointments(list){
     var json = JSON.stringify(list);
-    ALL_APPT_KEYS.forEach(function(k){ try { localStorage.setItem(k, json); } catch (_) {} });
+    try { localStorage.setItem("cg_v338_appointments_v1", json); } catch (_) {} ALL_APPT_KEYS.slice(1).forEach(function(k){ try { localStorage.removeItem(k); } catch (_) {} });
     invalidateCache();
     return writeIndexedDbKv(null, list);
   }
@@ -710,6 +710,9 @@
         if (/^(?:TAG|FILTER|G\u00DCN|F\u0130LTRE|DAY)$/i.test(lt)) {
           if (lbl.getAttribute("data-cg-v485-flbl") !== "1") lbl.setAttribute("data-cg-v485-flbl", "1");
         }
+      });
+      Array.prototype.forEach.call(selTools.children, function(ch){
+        if (ch.nodeType === 1 && ch.getAttribute("data-cg-v486-fchild") !== "1") ch.setAttribute("data-cg-v486-fchild", "1");
       });
     }
 

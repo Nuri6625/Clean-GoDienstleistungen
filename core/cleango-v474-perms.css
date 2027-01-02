@@ -548,3 +548,50 @@ html.cg-iphone-13-pro #cgWorkerProModal [data-cg-v485-custrow="1"] input {
   font-size: 11.8px;
 }
 /* === /CG_V485_WP_SINGLELINE_TOP === */
+
+/* === CG_V486_DESKTOP_ONLY_WP_COMPACT === */
+@media (min-width: 769px) {
+  #cgWorkerProModal .cg-modal-fixed-top[data-cg-v485-top="1"] {
+    display: flex !important; flex-wrap: wrap !important; align-items: center !important;
+    gap: 4px 6px !important; padding: 5px 12px 5px !important;
+  }
+  #cgWorkerProModal [data-cg-v485-head="1"] {
+    flex: 1 0 100% !important; display: flex !important; align-items: center !important;
+    justify-content: space-between !important; min-height: 28px !important; padding: 0 !important; margin: 0 !important;
+  }
+  #cgWorkerProModal [data-cg-v485-head="1"] h2,
+  #cgWorkerProModal [data-cg-v485-head="1"] h3 { font-size: 15.5px !important; line-height: 1.1 !important; margin: 0 !important; }
+  #cgWorkerProModal [data-cg-v485-head="1"] button { width: 28px !important; height: 28px !important; min-width: 28px !important; min-height: 28px !important; }
+
+  #cgWorkerProModal [data-cg-v485-filterbar="1"] {
+    flex: 1 1 auto !important; width: auto !important; max-width: none !important;
+    display: flex !important; flex-wrap: nowrap !important; align-items: center !important;
+    justify-content: flex-start !important; gap: 5px !important; margin: 0 !important; padding: 0 !important;
+  }
+  #cgWorkerProModal [data-cg-v485-filterbar="1"] > [data-cg-v486-fchild="1"] {
+    display: inline-flex !important; flex-direction: row !important; align-items: center !important;
+    width: auto !important; min-width: 0 !important; flex: 0 1 auto !important; gap: 5px !important; margin: 0 !important; padding: 0 !important;
+  }
+  #cgWorkerProModal [data-cg-v485-filterbar="1"] select {
+    height: 28px !important; min-height: 28px !important; padding: 0 22px 0 8px !important;
+    font-size: 11.4px !important; width: auto !important; min-width: 112px !important;
+  }
+  #cgWorkerProModal [data-cg-v485-filterbar="1"] button {
+    height: 28px !important; min-height: 28px !important; padding-top: 0 !important; padding-bottom: 0 !important;
+    font-size: 11px !important; white-space: nowrap !important;
+  }
+  #cgWorkerProModal [data-cg-v480-hintrow="1"][data-cg-v485-empty="1"] {
+    flex: 0 0 auto !important; width: auto !important; display: inline-flex !important; flex-wrap: nowrap !important;
+    align-items: center !important; gap: 5px !important; margin: 0 0 0 auto !important; padding: 0 !important; min-height: 28px !important;
+  }
+  #cgWorkerProModal [data-cg-v480-hintrow="1"] button {
+    height: 28px !important; min-height: 28px !important; padding: 0 9px !important; font-size: 11.2px !important; white-space: nowrap !important;
+  }
+  #cgWorkerProModal [data-cg-v480-hintrow="1"][data-cg-v485-empty="0"] {
+    flex: 1 0 100% !important; min-height: 28px !important; padding: 1px 0 !important; gap: 5px !important;
+  }
+  #cgWorkerProModal [data-cg-v485-custrow="1"] { flex: 1 0 100% !important; margin: 0 !important; padding: 3px 6px !important; }
+  #cgWorkerProModal [data-cg-v485-custrow="1"] input { height: 32px !important; min-height: 32px !important; }
+  #cgWorkerProModal .cg-v468-wpstrip { flex: 1 0 100% !important; margin: 0 !important; padding: 3px 7px !important; }
+}
+/* === /CG_V486_DESKTOP_ONLY_WP_COMPACT === */

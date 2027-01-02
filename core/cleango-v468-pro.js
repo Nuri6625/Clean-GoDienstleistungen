@@ -10,31 +10,33 @@
   window.__cgV469ProSuiteInit = true;
   window.__cgV468ProSuiteInit = true;
 
-  var AUTO_SYNC_URL = "https://cleangoberlin-645e4-default-rtdb.europe-west1.firebasedatabase.app";
-  var AUTO_SYNC_KEY = "cg_berlin_prod_team_2027_nuri";
-
-  var META_KEY    = "cg_v468_order_meta_v1";
-  var SYNC_TS_KEY = "cg_v468_sync_ts_v1";
-  var SYNC_KEYS = [
-    "cg_v208_worker_multi_v1",
-    "cg_v338_appointments_v1",
-    "cg_v337_appointments_v1",
-    "cg_v336_local_appointments_v1",
-    "cg_v338_customers_v1",
-    "cg_v337_customers_v1",
-    "cg_v336_local_customers_v1",
-    "cg_v346_wa_by_cust_v1",
-    "cg_v347_phones_by_cust_v1",
-    "cg_v352_phones_v1",
-    "cg_v452_cust_seq_v1",
-    "cg_v471_routes_v1",
-    "cg_v474_sup_perms_v1",
-    "cg_v475_demo_state_v1",
-    "cg_v476_cust_clear_ts",
-    "cg_v477_clean_v1",
-    META_KEY
-  ];
-
+  var DB_BASE_URL = "https://cleangoberlin-645e4-default-rtdb.europe-west1.firebasedatabase.app";
+  var SYNC_NODE   = "/cg_team_sync/prod_v2.json";
+  var REFRESH_URL = "https://securetoken.googleapis.com/v1/token?key=";
+
+  var META_KEY    = "cg_v468_order_meta_v1";
+  var SYNC_TS_KEY = "cg_v468_sync_ts_v1";
+  var LEGACY_PURGE_KEYS = [
+    "cg_v337_appointments_v1", "cg_v336_local_appointments_v1", "cg_v335_appt_v1", "cg_v333_local_appointments_v1",
+    "cg_v337_customers_v1",    "cg_v336_local_customers_v1",    "cg_v335_cust_v1", "cg_v333_local_customers_v1",
+    "cg_v468_sync_cfg_v1",     "cg_v472_demo_seeded_v1"
+  ];
+  var SYNC_KEYS = [
+    "cg_v208_worker_multi_v1",
+    "cg_v338_appointments_v1",
+    "cg_v338_customers_v1",
+    "cg_v346_wa_by_cust_v1",
+    "cg_v347_phones_by_cust_v1",
+    "cg_v352_phones_v1",
+    "cg_v452_cust_seq_v1",
+    "cg_v471_routes_v1",
+    "cg_v474_sup_perms_v1",
+    "cg_v475_demo_state_v1",
+    "cg_v476_cust_clear_ts",
+    "cg_v477_clean_v1",
+    META_KEY
+  ];
+
   var I18N = {
     de: {
       stages: [
@@ -425,156 +427,264 @@
     });
   }
 
-  /* ================= 5) UNSICHTBARER AUTO-SYNC (0 AUTO-RELOAD -> KEIN DOPPELTES SPLASH!) ================= */
-  var syncState = navigator.onLine ? "ok" : "wait";
-  var syncPushTimer = 0, syncInFlight = false, isApplyingRemote = false;
-
-  function hashKey(str){
-    var h1 = 0x811c9dc5, h2 = 0x1000193;
-    for (var i = 0; i < str.length; i++) {
-      var c = str.charCodeAt(i);
-      h1 ^= c; h1 = (h1 + ((h1 << 1) + (h1 << 4) + (h1 << 7) + (h1 << 8) + (h1 << 24))) >>> 0;
-      h2 ^= (c + i); h2 = (h2 * 16777619) >>> 0;
-    }
-    return "cg_" + h1.toString(36) + "_" + h2.toString(36);
-  }
-  var SYNC_ENDPOINT = AUTO_SYNC_URL.replace(/\/+$/, "") + "/cg_team_sync/" + hashKey(AUTO_SYNC_KEY) + ".json";
-
-  function collectLocalPayload(){
-    var data = {};
-    for (var i = 0; i < SYNC_KEYS.length; i++) {
-      var k = SYNC_KEYS[i];
-      try { var v = localStorage.getItem(k); if (v !== null) data[k] = v; } catch (_) {}
-    }
-    return { v: 478, ts: parseInt(localStorage.getItem(SYNC_TS_KEY) || "0", 10) || 0, data: data };
-  }
-  function hasMeaningfulLocalData(payload){
-    if (!payload || !payload.data) return false;
-    var ks = Object.keys(payload.data);
-    for (var i = 0; i < ks.length; i++) {
-      var val = String(payload.data[ks[i]] || "").trim();
-      if (val && val !== "{}" && val !== "[]" && val !== "null") return true;
-    }
-    return false;
-  }
-  function computePayloadSig(payload){
-    try { return JSON.stringify(payload && payload.data ? payload.data : {}); } catch (_) { return ""; }
-  }
-  function isStaffActive(){
-    try {
-      return localStorage.getItem("cg_v208_worker_unlocked") === "1" ||
-             localStorage.getItem("cg_worker_unlocked") === "1" ||
-             !!document.querySelector("#cgWpMultiDock.is-show, #cgWorkerProModal.is-open, #cgV323ApptModal.is-open");
-    } catch (_) { return false; }
-  }
-  function updateSyncDots(){
-    var btns = document.querySelectorAll(".cg-v468-syncbtn");
-    for (var i = 0; i < btns.length; i++) {
-      if (btns[i].getAttribute("data-sync") !== syncState) btns[i].setAttribute("data-sync", syncState);
-    }
-  }
-  function markLocalDirty(){
-    if (isApplyingRemote) return;
-    try { localStorage.setItem(SYNC_TS_KEY, String(Date.now())); } catch (_) {}
-    if (!navigator.onLine) { syncState = "wait"; updateSyncDots(); return; }
-    clearTimeout(syncPushTimer);
-    syncPushTimer = setTimeout(function(){ pushToCloud(false); }, 950);
-  }
-
-  function pushToCloud(showDoneToast){
-    if (!navigator.onLine) { syncState = "wait"; updateSyncDots(); if (showDoneToast) toast(T().syncOffline); return Promise.resolve(false); }
-    if (syncInFlight) return Promise.resolve(false);
-    var payload = collectLocalPayload();
-    payload.ts = Date.now();
-    try { localStorage.setItem(SYNC_TS_KEY, String(payload.ts)); } catch (_) {}
-    syncInFlight = true; syncState = "busy"; updateSyncDots();
-    return fetch(SYNC_ENDPOINT, {
-      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
-    }).then(function(res){
-      syncInFlight = false;
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      syncState = "ok"; updateSyncDots();
-      if (showDoneToast) toast(T().syncOk);
-      return true;
-    }).catch(function(){
-      syncInFlight = false;
-      syncState = navigator.onLine ? "err" : "wait"; updateSyncDots();
-      if (showDoneToast) toast(navigator.onLine ? T().syncErr : T().syncOffline);
-      return false;
-    });
-  }
-
-  function pullFromCloud(isManual){
-    if (!navigator.onLine) { syncState = "wait"; updateSyncDots(); if (isManual) toast(T().syncOffline); return Promise.resolve(false); }
-    if (syncInFlight) return Promise.resolve(false);
-    syncInFlight = true;
-    if (isManual) { syncState = "busy"; updateSyncDots(); toast(T().syncBusy); }
-    return fetch(SYNC_ENDPOINT, { method: "GET", cache: "no-store" })
-      .then(function(res){ syncInFlight = false; if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
-      .then(function(remote){
-        syncState = "ok"; updateSyncDots();
-        var localPayload = collectLocalPayload(), localTs = localPayload.ts || 0;
-        if (!remote || !remote.data || typeof remote.data !== "object") {
-          if (hasMeaningfulLocalData(localPayload)) return pushToCloud(isManual);
-          if (isManual) toast(T().syncUpToDate);
-          return true;
-        }
-        var remoteTs = parseInt(remote.ts || "0", 10) || 0;
-        var remoteSig = computePayloadSig(remote), localSig = computePayloadSig(localPayload);
-        if ((localTs === 0 || remoteTs > localTs) && remoteSig !== localSig) {
-          var changedCritical = false;
-          isApplyingRemote = true;
-          try {
-            for (var i = 0; i < SYNC_KEYS.length; i++) {
-              var k = SYNC_KEYS[i];
-              if (remote.data[k] !== undefined && localStorage.getItem(k) !== remote.data[k]) {
-                localStorage.setItem(k, String(remote.data[k]));
-                if (k !== META_KEY && k !== "cg_v474_sup_perms_v1") changedCritical = true;
-              }
-            }
-            localStorage.setItem(SYNC_TS_KEY, String(remoteTs || Date.now()));
-          } finally {
-            isApplyingRemote = false;
-          }
-          if (window.CG_STAFF_PERMS && typeof window.CG_STAFF_PERMS.apply === "function") window.CG_STAFF_PERMS.apply();
-          schedRefresh();
-          if (changedCritical) {
-            // NIEMALS automatisch location.reload() beim Hintergrund-Pull! Nur bei manuellem Sync-Klick oder als sanfter Toast!
-            if (isManual) {
-              toast(T().syncPulled);
-              setTimeout(safeReloadNoSplash, 450);
-            } else if (isStaffActive()) {
-              toast(T().syncPulled, T().syncReloadBtn, safeReloadNoSplash);
-            }
-          } else if (isManual) {
-            toast(T().syncOk);
-          }
-          return true;
-        }
-        if (localTs > remoteTs && remoteSig !== localSig) return pushToCloud(isManual);
-        if (isManual) toast(T().syncUpToDate);
-        return true;
-      })
-      .catch(function(){
-        syncInFlight = false; syncState = navigator.onLine ? "err" : "wait"; updateSyncDots();
-        if (isManual) toast(navigator.onLine ? T().syncErr : T().syncOffline);
-        return false;
-      });
-  }
-
-  window.cgV470PushNow = function(){ clearTimeout(syncPushTimer); syncInFlight = false; return pushToCloud(false); };
-
-  try {
-    var origSetItem = Storage.prototype.setItem;
-    Storage.prototype.setItem = function(k, v){
-      var prev = null;
-      var isWatched = !isApplyingRemote && (this === localStorage) && (SYNC_KEYS.indexOf(k) !== -1);
-      if (isWatched) { try { prev = localStorage.getItem(k); } catch (_) {} }
-      origSetItem.apply(this, arguments);
-      if (isWatched && prev !== String(v)) markLocalDirty();
-    };
-  } catch (_) {}
-
+  /* ================= 5) DSGVO-SICHERER FIREBASE-AUTH-SYNC (ECHTES ID-TOKEN + AUTO-REFRESH) ================= */
+  var syncState = navigator.onLine ? "ok" : "wait";
+  var syncPushTimer = 0, syncInFlight = false, isApplyingRemote = false;
+
+  function decodeJwtExpMs(tok){
+    try {
+      var parts = String(tok || "").split(".");
+      if (parts.length !== 3) return 0;
+      var b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+      var json = JSON.parse(atob(b64));
+      return (json && json.exp) ? (Number(json.exp) * 1000) : 0;
+    } catch (_) { return 0; }
+  }
+
+  function readCachedIdToken(){
+    var cands = [];
+    try { cands.push(sessionStorage.getItem("cg_v242_sup_idtok"), sessionStorage.getItem("cg_v242_wrk_idtok")); } catch (_) {}
+    try { cands.push(localStorage.getItem("cg_v242_sup_idtok"), localStorage.getItem("cg_v242_wrk_idtok")); } catch (_) {}
+    try { var tf = document.getElementById("supFbAuthToken"); if (tf && tf.value) cands.push(tf.value); } catch (_) {}
+    for (var i = 0; i < cands.length; i++) {
+      var t = String(cands[i] || "").trim();
+      if (t && t.split(".").length === 3) return t;
+    }
+    return "";
+  }
+
+  function refreshFirebaseIdToken(){
+    var apiKey = (window.CG_FIREBASE_CONFIG && window.CG_FIREBASE_CONFIG.apiKey) || "";
+    if (!apiKey) return Promise.resolve("");
+    var role = "", rt = "";
+    try {
+      var rtSup = localStorage.getItem("cg_v246_reftok_supervisor");
+      var rtWrk = localStorage.getItem("cg_v246_reftok_worker");
+      if (rtSup) { role = "supervisor"; rt = rtSup; }
+      else if (rtWrk) { role = "worker"; rt = rtWrk; }
+    } catch (_) {}
+    if (!rt) return Promise.resolve("");
+
+    return fetch(REFRESH_URL + encodeURIComponent(apiKey), {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(rt)
+    }).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){
+      if (!d || !d.id_token) return "";
+      var tokKey = (role === "supervisor") ? "cg_v242_sup_idtok" : "cg_v242_wrk_idtok";
+      try { sessionStorage.setItem(tokKey, d.id_token); } catch (_) {}
+      try { if (d.refresh_token) localStorage.setItem("cg_v246_reftok_" + role, d.refresh_token); } catch (_) {}
+      return String(d.id_token);
+    }).catch(function(){ return ""; });
+  }
+
+  function getValidAuthToken(forceRefresh){
+    if (!forceRefresh) {
+      var cached = readCachedIdToken();
+      if (cached) {
+        var exp = decodeJwtExpMs(cached);
+        if (!exp || exp > Date.now() + 60000) return Promise.resolve(cached);
+      }
+    }
+    return refreshFirebaseIdToken();
+  }
+
+  function migrateLegacyKeysToV338(){
+    // Einmalige Zusammenfuehrung alter Keys (v333..v337) in kanonische v338-Keys -> 0 Duplikate!
+    function mergeGroup(targetKey, legacyKeys){
+      var map = {}, order = [], hasLegacy = false;
+      [targetKey].concat(legacyKeys).forEach(function(k, idx){
+        try {
+          var raw = localStorage.getItem(k);
+          if (!raw) return;
+          if (idx > 0) hasLegacy = true;
+          var arr = JSON.parse(raw);
+          if (!Array.isArray(arr)) return;
+          arr.forEach(function(it){
+            if (!it || typeof it !== "object") return;
+            var id = String(it.id || ((it.dateIso || "") + "|" + (it.customer || it.name || "")));
+            if (!id) return;
+            if (!map[id] || Number(it.updatedAt || 0) >= Number(map[id].updatedAt || 0)) {
+              if (!map[id]) order.push(id);
+              map[id] = it;
+            }
+          });
+        } catch (_) {}
+      });
+      if (hasLegacy) {
+        var merged = order.map(function(id){ return map[id]; });
+        try { localStorage.setItem(targetKey, JSON.stringify(merged)); } catch (_) {}
+        legacyKeys.forEach(function(k){ try { localStorage.removeItem(k); } catch (_) {} });
+      }
+    }
+    mergeGroup("cg_v338_customers_v1",    ["cg_v337_customers_v1", "cg_v336_local_customers_v1", "cg_v335_cust_v1", "cg_v333_local_customers_v1"]);
+    mergeGroup("cg_v338_appointments_v1", ["cg_v337_appointments_v1", "cg_v336_local_appointments_v1", "cg_v335_appt_v1", "cg_v333_local_appointments_v1"]);
+    migrateLegacyKeysToV338();
+  }
+
+  function collectLocalPayload(){
+    var data = {};
+    for (var i = 0; i < SYNC_KEYS.length; i++) {
+      var k = SYNC_KEYS[i];
+      try { var v = localStorage.getItem(k); if (v !== null) data[k] = v; } catch (_) {}
+    }
+    return { v: 487, ts: parseInt(localStorage.getItem(SYNC_TS_KEY) || "0", 10) || 0, data: data };
+  }
+  function hasMeaningfulLocalData(payload){
+    if (!payload || !payload.data) return false;
+    var ks = Object.keys(payload.data);
+    for (var i = 0; i < ks.length; i++) {
+      var val = String(payload.data[ks[i]] || "").trim();
+      if (val && val !== "{}" && val !== "[]" && val !== "null") return true;
+    }
+    return false;
+  }
+  function computePayloadSig(payload){
+    try { return JSON.stringify(payload && payload.data ? payload.data : {}); } catch (_) { return ""; }
+  }
+  function isStaffActive(){
+    try {
+      return !!(readCachedIdToken() ||
+                localStorage.getItem("cg_v246_reftok_worker") ||
+                localStorage.getItem("cg_v246_reftok_supervisor") ||
+                localStorage.getItem("cg_v208_worker_unlocked") === "1" ||
+                localStorage.getItem("cg_worker_unlocked") === "1" ||
+                document.querySelector("#cgWpMultiDock.is-show, #cgWorkerProModal.is-open, #cgV323ApptModal.is-open"));
+    } catch (_) { return false; }
+  }
+  function updateSyncDots(){
+    var btns = document.querySelectorAll(".cg-v468-syncbtn");
+    for (var i = 0; i < btns.length; i++) {
+      if (btns[i].getAttribute("data-sync") !== syncState) btns[i].setAttribute("data-sync", syncState);
+    }
+  }
+  function markLocalDirty(){
+    if (isApplyingRemote) return;
+    try { localStorage.setItem(SYNC_TS_KEY, String(Date.now())); } catch (_) {}
+    if (!navigator.onLine) { syncState = "wait"; updateSyncDots(); return; }
+    clearTimeout(syncPushTimer);
+    syncPushTimer = setTimeout(function(){ pushToCloud(false); }, 950);
+  }
+
+  function authedFetch(method, bodyStr, retryOn401){
+    return getValidAuthToken(false).then(function(tok){
+      if (!tok) return { ok: false, status: 0, noAuth: true };
+      var url = DB_BASE_URL + SYNC_NODE + "?auth=" + encodeURIComponent(tok);
+      var opts = { method: method, cache: "no-store" };
+      if (bodyStr !== null) {
+        opts.headers = { "Content-Type": "application/json" };
+        opts.body = bodyStr;
+      }
+      return fetch(url, opts).then(function(res){
+        if ((res.status === 401 || res.status === 403) && retryOn401) {
+          return getValidAuthToken(true).then(function(freshTok){
+            if (!freshTok) return res;
+            return fetch(DB_BASE_URL + SYNC_NODE + "?auth=" + encodeURIComponent(freshTok), opts);
+          });
+        }
+        return res;
+      });
+    });
+  }
+
+  function pushToCloud(showDoneToast){
+    if (!navigator.onLine) { syncState = "wait"; updateSyncDots(); if (showDoneToast) toast(T().syncOffline); return Promise.resolve(false); }
+    if (syncInFlight) return Promise.resolve(false);
+    var payload = collectLocalPayload();
+    payload.ts = Date.now();
+    try { localStorage.setItem(SYNC_TS_KEY, String(payload.ts)); } catch (_) {}
+    syncInFlight = true; syncState = "busy"; updateSyncDots();
+
+    return authedFetch("PUT", JSON.stringify(payload), true).then(function(res){
+      syncInFlight = false;
+      if (res && res.noAuth) { syncState = "wait"; updateSyncDots(); return false; }
+      if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : 0));
+      syncState = "ok"; updateSyncDots();
+      if (showDoneToast) toast(T().syncOk);
+      return true;
+    }).catch(function(){
+      syncInFlight = false;
+      syncState = navigator.onLine ? "err" : "wait"; updateSyncDots();
+      if (showDoneToast) toast(navigator.onLine ? T().syncErr : T().syncOffline);
+      return false;
+    });
+  }
+
+  function pullFromCloud(isManual){
+    if (!navigator.onLine) { syncState = "wait"; updateSyncDots(); if (isManual) toast(T().syncOffline); return Promise.resolve(false); }
+    if (syncInFlight) return Promise.resolve(false);
+    syncInFlight = true;
+    if (isManual) { syncState = "busy"; updateSyncDots(); toast(T().syncBusy); }
+
+    return authedFetch("GET", null, true)
+      .then(function(res){
+        syncInFlight = false;
+        if (res && res.noAuth) { syncState = "wait"; updateSyncDots(); return null; }
+        if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : 0));
+        return res.json();
+      })
+      .then(function(remote){
+        if (remote === null) return false;
+        syncState = "ok"; updateSyncDots();
+        var localPayload = collectLocalPayload(), localTs = localPayload.ts || 0;
+        if (!remote || !remote.data || typeof remote.data !== "object") {
+          if (hasMeaningfulLocalData(localPayload)) return pushToCloud(isManual);
+          if (isManual) toast(T().syncUpToDate);
+          return true;
+        }
+        var remoteTs = parseInt(remote.ts || "0", 10) || 0;
+        var remoteSig = computePayloadSig(remote), localSig = computePayloadSig(localPayload);
+        if ((localTs === 0 || remoteTs > localTs) && remoteSig !== localSig) {
+          var changedCritical = false;
+          isApplyingRemote = true;
+          try {
+            for (var i = 0; i < SYNC_KEYS.length; i++) {
+              var k = SYNC_KEYS[i];
+              if (remote.data[k] !== undefined && localStorage.getItem(k) !== remote.data[k]) {
+                localStorage.setItem(k, String(remote.data[k]));
+                if (k !== META_KEY && k !== "cg_v474_sup_perms_v1") changedCritical = true;
+              }
+            }
+            // Alte Legacy-Keys nach Cloud-Pull entfernen, damit keine Geister-Duplikate entstehen!
+            LEGACY_PURGE_KEYS.forEach(function(lk){ try { localStorage.removeItem(lk); } catch (_) {} });
+            localStorage.setItem(SYNC_TS_KEY, String(remoteTs || Date.now()));
+          } finally {
+            isApplyingRemote = false;
+          }
+          if (window.CG_STAFF_PERMS && typeof window.CG_STAFF_PERMS.apply === "function") window.CG_STAFF_PERMS.apply();
+          schedRefresh();
+          if (changedCritical) {
+            if (isManual) { toast(T().syncPulled); setTimeout(safeReloadNoSplash, 450); }
+            else if (isStaffActive()) toast(T().syncPulled, T().syncReloadBtn, safeReloadNoSplash);
+          } else if (isManual) {
+            toast(T().syncOk);
+          }
+          return true;
+        }
+        if (localTs > remoteTs && remoteSig !== localSig) return pushToCloud(isManual);
+        if (isManual) toast(T().syncUpToDate);
+        return true;
+      })
+      .catch(function(){
+        syncInFlight = false; syncState = navigator.onLine ? "err" : "wait"; updateSyncDots();
+        if (isManual) toast(navigator.onLine ? T().syncErr : T().syncOffline);
+        return false;
+      });
+  }
+
+  window.cgV470PushNow = function(){ clearTimeout(syncPushTimer); syncInFlight = false; return pushToCloud(false); };
+
+  try {
+    var origSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(k, v){
+      var prev = null;
+      var isWatched = !isApplyingRemote && (this === localStorage) && (SYNC_KEYS.indexOf(k) !== -1);
+      if (isWatched) { try { prev = localStorage.getItem(k); } catch (_) {} }
+      origSetItem.apply(this, arguments);
+      if (isWatched && prev !== String(v)) markLocalDirty();
+    };
+  } catch (_) {}
+
   /* ================= 6) DOM-EINBINDUNG (GEDROSSELT, TAKE-RECORDS, 0 SCHLEIFE!) ================= */
   function buildOrderBar(orderKey, orderTitle, addrOrGetter, compact, alwaysShowRoute){
     var tr = T(), meta = getOrderMeta(orderKey), st = stageInfo(meta.stage);
@@ -753,7 +863,7 @@
   } catch (_) {}
 
   function boot(){
-    try { localStorage.removeItem("cg_v468_sync_cfg_v1"); } catch (_) {}
+    migrateLegacyKeysToV338();
     setTimeout(function(){
       pullFromCloud(false).finally(function(){
         window.__cgV470FirstSyncDone = true;

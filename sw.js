@@ -1,7 +1,7 @@
 /* Clean&Go Berlin - Stabiler PWA Service Worker (v442 - Persistenter Bild-Cache + Retry) */
-const SHELL_CACHE   = "cleanandgo-shell-v492";
+const SHELL_CACHE   = "cleanandgo-shell-v493";
 const IMAGE_CACHE   = "cleanandgo-images-v1";
-const RUNTIME_CACHE = "cleanandgo-runtime-v492";
+const RUNTIME_CACHE = "cleanandgo-runtime-v493";
 const SHELL_ASSETS  = [
   "./",
   "./index.html",
@@ -11,7 +11,7 @@ const SHELL_ASSETS  = [
   "./cleanandgo-icon-512.png",
   "./core/cleango-perf.js?v=416",
   "./core/cleango-base-bundle.css?v=453",
-  "./core/cleango-features-master.css?v=467", "./core/cleango-iphone-pro.css?v=467", "./core/cleango-v468-pro.css?v=487", "./core/cleango-v487-staff-loader.js?v=492", "./core/cleango-v492-driver.js?v=492", "./core/cleango-v468-pro.js?v=487", "./core/cleango-v471-routes.css?v=492", "./core/cleango-v471-routes.js?v=492", "./core/cleango-v474-perms.css?v=492", "./core/cleango-v474-perms.js?v=492", "./core/cleango-iphone-pro.js?v=466",
+  "./core/cleango-features-master.css?v=467", "./core/cleango-iphone-pro.css?v=467", "./core/cleango-v468-pro.css?v=487", "./core/cleango-v487-staff-loader.js?v=493", "./core/cleango-v492-driver.js?v=493", "./core/cleango-v468-pro.js?v=487", "./core/cleango-v471-routes.css?v=493", "./core/cleango-v471-routes.js?v=493", "./core/cleango-v474-perms.css?v=493", "./core/cleango-v474-perms.js?v=493", "./core/cleango-iphone-pro.js?v=466",
   "./core/cleango-i18n.js?v=443",
   "./core/cleango-launch-gate.js?v=440",
   "./core/cleango-v336-splash.js?v=416",

@@ -517,3 +517,16 @@ html[data-theme="dark"] .cg-v471-pill.is-sent {
   color: #bfdbfe;
 }
 /* === /CG_V494_SEND_DRIVER_BTN === */
+
+/* === CG_V496_DRIVER_LIVE_BTN === */
+.cg-v471-btn.is-drvlive {
+  background: linear-gradient(135deg, #059669, #0d9488);
+  border-color: #047857;
+  color: #ffffff;
+  font-weight: 900;
+}
+.cg-v471-btn.is-drvlive.has-gps {
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.36);
+}
+.cg-v471-btn.is-drvlive:hover { filter: brightness(1.08); }
+/* === /CG_V496_DRIVER_LIVE_BTN === */

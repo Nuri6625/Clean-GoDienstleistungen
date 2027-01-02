@@ -1059,7 +1059,7 @@
   }
 
   /* A) EINZEL-TOUR ATLAS-KARTE (Tour-Zoom ODER Komplett Berlin + Luckenwalde · Live & PDF!) */
-  function buildRouteSketchBlock(van, idx, state, forPrint, mapView){
+  function buildRouteSketchBlock(van, idx, state, forPrint, mapView, liveGps){
     var tr = T(), sch = computeVanSchedule(van, state);
     if (!van.stops.length) return "";
     var accent = VAN_COLORS[idx % VAN_COLORS.length];
@@ -1223,7 +1223,19 @@
     var svgHtml =
       '<svg class="cg-v484-svg' + (isRegion ? ' is-region' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Berlin Routenkarte">' +
         '<defs><clipPath id="' + clipId + '"><rect x="1" y="1" width="' + (W - 2) + '" height="' + (H - 2) + '" rx="8"/></clipPath></defs>' +
-        mapBg + roadBadgesSvg + labelsSvg + pinsSvg + renderMapHud(W, mapH, mp.pxPerKm) +
+        mapBg + roadBadgesSvg + labelsSvg + pinsSvg + (function(){
+        if (forPrint) return "";
+        var g = liveGps || (window.CG_DRIVER_LIVE && window.CG_DRIVER_LIVE[idx] && window.CG_DRIVER_LIVE[idx].gps) || null;
+        if (!g || typeof g.lat !== "number" || typeof g.lon !== "number") return "";
+        if (g.ts && (Date.now() - g.ts) > 43200000) return "";
+        var gp = proj(g.lat, g.lon);
+        if (gp[0] < 10 || gp[0] > W - 10 || gp[1] < 10 || gp[1] > mapH - 10) return "";
+        var gLbl = "LIVE " + (g.timeStr || "");
+        var gW = Math.max(54, gLbl.length * 4.9 + 12);
+        var gBx = Math.max(6, Math.min(W - gW - 6, gp[0] - gW / 2));
+        var gBy = Math.max(6, gp[1] - 28);
+        return '<g class="cg-v496-gpspin"><circle cx="' + gp[0].toFixed(1) + '" cy="' + gp[1].toFixed(1) + '" r="15" fill="rgba(16,185,129,0.24)" stroke="#10b981" stroke-width="1.3"/><circle cx="' + gp[0].toFixed(1) + '" cy="' + gp[1].toFixed(1) + '" r="8.2" fill="#10b981" stroke="#ffffff" stroke-width="2.2"/><circle cx="' + gp[0].toFixed(1) + '" cy="' + gp[1].toFixed(1) + '" r="2.8" fill="#ffffff"/><g transform="translate(' + gBx.toFixed(1) + ',' + gBy.toFixed(1) + ')"><rect x="0" y="0" width="' + gW.toFixed(0) + '" height="15" rx="7.5" fill="#065f46" stroke="#ffffff" stroke-width="1"/><text x="' + (gW / 2).toFixed(1) + '" y="10.2" text-anchor="middle" fill="#ffffff" font-size="7.4" font-weight="900">' + esc(gLbl) + '</text></g></g>';
+      })() + renderMapHud(W, mapH, mp.pxPerKm) +
         '<rect x="1" y="1" width="' + (W - 2) + '" height="' + (H - 2) + '" rx="8" fill="none" stroke="#94a3b8" stroke-width="1.2"/>' +
       '</svg>';
 
@@ -1304,7 +1316,23 @@
     var svgHtml =
       '<svg class="cg-v484-svg is-fleet" viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Berlin & Luckenwalde Flottenkarte">' +
         '<defs><clipPath id="' + clipId + '"><rect x="1" y="1" width="' + (W - 2) + '" height="' + (H - 2) + '" rx="8"/></clipPath></defs>' +
-        bg + pinsSvg + renderMapHud(W, mapH, mp.pxPerKm) +
+        bg + pinsSvg + (function(){
+        if (forPrint || !window.CG_DRIVER_LIVE) return "";
+        var out = "";
+        for (var gi = 0; gi < 6; gi++) {
+          var rec = window.CG_DRIVER_LIVE[gi], g = rec && rec.gps;
+          if (!g || typeof g.lat !== "number" || typeof g.lon !== "number") continue;
+          if (g.ts && (Date.now() - g.ts) > 43200000) continue;
+          var gp = proj(g.lat, g.lon);
+          if (gp[0] < 10 || gp[0] > W - 10 || gp[1] < 10 || gp[1] > mapH - 10) continue;
+          var tag = ((rec.van && rec.van.title) ? rec.van.title : ("CG-K0" + (gi + 1) + "S")) + " \u00B7 " + (g.timeStr || "");
+          var gW = Math.max(66, tag.length * 4.6 + 12);
+          var gBx = Math.max(6, Math.min(W - gW - 6, gp[0] - gW / 2));
+          var gBy = Math.max(6, gp[1] - 26);
+          out += '<g class="cg-v496-gpspin"><circle cx="' + gp[0].toFixed(1) + '" cy="' + gp[1].toFixed(1) + '" r="13.5" fill="rgba(16,185,129,0.24)" stroke="#10b981" stroke-width="1.2"/><circle cx="' + gp[0].toFixed(1) + '" cy="' + gp[1].toFixed(1) + '" r="7.2" fill="#10b981" stroke="#ffffff" stroke-width="2"/><g transform="translate(' + gBx.toFixed(1) + ',' + gBy.toFixed(1) + ')"><rect x="0" y="0" width="' + gW.toFixed(0) + '" height="14" rx="7" fill="#065f46" stroke="#ffffff" stroke-width="0.9"/><text x="' + (gW / 2).toFixed(1) + '" y="9.6" text-anchor="middle" fill="#ffffff" font-size="7.0" font-weight="900">' + esc(tag) + '</text></g></g>';
+        }
+        return out;
+      })() + renderMapHud(W, mapH, mp.pxPerKm) +
         '<rect x="1" y="1" width="' + (W - 2) + '" height="' + (H - 2) + '" rx="8" fill="none" stroke="#94a3b8" stroke-width="1.2"/>' +
       '</svg>';
 
@@ -1369,7 +1397,7 @@
 
   /* Globale Bruecke fuer das Fahrer-Portal (Teil 2): Karten-Generator, Geo, Maps & Lightbox wiederverwendbar! */
   window.CG_ROUTES_API = {
-    STORE_KEY: STORE_KEY,
+    STORE_KEY: STORE_KEY, geoFromAddress: geoFromAddress, cleanAddr: cleanAddr, optimizeVanStops: optimizeVanStops, extractStreetShort: extractStreetShort,
     DEFAULT_END: DEFAULT_END,
     readStore: readStore,
     writeStore: writeStore,
@@ -2003,7 +2031,8 @@
       '<div class="cg-v473-vquick">' +
         '<button type="button" class="cg-v471-btn is-sm is-pri" data-act="maps" data-van="' + idx + '"' + (!v.stops.length ? ' disabled' : '') + '>' + esc(tr.mapsBtn) + '</button>' +
         '<button type="button" class="cg-v471-btn is-sm is-sk' + (v.showSketch ? ' is-on' : '') + '" data-act="sketch" data-van="' + idx + '"' + (!v.stops.length ? ' disabled' : '') + '>' + esc(tr.sketchBtn) + '</button>' +
-        '<button type="button" class="cg-v471-btn is-sm is-senddrv" data-act="senddrv" data-van="' + idx + '"' + (!v.stops.length ? ' disabled' : '') + '>\uD83D\uDCE4 ' + esc(tr.sendDrvBtn || "An Fahrer") + '</button>' + '<button type="button" class="cg-v471-btn is-sm is-wamsg" data-act="wa" data-van="' + idx + '"' + (!v.stops.length ? ' disabled' : '') + '>' + esc(tr.waBtn) + '</button>' +
+        '<button type="button" class="cg-v471-btn is-sm is-senddrv" data-act="senddrv" data-van="' + idx + '"' + (!v.stops.length ? ' disabled' : '') + '>\uD83D\uDCE4 ' + esc(tr.sendDrvBtn || "An Fahrer") + '</button>' +
+        (function(){ var dl = window.CG_DRIVER_LIVE && window.CG_DRIVER_LIVE[idx]; var hasGps = !!(dl && dl.gps && dl.gps.ts && (Date.now() - dl.gps.ts) < 600000); var lbl = "\uD83D\uDCE1 Fahrer-Route" + (dl && dl.timeStr ? (" \u00B7 " + dl.timeStr) : ""); return '<button type="button" class="cg-v471-btn is-sm is-drvlive' + (hasGps ? ' has-gps' : '') + '" data-act="viewdrvlive" data-van="' + idx + '" data-vdrvlive="' + idx + '"' + (dl ? '' : ' style="display:none"') + '>' + esc(lbl) + '</button>'; })() + '<button type="button" class="cg-v471-btn is-sm is-wamsg" data-act="wa" data-van="' + idx + '"' + (!v.stops.length ? ' disabled' : '') + '>' + esc(tr.waBtn) + '</button>' +
         '<button type="button" class="cg-v471-btn is-sm is-pdf" data-act="pdf1" data-van="' + idx + '"' + (!v.stops.length ? ' disabled' : '') + '>' + esc(tr.pdfVanBtn) + '</button>' +
         '<button type="button" class="cg-v471-btn is-sm" data-act="addstop" data-van="' + idx + '">' + esc(tr.addStopBtn) + '</button>' +
       '</div>' +
@@ -2284,6 +2313,7 @@
         if (!v) return;
         if (act === "savevan")  { saveCurrentRoute(); return; }
         if (act === "senddrv")  { saveCurrentRoute(); if (window.CG_DRIVER_SYSTEM && window.CG_DRIVER_SYSTEM.pushVanToDriver) window.CG_DRIVER_SYSTEM.pushVanToDriver(v, vi, curState); return; }
+        if (act === "viewdrvlive") { if (window.CG_DRIVER_SYSTEM && window.CG_DRIVER_SYSTEM.openLiveRouteViewer) window.CG_DRIVER_SYSTEM.openLiveRouteViewer(vi); return; }
         if (act === "toggle")   { v.expanded = !v.expanded; renderRouteModal(); return; }
         if (act === "sketch")   {
           if (focusedVanIdx === vi && v.showSketch) {

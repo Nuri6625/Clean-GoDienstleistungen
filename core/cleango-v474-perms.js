@@ -668,7 +668,7 @@
     if (!topBox) return;
     if (topBox.getAttribute("data-cg-v485-top") !== "1") topBox.setAttribute("data-cg-v485-top", "1");
 
-    // 1) Kopfzeile + redundante rote Ueberzeile markieren
+    // 1) Kopfzeile + rote Ueberzeile markieren
     var hdr = topBox.querySelector(".cg-cs-head, .cg-wp-head, .modal-head, .wp-head") || topBox.firstElementChild;
     if (hdr && hdr.getAttribute("data-cg-v485-head") !== "1") hdr.setAttribute("data-cg-v485-head", "1");
     if (hdr) {
@@ -681,7 +681,7 @@
       });
     }
 
-    // 2) Kundenname + Telefon-Zeile (#cgWpAddrPanel oder Zeile mit Namens-/Telefonfeld) markieren
+    // 2) Kundenname + Telefon-Zeile markieren
     var custPanel = topBox.querySelector("#cgWpAddrPanel");
     if (!custPanel) {
       var nmInp = topBox.querySelector('#cgWpCustName, input[placeholder*="Name" i], input[type="tel"]');
@@ -692,7 +692,7 @@
     }
     if (custPanel && custPanel.getAttribute("data-cg-v485-custrow") !== "1") custPanel.setAttribute("data-cg-v485-custrow", "1");
 
-    // 3) TAG / FILTER / 0-15 / 31.12. Leiste markieren + ueberfluessige "TAG"/"FILTER" Ueber-Labels entfernen
+    // 3) Mobil-Filter-Block (data-cg-v480-wpfold) fuer Handy-Kompaktmodus erhalten
     var selTools = topBox.querySelector(".cg-wp450-tools, .cg-wp450-selgrid");
     if (!selTools) {
       var anySel = topBox.querySelector("select");
@@ -704,45 +704,69 @@
     if (selTools && selTools !== hdr && selTools !== custPanel) {
       if (selTools.getAttribute("data-cg-v485-filterbar") !== "1") selTools.setAttribute("data-cg-v485-filterbar", "1");
       if (selTools.getAttribute("data-cg-v480-wpfold") !== "1") selTools.setAttribute("data-cg-v480-wpfold", "1");
-      selTools.querySelectorAll("label, span, div").forEach(function(lbl){
-        if (lbl.children.length > 0) return;
-        var lt = String(lbl.textContent || "").trim();
-        if (/^(?:TAG|FILTER|G\u00DCN|F\u0130LTRE|DAY)$/i.test(lt)) {
-          if (lbl.getAttribute("data-cg-v485-flbl") !== "1") lbl.setAttribute("data-cg-v485-flbl", "1");
-        }
-      });
-      Array.prototype.forEach.call(selTools.children, function(ch){
-        if (ch.nodeType === 1 && ch.getAttribute("data-cg-v486-fchild") !== "1") ch.setAttribute("data-cg-v486-fchild", "1");
-      });
     }
 
-    // 4) Session-/Hint-Zeile ("0/15 v  |  Fuer diesen Tag noch keine Termine  |  + Kunde") markieren
-    var hintRow = null;
+    // 4) ALLE mittleren Zonen zwischen Kopf (hdr) und Kunden-Zeile (custPanel) tief fuer Desktop-Einzeiler markieren
+    var midZones = [];
     for (var ch = 0; ch < topBox.children.length; ch++) {
       var cEl = topBox.children[ch];
-      if (!cEl || cEl === hdr || cEl === selTools || cEl === custPanel || cEl.classList.contains("cg-v468-wpstrip")) continue;
-      var ct = String(cEl.textContent || "");
-      if (/\+\s*(?:Kunde|M\u00FC\u015Fteri|Customer)|noch\s+keine\s+Termine|\/15/i.test(ct)) {
-        hintRow = cEl;
-        break;
-      }
+      if (!cEl || cEl === hdr || cEl === custPanel || cEl.classList.contains("cg-v468-wpstrip") || cEl.id === "cgV480WpFiltBtn") continue;
+      if (cEl.getAttribute("data-cg-v488-mid") !== "1") cEl.setAttribute("data-cg-v488-mid", "1");
+      midZones.push(cEl);
     }
-    if (hintRow) {
-      if (hintRow.getAttribute("data-cg-v480-hintrow") !== "1") hintRow.setAttribute("data-cg-v480-hintrow", "1");
-      var isEmptyDay = /noch\s+keine\s+Termine|tippe\s*\+\s*Kunde|hen\u00FCz\s+randevu\s+yok|no\s+appointments\s+for\s+this\s+day/i.test(String(hintRow.textContent || ""));
-      var wantEmpty = isEmptyDay ? "1" : "0";
-      if (hintRow.getAttribute("data-cg-v485-empty") !== wantEmpty) hintRow.setAttribute("data-cg-v485-empty", wantEmpty);
 
-      hintRow.querySelectorAll("div, p, span").forEach(function(n){
-        if (n.children.length > 1) return;
-        var nt = String(n.textContent || "").trim();
-        if (/noch\s+keine\s+Termine|tippe\s*\+\s*Kunde|hen\u00FCz\s+randevu\s+yok|no\s+appointments\s+for\s+this\s+day/i.test(nt) && nt.length < 130) {
-          if (n.getAttribute("data-cg-v485-emptymsg") !== "1") n.setAttribute("data-cg-v485-emptymsg", "1");
+    var hasCustTabs = false;
+    midZones.forEach(function(zone){
+      // a) Redundante TAG/FILTER-Labels & Leer-Hinweis ("Fuer diesen Tag noch keine Termine...") in beliebiger Tiefe finden
+      zone.querySelectorAll("label, span, div, p, small").forEach(function(el){
+        if (el.children.length > 1) return;
+        var t = String(el.textContent || "").replace(/\s+/g, " ").trim();
+        if (!t) return;
+        if (el.children.length === 0 && /^(?:TAG|FILTER|G\u00DCN|F\u0130LTRE|DAY)$/i.test(t)) {
+          if (el.getAttribute("data-cg-v485-flbl") !== "1") el.setAttribute("data-cg-v485-flbl", "1");
+          return;
+        }
+        if (/noch\s+keine\s+Termine|tippe\s*\+\s*Kunde|hen\u00FCz\s+randevu\s+yok|no\s+appointments\s+for\s+this\s+day/i.test(t) && t.length < 130) {
+          if (el.getAttribute("data-cg-v485-emptymsg") !== "1") el.setAttribute("data-cg-v485-emptymsg", "1");
         }
       });
-    }
 
-    // 5) Auf Mobil 1-Klick-Schalter "Filter ▾ / Kompakt ▴" im Kopf
+      // b) Alle sichtbaren Steuer-Container (div/section/nav mit select oder button, KEINE Popups/Dropdowns/Balken) markieren
+      var containers = [zone].concat(Array.prototype.slice.call(zone.querySelectorAll("div, section, nav")));
+      for (var ci = 0; ci < containers.length; ci++) {
+        var box = containers[ci];
+        if (!box || !isVis(box)) continue;
+        var idCls = String((box.id || "") + " " + (box.className || ""));
+        if (/(?:menu|drop|pop|modal|overlay|progress|track|fill|toast)/i.test(idCls)) continue;
+        var pos = "";
+        try { pos = window.getComputedStyle(box).position || ""; } catch (_) {}
+        if (pos === "absolute" || pos === "fixed") continue;
+        if (!box.querySelector("select, button")) continue;
+        if (box.getAttribute("data-cg-v488-row") !== "1") box.setAttribute("data-cg-v488-row", "1");
+      }
+
+      // c) "+ Kunde"-Gruppe markieren, damit sie auf Desktop sauber rechts in derselben Zeile andockt
+      var plusBtn = null;
+      var btns = zone.querySelectorAll("button");
+      for (var bi = 0; bi < btns.length; bi++) {
+        var bt = String(btns[bi].textContent || "").replace(/\s+/g, " ").trim();
+        if (/\+\s*(?:Kunde|M\u00FC\u015Fteri|Customer)/i.test(bt)) { plusBtn = btns[bi]; continue; }
+        if (bt.length >= 3 && !/^(?:\u25C0|\u25B6|\u25C2|\u25B8|<|>)$/.test(bt) && !/\/15|\u21C4/i.test(bt) && isVis(btns[bi])) {
+          hasCustTabs = true;
+        }
+      }
+      if (plusBtn) {
+        var pRow = plusBtn.parentElement;
+        if (pRow && pRow !== topBox && pRow.getAttribute("data-cg-v488-plusrow") !== "1") {
+          pRow.setAttribute("data-cg-v488-plusrow", "1");
+        }
+      }
+    });
+
+    var wantTabs = hasCustTabs ? "1" : "0";
+    if (topBox.getAttribute("data-cg-v488-hastabs") !== wantTabs) topBox.setAttribute("data-cg-v488-hastabs", wantTabs);
+
+    // 5) Auf Mobil 1-Klick-Schalter "Filter v / Kompakt ^" unveraendert erhalten
     var togBtn = wpM.querySelector("#cgV480WpFiltBtn");
     if (hdr && selTools) {
       if (!togBtn) {
